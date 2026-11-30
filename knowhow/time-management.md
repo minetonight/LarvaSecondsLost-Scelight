@@ -25,6 +25,7 @@ Scelight's factor for Faster is 36/26 = 1.385 where the game uses 1.4, so Scelig
 | natural larva spawn | 240 | 10.7 s | 15 |
 | back-to-back inject pops | 641 | 28.6 s | 40 (+1 loop) |
 | queen build | 800 | 35.7 s | 50 |
+| overlord egg (`OVERLORD_EGG_LOOPS`, also the supply block cause window) | 400 | 17.9 s | 25 |
 | hatchery build | 1600 | 71.4 s | 100 |
 | spawning pool build | 1040 | 46.4 s | 65 |
 | evolution chamber build | 560 | 25.0 s | 35 |
@@ -32,7 +33,7 @@ Scelight's factor for Faster is 36/26 = 1.385 where the game uses 1.4, so Scelig
 | tracker PlayerStats interval | 160 | 7.1 s | 10 |
 | queen energy | 0.03515625 per loop | 0.7875 per s | 0.5625 per s |
 
-Build times: `UnitInit` to `UnitDone` of the same tag. Inject: gaps between 3-larva bursts of one hatchery (queued injects). Natural larva: gaps between single births.
+Build times: `UnitInit` to `UnitDone` of the same tag. Overlord egg: `Larva→Egg` to the overlord's `UnitBorn` (Epic 21, 34,682 overlords). Inject: gaps between 3-larva bursts of one hatchery (queued injects). Natural larva: gaps between single births.
 
 Hand-picked limits (bridge limit 90 s, command lookback 40 s, tumor windows 30 s and 60 s, minimum game length 4 min) are game clock seconds, converted with `LarvaGameClock.secondsToLoops`.
 

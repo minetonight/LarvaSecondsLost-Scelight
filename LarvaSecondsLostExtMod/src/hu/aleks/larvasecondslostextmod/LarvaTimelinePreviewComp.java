@@ -26,9 +26,6 @@ import javax.swing.JPanel;
 @SuppressWarnings("serial")
 public class LarvaTimelinePreviewComp extends JPanel {
 
-    /** Background rail color. */
-    private static final Color RAIL_COLOR = new Color( 214, 219, 226 );
-
     /** Preview window color. */
     private static final Color WINDOW_COLOR = new Color( 220, 70, 70 );
 
@@ -41,8 +38,8 @@ public class LarvaTimelinePreviewComp extends JPanel {
     /** Placeholder interval color. */
     private static final Color PREVIEW_INTERVAL_COLOR = new Color( 239, 170, 170 );
 
-    /** Outline color. */
-    private static final Color OUTLINE_COLOR = new Color( 90, 90, 90 );
+    /** Outline color (rails, bars, row labels). */
+    private static final Color OUTLINE_COLOR = LarvaRailStyle.OUTLINE_COLOR;
 
     /** Secondary text color. */
     private static final Color SUBTLE_TEXT_COLOR = new Color( 92, 104, 117 );
@@ -55,12 +52,6 @@ public class LarvaTimelinePreviewComp extends JPanel {
 
     /** Marker color. */
     private static final Color MARKER_COLOR = new Color( 246, 156, 63 );
-
-    /** Supported hatchery lifetime rail color. */
-    private static final Color LIFETIME_RAIL_COLOR = new Color( 194, 201, 210 );
-
-    /** Missed-larva marker color. */
-    private static final Color MISSED_LARVA_MARKER_COLOR = Color.BLACK;
 
     /** Subtle gray used for larva count dots and accumulation labels. */
     private static final Color RHYTHM_HINT_COLOR = new Color( 132, 140, 148 );
@@ -78,22 +69,28 @@ public class LarvaTimelinePreviewComp extends JPanel {
     private static final int LABEL_WIDTH = 280;
 
     /** Height of a timeline rail. */
-    private static final int RAIL_HEIGHT = 16;
+    private static final int RAIL_HEIGHT = LarvaRailStyle.RAIL_HEIGHT;
 
     /** Height of the dedicated inject lane. */
-    private static final int INJECT_LANE_HEIGHT = 6;
+    private static final int INJECT_LANE_HEIGHT = LarvaRailStyle.LANE_HEIGHT;
 
     /** Vertical gap between the main rail and the inject lane. */
-    private static final int INJECT_LANE_GAP = 4;
+    private static final int INJECT_LANE_GAP = LarvaRailStyle.LANE_GAP;
 
     /** Height of the dedicated idle-inject lane. */
-    private static final int IDLE_INJECT_LANE_HEIGHT = 6;
+    private static final int IDLE_INJECT_LANE_HEIGHT = LarvaRailStyle.LANE_HEIGHT;
 
     /** Vertical gap between the inject lane and the idle-inject lane. */
     private static final int IDLE_INJECT_LANE_GAP = 3;
 
     /** Width of a missed-larva threshold marker. */
-    private static final int MARKER_WIDTH = 4;
+    private static final int MARKER_WIDTH = LarvaRailStyle.MARKER_WIDTH;
+
+    /** Inset of a bar from the top and bottom of the main rail. */
+    private static final int BAR_INSET = LarvaRailStyle.BAR_INSET;
+
+    /** Arc of a bar on the main rail. */
+    private static final int BAR_ARC = LarvaRailStyle.BAR_ARC;
 
     /** Vertical step between rows. */
     private static final int ROW_STEP = 52;
@@ -111,7 +108,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
     private static final int MIN_ACCUMULATION_LABEL_GAP = 16;
 
     /** Horizontal padding between lane labels and the timeline rail. */
-    private static final int STATUS_LABEL_GAP = 8;
+    private static final int STATUS_LABEL_GAP = LarvaRailStyle.STATUS_LABEL_GAP;
 
     /** Number of body rows shown in the per-player phase table. */
     private static final int PHASE_TABLE_BODY_ROW_COUNT = 7;
@@ -143,6 +140,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
 
     /** Paints the per-player phase tables. */
     private final LarvaTablePainter phaseTablePainter = new LarvaTablePainter();
+
+    /** Paints the Supply Management rails (Epic 21). */
+    private final LarvaSupplyRailPainter supplyRailPainter = new LarvaSupplyRailPainter();
 
     /**
      * Creates a new timeline preview component.
@@ -240,6 +240,16 @@ public class LarvaTimelinePreviewComp extends JPanel {
                     drawPhaseTable( g, fm, playerPhaseTable, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
                     y += PHASE_TABLE_HEIGHT + PHASE_TABLE_GAP;
                 }
+                // Epic 21: the Supply Management rail above all hatchery rails
+                final LarvaSupplyRailModel supplyRail = timelineModel.getPlayerSupplyRail( groupLabel );
+                if ( supplyRail != null )
+                    y += supplyRailPainter.paint( g, fm, supplyRail, LEFT_PAD, railLeft, railWidth, y, timelineModel.getReplayLengthMs(),
+                            new LarvaSupplyRailPainter.Hotspots() {
+                                @Override
+                                public void add( final Rectangle bounds, final String tooltip ) {
+                                    tooltipHotspotList.add( new TooltipHotspot( bounds, tooltip ) );
+                                }
+                            } );
                 previousGroup = groupLabel;
             }
 
@@ -287,28 +297,13 @@ public class LarvaTimelinePreviewComp extends JPanel {
         final int idleInjectLaneY = injectLaneY + INJECT_LANE_HEIGHT + IDLE_INJECT_LANE_GAP;
         final int statusLabelRightX = railLeft - STATUS_LABEL_GAP;
 
-        g.setColor( RAIL_COLOR );
-        g.fillRoundRect( rowStartX, railY, lifetimeWidth, RAIL_HEIGHT, 10, 10 );
-        g.setColor( LIFETIME_RAIL_COLOR );
-        g.fillRoundRect( rowStartX + 1, railY + 1, Math.max( 4, lifetimeWidth - 2 ), Math.max( 4, RAIL_HEIGHT - 2 ), 9, 9 );
-        g.setColor( OUTLINE_COLOR );
-        g.drawRoundRect( rowStartX, railY, lifetimeWidth, RAIL_HEIGHT, 10, 10 );
+        LarvaRailStyle.paintTrack( g, rowStartX, railY, lifetimeWidth, RAIL_HEIGHT, LarvaRailStyle.RAIL_ARC, OUTLINE_COLOR );
 
-        g.setColor( RAIL_COLOR );
-        g.fillRoundRect( rowStartX, injectLaneY, lifetimeWidth, INJECT_LANE_HEIGHT, 6, 6 );
-        g.setColor( LIFETIME_RAIL_COLOR );
-        g.fillRoundRect( rowStartX + 1, injectLaneY + 1, Math.max( 4, lifetimeWidth - 2 ), Math.max( 3, INJECT_LANE_HEIGHT - 2 ), 5, 5 );
-        g.setColor( OUTLINE_COLOR );
-        g.drawRoundRect( rowStartX, injectLaneY, lifetimeWidth, INJECT_LANE_HEIGHT, 6, 6 );
+        LarvaRailStyle.paintTrack( g, rowStartX, injectLaneY, lifetimeWidth, INJECT_LANE_HEIGHT, LarvaRailStyle.LANE_ARC, OUTLINE_COLOR );
         g.setColor( INJECT_WINDOW_COLOR );
         drawRightAlignedString( g, fm, "Inject", statusLabelRightX, injectLaneY + INJECT_LANE_HEIGHT );
 
-        g.setColor( RAIL_COLOR );
-        g.fillRoundRect( rowStartX, idleInjectLaneY, lifetimeWidth, IDLE_INJECT_LANE_HEIGHT, 6, 6 );
-        g.setColor( LIFETIME_RAIL_COLOR );
-        g.fillRoundRect( rowStartX + 1, idleInjectLaneY + 1, Math.max( 4, lifetimeWidth - 2 ), Math.max( 3, IDLE_INJECT_LANE_HEIGHT - 2 ), 5, 5 );
-        g.setColor( OUTLINE_COLOR );
-        g.drawRoundRect( rowStartX, idleInjectLaneY, lifetimeWidth, IDLE_INJECT_LANE_HEIGHT, 6, 6 );
+        LarvaRailStyle.paintTrack( g, rowStartX, idleInjectLaneY, lifetimeWidth, IDLE_INJECT_LANE_HEIGHT, LarvaRailStyle.LANE_ARC, OUTLINE_COLOR );
         g.setColor( IDLE_INJECT_WINDOW_COLOR );
         drawRightAlignedString( g, fm, "Missed", statusLabelRightX, idleInjectLaneY + IDLE_INJECT_LANE_HEIGHT );
 
@@ -336,13 +331,10 @@ public class LarvaTimelinePreviewComp extends JPanel {
         final int startX = railLeft + scaleToWidth( segment.getStartMs(), timelineModel.getReplayLengthMs(), railWidth );
         final int endX = railLeft + scaleToWidth( segment.getEndMs(), timelineModel.getReplayLengthMs(), railWidth );
         final boolean marker = segment.getKind() == LarvaTimelineSegment.Kind.PREVIEW_MARKER;
-        final int segmentWidth = Math.max( marker ? 4 : 8, endX - startX );
+        final int segmentWidth = Math.max( marker ? 4 : LarvaRailStyle.MIN_BAR_WIDTH, endX - startX );
         final SegmentVisual segmentVisual = resolveSegmentVisual( segment, railY, injectLaneY, idleInjectLaneY, marker );
 
-        g.setColor( segmentVisual.color );
-        g.fillRoundRect( startX, segmentVisual.y, segmentWidth, segmentVisual.height, segmentVisual.arc, segmentVisual.arc );
-        g.setColor( OUTLINE_COLOR );
-        g.drawRoundRect( startX, segmentVisual.y, segmentWidth, segmentVisual.height, segmentVisual.arc, segmentVisual.arc );
+        LarvaRailStyle.paintBar( g, startX, segmentVisual.y, segmentWidth, segmentVisual.height, segmentVisual.arc, segmentVisual.color );
 
         if ( segment.getTooltipText() != null && segment.getTooltipText().length() > 0 )
             tooltipHotspotList.add( new TooltipHotspot( new Rectangle( startX, segmentVisual.y, segmentWidth, segmentVisual.height ), segment.getTooltipText() ) );
@@ -361,18 +353,18 @@ public class LarvaTimelinePreviewComp extends JPanel {
     private SegmentVisual resolveSegmentVisual( final LarvaTimelineSegment segment, final int railY, final int injectLaneY,
             final int idleInjectLaneY, final boolean marker ) {
         if ( segment != null && segment.getKind() == LarvaTimelineSegment.Kind.INJECT_WINDOW )
-            return new SegmentVisual( injectLaneY + 1, Math.max( 3, INJECT_LANE_HEIGHT - 2 ), 6, INJECT_WINDOW_COLOR );
+            return new SegmentVisual( injectLaneY + 1, Math.max( 3, INJECT_LANE_HEIGHT - 2 ), LarvaRailStyle.LANE_ARC, INJECT_WINDOW_COLOR );
 
         if ( segment != null && segment.getKind() == LarvaTimelineSegment.Kind.IDLE_INJECT_WINDOW )
-            return new SegmentVisual( idleInjectLaneY + 1, Math.max( 3, IDLE_INJECT_LANE_HEIGHT - 2 ), 6, IDLE_INJECT_WINDOW_COLOR );
+            return new SegmentVisual( idleInjectLaneY + 1, Math.max( 3, IDLE_INJECT_LANE_HEIGHT - 2 ), LarvaRailStyle.LANE_ARC, IDLE_INJECT_WINDOW_COLOR );
 
         if ( marker )
-            return new SegmentVisual( railY + 2, RAIL_HEIGHT - 4, 8, MARKER_COLOR );
+            return new SegmentVisual( railY + BAR_INSET, RAIL_HEIGHT - 2 * BAR_INSET, BAR_ARC, MARKER_COLOR );
 
         if ( segment != null && segment.getKind() == LarvaTimelineSegment.Kind.SATURATION_WINDOW )
-            return new SegmentVisual( railY + 2, RAIL_HEIGHT - 4, 8, WINDOW_COLOR );
+            return new SegmentVisual( railY + BAR_INSET, RAIL_HEIGHT - 2 * BAR_INSET, BAR_ARC, WINDOW_COLOR );
 
-        return new SegmentVisual( railY + 2, RAIL_HEIGHT - 4, 8, PREVIEW_INTERVAL_COLOR );
+        return new SegmentVisual( railY + BAR_INSET, RAIL_HEIGHT - 2 * BAR_INSET, BAR_ARC, PREVIEW_INTERVAL_COLOR );
     }
 
     /**
@@ -392,8 +384,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         final int markerY = injectLossMarker ? idleInjectLaneY - 1 : railY - 1;
         final int markerHeight = injectLossMarker ? IDLE_INJECT_LANE_HEIGHT + 2 : RAIL_HEIGHT + 2;
 
-        g.setColor( MISSED_LARVA_MARKER_COLOR );
-        g.fillRoundRect( markerX, markerY, MARKER_WIDTH, markerHeight, 3, 3 );
+        LarvaRailStyle.paintMarker( g, centerX, markerY, markerHeight );
 
         if ( marker.getTooltipText() != null && marker.getTooltipText().length() > 0 )
             tooltipHotspotList.add( new TooltipHotspot( new Rectangle( markerX - 2, markerY - 1, MARKER_WIDTH + 4, markerHeight + 2 ), marker.getTooltipText() ) );
@@ -576,7 +567,11 @@ public class LarvaTimelinePreviewComp extends JPanel {
             if ( playerName != null && playerName.length() > 0 )
                 milestoneTableCount++;
 
-        final int preferredHeight = 132 + timelineModel.getRowList().size() * ROW_STEP + Math.max( 0, groupCount - 1 ) * GROUP_GAP + groupCount * 14
+        int supplyRailHeight = 0;
+        for ( final LarvaSupplyRailModel supplyRail : timelineModel.getPlayerSupplyRailMap().values() )
+            supplyRailHeight += LarvaSupplyRailPainter.heightOf( supplyRail );
+
+        final int preferredHeight = 132 + supplyRailHeight + timelineModel.getRowList().size() * ROW_STEP + Math.max( 0, groupCount - 1 ) * GROUP_GAP + groupCount * 14
             + groupOverviewCount * 14 + phaseTableCount * ( PHASE_TABLE_HEIGHT + PHASE_TABLE_GAP )
             + milestoneTableCount * ( PHASE_TABLE_TOP_GAP + MILESTONE_TABLE_HEIGHT + TEXT_BASELINE_BELOW_TABLE ) + 18;
         setPreferredSize( new Dimension( 220, preferredHeight ) );

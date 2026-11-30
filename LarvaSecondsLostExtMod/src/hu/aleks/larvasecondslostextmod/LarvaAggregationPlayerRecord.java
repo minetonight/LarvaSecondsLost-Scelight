@@ -37,6 +37,15 @@ public final class LarvaAggregationPlayerRecord {
 
     private final boolean missingPhaseTable;
 
+    /** Epic 21: supply numbers of the game, or -1 when the analysis had none for the player. */
+    private final int supplyBlocks;
+
+    private final int blockedLoops;
+
+    private final int preventiveOverlords;
+
+    private final int blockEndingOverlords;
+
     private LarvaAggregationPlayerRecord( final Builder b ) {
         identityKey = b.identityKey;
         toonString = b.toonString;
@@ -48,6 +57,10 @@ public final class LarvaAggregationPlayerRecord {
         phaseEndLoops = Collections.unmodifiableMap( copy( LarvaGamePhase.class, b.phaseEndLoops ) );
         phaseEndDisplayMs = Collections.unmodifiableMap( copy( LarvaGamePhase.class, b.phaseEndDisplayMs ) );
         milestoneLoops = Collections.unmodifiableMap( copy( LarvaMilestone.class, b.milestoneLoops ) );
+        supplyBlocks = b.supplyBlocks;
+        blockedLoops = b.blockedLoops;
+        preventiveOverlords = b.preventiveOverlords;
+        blockEndingOverlords = b.blockEndingOverlords;
         missingPhaseTable = b.missingPhaseTable;
     }
 
@@ -115,6 +128,31 @@ public final class LarvaAggregationPlayerRecord {
         return missingPhaseTable;
     }
 
+    /** @return true if the game has a supply analysis for the player (Epic 21) */
+    public boolean hasSupply() {
+        return supplyBlocks >= 0;
+    }
+
+    /** @return supply blocks of the game (opening and maxed not counted), or -1 */
+    public int getSupplyBlocks() {
+        return supplyBlocks;
+    }
+
+    /** @return loops spent in supply blocks, or -1 */
+    public int getBlockedLoops() {
+        return blockedLoops;
+    }
+
+    /** @return block-ending overlords started before their block, or -1 */
+    public int getPreventiveOverlords() {
+        return preventiveOverlords;
+    }
+
+    /** @return overlords born inside supply blocks, or -1 */
+    public int getBlockEndingOverlords() {
+        return blockEndingOverlords;
+    }
+
     /** Mutable builder (Java 7 style). Inputs are copied on {@link #build()}. */
     public static final class Builder {
 
@@ -137,6 +175,23 @@ public final class LarvaAggregationPlayerRecord {
         private final Map< LarvaGamePhase, Long > phaseEndDisplayMs = new EnumMap<>( LarvaGamePhase.class );
 
         private final Map< LarvaMilestone, Integer > milestoneLoops = new EnumMap<>( LarvaMilestone.class );
+
+        private int supplyBlocks = -1;
+
+        private int blockedLoops = -1;
+
+        private int preventiveOverlords = -1;
+
+        private int blockEndingOverlords = -1;
+
+        /** Epic 21: the game's supply numbers (all zero or more). */
+        public Builder supply( final int supplyBlocks, final int blockedLoops, final int preventiveOverlords, final int blockEndingOverlords ) {
+            this.supplyBlocks = supplyBlocks;
+            this.blockedLoops = blockedLoops;
+            this.preventiveOverlords = preventiveOverlords;
+            this.blockEndingOverlords = blockEndingOverlords;
+            return this;
+        }
 
         private boolean missingPhaseTable;
 

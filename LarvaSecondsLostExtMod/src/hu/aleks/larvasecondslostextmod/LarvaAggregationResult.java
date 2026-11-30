@@ -72,9 +72,13 @@ public final class LarvaAggregationResult {
 
         private final Map< LarvaMatchupBucket, Map< LarvaMilestone, LarvaAggregatedMilestoneCell > > milestoneCells;
 
+        private final Map< LarvaMatchupBucket, LarvaAggregatedSupplyCell > supplyCells;
+
         PlayerResult( final LarvaTrackedPlayer player, final Map< LarvaMatchupBucket, Integer > gameCounts,
                 final Map< LarvaMatchupBucket, Map< LarvaGamePhase, LarvaAggregatedPhaseCell > > phaseCells,
-                final Map< LarvaMatchupBucket, Map< LarvaMilestone, LarvaAggregatedMilestoneCell > > milestoneCells ) {
+                final Map< LarvaMatchupBucket, Map< LarvaMilestone, LarvaAggregatedMilestoneCell > > milestoneCells,
+                final Map< LarvaMatchupBucket, LarvaAggregatedSupplyCell > supplyCells ) {
+            this.supplyCells = Collections.unmodifiableMap( new EnumMap<>( supplyCells ) );
             this.player = player;
             this.gameCounts = Collections.unmodifiableMap( new EnumMap<>( gameCounts ) );
             this.phaseCells = Collections.unmodifiableMap( new EnumMap<>( phaseCells ) );
@@ -94,6 +98,11 @@ public final class LarvaAggregationResult {
         /** @return the cell; never null, but its values are null when there is no data */
         public LarvaAggregatedPhaseCell getPhaseCell( final LarvaMatchupBucket bucket, final LarvaGamePhase phase ) {
             return phaseCells.get( bucket ).get( phase );
+        }
+
+        /** @return the bucket's Supply Management cell (Epic 21); never null */
+        public LarvaAggregatedSupplyCell getSupplyCell( final LarvaMatchupBucket bucket ) {
+            return supplyCells.get( bucket );
         }
 
         /** @return the cell; never null, but its mean is null when no game reached the milestone */

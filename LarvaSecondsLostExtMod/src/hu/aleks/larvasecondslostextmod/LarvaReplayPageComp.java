@@ -391,4 +391,8 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
         return builder.toString();
     }
 
+    /** @return the timeline component (dev snapshots, Epic 21) */
+    LarvaTimelinePreviewComp getTimelinePreviewComp() {
+        return timelinePreviewComp;
+    }
 }

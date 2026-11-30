@@ -57,9 +57,9 @@ public class LarvaMultiAnalysisResultsPanelTest {
         final Rectangle right = panel.getColumnBounds( 1 );
         assertEquals( left.width, right.width );
         assertTrue( right.x > left.x );
-        assertEquals( 5, panel.getTables( 0 ).size() );
-        assertEquals( 5, panel.getTables( 1 ).size() );
-        for ( int i = 0; i < 5; i++ ) {
+        assertEquals( 6, panel.getTables( 0 ).size() );
+        assertEquals( 6, panel.getTables( 1 ).size() );
+        for ( int i = 0; i < 6; i++ ) {
             assertEquals( "row alignment of table " + i, panel.boundsInPanel( panel.getTables( 0 ).get( i ) ).y,
                     panel.boundsInPanel( panel.getTables( 1 ).get( i ) ).y );
             assertFalse( LarvaMultiAnalysisResultsPanel.isClipped( panel.getTables( 0 ).get( i ) ) );
@@ -71,7 +71,7 @@ public class LarvaMultiAnalysisResultsPanelTest {
     @Test
     public void onePlayerLeavesTheRightColumnEmptyButEquallyWide() {
         final LarvaMultiAnalysisResultsPanel panel = layout( model( Arrays.asList( tracked( "A", 2 ) ), Arrays.< LarvaSkippedReplay >asList() ), WIDE );
-        assertEquals( 5, panel.getTables( 0 ).size() );
+        assertEquals( 6, panel.getTables( 0 ).size() );
         assertEquals( 0, panel.getTables( 1 ).size() );
         assertEquals( panel.getColumnBounds( 0 ).width, panel.getColumnBounds( 1 ).width );
     }

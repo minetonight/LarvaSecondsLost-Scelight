@@ -1,5 +1,7 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -92,6 +94,9 @@ public class LarvaAnalysisReport {
     /** Per-player Epic 12 phase tables. */
     private final Map< String, LarvaPlayerPhaseTable > playerPhaseTableByPlayerName;
 
+    /** Per-player supply rails (Epic 21), Zerg players only. */
+    private final Map< String, PlayerSupplyAnalysis > supplyAnalysisByPlayerName;
+
     /**
      * Creates a new larva analysis report.
      *
@@ -110,6 +115,7 @@ public class LarvaAnalysisReport {
      * @param replayLengthLoops replay length in raw game loops from the replay header
      * @param resourceSnapshotsByPlayerName player resource snapshots collected from tracker events
      * @param playerPhaseTableByPlayerName per-player phase tables
+     * @param supplyAnalysisByPlayerName per-player supply rails (Epic 21)
      */
         public LarvaAnalysisReport( final LarvaHeuristicCalibration calibration, final List< HatcheryLarvaTimeline > timelineList,
             final List< HatcheryInjectTimeline > injectTimelineList, final String injectSignalConclusion,
@@ -122,7 +128,8 @@ public class LarvaAnalysisReport {
              final int hatcheryMorphCount, final int trackerEventCount, final int gameEventCount, final boolean fullReplayParseUsed,
              final int replayLengthLoops,
              final Map< String, List< LarvaPlayerResourceSnapshot > > resourceSnapshotsByPlayerName,
-             final Map< String, LarvaPlayerPhaseTable > playerPhaseTableByPlayerName ) {
+             final Map< String, LarvaPlayerPhaseTable > playerPhaseTableByPlayerName,
+             final Map< String, PlayerSupplyAnalysis > supplyAnalysisByPlayerName ) {
         this.calibration = calibration;
         this.timelineList = Collections.unmodifiableList( new ArrayList<>( timelineList ) );
         this.injectTimelineList = Collections.unmodifiableList( new ArrayList<>( injectTimelineList ) );
@@ -150,6 +157,8 @@ public class LarvaAnalysisReport {
         this.replayLengthLoops = replayLengthLoops;
         this.resourceSnapshotsByPlayerName = copySnapshotMap( resourceSnapshotsByPlayerName );
         this.playerPhaseTableByPlayerName = copyPhaseTableMap( playerPhaseTableByPlayerName );
+        this.supplyAnalysisByPlayerName = supplyAnalysisByPlayerName == null ? Collections.< String, PlayerSupplyAnalysis >emptyMap()
+                : Collections.unmodifiableMap( new LinkedHashMap<>( supplyAnalysisByPlayerName ) );
     }
 
     public LarvaHeuristicCalibration getCalibration() {
@@ -311,6 +320,11 @@ public class LarvaAnalysisReport {
 
     public Map< String, LarvaPlayerPhaseTable > getPlayerPhaseTableByPlayerName() {
         return playerPhaseTableByPlayerName;
+    }
+
+    /** @return the supply rail of each Zerg player (Epic 21), by player name */
+    public Map< String, PlayerSupplyAnalysis > getSupplyAnalysisByPlayerName() {
+        return supplyAnalysisByPlayerName;
     }
 
     public LarvaPlayerPhaseTable getPlayerPhaseTable( final String playerName ) {

@@ -38,6 +38,8 @@ public final class LarvaAggregator {
 
     private static final LarvaMilestoneBenchmarkRatingFormatter MILESTONE_RATINGS = new LarvaMilestoneBenchmarkRatingFormatter();
 
+    private static final LarvaSupplyBenchmarkRatingFormatter SUPPLY_RATINGS = new LarvaSupplyBenchmarkRatingFormatter();
+
     /**
      * @param eligible
      *            eligible games (filter already applied)
@@ -109,12 +111,14 @@ public final class LarvaAggregator {
         final Map< LarvaMatchupBucket, Map< LarvaGamePhase, LarvaAggregatedPhaseCell > > phaseCells = new EnumMap<>( LarvaMatchupBucket.class );
         final Map< LarvaMatchupBucket, Map< LarvaMilestone, LarvaAggregatedMilestoneCell > > milestoneCells = new EnumMap<>(
                 LarvaMatchupBucket.class );
+        final Map< LarvaMatchupBucket, LarvaAggregatedSupplyCell > supplyCells = new EnumMap<>( LarvaMatchupBucket.class );
         for ( final BucketAccumulator acc : buckets.values() ) {
             counts.put( acc.bucket, acc.games );
             phaseCells.put( acc.bucket, Collections.unmodifiableMap( acc.buildPhaseCells() ) );
             milestoneCells.put( acc.bucket, Collections.unmodifiableMap( acc.buildMilestoneCells() ) );
+            supplyCells.put( acc.bucket, acc.buildSupplyCell() );
         }
-        return new LarvaAggregationResult.PlayerResult( player, counts, phaseCells, milestoneCells );
+        return new LarvaAggregationResult.PlayerResult( player, counts, phaseCells, milestoneCells, supplyCells );
     }
 
     private static String describe( final LarvaAggregationGameRecord game, final LarvaAggregationPlayerRecord record ) {
@@ -172,6 +176,17 @@ public final class LarvaAggregator {
 
         private final Map< LarvaMilestone, List< Integer > > milestoneLoops = new EnumMap<>( LarvaMilestone.class );
 
+        /** Epic 21: pooled supply numbers over the games with a supply analysis. */
+        private int supplyGames;
+
+        private int supplyBlocks;
+
+        private int preventiveOverlords;
+
+        private int blockEndingOverlords;
+
+        private final List< Integer > blockedLoops = new ArrayList<>();
+
         BucketAccumulator( final LarvaMatchupBucket bucket ) {
             this.bucket = bucket;
             for ( final LarvaGamePhase phase : LarvaGamePhase.values() )
@@ -198,6 +213,21 @@ public final class LarvaAggregator {
                 if ( loop != null )
                     milestoneLoops.get( milestone ).add( loop );
             }
+            if ( record.hasSupply() ) {
+                supplyGames++;
+                supplyBlocks += record.getSupplyBlocks();
+                preventiveOverlords += record.getPreventiveOverlords();
+                blockEndingOverlords += record.getBlockEndingOverlords();
+                blockedLoops.add( Integer.valueOf( record.getBlockedLoops() ) );
+            }
+        }
+
+        /** Epic 21: the preventive share pooled over the games (as the larva rows), rated against the supply bands of the bucket. */
+        LarvaAggregatedSupplyCell buildSupplyCell() {
+            final LarvaRanking ranking = supplyGames == 0 ? LarvaRanking.NOT_AVAILABLE
+                    : SUPPLY_RATINGS.rank( bucket, preventiveOverlords, blockEndingOverlords, supplyBlocks );
+            return new LarvaAggregatedSupplyCell( preventiveOverlords, blockEndingOverlords, supplyBlocks, supplyGames, medianHalfUp( blockedLoops ),
+                    ranking );
         }
 
         Map< LarvaGamePhase, LarvaAggregatedPhaseCell > buildPhaseCells() {

@@ -1,0 +1,40 @@
+#player,file,cohort,matchup,role,player,replayLoops,lastLiveLoop,ledgerMismatches,blocks,blockedLoops,openingLoops,maxedLoops,preventiveOverlords,blockEndingOverlords,zones,startsPinned
+#zone,file,player,kind,cause,startLoop,endLoop,startEdge,endEdge,endProvider,used,cap,causeLosses,lossesDuring,earlierLosses,overlords,verdict
+player,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,ScorpionБГ,29483,29441,0,6,2936,1912,84,2,5,8,8
+zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,OPENING,OPENING,539,2451,EGG,CAP_RAISE,OVERLORD,12,12,,,,2051-2451R,REACTIVE
+zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,FORGOT,3535,4396,EGG,CAP_RAISE,OVERLORD,24,24,,,,3996-4396R,REACTIVE
+zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,HATCHERY_LOST,4955,5698,LOSS,CAP_RAISE,OVERLORD,30.5,28,TOWN_HALL@OWN@4955,,,5298-5698R,REACTIVE
+zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,FORGOT,8701,9319,EGG,CAP_RAISE,OVERLORD,55.5,56,,,,8919-9319R,REACTIVE
+zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,FORGOT,15946,16298,EGG,CAP_RAISE,TOWN_HALL,107.5,108,,,,,NONE
+zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,FORGOT,19451,19557,EGG,CAP_RAISE,OVERLORD,155.5,156,,,,19157-19557P,PREVENTIVE
+zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,OVERLORD_LOST_AT_HOME,21109,21365,LOSS,CAP_RAISE,OVERLORD,188,184,OVERLORD@ENEMY@20924;OVERLORD@OWN@21109,,,20965-21365P,PREVENTIVE
+zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,MAXED,MAXED,22960,23044,EGG,SUPPLY_FREED,,200,200,,,,,NONE
+player,qeens-by-scenario.SC2Replay,-,-,-,ScorpionБГ,18050,18006,0,3,1025,287,1065,1,3,6,6
+zone,qeens-by-scenario.SC2Replay,ScorpionБГ,OPENING,OPENING,390,677,EGG,CAP_RAISE,OVERLORD,14,14,,,,277-677P,PREVENTIVE
+zone,qeens-by-scenario.SC2Replay,ScorpionБГ,BLOCK,FORGOT,4048,4192,EGG,CAP_RAISE,OVERLORD,36,36,,,,3792-4192P,PREVENTIVE
+zone,qeens-by-scenario.SC2Replay,ScorpionБГ,BLOCK,FORGOT,6054,6485,EGG,CAP_RAISE,OVERLORD,50,50,,,,6085-6485R,REACTIVE
+zone,qeens-by-scenario.SC2Replay,ScorpionБГ,BLOCK,SCOUT_OVERLORD_LOST,8883,9333,EGG,CAP_RAISE,OVERLORD,110,110,OVERLORD@ENEMY@8589,,,8933-9333R,REACTIVE
+zone,qeens-by-scenario.SC2Replay,ScorpionБГ,MAXED,MAXED,16240,16802,EGG,SUPPLY_FREED,,200,200,,,,,NONE
+zone,qeens-by-scenario.SC2Replay,ScorpionБГ,MAXED,MAXED,17503,18006,EGG,GAME_END,,200,200,,,,,NONE
+player,qeens-by-scenario.SC2Replay,-,-,-,A.I. 1 (Elite),18050,18006,0,6,1505,309,0,5,6,7,7
+zone,qeens-by-scenario.SC2Replay,A.I. 1 (Elite),OPENING,OPENING,374,683,EGG,CAP_RAISE,OVERLORD,14,14,,,,283-683P,PREVENTIVE
+zone,qeens-by-scenario.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,2443,2603,EGG,CAP_RAISE,OVERLORD,22,22,,,,2203-2603P,PREVENTIVE
+zone,qeens-by-scenario.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,4687,5152,EGG,CAP_RAISE,OVERLORD,44,44,,,,4752-5152R,REACTIVE
+zone,qeens-by-scenario.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,5563,5927,EGG,CAP_RAISE,OVERLORD,52,52,,,,5527-5927P,PREVENTIVE
+zone,qeens-by-scenario.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,6587,6848,EGG,CAP_RAISE,OVERLORD,60,60,,,,6448-6848P,PREVENTIVE
+zone,qeens-by-scenario.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,7832,7900,EGG,CAP_RAISE,OVERLORD,84,84,,,,7500-7900P,PREVENTIVE
+zone,qeens-by-scenario.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,8120,8307,EGG,CAP_RAISE,OVERLORD,92,92,,,,7907-8307P,PREVENTIVE
+player,queens-by-scenario-interrupted.SC2Replay,-,-,-,ScorpionБГ,15321,15255,0,3,1025,287,769,1,3,5,5
+zone,queens-by-scenario-interrupted.SC2Replay,ScorpionБГ,OPENING,OPENING,390,677,EGG,CAP_RAISE,OVERLORD,14,14,,,,277-677P,PREVENTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,ScorpionБГ,BLOCK,FORGOT,4048,4192,EGG,CAP_RAISE,OVERLORD,36,36,,,,3792-4192P,PREVENTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,ScorpionБГ,BLOCK,FORGOT,6054,6485,EGG,CAP_RAISE,OVERLORD,50,50,,,,6085-6485R,REACTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,ScorpionБГ,BLOCK,SCOUT_OVERLORD_LOST,8883,9333,EGG,CAP_RAISE,OVERLORD,110,110,OVERLORD@ENEMY@8589,,,8933-9333R,REACTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,ScorpionБГ,MAXED,MAXED,14486,15255,EGG,GAME_END,,200,200,,,,,NONE
+player,queens-by-scenario-interrupted.SC2Replay,-,-,-,A.I. 1 (Elite),15321,15255,0,6,1505,309,0,5,6,7,7
+zone,queens-by-scenario-interrupted.SC2Replay,A.I. 1 (Elite),OPENING,OPENING,374,683,EGG,CAP_RAISE,OVERLORD,14,14,,,,283-683P,PREVENTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,2443,2603,EGG,CAP_RAISE,OVERLORD,22,22,,,,2203-2603P,PREVENTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,4687,5152,EGG,CAP_RAISE,OVERLORD,44,44,,,,4752-5152R,REACTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,5563,5927,EGG,CAP_RAISE,OVERLORD,52,52,,,,5527-5927P,PREVENTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,6587,6848,EGG,CAP_RAISE,OVERLORD,60,60,,,,6448-6848P,PREVENTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,7832,7900,EGG,CAP_RAISE,OVERLORD,84,84,,,,7500-7900P,PREVENTIVE
+zone,queens-by-scenario-interrupted.SC2Replay,A.I. 1 (Elite),BLOCK,FORGOT,8120,8307,EGG,CAP_RAISE,OVERLORD,92,92,,,,7907-8307P,PREVENTIVE

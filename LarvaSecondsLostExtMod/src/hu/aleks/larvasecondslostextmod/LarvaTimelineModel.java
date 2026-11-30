@@ -30,6 +30,9 @@ public class LarvaTimelineModel {
     /** Per-player milestones of the single-replay page (E20-S09), keyed by player name. */
     private final Map< String, LarvaPlayerMilestones > playerMilestonesMap;
 
+    /** Per-player Supply Management rails (Epic 21), keyed by player name. */
+    private final Map< String, LarvaSupplyRailModel > playerSupplyRailMap;
+
     /** Per-player display colors keyed by player name. */
     private final Map< String, Color > groupColorMap;
 
@@ -69,6 +72,20 @@ public class LarvaTimelineModel {
             final Map< String, Color > groupColorMap,
             final LarvaAnalysisReport larvaAnalysisReport, final long replayLengthMs,
             final String replayLengthLabel, final String emptyMessage, final List< LarvaTimelineRow > rowList ) {
+        this( title, subtitle, modeLabel, groupOverviewLabelMap, playerPhaseTableMap, playerMilestonesMap,
+                java.util.Collections.< String, LarvaSupplyRailModel >emptyMap(), groupColorMap, larvaAnalysisReport, replayLengthMs, replayLengthLabel,
+                emptyMessage, rowList );
+    }
+
+    /**
+     * Creates a new timeline model with Supply Management rails (Epic 21).
+     */
+    public LarvaTimelineModel( final String title, final String subtitle, final String modeLabel, final Map< String, String > groupOverviewLabelMap,
+            final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap, final Map< String, LarvaPlayerMilestones > playerMilestonesMap,
+            final Map< String, LarvaSupplyRailModel > playerSupplyRailMap, final Map< String, Color > groupColorMap,
+            final LarvaAnalysisReport larvaAnalysisReport, final long replayLengthMs,
+            final String replayLengthLabel, final String emptyMessage, final List< LarvaTimelineRow > rowList ) {
+        this.playerSupplyRailMap = Collections.unmodifiableMap( new LinkedHashMap<>( playerSupplyRailMap ) );
         this.title = title;
         this.subtitle = subtitle;
         this.modeLabel = modeLabel;
@@ -114,6 +131,15 @@ public class LarvaTimelineModel {
     /** @return the player's milestones, or <code>null</code> if none were built for that name */
     public LarvaPlayerMilestones getPlayerMilestones( final String playerName ) {
         return playerName == null ? null : playerMilestonesMap.get( playerName );
+    }
+
+    /** @return the player's Supply Management rail, or <code>null</code> (not a Zerg player, no analysis) */
+    LarvaSupplyRailModel getPlayerSupplyRail( final String playerName ) {
+        return playerName == null ? null : playerSupplyRailMap.get( playerName );
+    }
+
+    Map< String, LarvaSupplyRailModel > getPlayerSupplyRailMap() {
+        return playerSupplyRailMap;
     }
 
     public Map< String, Color > getGroupColorMap() {

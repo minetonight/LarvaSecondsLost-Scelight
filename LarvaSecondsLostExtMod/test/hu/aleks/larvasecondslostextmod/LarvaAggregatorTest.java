@@ -426,4 +426,25 @@ public class LarvaAggregatorTest {
     public void allIsNotAMatchupForTheRecord() {
         player( "A", LarvaMatchupBucket.ALL );
     }
+
+    /** Epic 21: the preventive share is pooled over the games (2 + 1 of 3 + 3 = 50%); blocked time is the median of the games. */
+    @Test
+    public void supplyIsPooledPerBucket() {
+        final List< LarvaAggregationGameRecord > games = Arrays.asList(
+                game( 1, player( "A", LarvaMatchupBucket.ZVP ).supply( 3, 900, 2, 3 ).build() ),
+                game( 2, player( "A", LarvaMatchupBucket.ZVP ).supply( 2, 300, 1, 3 ).build() ),
+                game( 3, player( "A", LarvaMatchupBucket.ZVT ).supply( 0, 0, 0, 0 ).build() ),
+                game( 4, player( "A", LarvaMatchupBucket.ZVT ).build() ) );
+        final LarvaAggregationResult.PlayerResult r = run( games, "A" );
+        final LarvaAggregatedSupplyCell all = r.getSupplyCell( LarvaMatchupBucket.ALL );
+        assertEquals( "50% (3/6)", all.getShareText() );
+        assertEquals( 3, all.getSupplyGames() );
+        assertEquals( "1.7", all.getBlocksPerGameText() );
+        assertEquals( Integer.valueOf( 300 ), all.getMedianBlockedLoops() );
+        assertEquals( "top 80% dia", all.getRanking().getText() ); // fixture bands: dia 480 to 570
+        final LarvaAggregatedSupplyCell zvt = r.getSupplyCell( LarvaMatchupBucket.ZVT );
+        assertEquals( "n/a (0/0)", zvt.getShareText() );
+        assertEquals( LarvaSupplyBenchmarkRatingFormatter.NO_BLOCKS, zvt.getRanking().getText() );
+        assertEquals( "n/a", r.getSupplyCell( LarvaMatchupBucket.ZVZ ).getBlockedText() );
+    }
 }

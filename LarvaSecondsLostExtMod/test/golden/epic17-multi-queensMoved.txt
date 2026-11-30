@@ -17,6 +17,7 @@ player 1: name=ScorpionБГ key=2-S2-1-5946255 games=1 last=2026-07-03 18:55:08
     milestone 150 supply: 14:02 (18880 loops) (1/1) rank=aim for 12:08
     milestone 80 drones: n/a (0/1) rank=n/a
     milestone 200 supply: 17:08 (23040 loops) (1/1) rank=aim for 12:12
+    supply: preventive=2/5 share=40% rank=top 10% gold blocks=6 games=1 blocksPerGame=6.0 blocked=2:11
   bucket ZVP games=0
     phase EARLY: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase MID: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
@@ -29,6 +30,7 @@ player 1: name=ScorpionБГ key=2-S2-1-5946255 games=1 last=2026-07-03 18:55:08
     milestone 150 supply: n/a (0/0) rank=n/a
     milestone 80 drones: n/a (0/0) rank=n/a
     milestone 200 supply: n/a (0/0) rank=n/a
+    supply: preventive=0/0 share=n/a rank=n/a blocks=0 games=0 blocksPerGame=n/a blocked=n/a
   bucket ZVT games=1
     phase EARLY: missed=7 missedInject=0 spawned=66 hatchEligibleLoops=12391 injectEligibleLoops=8261 injectActiveLoops=4523 | missed/h/min=0.76 missedInject/h/min=0.00 spawned/h/min=7.16 uptime=54.75% spawnedRank=top 10% masters missedRank=top 60% dia end=6:47 (407142 ms) 1/1
     phase MID: missed=76 missedInject=60 spawned=123 hatchEligibleLoops=31723 injectEligibleLoops=31723 injectActiveLoops=14449 | missed/h/min=3.22 missedInject/h/min=2.54 spawned/h/min=5.21 uptime=45.55% spawnedRank=top 100% gold missedRank=top 90% gold end=13:55 (835714 ms) 1/1
@@ -41,6 +43,7 @@ player 1: name=ScorpionБГ key=2-S2-1-5946255 games=1 last=2026-07-03 18:55:08
     milestone 150 supply: 14:02 (18880 loops) (1/1) rank=aim for 13:30
     milestone 80 drones: n/a (0/1) rank=n/a
     milestone 200 supply: 17:08 (23040 loops) (1/1) rank=aim for 13:41
+    supply: preventive=2/5 share=40% rank=top 45% gold/plat blocks=6 games=1 blocksPerGame=6.0 blocked=2:11
   bucket ZVZ games=0
     phase EARLY: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase MID: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
@@ -53,3 +56,4 @@ player 1: name=ScorpionБГ key=2-S2-1-5946255 games=1 last=2026-07-03 18:55:08
     milestone 150 supply: n/a (0/0) rank=n/a
     milestone 80 drones: n/a (0/0) rank=n/a
     milestone 200 supply: n/a (0/0) rank=n/a
+    supply: preventive=0/0 share=n/a rank=n/a blocks=0 games=0 blocksPerGame=n/a blocked=n/a

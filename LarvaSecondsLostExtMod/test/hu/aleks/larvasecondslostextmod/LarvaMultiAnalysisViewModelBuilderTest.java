@@ -70,32 +70,34 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
         final LarvaMultiAnalysisViewModel model = build( games( 4, 2 ), tracked( "A", 4 ), tracked( "B", 2 ) );
         for ( final LarvaMultiAnalysisViewModel.PlayerSection section : model.getPlayers() ) {
             final List< LarvaTableViewModel > tables = section.getTables();
-            assertEquals( 5, tables.size() );
-            for ( int i = 1; i < 5; i++ ) {
+            assertEquals( 6, tables.size() ); // milestones, Supply Management (Epic 21), All, ZvP, ZvT, ZvZ
+            assertEquals( LarvaMultiAnalysisViewModelBuilder.SUPPLY_TITLE, tables.get( 1 ).getTitle() );
+            assertEquals( 4, tables.get( 1 ).getRowCount() );
+            for ( int i = 2; i < 6; i++ ) {
                 assertEquals( 7, tables.get( i ).getRowCount() );
                 assertEquals( 4, tables.get( i ).getColumnCount() );
                 assertEquals( "Metric", tables.get( i ).getCornerLabel() );
             }
-            assertEquals( "Early game [<37]", tables.get( 1 ).getColumnHeader( 0 ) );
-            assertEquals( "End game [90+]", tables.get( 1 ).getColumnHeader( 3 ) );
+            assertEquals( "Early game [<37]", tables.get( 2 ).getColumnHeader( 0 ) );
+            assertEquals( "End game [90+]", tables.get( 2 ).getColumnHeader( 3 ) );
             assertEquals( LarvaMultiAnalysisViewModelBuilder.MILESTONE_TITLE, tables.get( 0 ).getTitle() );
             assertEquals( 2 * LarvaMilestone.values().length, tables.get( 0 ).getRowCount() ); // time and ranking row per milestone (E20-S06)
             assertEquals( 4, tables.get( 0 ).getColumnCount() );
         }
         final List< LarvaTableViewModel > a = model.getPlayers().get( 0 ).getTables();
-        assertEquals( "All games — 4 games", a.get( 1 ).getTitle() );
-        assertEquals( "ZvP — 0 games", a.get( 2 ).getTitle() );
-        assertEquals( "ZvT — 2 games", a.get( 3 ).getTitle() );
-        assertEquals( "ZvZ — 2 games", a.get( 4 ).getTitle() );
+        assertEquals( "All games — 4 games", a.get( 2 ).getTitle() );
+        assertEquals( "ZvP — 0 games", a.get( 3 ).getTitle() );
+        assertEquals( "ZvT — 2 games", a.get( 4 ).getTitle() );
+        assertEquals( "ZvZ — 2 games", a.get( 5 ).getTitle() );
         // CR-1.1: row 1 is the phase end, not the phase length
-        assertEquals( "Avg phase end [m:ss]", a.get( 1 ).getRowLabel( 0 ) );
-        assertEquals( "Inject-missed larva [lrv / htch / min]", a.get( 1 ).getRowLabel( 6 ) );
+        assertEquals( "Avg phase end [m:ss]", a.get( 2 ).getRowLabel( 0 ) );
+        assertEquals( "Inject-missed larva [lrv / htch / min]", a.get( 2 ).getRowLabel( 6 ) );
     }
 
     /** AC 3 (AC-12.3, OQ-4): a matchup without games shows n/a everywhere, phase length n/a (0/0). */
     @Test
     public void zeroGameMatchupIsAllNotAvailable() {
-        final LarvaTableViewModel zvp = build( games( 4, 0 ), tracked( "A", 4 ) ).getPlayers().get( 0 ).getTables().get( 2 );
+        final LarvaTableViewModel zvp = build( games( 4, 0 ), tracked( "A", 4 ) ).getPlayers().get( 0 ).getTables().get( 3 );
         assertEquals( "ZvP — 0 games", zvp.getTitle() );
         for ( int column = 0; column < 4; column++ ) {
             assertEquals( "n/a (0/0)", zvp.getCell( 0, column ) );
@@ -108,7 +110,7 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
     @Test
     public void cellsCarryFormattedValuesAndReachedOverGames() {
         final List< LarvaTableViewModel > tables = build( games( 2, 0 ), tracked( "A", 2 ) ).getPlayers().get( 0 ).getTables();
-        final LarvaTableViewModel all = tables.get( 1 );
+        final LarvaTableViewModel all = tables.get( 2 );
         assertEquals( "6:51 (2/2)", all.getCell( 0, 0 ) );
         assertEquals( "n/a (0/2)", all.getCell( 0, 1 ) );
         assertEquals( "54.77%", all.getCell( 1, 0 ) );
@@ -154,7 +156,13 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
                         final String cell = table.getCell( row, column );
                         assertTrue( table.getTitle() + " r" + row + " c" + column, cell != null && cell.trim().length() > 0 );
                     }
-        assertEquals( "n/a", model.getPlayers().get( 0 ).getTables().get( 1 ).getCell( 3, 3 ) );
+        assertEquals( "n/a", model.getPlayers().get( 0 ).getTables().get( 2 ).getCell( 3, 3 ) );
+        // fixture games have no supply analysis: the Supply Management table reads n/a
+        final LarvaTableViewModel supply = model.getPlayers().get( 0 ).getTables().get( 1 );
+        assertEquals( "n/a (0/0)", supply.getCell( 0, 0 ) );
+        assertEquals( "n/a", supply.getCell( 1, 0 ) );
+        assertEquals( "n/a", supply.getCell( 2, 0 ) );
+        assertEquals( "n/a", supply.getCell( 3, 0 ) );
         assertFalse( model.toText().contains( "|  |" ) );
         assertFalse( model.toText().contains( "| \n" ) );
     }

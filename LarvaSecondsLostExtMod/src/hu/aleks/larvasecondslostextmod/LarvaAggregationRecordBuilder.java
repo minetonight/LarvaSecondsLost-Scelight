@@ -56,6 +56,9 @@ final class LarvaAggregationRecordBuilder {
 
         /** Resource snapshots; only meaningful for Zerg players (non-Zerg worker counts are SCV/probe counts). */
         List< LarvaPlayerResourceSnapshot > snapshots;
+
+        /** Epic 21: the player's supply rail; <code>null</code> if the analysis has none. */
+        hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis supply;
     }
 
     /**
@@ -89,6 +92,9 @@ final class LarvaAggregationRecordBuilder {
         else
             addPhaseData( builder, input.phaseTable, converter );
         builder.milestoneLoops( LarvaMilestoneCalculator.compute( input.snapshots ) );
+        if ( input.supply != null )
+            builder.supply( input.supply.getBlockCount(), input.supply.getBlockedLoops(), input.supply.getPreventiveOverlords(),
+                    input.supply.getBlockEndingOverlords() );
         return builder.build();
     }
 
@@ -129,6 +135,7 @@ final class LarvaAggregationRecordBuilder {
             final String name = player.getName();
             input.phaseTable = report.getPlayerPhaseTable( name );
             input.snapshots = report.getResourceSnapshotsByPlayerName().get( name );
+            input.supply = report.getSupplyAnalysisByPlayerName().get( name );
             game.addZergPlayer( buildPlayerRecord( input, converter ) );
         }
         return game.build();

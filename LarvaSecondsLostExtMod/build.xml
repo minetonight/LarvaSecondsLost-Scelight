@@ -83,6 +83,8 @@
               tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-benchmark-bands.properties" />
         <copy file="${testFolder}/resources/larva-milestone-bands-fixture.properties"
               tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-milestone-bands.properties" />
+        <copy file="${testFolder}/resources/larva-supply-bands-fixture.properties"
+              tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties" />
     </target>
 
     <target name="TEST" depends="COMPILE_TESTS" description="Compiles and runs all *Test classes with JUnit 4; fails the build on any failure.">
@@ -293,6 +295,83 @@
             <arg value="bands" />
             <arg value="${milestoneTimes}" />
         </exec>
+    </target>
+
+    <!--
+         Epic 21: supply bands of the Supply Management rank (preventive overlords). Needs Scelight, Java 8 and python3.
+           ant SUPPLY_BANDS                     uses the MMR-Ranges snapshot in benchmark-data/mmr-ranges
+         Writes benchmark-data/tmp/milestone-replays.tsv (the milestone player list), benchmark-data/exports/supply-blocks.csv,
+         benchmark-data/exports/supply-bands.md and the band file src/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties.
+         Then run TEST and review the diff. Method and rules: benchmark-data/tools/supply_bands.py.
+    -->
+    <property name="supplyBandsTool" location="../benchmark-data/tools/supply_bands.py" />
+    <property name="supplyBlocks" location="../benchmark-data/exports/supply-blocks.csv" />
+
+    <target name="SUPPLY_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES"
+            description="Rebuilds the supply bands: league buckets by MMR, per-player supply blocks, pooled preventive shares, tier starts between them.">
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg value="${supplyBandsTool}" />
+            <arg value="list" />
+            <arg value="--output" />
+            <arg value="${milestoneBandsList}" />
+        </exec>
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSupplyBlockDumpCli" fork="true" failonerror="true"
+              output="${supplyBlocks}" error="${testBinFolder}/supply-blocks.stderr.txt">
+            <env key="REPO" value="${repoFolder}" />
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--list" />
+            <arg value="${milestoneBandsList}" />
+        </java>
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg value="${supplyBandsTool}" />
+            <arg value="bands" />
+            <arg value="${supplyBlocks}" />
+        </exec>
+    </target>
+
+    <!--
+         Epic 21 golden: the supply rails of benchmark-data/queensMoved and benchmark-data/queens-scenarios (needs Scelight and Java 8).
+         Run: ant TEST_GOLDEN_SUPPLY. Regenerate: ant GOLDEN_SUPPLY_REGENERATE, review the diff, commit manually.
+    -->
+    <property name="goldenSupplyFile" value="${testFolder}/golden/epic21-supply.txt" />
+    <property name="goldenSupplyActual" value="${testBinFolder}/epic21-supply.actual.txt" />
+
+    <target name="GOLDEN_SUPPLY_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the supply rails of the fixture replays into bin-test.">
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSupplyBlockDumpCli" fork="true" failonerror="true"
+              output="${goldenSupplyActual}" error="${testBinFolder}/epic21-supply.stderr.txt">
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--replays" />
+            <arg value="${repoFolder}/benchmark-data/queensMoved" />
+            <arg value="${repoFolder}/benchmark-data/queens-scenarios" />
+        </java>
+    </target>
+
+    <target name="TEST_GOLDEN_SUPPLY" depends="GOLDEN_SUPPLY_RUN" description="Diffs the supply rails against test/golden/epic21-supply.txt (needs Scelight and Java 8).">
+        <condition property="goldenSupplyMatches">
+            <filesmatch file1="${goldenSupplyFile}" file2="${goldenSupplyActual}" />
+        </condition>
+        <fail message="Supply rails differ from the golden: diff ${goldenSupplyFile} ${goldenSupplyActual}" unless="goldenSupplyMatches" />
+        <echo>Supply rails match the golden.</echo>
+    </target>
+
+    <target name="GOLDEN_SUPPLY_REGENERATE" depends="GOLDEN_SUPPLY_RUN" description="Overwrites the supply golden with the current dump (review and commit manually).">
+        <copy file="${goldenSupplyActual}" tofile="${goldenSupplyFile}" overwrite="true" />
     </target>
 
     <target name="BUILD_RELEASE" depends="PACKAGE_RELEASE,CHECK_RELEASE" description="Creates a release and deployment of the external module, then checks it." />

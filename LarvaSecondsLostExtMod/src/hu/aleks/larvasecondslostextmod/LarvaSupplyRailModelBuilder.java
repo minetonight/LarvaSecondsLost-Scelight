@@ -1,0 +1,68 @@
+package hu.aleks.larvasecondslostextmod;
+
+import hu.aleks.larvasecondslostextmod.supply.OverlordEgg;
+import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
+import hu.aleks.larvasecondslostextmod.supply.SupplyBlock;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Builds the Supply Management rail of one player (Epic 21, S06, S12). */
+final class LarvaSupplyRailModelBuilder {
+
+    static final String RANK_PREFIX = "Rank: ";
+
+    private final LarvaSupplyBenchmarkRatingFormatter ratingFormatter = new LarvaSupplyBenchmarkRatingFormatter();
+
+    /**
+     * @param playerName the player
+     * @param analysis the player's supply analysis
+     * @param bucket the rank's band: the game's matchup, or ALL
+     * @param report the analysis report, for resource snapshots; may be null
+     */
+    LarvaSupplyRailModel build( final String playerName, final PlayerSupplyAnalysis analysis, final LarvaMatchupBucket bucket,
+            final LarvaAnalysisReport report ) {
+        final List< LarvaSupplyRailModel.Zone > zones = new ArrayList<>();
+        final List< LarvaSupplyRailModel.Line > lines = new ArrayList<>();
+        for ( final SupplyBlock block : analysis.getBlocks() ) {
+            final int firstLoop = block.getZone().getFirstSample().getLoop();
+            final LarvaPlayerResourceSnapshot snapshot = report == null ? null : report.findLatestResourceSnapshot( playerName, firstLoop );
+            zones.add( new LarvaSupplyRailModel.Zone( LarvaGameClock.loopToMs( block.getZone().getStartLoop() ),
+                    LarvaGameClock.loopToMs( block.getZone().getEndLoop() ), block.getCause(),
+                    LarvaSupplyTooltipText.tooltip( block, analysis.getTownHallSupply(), snapshot ) ) );
+            for ( final OverlordEgg egg : block.getOverlords() )
+                lines.add( new LarvaSupplyRailModel.Line( LarvaGameClock.loopToMs( egg.getEggStartLoop() ), LarvaGameClock.loopToMs( egg.getEndLoop() ),
+                        egg.isPreventive(), egg.isKilled() ) );
+        }
+        final LarvaRanking ranking = ratingFormatter.rank( bucket, analysis.getPreventiveOverlords(), analysis.getBlockEndingOverlords(),
+                analysis.getBlockCount() );
+        return new LarvaSupplyRailModel( rankLine( ranking ), blocksLabel( analysis.getBlockCount(), analysis.getBlockedLoops() ),
+                extraLabel( analysis.getOpeningLoops(), analysis.getMaxedLoops() ), LarvaGameClock.loopToMs( analysis.getLastLiveLoop() ), zones, lines );
+    }
+
+    /** @return {@code Rank: } before the ranking, keeping its bold league */
+    static LarvaRanking rankLine( final LarvaRanking ranking ) {
+        final String text = ranking.getText();
+        if ( !ranking.hasLabel() )
+            return LarvaRanking.plain( RANK_PREFIX + text );
+        return LarvaRanking.withLabel( RANK_PREFIX + text.substring( 0, ranking.getLabelStart() ), text.substring( ranking.getLabelStart(),
+                ranking.getLabelEnd() ), text.substring( ranking.getLabelEnd() ) );
+    }
+
+    /** @return {@code 3 supply blocks (41 s)}, {@code 1 supply block (9 s)} or {@code no supply blocks} */
+    static String blocksLabel( final int blocks, final int blockedLoops ) {
+        if ( blocks <= 0 )
+            return "no supply blocks";
+        return blocks + ( blocks == 1 ? " supply block (" : " supply blocks (" ) + LarvaSupplyTooltipText.duration( blockedLoops ) + ")";
+    }
+
+    /** @return {@code opening 14 s, maxed for 1:08}, the parts left out when zero */
+    static String extraLabel( final int openingLoops, final int maxedLoops ) {
+        final StringBuilder text = new StringBuilder();
+        if ( openingLoops > 0 )
+            text.append( "opening " ).append( LarvaSupplyTooltipText.duration( openingLoops ) );
+        if ( maxedLoops > 0 )
+            text.append( text.length() == 0 ? "" : ", " ).append( "maxed for " ).append( LarvaSupplyTooltipText.duration( maxedLoops ) );
+        return text.toString();
+    }
+}

@@ -50,6 +50,7 @@ final class LarvaMultiAnalysisDumpFormatter {
                 appendPhase( sb, player.getPhaseCell( bucket, phase ) );
             for ( final LarvaMilestone milestone : LarvaMilestone.values() )
                 appendMilestone( sb, player.getMilestoneCell( bucket, milestone ) );
+            appendSupply( sb, player.getSupplyCell( bucket ) );
         }
     }
 
@@ -81,6 +82,15 @@ final class LarvaMultiAnalysisDumpFormatter {
             sb.append( LarvaGameClock.format( cell.getMedianLoop().intValue() ) ).append( " (" ).append( cell.getMedianLoop() ).append( " loops)" );
         sb.append( " (" ).append( cell.getReachedCount() ).append( '/' ).append( cell.getGameCount() ).append( ')' ).append( " rank=" )
                 .append( text( cell.getRanking() ) ).append( NL );
+    }
+
+    /** Epic 21: the Supply Management cell of the bucket. */
+    private static void appendSupply( final StringBuilder sb, final LarvaAggregatedSupplyCell cell ) {
+        sb.append( "    supply: preventive=" ).append( cell.getPreventiveOverlords() ).append( '/' ).append( cell.getBlockEndingOverlords() )
+                .append( " share=" ).append( LarvaSupplyBenchmarkRatingFormatter.formatShare( cell.getPreventiveOverlords(), cell.getBlockEndingOverlords() ) )
+                .append( " rank=" ).append( text( cell.getRanking().getText() ) ).append( " blocks=" ).append( cell.getSupplyBlocks() ).append( " games=" )
+                .append( cell.getSupplyGames() ).append( " blocksPerGame=" ).append( cell.getBlocksPerGameText() ).append( " blocked=" )
+                .append( cell.getBlockedText() ).append( NL );
     }
 
     private static String text( final String value ) {

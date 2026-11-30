@@ -45,6 +45,12 @@ public final class LarvaGameClock {
     public static final int QUEEN_BUILD_LOOPS = 800;
 
     /**
+     * Overlord egg, {@code Larva→Egg} to {@code UnitBorn}: 400 loops, 17.9 s on the game clock (25 Normal-speed seconds), measured on
+     * 34,682 of 34,682 overlords of the benchmark corpus (Epic 21, F-1). Also the cause window of a supply block (F-10).
+     */
+    public static final int OVERLORD_EGG_LOOPS = 400;
+
+    /**
      * @param loops game loops, such as a phase's hatchery-eligible loops
      * @return the same duration in game clock minutes, or 0 for no loops
      */

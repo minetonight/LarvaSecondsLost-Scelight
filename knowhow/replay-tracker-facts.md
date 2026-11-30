@@ -51,3 +51,14 @@ Scelight's `SelectionTracker` (app 6.5.4, 2020) loses most queen selections in c
 - 25 at birth, cap 200, regeneration 0.5625 per game second = 0.03515625 per loop (0.7875 per real second at Faster). 25 energy take 712 loops, about 31.7 s real time. Game speed does not matter in loops.
 - Inject, tumor: 25. Transfusion: 50.
 - One inject lasts 641 loops, about 28.6 s (before 2026-11-26 the module used 29 × 16 × 36 / 26 = 642 loops). Since a queen needs 31.7 s for the next 25 energy, counting one missed inject per 29 s of red can exceed a player's energy budget by up to 11 % over long red stretches.
+
+## Supply (Epic 21)
+
+Checked on the benchmark corpus (1,625 replays, 2,146 Zerg player-games) in [prompts/epic21-supply-blocks.md](../prompts/epic21-supply-blocks.md); code in `supply/`.
+
+- **Samples.** `PlayerStats.foodUsed` includes units in eggs and in production; `foodMade` is **not capped at 200** (up to 230 seen), the cap that counts is `min(foodMade, 200)`. Both fixed point (/4096). A sample at loop L comes **before** the unit events of loop L.
+- **Egg start:** `UnitTypeChange Larva→Egg`, same tag, at the loop the egg's supply is taken. **Hatch:** `UnitBorn` with `creatorAbilityName = LarvaTrain` and the egg's tag as creator tag; at the same loop the egg tag gets `UnitTypeChange Egg→Larva`. An overlord hatches exactly **400 loops** after its egg starts (34,682 of 34,682).
+- **Killed egg:** `UnitDied` of the egg tag; the tracker does not say what it would have become. The `Larva/<unit>` command of the same player 0–8 loops before the egg start, whose selection holds that larva, does (`supply/OverlordEggCommands`: 99.1% precision, 92.7% recall for overlord eggs). One command can start several eggs over 0–3 loops.
+- **Cap from events:** first sample's `foodMade`, +8 per overlord `UnitBorn` (overseers, cocoons and transports keep it), + one town hall's supply per hatchery `UnitDone` (unfinished ones give nothing), minus both on `UnitDied`. Equals `foodMade` on 99.986% of 197,931 samples (`supply/SupplyCapLedger`).
+- **Patch 5.0.16** (the `queensMoved` fixture, July 2026): 8 starting workers, Zerg 8/12, Terran 8/13, a hatchery gives **4** supply. The ledger takes the town hall value from the first sample (`first foodMade − 8`).
+- **Losses:** `UnitDied` has the killer's player id and the death point (tracker scale), so the side of the map is decidable; the unit type comes from a tag → type map.

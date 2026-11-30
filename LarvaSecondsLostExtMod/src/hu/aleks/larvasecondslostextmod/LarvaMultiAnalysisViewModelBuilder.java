@@ -15,7 +15,15 @@ final class LarvaMultiAnalysisViewModelBuilder {
     static final String[] PHASE_ROW_LABELS = new String[] { "Avg phase end [m:ss]", "Inject uptime [%]", "Larva gen [lrv / htch / min]",
         "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Inject-missed larva [lrv / htch / min]" };
 
-    static final String HELP_LINE = "Ranking rows compare your averages (milestones: medians) with per-game benchmark bands; they sit closer to the middle than single games.";
+    static final String HELP_LINE = "Ranking rows compare your averages (milestones: medians; preventive overlords: pooled over the games) with per-game benchmark bands; they sit closer to the middle than single games.";
+
+    /** Epic 21: the Supply Management table, under the milestones. */
+    static final String SUPPLY_TITLE = "Supply Management (preventive overlords pooled over the games)";
+
+    static final String SUPPLY_CORNER_LABEL = "Supply";
+
+    static final String[] SUPPLY_ROW_LABELS = new String[] { "Preventive overlords", "        \"        ranking", "Supply blocks / game",
+        "Blocked / game (median)" };
 
     static final String MILESTONE_TITLE = "Milestones (median time, reached / games)";
 
@@ -77,6 +85,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
         final List< LarvaTableViewModel > tables = new ArrayList<>();
         // CR-1.3: the small milestone table comes first, then All / ZvP / ZvT / ZvZ.
         tables.add( milestoneTable( player ) );
+        tables.add( supplyTable( player ) ); // Epic 21
         for ( final LarvaMatchupBucket bucket : LarvaMatchupBucket.values() )
             tables.add( phaseTable( player, bucket ) );
         return tables;
@@ -130,6 +139,26 @@ final class LarvaMultiAnalysisViewModelBuilder {
             }
         }
         return new LarvaTableViewModel( MILESTONE_TITLE, MILESTONE_CORNER_LABEL, headers, rowLabels, cells, bold );
+    }
+
+    /** Epic 21: per bucket the pooled preventive share (percent bold), its ranking, blocks per game and the median blocked time. */
+    private static LarvaTableViewModel supplyTable( final LarvaAggregationResult.PlayerResult player ) {
+        final LarvaMatchupBucket[] buckets = LarvaMatchupBucket.values();
+        final String[] headers = new String[ buckets.length ];
+        final String[][] cells = new String[ SUPPLY_ROW_LABELS.length ][ buckets.length ];
+        final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ SUPPLY_ROW_LABELS.length ][ buckets.length ];
+        for ( int column = 0; column < buckets.length; column++ ) {
+            headers[ column ] = buckets[ column ].getLabel();
+            final LarvaAggregatedSupplyCell cell = player.getSupplyCell( buckets[ column ] );
+            cells[ 0 ][ column ] = cell.getShareText();
+            if ( cell.getBlockEndingOverlords() > 0 )
+                bold[ 0 ][ column ] = LarvaTableViewModel.bold( 0, cell.getShareText().indexOf( ' ' ) );
+            cells[ 1 ][ column ] = textOrNotAvailable( cell.getRanking().getText() );
+            bold[ 1 ][ column ] = LarvaTableViewModel.boldLabel( cell.getRanking() );
+            cells[ 2 ][ column ] = cell.getBlocksPerGameText();
+            cells[ 3 ][ column ] = cell.getBlockedText();
+        }
+        return new LarvaTableViewModel( SUPPLY_TITLE, SUPPLY_CORNER_LABEL, headers, SUPPLY_ROW_LABELS, cells, bold );
     }
 
     /** @return {@code 100 supply used at:} or {@code 66 drones made by:} */

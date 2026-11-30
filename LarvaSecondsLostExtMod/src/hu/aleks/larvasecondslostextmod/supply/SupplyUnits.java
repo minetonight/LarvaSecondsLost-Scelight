@@ -1,0 +1,81 @@
+package hu.aleks.larvasecondslostextmod.supply;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Unit kinds that matter for supply (Epic 21, F-1). Supply values are tracker fixed point: one supply is {@link #ONE}.
+ */
+public final class SupplyUnits {
+
+    /** One supply in tracker fixed point ({@code foodUsed} and {@code foodMade} are multiplied by 4096). */
+    public static final int ONE = 4096;
+
+    /** The supply cap of the game: 200. */
+    public static final int MAX_CAP = 200 * ONE;
+
+    /** Supply an overlord, overlord cocoon, overseer or transport overlord gives (the same in every build checked, F-2). */
+    public static final int OVERLORD_SUPPLY = 8 * ONE;
+
+    /** Town hall supply when the first sample does not tell (builds before 5.0.16). */
+    public static final int DEFAULT_TOWN_HALL_SUPPLY = 6 * ONE;
+
+    /** Zerg units that cost supply (burrowed and cocoon forms included by prefix, see {@link #costsSupply(String)}). */
+    private static final Set< String > SUPPLY_UNITS = new HashSet<>( Arrays.asList( "Drone", "Zergling", "Baneling", "BanelingCocoon", "Queen",
+            "Roach", "Ravager", "RavagerCocoon", "Hydralisk", "LurkerMP", "LurkerMPEgg", "Lurker", "Infestor", "SwarmHostMP", "SwarmHost", "Mutalisk",
+            "Corruptor", "BroodLord", "BroodLordCocoon", "Viper", "Ultralisk" ) );
+
+    /** Zerg buildings a drone turns into (its supply is freed when the building starts). */
+    private static final Set< String > DRONE_BUILDINGS = new HashSet<>( Arrays.asList( "Hatchery", "Extractor", "ExtractorRich", "SpawningPool",
+            "EvolutionChamber", "RoachWarren", "BanelingNest", "SpineCrawler", "SporeCrawler", "HydraliskDen", "LurkerDenMP", "LurkerDen",
+            "InfestationPit", "Spire", "NydusNetwork", "UltraliskCavern" ) );
+
+    /** Town halls of every race. */
+    private static final Set< String > TOWN_HALLS = new HashSet<>( Arrays.asList( "Hatchery", "Lair", "Hive", "Nexus", "CommandCenter",
+            "CommandCenterFlying", "OrbitalCommand", "OrbitalCommandFlying", "PlanetaryFortress" ) );
+
+    private SupplyUnits() {
+    }
+
+    /** @return true for an overlord, overlord cocoon, overseer (any mode) or transport overlord: units that give supply */
+    public static boolean isOverlordFamily( final String type ) {
+        return type != null && ( type.startsWith( "Overlord" ) || type.startsWith( "Overseer" ) );
+    }
+
+    /** @return true for a Zerg town hall (gives supply when finished) */
+    public static boolean isZergTownHall( final String type ) {
+        return "Hatchery".equals( type ) || "Lair".equals( type ) || "Hive".equals( type );
+    }
+
+    /** @return true for a town hall of any race (decides the side of the map, OQ-3) */
+    public static boolean isTownHall( final String type ) {
+        return type != null && TOWN_HALLS.contains( type );
+    }
+
+    /** @return true for a Zerg unit whose death frees supply */
+    public static boolean costsSupply( final String type ) {
+        if ( type == null )
+            return false;
+        final String base = type.endsWith( "Burrowed" ) ? type.substring( 0, type.length() - "Burrowed".length() ) : type;
+        return SUPPLY_UNITS.contains( base );
+    }
+
+    /** @return true for a Zerg building that consumes a drone when it starts */
+    public static boolean isDroneBuilding( final String type ) {
+        return type != null && DRONE_BUILDINGS.contains( type );
+    }
+
+    /** @return true for an overlord (the type a larva egg hatches into) */
+    public static boolean isOverlord( final String type ) {
+        return "Overlord".equals( type );
+    }
+
+    /** @return supply with at most one decimal: {@code 76}, {@code 65.5} */
+    public static String format( final int fixedPoint ) {
+        final int tenths = (int) Math.round( fixedPoint * 10.0d / ONE );
+        final String sign = tenths < 0 ? "-" : "";
+        final int abs = Math.abs( tenths );
+        return abs % 10 == 0 ? sign + abs / 10 : sign + abs / 10 + "." + abs % 10;
+    }
+}

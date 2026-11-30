@@ -16,6 +16,8 @@ import java.util.List;
  * <li>{@code analyze-latest}: the "Analyze Latest Replay" button; FAILs (without the info dialog) if no latest replay resolves</li>
  * <li>{@code refresh <label>}: the "Refresh Current Replay" button of that page</li>
  * <li>{@code page-text <label>}: state, status line and details text of that page</li>
+ * <li>{@code page-snapshot <label> <png> [width]}: paints the whole timeline of that page (not only the visible part) into a PNG
+ * (Epic 21)</li>
  * </ul>
  */
 final class LarvaDevReplayCommands {
@@ -32,6 +34,39 @@ final class LarvaDevReplayCommands {
         registry.register( c.analyzeLatest() );
         registry.register( c.refresh() );
         registry.register( c.pageText() );
+        registry.register( c.pageSnapshot() );
+    }
+
+    private LarvaDevCommand pageSnapshot() {
+        return new EdtCommand( "page-snapshot" ) {
+            @Override
+            LarvaDevCommandResult run( final List< String > args ) {
+                if ( args.size() < 2 )
+                    return LarvaDevCommandResult.fail( "usage: page-snapshot <label> <png> [width]" );
+                final LarvaReplayPageController controller = controllerOf( args.get( 0 ) );
+                if ( controller == null || !( controller.getView() instanceof LarvaReplayPageComp ) )
+                    return LarvaDevCommandResult.fail( "no shown single-replay page '" + args.get( 0 ) + "'" );
+                final LarvaTimelinePreviewComp timeline = ( (LarvaReplayPageComp) controller.getView() ).getTimelinePreviewComp();
+                final int width = args.size() > 2 ? Integer.parseInt( args.get( 2 ) ) : Math.max( 800, timeline.getWidth() );
+                final int height = Math.max( 1, timeline.getPreferredSize().height );
+                final java.awt.Dimension oldSize = timeline.getSize();
+                timeline.setSize( width, height );
+                final java.awt.image.BufferedImage image = new java.awt.image.BufferedImage( width, height, java.awt.image.BufferedImage.TYPE_INT_RGB );
+                final java.awt.Graphics2D g = image.createGraphics();
+                try {
+                    timeline.paint( g );
+                } finally {
+                    g.dispose();
+                    timeline.setSize( oldSize );
+                }
+                try {
+                    javax.imageio.ImageIO.write( image, "png", new java.io.File( args.get( 1 ) ) );
+                } catch ( final java.io.IOException e ) {
+                    return LarvaDevCommandResult.fail( "cannot write " + args.get( 1 ) + ": " + e.getMessage() );
+                }
+                return LarvaDevCommandResult.ok( "wrote " + args.get( 1 ) + " " + width + "x" + height );
+            }
+        };
     }
 
     private LarvaDevCommand openReplay() {

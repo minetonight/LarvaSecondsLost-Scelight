@@ -89,6 +89,7 @@ public class LarvaTimelineModelBuilder {
         final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap = buildPlayerPhaseTableMap( rowList, larvaAnalysisReport );
         return new LarvaTimelineModel( TITLE, SUBTITLE, resolveModeLabel( integrationMode ), buildGroupOverviewLabelMap( rowList, larvaAnalysisReport ),
             playerPhaseTableMap, buildPlayerMilestonesMap( playerPhaseTableMap, replaySummary, larvaAnalysisReport ),
+            buildPlayerSupplyRailMap( playerPhaseTableMap, replaySummary, larvaAnalysisReport ),
             buildGroupColorMap( replaySummary, rowList ), larvaAnalysisReport, replayLengthMs, replayLengthLabel, EMPTY_MESSAGE, rowList );
     }
 
@@ -972,6 +973,25 @@ public class LarvaTimelineModelBuilder {
      * @param larvaAnalysisReport source analysis report; may be <code>null</code>
      * @return milestones keyed by player name, same order as the phase tables
      */
+    /**
+     * The Supply Management rail of every player with rails (Epic 21), rated against the band of the player's matchup (All when unknown).
+     */
+    static Map< String, LarvaSupplyRailModel > buildPlayerSupplyRailMap( final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap,
+            final ReplaySummary replaySummary, final LarvaAnalysisReport larvaAnalysisReport ) {
+        final Map< String, LarvaSupplyRailModel > railMap = new LinkedHashMap<>();
+        if ( larvaAnalysisReport == null )
+            return railMap;
+        final LarvaSupplyRailModelBuilder railBuilder = new LarvaSupplyRailModelBuilder();
+        for ( final String playerName : playerPhaseTableMap.keySet() ) {
+            final hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis analysis = larvaAnalysisReport.getSupplyAnalysisByPlayerName().get( playerName );
+            if ( analysis == null )
+                continue;
+            final LarvaMatchupBucket matchup = replaySummary == null ? null : replaySummary.getPlayerMatchup( playerName );
+            railMap.put( playerName, railBuilder.build( playerName, analysis, matchup == null ? LarvaMatchupBucket.ALL : matchup, larvaAnalysisReport ) );
+        }
+        return railMap;
+    }
+
     static Map< String, LarvaPlayerMilestones > buildPlayerMilestonesMap( final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap,
             final ReplaySummary replaySummary, final LarvaAnalysisReport larvaAnalysisReport ) {
         final Map< String, LarvaPlayerMilestones > milestonesMap = new LinkedHashMap<>();

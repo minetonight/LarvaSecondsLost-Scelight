@@ -1,5 +1,8 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
+import hu.aleks.larvasecondslostextmod.supply.SupplyAnalyzer;
+
 import hu.scelightapi.service.IFactory;
 import hu.scelightapi.sc2.balancedata.IBdUtil;
 import hu.scelightapi.sc2.rep.model.IEvent;
@@ -417,7 +420,18 @@ public class LarvaReplayAnalyzer {
             ambiguousLarvaCount, noEligibleHatcheryLarvaCount,
             directAssignmentCount, injectCorrelatedAssignmentCount, heuristicAssignmentCount, hatcheryMorphCount,
             trackerEventArray == null ? 0 : trackerEventArray.length, gameEventArray == null ? 0 : gameEventArray.length, fullReplayParseUsed,
-            replayEndLoop, resourceSnapshotsByPlayerName, playerPhaseTableByPlayerName );
+            replayEndLoop, resourceSnapshotsByPlayerName, playerPhaseTableByPlayerName,
+            buildSupplyAnalyses( repProc, trackerEventArray, gameEventArray ) );
+    }
+
+    /** @return the supply rail of every Zerg player (Epic 21), by player name */
+    private Map< String, PlayerSupplyAnalysis > buildSupplyAnalyses( final IRepProcessor repProc, final IEvent[] trackerEventArray,
+            final IEvent[] gameEventArray ) {
+        final Map< String, PlayerSupplyAnalysis > byName = new LinkedHashMap<>();
+        for ( final Map.Entry< Integer, PlayerSupplyAnalysis > entry : SupplyAnalyzer.analyze( trackerEventArray, gameEventArray,
+                new LarvaSupplyPlayerInfo( repProc ) ).entrySet() )
+            byName.put( resolvePlayerName( repProc, entry.getKey() ), entry.getValue() );
+        return byName;
     }
 
     /**

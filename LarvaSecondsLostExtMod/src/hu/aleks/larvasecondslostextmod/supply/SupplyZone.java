@@ -1,0 +1,94 @@
+package hu.aleks.larvasecondslostextmod.supply;
+
+/**
+ * One contiguous supply block or maxed interval, its edges pinned to events where the replay allows it (Epic 21, F-3).
+ */
+public final class SupplyZone {
+
+    /** The kind of zone. */
+    public enum Kind {
+        /** The block every game opens with, before the first overlord from an egg (OQ-1). */
+        OPENING,
+        /** Free supply below 1 with a cap below 200. */
+        BLOCK,
+        /** 200 cap and more than 199 used. */
+        MAXED
+    }
+
+    /** How an edge was found. */
+    public enum Edge {
+        /** A loss lowered the cap below what was used. */
+        LOSS,
+        /** The last egg that cost supply. */
+        EGG,
+        /** An overlord hatched or a hatchery finished. */
+        CAP_RAISE,
+        /** An own unit died or a drone became a building. */
+        SUPPLY_FREED,
+        /** A cap change turned a block into maxed or back. */
+        CAP_CHANGE,
+        /** No event: the middle between two samples. */
+        MIDDLE,
+        /** The player's last live sample. */
+        GAME_END
+    }
+
+    private final Kind kind;
+
+    private final int startLoop;
+
+    private final int endLoop;
+
+    private final Edge startEdge;
+
+    private final Edge endEdge;
+
+    private final CapChange.Provider endProvider;
+
+    private final SupplySample firstSample;
+
+    public SupplyZone( final Kind kind, final int startLoop, final int endLoop, final Edge startEdge, final Edge endEdge,
+            final CapChange.Provider endProvider, final SupplySample firstSample ) {
+        this.kind = kind;
+        this.startLoop = startLoop;
+        this.endLoop = endLoop;
+        this.startEdge = startEdge;
+        this.endEdge = endEdge;
+        this.endProvider = endProvider;
+        this.firstSample = firstSample;
+    }
+
+    public Kind getKind() {
+        return kind;
+    }
+
+    public int getStartLoop() {
+        return startLoop;
+    }
+
+    public int getEndLoop() {
+        return endLoop;
+    }
+
+    public int getLengthLoops() {
+        return endLoop - startLoop;
+    }
+
+    public Edge getStartEdge() {
+        return startEdge;
+    }
+
+    public Edge getEndEdge() {
+        return endEdge;
+    }
+
+    /** @return what raised the cap at the end ({@link Edge#CAP_RAISE}), or null */
+    public CapChange.Provider getEndProvider() {
+        return endProvider;
+    }
+
+    /** @return the first sample inside the zone: the used/cap a tooltip shows (76/66) */
+    public SupplySample getFirstSample() {
+        return firstSample;
+    }
+}
