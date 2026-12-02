@@ -1,0 +1,454 @@
+<title>Larva Leaks Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of verdicts, each followed by the chart that proves it and a collapsible table. */
+:root {
+  --bg: #f3f2f7; --surface: #ffffff; --ink: #1d1b26; --ink-2: #5d5a6b; --ink-3: #8a8798;
+  --rule: #dddae6; --grid: #ecebf2; --accent: #5b3fc4; --band: #ebe8f3;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --seq1: #cce3fd; --seq2: #84b9f3; --seq3: #338ced; --seq4: #1b64be; --seq5: #0e3d7e;
+  --yes: #c2362f; --no: #1f7a3a; --part: #a36a00;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16141d; --surface: #1f1c28; --ink: #ecebf2; --ink-2: #aaa6b9; --ink-3: #807c90;
+    --rule: #34303f; --grid: #2a2735; --accent: #a594f2; --band: #26232f;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --seq1: #1b2a44; --seq2: #1757ac; --seq3: #2370cd; --seq4: #519ced; --seq5: #b6d5f8;
+    --yes: #f0706a; --no: #5cc27a; --part: #e0a83a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16141d; --surface: #1f1c28; --ink: #ecebf2; --ink-2: #aaa6b9; --ink-3: #807c90;
+  --rule: #34303f; --grid: #2a2735; --accent: #a594f2; --band: #26232f;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  --seq1: #1b2a44; --seq2: #1757ac; --seq3: #2370cd; --seq4: #519ced; --seq5: #b6d5f8;
+  --yes: #f0706a; --no: #5cc27a; --part: #e0a83a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font: 400 15.5px/1.6 var(--font-body); }
+.wrap { max-width: 900px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font: 500 12px/1 var(--font-data); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(40px, 7vw, 64px)/0.95 var(--font-display); margin: 0; text-wrap: balance; }
+h2 { font: 700 30px/1.05 var(--font-display); margin: 0; letter-spacing: .01em; text-wrap: balance; }
+h3 { font: 600 16px/1.3 var(--font-body); margin: 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 18px; line-height: 1.55; max-width: 66ch; }
+.meta { font: 400 13px/1.5 var(--font-data); color: var(--ink-2); }
+section { display: grid; gap: 16px; }
+.verdict { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; font-weight: 500; max-width: 70ch; }
+.figure { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 18px 12px; display: grid; gap: 10px; min-width: 0; }
+.fig-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; align-items: baseline; }
+.fig-note { font-size: 13px; color: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend i.dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend i.sq { width: 10px; height: 10px; border-radius: 2px; }
+.legend i.ring { width: 9px; height: 9px; border-radius: 50%; background: transparent !important; border: 2px solid var(--ink-3); }
+.chart { position: relative; width: 100%; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--font-data); font-size: 11px; fill: var(--ink-3); }
+.chart .lbl { font-size: 11.5px; font-weight: 500; fill: var(--ink-2); }
+.chart .rowlbl { font-family: var(--font-body); font-size: 12.5px; fill: var(--ink); }
+.chart .note { font-family: var(--font-body); font-size: 11px; fill: var(--ink-2); }
+.tip { position: absolute; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; font: 12px/1.45 var(--font-data); box-shadow: 0 6px 20px rgb(0 0 0 / .12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-body); font-weight: 600; display: block; margin-bottom: 2px; }
+.tip .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+details { font-size: 13px; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 500; width: max-content; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.tbl { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font: 12.5px/1.4 var(--font-data); font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { padding: 5px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { font: 600 12px/1.3 var(--font-body); color: var(--ink-2); border-bottom-color: var(--rule); }
+th:first-child, td:first-child { text-align: left; }
+.hyp td { white-space: normal; vertical-align: top; font-family: var(--font-body); font-size: 13.5px; text-align: left; line-height: 1.45; }
+.hyp td:first-child { font-weight: 500; width: 30%; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font: 600 11.5px/1 var(--font-data); letter-spacing: .04em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; border: 1.5px solid currentColor; white-space: nowrap; }
+.pill.yes { color: var(--yes); } .pill.no { color: var(--no); } .pill.part { color: var(--part); }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.grid2 { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; align-items: stretch; font-size: 13px; }
+.grid2 .h { color: var(--ink-2); font-weight: 600; padding: 4px 6px; display: flex; align-items: center; }
+.grid2 .c { border-radius: 8px; padding: 14px 12px; display: grid; gap: 2px; color: #fff; }
+.grid2 .c .v { font: 700 30px/1 var(--font-display); }
+.grid2 .c .s { font-size: 12px; opacity: .9; }
+.grid2 .c.light { color: #0e1b33; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; display: grid; gap: 4px; align-content: start; }
+.stat .k { font: 500 11.5px/1.2 var(--font-data); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.stat .v { font: 700 30px/1 var(--font-display); }
+.stat .v small { font: 500 14px var(--font-body); color: var(--ink-2); }
+.stat p { font-size: 13px; color: var(--ink-2); }
+ol.plan { margin: 0; padding-left: 22px; display: grid; gap: 10px; max-width: 70ch; }
+ol.plan li::marker { font: 700 18px var(--font-display); color: var(--accent); }
+footer { font-size: 13px; color: var(--ink-2); display: grid; gap: 8px; border-top: 1px solid var(--rule); padding-top: 18px; }
+@media (max-width: 560px) { .grid2 .c .v { font-size: 24px; } }
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="h1"></h1>
+  <p class="meta" id="meta"></p>
+  <p class="lede" id="lede"></p>
+</header>
+
+<section>
+  <h2>The short version</h2>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section>
+  <h2>Unspent larva per week</h2>
+  <p class="verdict" id="v-weekly"></p>
+  <div class="figure">
+    <div class="fig-head"><h3>Larva missed per hatchery per minute, by phase</h3><span class="fig-note">lower is better · hollow points: fewer than 5 games</span></div>
+    <div class="legend" id="lg-weekly"></div>
+    <div class="chart" id="c-weekly"></div>
+    <details><summary>Show data table</summary><div class="tbl" id="t-weekly"></div></details>
+  </div>
+  <div class="figure">
+    <div class="fig-head"><h3>Ladder games per week</h3><span class="fig-note">weeks start on Monday</span></div>
+    <div class="chart" id="c-games"></div>
+  </div>
+  <p id="p-weekly"></p>
+</section>
+
+<section>
+  <h2>Supply block rating per week</h2>
+  <p class="verdict" id="v-supply"></p>
+  <div class="figure">
+    <div class="fig-head"><h3>Preventive overlords: share of block-ending overlords started before the block</h3><span class="fig-note">higher is better · dashed lines: league tier starts · weeks with fewer than 5 block-ending overlords left out</span></div>
+    <div class="chart" id="c-supply"></div>
+    <details><summary>Show data table</summary><div class="tbl" id="t-supply"></div></details>
+  </div>
+  <div class="figure">
+    <div class="fig-head"><h3>Forgotten supply blocks per 10 minutes of game</h3><span class="fig-note">lower is better · red blocks only, opening and losses left out</span></div>
+    <div class="chart" id="c-forgot"></div>
+  </div>
+  <p id="p-supply"></p>
+</section>
+
+<section>
+  <h2>When do you forget to spend larva?</h2>
+  <p>Every 1.4 seconds of every mid and late game was checked: how many hatcheries sat at 3 larva, how much money you had, whether you were supply blocked, where your camera was, whether enemy units were at your bases, whether your army was fighting or ordered away from home, and what you clicked in the last 8 seconds. The fair comparison is a rate: larva missed per hatchery per minute while a condition holds, against the same rate while it doesn't, counting only moments when you had at least 50 minerals and free supply.</p>
+  <div class="figure">
+    <div class="fig-head"><h3>Your five guesses, checked</h3></div>
+    <div class="tbl"><table class="hyp" id="hyp"></table></div>
+  </div>
+</section>
+
+<section>
+  <h3 style="font-size:20px">How much each situation raises the leak</h3>
+  <p class="verdict" id="v-flags"></p>
+  <div class="figure">
+    <div class="fig-head"><h3>Larva missed per hatchery per minute, with and without the condition</h3><span class="fig-note">mid + late game, money and supply available</span></div>
+    <div class="legend" id="lg-flags"></div>
+    <div class="chart" id="c-flags"></div>
+    <details><summary>Show data table</summary><div class="tbl" id="t-flags"></div></details>
+  </div>
+</section>
+
+<section>
+  <h3 style="font-size:20px">Camera and army together</h3>
+  <p class="verdict" id="v-cross"></p>
+  <div class="figure">
+    <div class="fig-head"><h3>Larva missed per hatchery per minute · share of game time</h3><span class="fig-note">darker = more larva missed</span></div>
+    <div class="grid2" id="cross"></div>
+  </div>
+</section>
+
+<section>
+  <h3 style="font-size:20px">How often you come back to your hatcheries</h3>
+  <p class="verdict" id="v-gap"></p>
+  <div class="figure">
+    <div class="fig-head"><h3>Median gap between larva-spending rounds, per week (seconds)</h3><span class="fig-note">lower is better · mid + late game</span></div>
+    <div class="chart" id="c-gap"></div>
+    <details><summary>Show data table</summary><div class="tbl" id="t-gap"></div></details>
+  </div>
+  <p id="p-gap"></p>
+</section>
+
+<section>
+  <h3 style="font-size:20px">Where the missed larva went, week by week</h3>
+  <p class="verdict" id="v-causes"></p>
+  <div class="figure">
+    <div class="fig-head"><h3>Larva missed per hatchery per minute, mid + late game, split by situation</h3><span class="fig-note">each moment counted once, first matching situation wins</span></div>
+    <div class="legend" id="lg-causes"></div>
+    <div class="chart" id="c-causes"></div>
+    <details><summary>Show the detailed split</summary><div class="tbl" id="t-causes"></div></details>
+  </div>
+  <p>Read this one as "where the larva went", not "why". Army-out and enemy-at-home moments take the biggest slices because they fill most of the game, not because you leak faster in them (see the chart above). The groups: <b>supply</b> = blocked, or within 20 s after a block; <b>couldn't spend</b> = maxed or under 50 minerals; <b>attention away</b> = enemy at your bases, army out, or camera away; <b>at home</b> = everything else, including build and creep runs and quiet moments.</p>
+</section>
+
+<section>
+  <h2>What to practice</h2>
+  <ol class="plan" id="plan"></ol>
+</section>
+
+<footer>
+  <p><b>Source.</b> Larva Seconds Lost dev tool <code>LarvaForgetContextDumpCli</code> and <code>benchmark-data/tools/forget</code> (method: <code>knowhow/forget-analysis.md</code>), run on the player's ladder 1v1 Zerg games of at least 4 minutes. Missed larva, phases and supply blocks are the module's own numbers; <span id="check"></span></p>
+  <p><b>Definitions.</b> "Enemy at your bases": an enemy unit seen taking or dealing damage, or a kill, within 20 cells of one of your town halls in the last 10 s. "Army out": one of your army units fighting more than 20 cells from your town halls, or an army order to such a point, in the last 10 s. Camera: your screen's centre. Phases follow your worker count (mid above 36, late above 66).</p>
+  <p><b>Limits.</b> Replays only show enemy units when they take or deal damage, so "enemy at your bases" misses quiet scouting and drops before the first shot. These numbers show what goes together with missed larva, not proof of the cause. Weeks with few games swing a lot; read the periods, not single points.</p>
+</footer>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var W = D.weeks, E = D.extras;
+  function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+  function el(tag, attrs, parent) { var e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function txt(parent, x, y, s, cls, anchor) { var t = el('text', { x: x, y: y, 'text-anchor': anchor || 'start' }, parent); if (cls) t.setAttribute('class', cls); t.textContent = s; return t; }
+  function $(id) { return document.getElementById(id); }
+  function legend(id, items) { $(id).innerHTML = items.map(function (s) { return '<span><i class="' + (s.shape || '') + '" style="background:var(' + s.color + ')"></i>' + s.name + '</span>'; }).join(''); }
+  function table(id, head, rows) { var h = '<table><thead><tr>' + head.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>'; rows.forEach(function (r) { h += '<tr>' + r.map(function (c) { return '<td>' + (c == null ? 'n/a' : c) + '</td>'; }).join('') + '</tr>'; }); $(id).innerHTML = h + '</tbody></table>'; }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function wlabel(w) { var d = new Date(W[w].start + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; }
+  function f2(v) { return v == null ? 'n/a' : v.toFixed(2); }
+  function pct(v) { return v == null ? 'n/a' : Math.round(v * 100) + '%'; }
+
+  // ---------- numbers behind the text ----------
+  // periods: blocks of 8 weeks, a short tail merged into the last block
+  var PER = [];
+  for (var a0 = 0; a0 < W.length; a0 += 8) PER.push([a0, Math.min(W.length, a0 + 8)]);
+  if (PER.length > 1 && PER[PER.length - 1][1] - PER[PER.length - 1][0] < 4) { var tail = PER.pop(); PER[PER.length - 1][1] = tail[1]; }
+  function dlabel(iso) { var d = new Date(iso + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; }
+  function wend(w) { var d = new Date(W[w].start + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 6); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; }
+  function pooled(a, b, key, num, den) { var n = 0, d = 0; for (var i = a; i < b; i++) { if (num) { n += W[i][num]; d += W[i][den]; } else if (W[i][key] != null) { n += W[i][key] * W[i].games; d += W[i].games; } } return d ? n / d : null; }
+  function median(v) { v = v.filter(function (x) { return x != null; }).sort(function (x, y) { return x - y; }); return v.length ? v[Math.floor(v.length / 2)] : null; }
+  var gapW = {}; E.gapByWeek.forEach(function (g) { gapW[g[0]] = g; });
+  var per = PER.map(function (p) {
+    var g = 0, gaps = []; for (var i = p[0]; i < p[1]; i++) { g += W[i].games; if (gapW[i] && gapW[i][2] >= 20) gaps.push(gapW[i][1]); }
+    var home = 0; for (var j = p[0]; j < p[1]; j++) if (W[j].games) home += ['spree', 'lowAct', 'other'].reduce(function (s, k) { return s + (W[j].causes[k] || 0); }, 0) * W[j].games;
+    return { name: wlabel(p[0]) + '–' + wend(p[1] - 1), a: p[0], b: p[1], games: g, early: pooled(p[0], p[1], 'missE'), mid: pooled(p[0], p[1], 'missM'), late: pooled(p[0], p[1], 'missL'),
+      prev: pooled(p[0], p[1], null, 'preventive', 'blockEnding'), f10: pooled(p[0], p[1], 'forgotPer10'), gap: median(gaps), home: g ? home / g : null };
+  });
+  var P0 = per[0], PL = per[per.length - 1];
+  var best = per.filter(function (p) { return p.games >= 10 && p.mid != null; }).sort(function (x, y) { return x.mid - y.mid; })[0] || P0;
+  var flags = {}; D.flags.forEach(function (f) { flags[f.key] = f; });
+  function change(f) { return f.rateOn / f.rateOff - 1; }
+  function chg(f) { var c = Math.round(change(f) * 100); return (c >= 0 ? '+' : '') + c + '%'; }
+  function verdictOf(c) { return c <= 0.05 ? 'no' : c <= 0.25 ? 'part' : 'yes'; }
+  function moved(a, b, lowerBetter) { if (a == null || b == null) return 'n/a'; var r = b / a - 1; if (Math.abs(r) <= 0.05) return 'stayed about the same'; return (r < 0) === lowerBetter ? 'got better' : 'got worse'; }
+  var cross = E.cross, home = cross['camHome/armyHome'], away = cross['camAway/armyAway'];
+  var R = D.reaction, Q = E.gapQuartiles;
+  var bands = D.supplyBands || [];
+  function bandOf(v) { var label = 'below ' + (bands[0] ? bands[0].label : 'silver'); bands.forEach(function (b) { if (v != null && v >= b.v) label = b.label; }); return label; }
+  var marker = D.focus || D.changePoint, markerWeek = marker ? marker.week : null;
+  var markLabel = D.focus ? 'focus ' + dlabel(D.focus.date) : 'change? ' + (marker ? wlabel(marker.week) : '');
+  var regions = { '1': 'NA', '2': 'EU', '3': 'KR', '5': 'CN' };
+  var regionText = (D.identityKeys || []).map(function (k) { return regions[k.split('-')[0]] || k.split('-')[0]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' + ');
+
+  // ---------- header ----------
+  var d0 = new Date(D.firstDate + 'T00:00:00Z'), d1 = new Date(D.lastDate + 'T00:00:00Z');
+  $('h1').textContent = (D.player ? D.player + ': ' : '') + 'larva leaks, ' + MON[d0.getUTCMonth()] + ' ' + d0.getUTCFullYear() + ' to ' + MON[d1.getUTCMonth()] + ' ' + d1.getUTCFullYear();
+  $('eyebrow').textContent = 'Zerg macro · ladder 1v1 · ' + (regionText || 'all regions') + ' · week by week';
+  $('meta').textContent = D.games + ' ladder games · ' + D.firstDate + ' to ' + D.lastDate + ' · ' + W.length + ' weeks · ' + (D.identityKeys || []).length + ' account(s)';
+  var noEffect = D.flags.filter(function (f) { return Math.abs(change(f)) <= 0.05; }).map(function (f) { return f.label.replace(/ \(.*\)$/, '').toLowerCase(); });
+  var homeShare = home.rate / away.rate;
+  $('lede').textContent = 'Mid-game larva ' + moved(P0.mid, PL.mid, true) + ' over these weeks (' + f2(P0.mid) + ' to ' + f2(PL.mid) + ' larva per hatchery per minute). '
+    + (homeShare >= 0.75 ? 'The leak is mostly not situational: with camera and army at home you still lose ' + home.rate.toFixed(2) + ', against ' + away.rate.toFixed(2) + ' with both away. '
+                         : 'Most of the leak comes while your attention is away: ' + home.rate.toFixed(2) + ' at home, ' + away.rate.toFixed(2) + ' with camera and army away. ')
+    + (Q.slowestQuarterMid / Q.fastestQuarterMid > 1.1 ? 'How long you go between larva-spending rounds separates good games from bad ones. ' : '')
+    + 'While larva waits you float a median ' + E.floatMedian + ' minerals.' + (noEffect.length ? ' No measurable effect: ' + noEffect.join(', ') + '.' : '');
+
+  $('stats').innerHTML = [
+    [D.focus ? 'Mid-game missed, before / after ' + dlabel(D.focus.date) : 'Mid-game missed, first / last period', D.focus ? f2(D.focus.before) + ' → ' + f2(D.focus.after) : f2(P0.mid) + ' → ' + f2(PL.mid), 'larva per hatchery per minute'],
+    ['Leak at home vs away', home.rate.toFixed(2) + ' / ' + away.rate.toFixed(2), 'camera and army home, against both away: away adds ' + Math.round((away.rate / home.rate - 1) * 100) + '%'],
+    ['Gap between spending rounds', E.gapMedianAll + '<small> s</small>', 'games with ~' + Q.fastestQuarterGap + ' s gaps miss ' + f2(Q.fastestQuarterMid) + ', games with ~' + Q.slowestQuarterGap + ' s gaps miss ' + f2(Q.slowestQuarterMid) + ' in the mid game'],
+    ['Money floating while larva waits', E.floatMedian + '<small> minerals</small>', 'median while a hatchery sits at 3 larva (middle half: ' + E.floatQuartiles[0] + '–' + E.floatQuartiles[1] + ')']
+  ].map(function (s) { return '<div class="stat"><div class="k">' + s[0] + '</div><div class="v">' + s[1] + '</div><p>' + s[2] + '</p></div>'; }).join('');
+
+  // ---------- weekly ----------
+  $('v-weekly').textContent = 'Mid game: ' + f2(P0.mid) + ' in ' + P0.name + ', ' + f2(PL.mid) + ' in ' + PL.name + (best !== P0 && best !== PL ? ', best stretch ' + best.name + ' (' + f2(best.mid) + ')' : '') + '. '
+    + 'Early game ' + moved(P0.early, PL.early, true) + ' (' + f2(P0.early) + ' to ' + f2(PL.early) + '), late game ' + moved(P0.late, PL.late, true) + ' (' + f2(P0.late) + ' to ' + f2(PL.late) + ').';
+  $('p-weekly').textContent = D.focus
+    ? 'The marker is the focus date you gave (' + D.focus.date + '): ' + f2(D.focus.before) + ' before, ' + f2(D.focus.after) + ' after.'
+    : (D.changePoint ? 'The marker is where the weekly mid-game rate splits best into two flat stretches (week of ' + wlabel(D.changePoint.week) + ': ' + f2(D.changePoint.before) + ' before, ' + f2(D.changePoint.after) + ' after). It is a guess at when something changed; pass --focus with the real date to compare around it.' : '');
+
+  // ---------- supply ----------
+  var prevAll = pooled(0, W.length, null, 'preventive', 'blockEnding');
+  $('v-supply').textContent = 'Preventive overlords ' + moved(P0.prev, PL.prev, false) + ' (' + pct(P0.prev) + ' in ' + P0.name + ', ' + pct(PL.prev) + ' in ' + PL.name + '; ' + pct(prevAll) + ' overall, ' + bandOf(prevAll) + ' level). '
+    + 'Forgotten blocks ' + moved(P0.f10, PL.f10, true) + ': ' + (P0.f10 == null ? 'n/a' : P0.f10.toFixed(1)) + ' per 10 minutes at first, ' + (PL.f10 == null ? 'n/a' : PL.f10.toFixed(1)) + ' in the last period.';
+  $('p-supply').textContent = (PL.f10 > P0.f10 * 1.15 && PL.mid < P0.mid * 0.95 ? 'Larva got better while forgotten blocks got more frequent: it looks like a trade, attention moved from overlords to larva. ' : '')
+    + 'Each forgotten block costs larva as well, since hatcheries fill up while you wait for supply.';
+
+  // ---------- hypotheses ----------
+  var inertia = R.medianSec == null ? 'no' : (change(flags.postBlock) > 0.25 || R.medianSec > 10) ? 'yes' : (change(flags.postBlock) > 0.05 || R.medianSec > 0.5 * E.gapMedianAll) ? 'part' : 'no';
+  var other = (change(flags.lowAct) > 0.25 || Q.slowestQuarterMid / Q.fastestQuarterMid > 1.15 || E.floatMedian > 400) ? 'yes' : 'part';
+  var hyp = [
+    ['Enemy units on my side of the map', verdictOf(change(flags.fightHome)), f2(flags.fightHome.rateOn) + ' with enemy units at your bases, ' + f2(flags.fightHome.rateOff) + ' without (' + chg(flags.fightHome) + '). They fill ' + pct(flags.fightHome.shareOfTime) + ' of your mid and late game.'],
+    ['My units out on the map', verdictOf(change(flags.armyAway)), f2(flags.armyAway.rateOn) + ' with your army out, ' + f2(flags.armyAway.rateOff) + ' with it home (' + chg(flags.armyAway) + '). Camera and army both away: ' + away.rate.toFixed(2) + ', both home: ' + home.rate.toFixed(2) + '.'],
+    ['Long building or creep actions', verdictOf(Math.max(change(flags.build), change(flags.creep))), f2(flags.build.rateOn) + ' after a drone build order against ' + f2(flags.build.rateOff) + ' (' + chg(flags.build) + '); ' + f2(flags.creep.rateOn) + ' after a creep tumor against ' + f2(flags.creep.rateOff) + ' (' + chg(flags.creep) + '). After an inject: ' + f2(flags.inject.rateOn) + ' against ' + f2(flags.inject.rateOff) + ' (' + chg(flags.inject) + ').'],
+    ['Supply blocked, then not spending by inertia', inertia, 'After an overlord ends a block while hatcheries are full, the first larva is spent after a median ' + R.medianSec + ' s (' + pct(R.over10s) + ' over 10 s; your usual gap between spending rounds is ' + E.gapMedianAll + ' s). In the 20 s after a block: ' + f2(flags.postBlock.rateOn) + ' against ' + f2(flags.postBlock.rateOff) + ' (' + chg(flags.postBlock) + '). Blocks and their aftermath hold ' + Math.round((D.causes[0].share + D.causes[1].share + D.causes[4].share) * 100) + '% of the missed larva.'],
+    ['Something else', other, 'Rhythm: a spending round every ' + E.gapMedianAll + ' s (median); the fastest quarter of games miss ' + f2(Q.fastestQuarterMid) + ', the slowest ' + f2(Q.slowestQuarterMid) + ' in the mid game. Quiet moments (under ~45 APM): ' + f2(flags.lowAct.rateOn) + ' against ' + f2(flags.lowAct.rateOff) + ' (' + chg(flags.lowAct) + ', ' + pct(flags.lowAct.shareOfTime) + ' of the time). Money floated while larva waits: median ' + E.floatMedian + ' minerals; leak above 50 minerals ' + E.money['50'].toFixed(2) + ', above 600 ' + E.money['600'].toFixed(2) + '.']
+  ];
+  var VL = { yes: 'Yes', no: 'No', part: 'Partly' };
+  $('hyp').innerHTML = '<thead><tr><th>Guess</th><th>Verdict</th><th>What the replays show</th></tr></thead><tbody>' + hyp.map(function (h) { return '<tr><td>' + h[0] + '</td><td><span class="pill ' + h[1] + '">' + VL[h[1]] + '</span></td><td>' + h[2] + '</td></tr>'; }).join('') + '</tbody>';
+
+  var sorted = D.flags.slice().sort(function (x, y) { return change(y) - change(x); });
+  var raises = sorted.filter(function (f) { return change(f) > 0.05; }), lowers = sorted.filter(function (f) { return change(f) < -0.05; });
+  $('v-flags').textContent = (raises.length ? 'Raises the leak: ' + raises.map(function (f) { return f.label.replace(/ \(.*\)$/, '').toLowerCase() + ' (' + chg(f) + ')'; }).join(', ') + '. ' : 'Nothing raises the leak by more than 5%. ')
+    + (noEffect.length ? 'No effect: ' + noEffect.join(', ') + '. ' : '') + (lowers.length ? 'Lowers it: ' + lowers.map(function (f) { return f.label.replace(/ \(.*\)$/, '').toLowerCase() + ' (' + chg(f) + ')'; }).join(', ') + '.' : '');
+  $('v-cross').textContent = 'With camera and army both at home you miss ' + home.rate.toFixed(2) + ' larva per hatchery per minute, ' + Math.round(homeShare * 100) + '% of the ' + away.rate.toFixed(2) + ' with both away. '
+    + (homeShare >= 0.75 ? 'The leak is a rhythm problem first and an attention problem second.' : 'Attention away from home is the main driver.');
+  $('v-gap').textContent = 'You come back to your hatcheries every ' + E.gapMedianAll + ' s (median). By period: ' + per.map(function (p) { return p.name + ' ' + (p.gap == null ? 'n/a' : p.gap + ' s'); }).join(', ') + '.';
+  $('p-gap').textContent = 'An injected hatchery holds 3 larva the moment the inject pops, and natural larva tops it up every 11 s, so every second past the pop is lost larva. Fastest-rhythm quarter of games (about ' + Q.fastestQuarterGap + ' s): ' + f2(Q.fastestQuarterMid) + ' larva per hatchery per minute in the mid game; slowest quarter (about ' + Q.slowestQuarterGap + ' s): ' + f2(Q.slowestQuarterMid) + '.';
+  var groupShare = function (keys) { return D.causes.filter(function (c) { return keys.indexOf(c.key) >= 0; }).reduce(function (s, c) { return s + c.share; }, 0); };
+  var gs = [['supply', groupShare(['blockedForgot', 'blockedLoss', 'postBlock'])], ["couldn't spend", groupShare(['maxed', 'broke'])], ['attention away', groupShare(['fightHome', 'armyAway', 'camAway'])], ['at home', groupShare(['spree', 'lowAct', 'other'])]].sort(function (x, y) { return y[1] - x[1]; });
+  $('v-causes').textContent = 'Largest slice: ' + gs[0][0] + ' (' + pct(gs[0][1]) + ' of the missed larva), then ' + gs[1][0] + ' (' + pct(gs[1][1]) + '). The at-home slice went from ' + f2(P0.home) + ' in ' + P0.name + ' to ' + f2(PL.home) + ' in ' + PL.name + '.';
+
+  var plan = ['Make the inject round a spend round: every time you inject, spend every larva before you look away. Goal: a median gap under ' + Math.max(10, Math.round(Q.fastestQuarterGap)) + ' s between spending rounds (now ' + E.gapMedianAll + ' s).'];
+  if (E.floatMedian > 400) plan.push('Spend the bank first. With more than 400 minerals and larva waiting, the next action is larva, not a building, a tumor or a camera move. You float a median ' + E.floatMedian + ' while larva sits.');
+  if (R.medianSec != null && R.medianSec > 5) plan.push('Use overlord pops as a cue: when a block ends, spend larva within 3 s (now ' + R.medianSec + ' s).');
+  if (away.rate / home.rate > 1.15) plan.push('Bring macro back during attacks: with army and camera away, jump home with a base camera hotkey every 10 s. Camera and army away is your worst case (' + away.rate.toFixed(2) + ').');
+  if ((PL.f10 != null && PL.f10 > 1.5) || (prevAll != null && bands[3] && prevAll < bands[3].v)) plan.push('Supply: ' + (PL.f10 == null ? 'n/a' : PL.f10.toFixed(1)) + ' forgotten blocks per 10 minutes lately, preventive overlords ' + pct(prevAll) + '. In the same spend round, if free supply is under 8, the first larva becomes an overlord.');
+  $('plan').innerHTML = plan.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+  $('check').textContent = 'the slice-based rates match them (mid ' + f2(E.check.slicesMid) + ' vs ' + f2(E.check.moduleMid) + ', late ' + f2(E.check.slicesLate) + ' vs ' + f2(E.check.moduleLate) + ').';
+
+  // ---------- generic weekly chart ----------
+  function weeklyChart(id, opt) {
+    var host = $(id); var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
+    function draw() {
+      host.innerHTML = ''; host.appendChild(tip);
+      var Wd = Math.max(300, host.clientWidth), narrow = Wd < 540;
+      var H = opt.height || (narrow ? 220 : 260), m = { t: 14, r: opt.right || (narrow ? 44 : 64), b: 26, l: 44 };
+      var iw = Wd - m.l - m.r, ih = H - m.t - m.b, n = W.length;
+      var sx = function (i) { return m.l + (i + 0.5) / n * iw; }, sy = function (v) { return m.t + ih - (v - opt.y0) / (opt.y1 - opt.y0) * ih; };
+      var svg = el('svg', { viewBox: '0 0 ' + Wd + ' ' + H, role: 'img', 'aria-label': opt.aria }, host);
+      opt.ticks.forEach(function (t) { el('line', { x1: m.l, x2: m.l + iw, y1: sy(t), y2: sy(t), stroke: css('--grid') }, svg); txt(svg, m.l - 8, sy(t) + 4, opt.fmt(t), null, 'end'); });
+      var lastMonth = -1;
+      W.forEach(function (w, i) { var d = new Date(w.start + 'T00:00:00Z'), mo = d.getUTCMonth(); if (mo !== lastMonth) { lastMonth = mo; if (!narrow || mo % 2 === 0) txt(svg, sx(i), H - 6, MON[mo], null, 'middle'); el('line', { x1: sx(i) - iw / n / 2, x2: sx(i) - iw / n / 2, y1: m.t + ih, y2: m.t + ih + 4, stroke: css('--rule') }, svg); } });
+      el('line', { x1: m.l, x2: m.l + iw, y1: m.t + ih, y2: m.t + ih, stroke: css('--rule') }, svg);
+      if (opt.marker != null) { var mx = sx(opt.marker) - iw / n / 2; el('line', { x1: mx, x2: mx, y1: m.t, y2: m.t + ih, stroke: css('--accent'), 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, svg); txt(svg, mx + 5, m.t + 10, opt.markerLabel, 'note'); }
+      (opt.refs || []).forEach(function (r) { el('line', { x1: m.l, x2: m.l + iw, y1: sy(r.v), y2: sy(r.v), stroke: css('--ink-3'), 'stroke-dasharray': '2 4' }, svg); txt(svg, m.l + iw + 6, sy(r.v) + 4, r.label, 'note'); });
+      if (opt.bars) {
+        var bw = Math.max(2, iw / n - 3);
+        W.forEach(function (w, i) { var v = opt.bars(w); if (!v) return; var y = sy(v), h = m.t + ih - y, r = Math.min(3, bw / 2, h); el('path', { d: 'M' + (sx(i) - bw / 2) + ' ' + (m.t + ih) + 'V' + (y + r) + 'Q' + (sx(i) - bw / 2) + ' ' + y + ' ' + (sx(i) - bw / 2 + r) + ' ' + y + 'H' + (sx(i) + bw / 2 - r) + 'Q' + (sx(i) + bw / 2) + ' ' + y + ' ' + (sx(i) + bw / 2) + ' ' + (y + r) + 'V' + (m.t + ih) + 'Z', fill: css(opt.barColor || '--accent') }, svg); });
+      }
+      if (opt.stack) {
+        var bw2 = Math.max(2, iw / n - 3);
+        W.forEach(function (w, i) { var base = 0; opt.stack.forEach(function (s) { var v = s.get(w); if (!v) return; var y0 = sy(base), y1 = sy(base + v); el('rect', { x: sx(i) - bw2 / 2, y: y1 + 1, width: bw2, height: Math.max(0, y0 - y1 - 1), fill: css(s.color), rx: 1.5 }, svg); base += v; }); });
+      }
+      var ends = [];
+      (opt.series || []).forEach(function (s) {
+        var col = css(s.color), d = '', prev = false;
+        W.forEach(function (w, i) { var v = s.get(w); if (v == null || w.games < 1) { prev = false; return; } d += (prev ? 'L' : 'M') + sx(i).toFixed(1) + ' ' + sy(Math.min(v, opt.y1)).toFixed(1) + ' '; prev = true; });
+        el('path', { d: d, fill: 'none', stroke: col, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+        var last = null;
+        W.forEach(function (w, i) { var v = s.get(w); if (v == null || w.games < 1) return; var small = w.games < 5; el('circle', { cx: sx(i), cy: sy(Math.min(v, opt.y1)), r: small ? 3 : 2.8, fill: small ? css('--surface') : col, stroke: small ? col : css('--surface'), 'stroke-width': small ? 1.5 : 1 }, svg); last = { i: i, v: v }; });
+        if (last && opt.series.length > 1) ends.push({ x: sx(last.i), y: sy(Math.min(last.v, opt.y1)), name: s.name });
+      });
+      ends.sort(function (a, b) { return a.y - b.y; }); for (var k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 14) ends[k].y = ends[k - 1].y + 14;
+      ends.forEach(function (e) { txt(svg, e.x + 8, e.y + 4, e.name, 'lbl'); });
+      var cross = el('line', { y1: m.t, y2: m.t + ih, stroke: css('--ink-3'), 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+      var hit = el('rect', { x: m.l, y: m.t, width: iw, height: ih, fill: 'transparent' }, svg);
+      function move(ev) {
+        var b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) * (Wd / b.width), i = Math.max(0, Math.min(n - 1, Math.floor((px - m.l) / iw * n)));
+        cross.setAttribute('x1', sx(i)); cross.setAttribute('x2', sx(i)); cross.setAttribute('opacity', 1);
+        tip.innerHTML = '<b>Week of ' + wlabel(i) + ' · ' + W[i].games + ' games</b>' + opt.tipRows(W[i]).map(function (r) { return '<div>' + (r[2] ? '<span class="sw" style="background:var(' + r[2] + ')"></span>' : '') + r[0] + ': ' + r[1] + '</div>'; }).join('');
+        tip.hidden = false; var left = sx(i) / Wd * host.clientWidth + 12; if (left + tip.offsetWidth > host.clientWidth) left = sx(i) / Wd * host.clientWidth - tip.offsetWidth - 12; tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '4px';
+      }
+      hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+      hit.addEventListener('pointerleave', function () { tip.hidden = true; cross.setAttribute('opacity', 0); });
+    }
+    redrawOn(host, draw);
+  }
+  function redrawOn(host, draw) {
+    draw(); var w0 = host.clientWidth;
+    new ResizeObserver(function () { if (Math.abs(host.clientWidth - w0) > 4) { w0 = host.clientWidth; draw(); } }).observe(host);
+    var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', draw);
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  var phases = [{ name: 'Early', color: '--s1', k: 'missE' }, { name: 'Mid', color: '--s2', k: 'missM' }, { name: 'Late', color: '--s3', k: 'missL' }];
+  legend('lg-weekly', phases.map(function (p) { return { name: p.name, color: p.color }; }).concat([{ name: 'fewer than 5 games', color: '--ink-3', shape: 'ring' }]));
+  weeklyChart('c-weekly', { y0: 0, y1: 4.5, ticks: [0, 1, 2, 3, 4], fmt: function (v) { return v; }, aria: 'Weekly larva missed per hatchery per minute by phase',
+    series: phases.map(function (p) { return { name: p.name, color: p.color, get: function (w) { return w[p.k]; } }; }), marker: markerWeek, markerLabel: markLabel,
+    tipRows: function (w) { return phases.map(function (p) { return [p.name, f2(w[p.k]), p.color]; }); } });
+  weeklyChart('c-games', { height: 150, y0: 0, y1: 45, ticks: [0, 20, 40], fmt: function (v) { return v; }, aria: 'Ladder games per week', bars: function (w) { return w.games; }, barColor: '--ink-3', tipRows: function (w) { return [['Wins', w.wins]]; } });
+  table('t-weekly', ['Week of', 'Games', 'Early', 'Mid', 'Late'], W.map(function (w, i) { return [wlabel(i), w.games, f2(w.missE), f2(w.missM), f2(w.missL)]; }));
+
+  weeklyChart('c-supply', { y0: 0, y1: 0.9, ticks: [0, 0.2, 0.4, 0.6, 0.8], fmt: function (v) { return Math.round(v * 100) + '%'; }, right: 78, aria: 'Weekly preventive overlord share',
+    series: [{ name: 'Preventive', color: '--accent', get: function (w) { return w.blockEnding >= 5 ? w.prevShare : null; } }],
+    refs: bands.filter(function (b) { return b.v >= 0.3 && b.v <= 0.85; }),
+    tipRows: function (w) { return [['Preventive', pct(w.prevShare) + ' (' + w.preventive + '/' + w.blockEnding + ')'], ['Forgotten blocks / game', w.forgotPerGame]]; } });
+  weeklyChart('c-forgot', { height: 200, y0: 0, y1: 4, ticks: [0, 1, 2, 3, 4], fmt: function (v) { return v; }, aria: 'Forgotten supply blocks per 10 minutes',
+    series: [{ name: 'Forgotten blocks', color: '--accent', get: function (w) { return w.forgotPer10; } }], marker: markerWeek, markerLabel: markLabel,
+    tipRows: function (w) { return [['Per 10 min', w.forgotPer10], ['Per game', w.forgotPerGame], ['Blocked s / 10 min', w.forgotSecPer10]]; } });
+  table('t-supply', ['Week of', 'Games', 'Preventive', 'Overlords', 'Forgotten / 10 min', 'Forgotten / game'], W.map(function (w, i) { return [wlabel(i), w.games, pct(w.prevShare), w.preventive + '/' + w.blockEnding, w.forgotPer10, w.forgotPerGame]; }));
+
+  // ---------- dumbbell ----------
+  (function () {
+    var host = $('c-flags'); var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
+    var rows = D.flags.slice().sort(function (a, b) { return (b.rateOn / b.rateOff) - (a.rateOn / a.rateOff); });
+    legend('lg-flags', [{ name: 'with the condition', color: '--s2', shape: 'dot' }, { name: 'without', color: '--s1', shape: 'dot' }]);
+    table('t-flags', ['Condition', 'With', 'Without', 'Change', 'Share of time'], rows.map(function (r) { return [r.label, f2(r.rateOn), f2(r.rateOff), (r.rateOn >= r.rateOff ? '+' : '') + Math.round((r.rateOn / r.rateOff - 1) * 100) + '%', pct(r.shareOfTime)]; }));
+    function draw() {
+      host.innerHTML = ''; host.appendChild(tip);
+      var Wd = Math.max(300, host.clientWidth), narrow = Wd < 600, rh = narrow ? 44 : 32, labW = narrow ? 0 : 300;
+      var m = { t: 8, r: 54, b: 28, l: narrow ? 8 : labW }, H = m.t + m.b + rows.length * rh, iw = Wd - m.l - m.r;
+      var x0 = 2.0, x1 = 4.2, sx = function (v) { return m.l + (v - x0) / (x1 - x0) * iw; };
+      var svg = el('svg', { viewBox: '0 0 ' + Wd + ' ' + H, role: 'img', 'aria-label': 'Larva missed with and without each condition' }, host);
+      [2, 2.5, 3, 3.5, 4].forEach(function (t) { el('line', { x1: sx(t), x2: sx(t), y1: m.t, y2: H - m.b, stroke: css('--grid') }, svg); txt(svg, sx(t), H - 8, t.toFixed(1), null, 'middle'); });
+      rows.forEach(function (r, i) {
+        var y = m.t + i * rh + (narrow ? 30 : rh / 2);
+        if (narrow) txt(svg, m.l, y - 16, r.label, 'rowlbl'); else txt(svg, m.l - 12, y + 4, r.label, 'rowlbl', 'end');
+        el('line', { x1: sx(r.rateOff), x2: sx(r.rateOn), y1: y, y2: y, stroke: css('--ink-3'), 'stroke-width': 2 }, svg);
+        el('circle', { cx: sx(r.rateOff), cy: y, r: 5, fill: css('--s1'), stroke: css('--surface'), 'stroke-width': 2 }, svg);
+        el('circle', { cx: sx(r.rateOn), cy: y, r: 5, fill: css('--s2'), stroke: css('--surface'), 'stroke-width': 2 }, svg);
+        var ch = Math.round((r.rateOn / r.rateOff - 1) * 100);
+        txt(svg, sx(Math.max(r.rateOn, r.rateOff)) + 10, y + 4, (ch >= 0 ? '+' : '') + ch + '%', 'lbl');
+        var hit = el('rect', { x: 0, y: y - rh / 2, width: Wd, height: rh, fill: 'transparent' }, svg);
+        hit.addEventListener('pointermove', function (ev) { var b = host.getBoundingClientRect(); tip.innerHTML = '<b>' + r.label + '</b><div><span class="sw" style="background:var(--s2)"></span>with: ' + f2(r.rateOn) + '</div><div><span class="sw" style="background:var(--s1)"></span>without: ' + f2(r.rateOff) + '</div><div>share of time: ' + pct(r.shareOfTime) + '</div>'; tip.hidden = false; var left = ev.clientX - b.left + 12; if (left + tip.offsetWidth > host.clientWidth) left = ev.clientX - b.left - tip.offsetWidth - 12; tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (y / H * host.clientHeight + 10) + 'px'; });
+        hit.addEventListener('pointerleave', function () { tip.hidden = true; });
+      });
+    }
+    redrawOn(host, draw);
+  })();
+
+  // ---------- camera x army grid ----------
+  (function () {
+    var cells = [['camHome/armyHome', 'camHome/armyAway'], ['camAway/armyHome', 'camAway/armyAway']];
+    var all = Object.keys(cross).map(function (k) { return cross[k].rate; }), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    var steps = ['--seq2', '--seq3', '--seq4', '--seq5'];
+    function step(v) { var t = (v - lo) / (hi - lo || 1); return steps[Math.min(3, Math.floor(t * 4))]; }
+    var h = '<div></div><div class="h">Army at home</div><div class="h">Army out</div>';
+    ['Camera at your bases', 'Camera away'].forEach(function (rl, ri) {
+      h += '<div class="h">' + rl + '</div>';
+      cells[ri].forEach(function (k) { var c = cross[k], s = step(c.rate); var light = s === '--seq2'; h += '<div class="c' + (light ? ' light' : '') + '" style="background:var(' + s + ')"><span class="v">' + c.rate.toFixed(2) + '</span><span class="s">' + pct(c.share) + ' of the time</span></div>'; });
+    });
+    $('cross').innerHTML = h;
+  })();
+
+  // ---------- gap ----------
+  var gap = {}; E.gapByWeek.forEach(function (g) { gap[g[0]] = g; });
+  weeklyChart('c-gap', { height: 220, y0: 8, y1: 22, ticks: [10, 14, 18, 22], fmt: function (v) { return v + ' s'; }, aria: 'Median gap between larva-spending rounds per week',
+    series: [{ name: 'Gap', color: '--accent', get: function (w) { var g = gap[w.week]; return g && g[2] >= 20 ? g[1] : null; } }], marker: markerWeek, markerLabel: markLabel,
+    tipRows: function (w) { var g = gap[w.week]; return [['Median gap', g && g[1] != null ? g[1] + ' s' : 'n/a'], ['Spending rounds', g ? g[2] : 0], ['Mid-game missed', f2(w.missM)]]; } });
+  table('t-gap', ['Week of', 'Median gap (s)', 'Spending rounds', 'Mid-game missed'], W.map(function (w, i) { var g = gap[i]; return [wlabel(i), g ? g[1] : null, g ? g[2] : 0, f2(w.missM)]; }));
+
+  // ---------- causes stacked ----------
+  var groups = [
+    { name: 'Supply', color: '--s1', keys: ['blockedForgot', 'blockedLoss', 'postBlock'] },
+    { name: "Couldn't spend", color: '--s2', keys: ['maxed', 'broke'] },
+    { name: 'Attention away', color: '--s3', keys: ['fightHome', 'armyAway', 'camAway'] },
+    { name: 'At home', color: '--s4', keys: ['spree', 'lowAct', 'other'] }
+  ];
+  function gsum(w, g) { var s = 0, any = false; g.keys.forEach(function (k) { if (w.causes[k] != null) { s += w.causes[k]; any = true; } }); return any ? s : null; }
+  legend('lg-causes', groups.map(function (g) { return { name: g.name, color: g.color, shape: 'sq' }; }));
+  weeklyChart('c-causes', { y0: 0, y1: 4.5, ticks: [0, 1, 2, 3, 4], fmt: function (v) { return v; }, aria: 'Weekly missed larva split by situation',
+    stack: groups.map(function (g) { return { color: g.color, get: function (w) { return w.games ? gsum(w, g) : null; } }; }),
+    tipRows: function (w) { return groups.slice().reverse().map(function (g) { return [g.name, f2(gsum(w, g)), g.color]; }); } });
+  table('t-causes', ['Situation (first match wins)', 'Missed larva', 'Share', 'Mid', 'Late', 'Median episode'], D.causes.map(function (c) { return [c.label, Math.round(c.missed), pct(c.share), Math.round(c.mid), Math.round(c.late), c.episodeMedianSec == null ? 'n/a' : c.episodeMedianSec + ' s']; }));
+})();
+</script>
