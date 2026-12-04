@@ -48,6 +48,8 @@ final class LarvaMultiAnalysisDumpFormatter {
             sb.append( "  bucket " ).append( bucket ).append( " games=" ).append( player.getGameCount( bucket ) ).append( NL );
             for ( final LarvaGamePhase phase : LarvaGamePhase.values() )
                 appendPhase( sb, player.getPhaseCell( bucket, phase ) );
+            for ( final LarvaGamePhase phase : LarvaGamePhase.values() )
+                appendRhythm( sb, player.getPhaseCell( bucket, phase ) );
             for ( final LarvaMilestone milestone : LarvaMilestone.values() )
                 appendMilestone( sb, player.getMilestoneCell( bucket, milestone ) );
             appendSupply( sb, player.getSupplyCell( bucket ) );
@@ -72,6 +74,18 @@ final class LarvaMultiAnalysisDumpFormatter {
                 .append( " end=" ).append( cell.getMeanEndMs() == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaStatFormat.formatMinSec( cell.getMeanEndMs().longValue() ) )
                 .append( " (" ).append( cell.getMeanEndMs() == null ? "n/a" : cell.getMeanEndMs() + " ms" ).append( ") " )
                 .append( cell.getReachedCount() ).append( '/' ).append( cell.getGameCount() ).append( NL );
+    }
+
+    /** Epic 22: the pooled spending rhythm of the phase. */
+    private static void appendRhythm( final StringBuilder sb, final LarvaAggregatedPhaseCell cell ) {
+        sb.append( "    rhythm " ).append( cell.getPhase() ).append( ": gapLoops=" ).append( number( cell.getSpendingGapLoops() ) ).append( " rounds/game=" )
+                .append( number( cell.getMeanRounds() ) ).append( " waitLoops=" ).append( number( cell.getLarvaWaitLoops() ) ).append( " | gap=" )
+                .append( cell.getSpendingGapText() ).append( " gapRank=" ).append( text( cell.getSpendingGapRanking() ) ).append( " wait=" )
+                .append( cell.getLarvaWaitText() ).append( NL );
+    }
+
+    private static String number( final Double value ) {
+        return value == null ? LarvaStatFormat.NOT_AVAILABLE : String.format( Locale.ROOT, "%.2f", value.doubleValue() );
     }
 
     private static void appendMilestone( final StringBuilder sb, final LarvaAggregatedMilestoneCell cell ) {

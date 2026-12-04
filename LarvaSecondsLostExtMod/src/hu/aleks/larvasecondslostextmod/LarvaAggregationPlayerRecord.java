@@ -1,5 +1,7 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.rhythm.RhythmPhaseStats;
+
 import hu.scelightapi.sc2.rep.model.details.IRace;
 
 import java.util.Collections;
@@ -46,6 +48,9 @@ public final class LarvaAggregationPlayerRecord {
 
     private final int blockEndingOverlords;
 
+    /** Epic 22: the spending rhythm per phase (immutable value objects); empty without a rhythm analysis. */
+    private final Map< LarvaGamePhase, RhythmPhaseStats > rhythmStats;
+
     private LarvaAggregationPlayerRecord( final Builder b ) {
         identityKey = b.identityKey;
         toonString = b.toonString;
@@ -61,6 +66,7 @@ public final class LarvaAggregationPlayerRecord {
         blockedLoops = b.blockedLoops;
         preventiveOverlords = b.preventiveOverlords;
         blockEndingOverlords = b.blockEndingOverlords;
+        rhythmStats = Collections.unmodifiableMap( copy( LarvaGamePhase.class, b.rhythmStats ) );
         missingPhaseTable = b.missingPhaseTable;
     }
 
@@ -153,6 +159,11 @@ public final class LarvaAggregationPlayerRecord {
         return blockEndingOverlords;
     }
 
+    /** @return the spending rhythm per phase (Epic 22); empty without a rhythm analysis */
+    public Map< LarvaGamePhase, RhythmPhaseStats > getRhythmStats() {
+        return rhythmStats;
+    }
+
     /** Mutable builder (Java 7 style). Inputs are copied on {@link #build()}. */
     public static final class Builder {
 
@@ -183,6 +194,16 @@ public final class LarvaAggregationPlayerRecord {
         private int preventiveOverlords = -1;
 
         private int blockEndingOverlords = -1;
+
+        private final Map< LarvaGamePhase, RhythmPhaseStats > rhythmStats = new EnumMap<>( LarvaGamePhase.class );
+
+        /** Epic 22: the game's spending rhythm per phase. */
+        public Builder rhythmStats( final Map< LarvaGamePhase, RhythmPhaseStats > rhythmStats ) {
+            this.rhythmStats.clear();
+            if ( rhythmStats != null )
+                this.rhythmStats.putAll( rhythmStats );
+            return this;
+        }
 
         /** Epic 21: the game's supply numbers (all zero or more). */
         public Builder supply( final int supplyBlocks, final int blockedLoops, final int preventiveOverlords, final int blockEndingOverlords ) {

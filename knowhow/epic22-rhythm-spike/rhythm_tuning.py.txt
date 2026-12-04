@@ -1,0 +1,322 @@
+# Epic 22 spike (S01): spending gap and larva wait per league, phase and matchup; the gap rule (OQ-1, OQ-2), the merge window
+# (OQ-9), the wait number (OQ-4), matchup bands (OQ-8), the larva wait against the missed-larva rate, and the rated set.
+# Usage: python3 rhythm_tuning.py <probe output (RhythmProbe)> <repo root> [--json out.json]
+# Standard library only. Loops throughout; seconds only when printing (22.4 loops per second, the game clock).
+import sys, json, bisect, statistics, collections
+from pathlib import Path
+
+LPS = 22.4
+PHASES = ['EARLY', 'MID', 'LATE', 'END']
+LEAGUES = ['Silver', 'Gold', 'Platinum', 'Diamond', 'Master', 'GrandMaster', 'pro']
+SHORT = {'Silver': 'silver', 'Gold': 'gold', 'Platinum': 'plat', 'Diamond': 'dia', 'Master': 'masters', 'GrandMaster': 'GM', 'pro': 'pro'}
+WINDOWS = {2: round(2 * LPS), 3: round(3 * LPS), 5: round(5 * LPS)}  # 45, 67, 112 loops
+WAIT_OVER = {5: round(5 * LPS), 10: round(10 * LPS), 15: round(15 * LPS)}
+MIN_GAMES = 20  # per league and phase, as benchmark_bands.MIN_SAMPLES
+
+probe, root = sys.argv[1], Path(sys.argv[2])
+json_out = sys.argv[sys.argv.index('--json') + 1] if '--json' in sys.argv else None
+
+mmr = {}
+for e in json.loads((root / 'benchmark-data/manifests/replay-corpus-mmr-buckets-canonical.json').read_text())['acceptedReplayList']:
+    mmr[e['filePath'].split('/')[-1]] = e
+
+
+def mean(v):
+    return sum(v) / len(v) if v else None
+
+
+def median(v):
+    return statistics.median(v) if v else None
+
+
+def merge(intervals):
+    out = []
+    for s, e in sorted(intervals):
+        if e <= s:
+            continue
+        if out and s <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return out
+
+
+def overlap(intervals, starts, a, b):
+    """Loops of [a, b) covered by sorted, disjoint intervals (starts = their start loops)."""
+    total, i = 0, max(bisect.bisect_right(starts, a) - 1, 0)
+    while i < len(intervals) and intervals[i][0] < b:
+        s, e = intervals[i]
+        total += max(0, min(e, b) - max(s, a))
+        i += 1
+    return total
+
+
+def zero_larva_intervals(lives, end_loop):
+    """Intervals with no larva: +1 at birth, -1 at the end (a larva counts from its birth loop until its end loop)."""
+    delta = collections.Counter()
+    for b, e, k in lives:
+        delta[b] += 1
+        delta[e] -= 1
+    out, count, start = [], 0, 0
+    for loop in sorted(delta):
+        if count == 0 and loop > start:
+            out.append([start, loop])
+        count += delta[loop]
+        if count == 0:
+            start = loop
+    if count == 0 and end_loop > start:
+        out.append([start, end_loop])
+    return out
+
+
+def phase_of(phases, loop):
+    best = None
+    for p in PHASES:
+        if p in phases and phases[p][0] <= loop:
+            best = p
+            if loop < phases[p][1]:
+                return p
+    return best
+
+
+def rounds_of(eggs, window):
+    rounds = []
+    for loop in eggs:
+        if rounds and loop - rounds[-1][1] <= window:
+            rounds[-1][1] = loop
+        else:
+            rounds.append([loop, loop])
+    return rounds
+
+
+def parse(line):
+    f = line.rstrip('\n').split('\t')
+    g = {'file': f[1], 'player': f[2], 'league': f[3], 'matchup': f[4], 'role': f[5], 'loops': int(f[6])}
+    g['phases'] = {p: tuple(map(int, se.split('-'))) for p, se in (x.split(':') for x in f[7].split(',') if x)}
+    g['missed'] = {p: float(r) for p, r in (x.split(':') for x in f[8].split(',') if x)}
+    g['zones'] = [] if f[9] == '-' else [tuple(map(int, z[2:].split('-'))) for z in f[9].split(';')]
+    g['eggs'] = [] if f[10] == '-' else list(map(int, f[10].split(',')))
+    g['lives'] = [] if f[11] == '-' else [(int(b), int(e), k) for b, e, k in (x.split(':') for x in f[11].split(','))]
+    g['eggsWithoutBirth'], g['otherEnds'] = int(f[12]), int(f[13])
+    man = mmr.get(g['file']) or {}
+    g['mmr'] = None if g['league'] == 'pro' else man.get('primaryZergMmr' if g['role'] == 'primary' else 'opponentMmr')
+    return g
+
+
+def metrics(g):
+    """Per phase: the candidate values of one player-game (None when the phase has nothing to measure)."""
+    zero = zero_larva_intervals(g['lives'], g['loops'])
+    zero_s = [s for s, _ in zero]
+    supply = merge([list(z) for z in g['zones']])
+    supply_s = [s for s, _ in supply]
+    unusable = merge([list(x) for x in zero] + [list(x) for x in supply])
+    unusable_s = [s for s, _ in unusable]
+    out = {p: collections.defaultdict(list) for p in PHASES if p in g['phases']}
+    for w, wl in WINDOWS.items():
+        rounds = rounds_of(g['eggs'], wl)
+        for i, r in enumerate(rounds):
+            p = phase_of(g['phases'], r[0])
+            if p is None:
+                continue
+            out[p]['rounds%d' % w].append(1)
+            if i + 1 == len(rounds):
+                continue
+            a, b = r[0], rounds[i + 1][0]
+            length = b - a
+            un = overlap(unusable, unusable_s, a, b)
+            out[p]['all%d' % w].append(length)
+            if w == 3:
+                no_larva = overlap(zero, zero_s, a, b)
+                out[p]['sub'].append(length - un)
+                if un * 2 <= length:
+                    out[p]['kept50'].append(length)
+                if un * 4 <= length * 3:
+                    out[p]['kept75'].append(length)
+                out[p]['noLarvaShare'].append(no_larva / length)
+            if un * 2 <= length:
+                out[p]['kept50w%d' % w].append(length)
+    for b, e, k in g['lives']:
+        p = phase_of(g['phases'], b)
+        if p is None:
+            continue
+        if k == 'E':
+            out[p]['wait'].append(e - b)
+            out[p]['waitUsable'].append(e - b - overlap(supply, supply_s, b, e))
+        else:
+            out[p]['unused'].append(1)
+    values = {}
+    for p, d in out.items():
+        v = {
+            'kept50': mean(d['kept50']), 'kept75': mean(d['kept75']), 'all': mean(d['all3']), 'allMedian': median(d['all3']),
+            'sub': mean(d['sub']), 'keptShare': len(d['kept50']) / len(d['all3']) if d['all3'] else None,
+            'w2': mean(d['kept50w2']), 'w5': mean(d['kept50w5']), 'all2': mean(d['all2']), 'all5': mean(d['all5']),
+            'rounds': len(d['rounds3']), 'gaps': len(d['all3']), 'keptGaps': len(d['kept50']),
+            'wait': mean(d['wait']), 'waitUsable': mean(d['waitUsable']), 'waitMedian': median(d['wait']), 'waited': len(d['wait']), 'unused': len(d['unused']),
+            'missed': g['missed'].get(p),
+        }
+        for n, lim in WAIT_OVER.items():
+            v['over%d' % n] = sum(1 for x in d['wait'] if x > lim) / len(d['wait']) if d['wait'] else None
+        values[p] = v
+    return values
+
+
+def ranks(v):
+    order = sorted(range(len(v)), key=lambda i: v[i])
+    r = [0.0] * len(v)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and v[order[j + 1]] == v[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            r[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return r
+
+
+def spearman(pairs):
+    if len(pairs) < 10:
+        return None
+    x, y = ranks([a for a, _ in pairs]), ranks([b for _, b in pairs])
+    mx, my = mean(x), mean(y)
+    num = sum((a - mx) * (b - my) for a, b in zip(x, y))
+    den = (sum((a - mx) ** 2 for a in x) * sum((b - my) ** 2 for b in y)) ** 0.5
+    return num / den if den else None
+
+
+# ---- load ----
+games = []
+for line in open(probe, encoding='utf-8'):
+    if line.startswith('P\t'):
+        g = parse(line)
+        g['values'] = metrics(g)
+        games.append(g)
+print('player-games', len(games), ' eggs without birth', sum(g['eggsWithoutBirth'] for g in games), ' other larva ends',
+      sum(g['otherEnds'] for g in games), ' eggs', sum(len(g['eggs']) for g in games))
+print('per league', {SHORT[l]: sum(1 for g in games if g['league'] == l) for l in LEAGUES})
+
+SECONDS = {'kept50', 'kept75', 'all', 'allMedian', 'sub', 'w2', 'w5', 'all2', 'all5', 'wait', 'waitUsable', 'waitMedian'}
+
+
+def fmt(metric, v):
+    if v is None:
+        return '-'
+    if metric in SECONDS:
+        return '%.1f' % (v / LPS)
+    if metric.startswith('over') or metric in ('keptShare',):
+        return '%d%%' % round(100 * v)
+    return '%.2f' % v
+
+
+def vals(metric, phase, league=None, matchup=None, primary_only=False):
+    out = []
+    for g in games:
+        if league and g['league'] != league:
+            continue
+        if matchup and g['matchup'] != matchup:
+            continue
+        if primary_only and g['role'] != 'primary':
+            continue
+        v = g['values'].get(phase, {}).get(metric)
+        if v is not None:
+            out.append((v, g))
+    return out
+
+
+def league_medians(metric, phase, matchup=None, primary_only=False):
+    res = {}
+    for l in LEAGUES:
+        v = vals(metric, phase, l, matchup, primary_only)
+        res[l] = (median([x for x, _ in v]), len(v)) if len(v) >= MIN_GAMES else (None, len(v))
+    return res
+
+
+def rho_mmr(metric, phase, primary_only=False):
+    return spearman([(v, g['mmr']) for v, g in vals(metric, phase, primary_only=primary_only) if g['mmr'] is not None])
+
+
+def monotone(meds):
+    """Leagues with a value, silver to pro; the number of steps that do not go down (lower is better)."""
+    seq = [meds[l][0] for l in LEAGUES if meds[l][0] is not None]
+    return len(seq), sum(1 for a, b in zip(seq, seq[1:]) if b >= a)
+
+
+report = {}
+TABLE = [('kept50', 'gap kept (50%)'), ('kept75', 'gap kept (75%)'), ('all', 'gap all'), ('sub', 'gap subtracted'), ('allMedian', 'gap median, all'),
+         ('keptShare', 'gaps kept'), ('rounds', 'rounds'), ('wait', 'larva wait'), ('waitUsable', 'wait outside supply zones'), ('waitMedian', 'wait median'), ('over5', 'waited >5 s'),
+         ('over10', 'waited >10 s'), ('over15', 'waited >15 s'), ('missed', 'missed larva/htch/min')]
+for phase in PHASES:
+    print('\n## %s: league medians of the per-game values (all roles), Spearman rho with MMR (ladder)' % phase)
+    print('| metric | ' + ' | '.join(SHORT[l] for l in LEAGUES) + ' | rho | non-falling steps |')
+    print('|---|' + '---:|' * (len(LEAGUES) + 2))
+    for m, label in TABLE:
+        meds = league_medians(m, phase)
+        r = rho_mmr(m, phase)
+        n, bad = monotone(meds)
+        report.setdefault(phase, {})[m] = {'medians': {SHORT[l]: meds[l][0] for l in LEAGUES}, 'n': {SHORT[l]: meds[l][1] for l in LEAGUES},
+                                           'rho': r, 'leagues': n, 'nonFalling': bad}
+        print('| %s | %s | %s | %d of %d |' % (label, ' | '.join(fmt(m, meds[l][0]) for l in LEAGUES), '-' if r is None else '%+.3f' % r, bad,
+                                              max(n - 1, 0)))
+    print('games per league:', {SHORT[l]: league_medians('rounds', phase)[l][1] for l in LEAGUES})
+
+print('\n## OQ-9 merge window: rho with MMR of the kept gap (50%) and of all gaps, per phase')
+for phase in PHASES:
+    print(phase, {w: ('%+.3f' % rho_mmr('kept50' if w == 3 else 'w%d' % w, phase) if rho_mmr('kept50' if w == 3 else 'w%d' % w, phase) is not None
+                      else '-') for w in WINDOWS},
+          'all:', {w: '%+.3f' % (rho_mmr('all' if w == 3 else 'all%d' % w, phase) or 0) for w in WINDOWS})
+
+print('\n## Larva wait against the missed-larva rate (Spearman over all player-games with both)')
+for phase in PHASES:
+    pairs = [(g['values'][phase]['wait'], g['values'][phase]['missed']) for g in games if phase in g['values']
+             and g['values'][phase]['wait'] is not None and g['values'][phase]['missed'] is not None]
+    pairs_gap = [(g['values'][phase]['kept50'], g['values'][phase]['missed']) for g in games if phase in g['values']
+                 and g['values'][phase]['kept50'] is not None and g['values'][phase]['missed'] is not None]
+    pairs_gw = [(g['values'][phase]['kept50'], g['values'][phase]['wait']) for g in games if phase in g['values']
+                and g['values'][phase]['kept50'] is not None and g['values'][phase]['wait'] is not None]
+    pairs_um = [(g['values'][phase]['waitUsable'], g['values'][phase]['missed']) for g in games if phase in g['values']
+                and g['values'][phase]['waitUsable'] is not None and g['values'][phase]['missed'] is not None]
+    r1, r2, r3, r4 = spearman(pairs), spearman(pairs_gap), spearman(pairs_gw), spearman(pairs_um)
+    report.setdefault('corr', {})[phase] = {'waitMissed': r1, 'gapMissed': r2, 'gapWait': r3, 'waitUsableMissed': r4}
+    print(phase, 'wait~missed %s  gap~missed %s  gap~wait %s  waitOutsideZones~missed %s  (n=%d)' % tuple(
+        ['-' if r is None else '%+.3f' % r for r in (r1, r2, r3, r4)] + [len(pairs)]))
+
+print('\n## OQ-8 matchups: league medians per matchup (all roles); league step = median distance between neighbouring leagues in All')
+for m in ('kept50', 'wait'):
+    for phase in PHASES:
+        allm = league_medians(m, phase)
+        seq = [allm[l][0] for l in LEAGUES if allm[l][0] is not None]
+        step = median([abs(b - a) for a, b in zip(seq, seq[1:])]) if len(seq) > 1 else None
+        if step is None:
+            continue
+        line, flagged = [], []
+        for mu in ('ZvP', 'ZvT', 'ZvZ'):
+            mm = league_medians(m, phase, mu)
+            cells = []
+            for l in LEAGUES:
+                if mm[l][0] is None or allm[l][0] is None:
+                    cells.append('-')
+                    continue
+                d = mm[l][0] - allm[l][0]
+                cells.append(fmt(m, mm[l][0]) + ('*' if abs(d) > step else ''))
+                if abs(d) > step:
+                    flagged.append('%s %s' % (mu, SHORT[l]))
+            line.append('%s: %s' % (mu, ' '.join(cells)))
+        report.setdefault('matchups', {}).setdefault(m, {})[phase] = {'step': step, 'flagged': flagged}
+        print('%s %s step %s | %s | flagged: %s' % (m, phase, fmt(m, step), ' ; '.join(line), ', '.join(flagged) or 'none'))
+
+print('\n## Rated set: league medians fall silver to pro with at most one non-falling step, and rho <= rho of missed larva (both negative)')
+for phase in PHASES:
+    rm = report[phase]['missed']['rho']
+    for m in ('kept50', 'kept75', 'all', 'sub', 'wait', 'waitUsable', 'over5', 'over10'):
+        r = report[phase][m]
+        ok = r['leagues'] >= 2 and r['nonFalling'] <= 1 and r['rho'] is not None and rm is not None and r['rho'] < 0 and r['rho'] <= rm
+        print(phase, m, 'rho %s (missed %s), leagues %d, non-falling %d -> %s' % (
+            '-' if r['rho'] is None else '%+.3f' % r['rho'], '-' if rm is None else '%+.3f' % rm, r['leagues'], r['nonFalling'],
+            'RATED' if ok else 'no'))
+
+print('\n## Primary players only (the band list): rho with MMR')
+for phase in PHASES:
+    print(phase, {m: ('%+.3f' % rho_mmr(m, phase, True)) if rho_mmr(m, phase, True) is not None else '-' for m in ('kept50', 'all', 'sub', 'wait', 'waitUsable', 'missed')})
+
+if json_out:
+    Path(json_out).write_text(json.dumps(report, indent=1))

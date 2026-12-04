@@ -35,7 +35,7 @@ final class LarvaHubPageComp extends JPanel {
     static final String LADDER_ONLY_LABEL = "Ladder games only";
 
     /** FR-1 tip text; must match {@code help/larva-multi-tip.html}. */
-    static final String MULTI_TIP_TEXT = "Select multiple replays; you will receive aggregated larva stats for the most common Zerg player(s) across them.";
+    static final String MULTI_TIP_TEXT = "Select multiple replays to get aggregated larva stats for the most common Zerg player(s) across them.";
 
     private static final int BUTTON_GAP = 10;
     private static final int PAGE_PADDING = 12;

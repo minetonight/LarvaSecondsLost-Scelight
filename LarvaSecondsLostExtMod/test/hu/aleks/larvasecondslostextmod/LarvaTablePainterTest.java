@@ -30,7 +30,8 @@ public class LarvaTablePainterTest {
         assertEquals( "Early game [<37]", model.getColumnHeader( 0 ) );
         assertEquals( "End game [90+]", model.getColumnHeader( 3 ) );
         assertArrayEquals( new String[] { "Phase span", "Inject uptime [%]", "Larva gen [lrv / htch / min]", "larva gen ranking",
-            "Larva missed [lrv / htch / min]", "larva missed ranking", "Inject-missed larva [lrv / htch / min]" }, rowLabels( model ) );
+            "Larva missed [lrv / htch / min]", "larva missed ranking", "Spending gap [s (rounds)]", "spending gap ranking", "Larva wait [s]",
+            "Inject-missed larva [lrv / htch / min]" }, rowLabels( model ) );
         // Game clock: 4000 loops = 178.6 s; rates per game clock minute (1344 loops), 1.4 times the pre-2026-11-26 values.
         assertEquals( "0:00-2:58", model.getCell( 0, 0 ) );
         assertEquals( "66.65%", model.getCell( 1, 0 ) );
@@ -38,8 +39,31 @@ public class LarvaTablePainterTest {
         assertEquals( "n/a", model.getCell( 3, 0 ) ); // fixture bands: no early larva gen band
         assertEquals( "0.50", model.getCell( 4, 0 ) );
         assertEquals( "top 50% masters", model.getCell( 5, 0 ) ); // fixture bands (test/resources)
-        assertEquals( "0.34", model.getCell( 6, 0 ) );
+        assertEquals( "n/a", model.getCell( 6, 0 ) ); // no report: no spending rhythm
+        assertEquals( "n/a", model.getCell( 8, 0 ) );
+        assertEquals( "0.34", model.getCell( 9, 0 ) );
         assertEquals( "0.00", model.getCell( 4, 3 ) );
+    }
+
+    /** Epic 22: the spending gap with its rounds, its ranking (fixture gap.MID) and the larva wait. */
+    @Test
+    public void rhythmRowsShowGapRoundsRankingAndWait() {
+        final java.util.List< hu.aleks.larvasecondslostextmod.rhythm.SpendingGap > gaps = java.util.Arrays.asList(
+                new hu.aleks.larvasecondslostextmod.rhythm.SpendingGap( 0, 0, 300, 0, 0, 0, hu.aleks.larvasecondslostextmod.rhythm.SpendingGap.Reason.KEPT,
+                        LarvaGamePhase.MID ),
+                new hu.aleks.larvasecondslostextmod.rhythm.SpendingGap( 1, 300, 372, 0, 0, 0,
+                        hu.aleks.larvasecondslostextmod.rhythm.SpendingGap.Reason.KEPT, LarvaGamePhase.MID ) );
+        final java.util.Map< LarvaGamePhase, hu.aleks.larvasecondslostextmod.rhythm.RhythmPhaseStats > stats = new java.util.EnumMap<>( LarvaGamePhase.class );
+        stats.put( LarvaGamePhase.MID, hu.aleks.larvasecondslostextmod.rhythm.RhythmPhaseStats.of( LarvaGamePhase.MID, 3, gaps,
+                java.util.Arrays.asList( Integer.valueOf( 100 ), Integer.valueOf( 200 ) ), 0 ) );
+        final hu.aleks.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis rhythm = new hu.aleks.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis( 1,
+                java.util.Collections.< hu.aleks.larvasecondslostextmod.rhythm.SpendingRound >emptyList(),
+                java.util.Collections.< hu.aleks.larvasecondslostextmod.rhythm.RoundSnapshot >emptyList(), gaps, stats, 0, 0 );
+        final LarvaTableViewModel model = LarvaPhaseTableViewModels.fromPlayerPhaseTable( LarvaPhaseTableRenderFixture.fullTable( "A" ), rhythm, null );
+        assertEquals( "15.0 (3)", model.getCell( 6, 1 ) ); // mean of 300 and 372 loops = 336 loops = 15.0 s
+        assertTrue( model.getCell( 7, 1 ), model.getCell( 7, 1 ).endsWith( "plat" ) ); // 336 loops: between the plat (375) and dia (320) starts
+        assertEquals( "6.7", model.getCell( 8, 1 ) ); // 150 loops
+        assertEquals( "n/a", model.getCell( 6, 0 ) ); // no stats in Early
     }
 
     @Test

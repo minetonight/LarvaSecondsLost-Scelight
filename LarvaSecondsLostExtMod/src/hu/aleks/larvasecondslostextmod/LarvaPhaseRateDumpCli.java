@@ -1,5 +1,8 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis;
+import hu.aleks.larvasecondslostextmod.rhythm.RhythmPhaseStats;
+
 import hu.scelightapi.sc2.rep.repproc.IRepProcessor;
 
 import java.io.FileDescriptor;
@@ -37,7 +40,8 @@ public final class LarvaPhaseRateDumpCli {
             new StandaloneScelightBootstrap().ensureInitialized( appDir == null ? null : Paths.get( appDir ) );
             final ReflectiveScelightRepParserEngine engine = new ReflectiveScelightRepParserEngine();
             final LarvaReplayAnalyzer analyzer = new LarvaReplayAnalyzer( new ReflectiveScelightFactory().createFactory() );
-            csv.println( "file,cohort,matchup,player,phase,startLoop,endLoop,hatchEligibleLoops,spawnedLarvaPerHatchPerMinute,larvaMissedPerHatchPerMinute" );
+            csv.println( "file,cohort,matchup,player,phase,startLoop,endLoop,hatchEligibleLoops,spawnedLarvaPerHatchPerMinute,larvaMissedPerHatchPerMinute,"
+                    + "spendingGapLoops,keptGaps,rounds,larvaWaitLoops,waitedLarva" );
             for ( final String line : Files.readAllLines( list, StandardCharsets.UTF_8 ) ) {
                 final String[] parts = line.split( "\t" );
                 if ( line.trim().length() == 0 || line.startsWith( "#" ) || parts.length < 4 )
@@ -56,18 +60,31 @@ public final class LarvaPhaseRateDumpCli {
             final ReflectiveScelightRepParserEngine engine, final LarvaReplayAnalyzer analyzer, final PrintStream csv ) {
         try {
             final IRepProcessor repProc = engine.parseAndWrapReplay( replay );
-            final LarvaPlayerPhaseTable table = repProc == null ? null : analyzer.analyze( repProc, true ).getPlayerPhaseTable( player );
+            final LarvaAnalysisReport report = repProc == null ? null : analyzer.analyze( repProc, true );
+            final LarvaPlayerPhaseTable table = report == null ? null : report.getPlayerPhaseTable( player );
             if ( table == null ) {
                 csv.println( "# no phase table for " + player + " in " + replay.getFileName() );
                 return;
             }
-            for ( final LarvaPhaseStats stats : table.getPhaseStatsMap().values() )
+            final PlayerRhythmAnalysis rhythm = report.getRhythmAnalysisByPlayerName().get( player );
+            for ( final LarvaPhaseStats stats : table.getPhaseStatsMap().values() ) {
+                final RhythmPhaseStats rhythmStats = rhythm == null ? null : rhythm.getPhaseStats( stats.getPhase() );
                 csv.println( replay.getFileName() + "," + cohort + "," + matchup + "," + player.replace( ",", " " ) + "," + stats.getPhase() + ","
                         + stats.getInterval().getStartLoop() + "," + stats.getInterval().getEndLoop() + "," + stats.getHatchEligibleLoops() + ","
-                        + rate( stats.getSpawnedLarvaPerHatchPerMinute() ) + "," + rate( stats.getMissedLarvaPerHatchPerMinute() ) );
+                        + rate( stats.getSpawnedLarvaPerHatchPerMinute() ) + "," + rate( stats.getMissedLarvaPerHatchPerMinute() ) + ","
+                        + rhythm( rhythmStats ) );
+            }
         } catch ( final RuntimeException e ) {
             csv.println( "# ERROR " + replay.getFileName() + ": " + e );
         }
+    }
+
+    /** @return Epic 22 columns: spendingGapLoops (mean of kept gaps), keptGaps, rounds, larvaWaitLoops (mean), waitedLarva */
+    private static String rhythm( final RhythmPhaseStats stats ) {
+        if ( stats == null )
+            return ",,,,";
+        return rate( stats.getSpendingGapLoops() ) + "," + stats.getKeptGaps() + "," + stats.getRounds() + "," + rate( stats.getLarvaWaitLoops() ) + ","
+                + stats.getWaitedLarva();
     }
 
     private static String rate( final Double value ) {

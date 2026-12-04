@@ -13,9 +13,10 @@ final class LarvaMultiAnalysisViewModelBuilder {
 
     /** Row labels of a matchup table, in display order (FR-12). */
     static final String[] PHASE_ROW_LABELS = new String[] { "Avg phase end [m:ss]", "Inject uptime [%]", "Larva gen [lrv / htch / min]",
-        "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Inject-missed larva [lrv / htch / min]" };
+        "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Spending gap [s (rounds)]", "spending gap ranking",
+        "Larva wait [s]", "Inject-missed larva [lrv / htch / min]" };
 
-    static final String HELP_LINE = "Ranking rows compare your averages (milestones: medians; preventive overlords: pooled over the games) with per-game benchmark bands; they sit closer to the middle than single games.";
+    static final String HELP_LINE = "Ranking rows compare the player's averages (milestones: medians; preventive overlords and spending gap: pooled over the games) with per-game benchmark bands; they sit closer to the middle than single games.";
 
     /** Epic 21: the Supply Management table, under the milestones. */
     static final String SUPPLY_TITLE = "Supply Management (preventive overlords pooled over the games)";
@@ -107,7 +108,12 @@ final class LarvaMultiAnalysisViewModelBuilder {
             cells[ 4 ][ column ] = LarvaStatFormat.formatRate( cell.getMissedPerHatchPerMinute() );
             cells[ 5 ][ column ] = textOrNotAvailable( cell.getMissedRanking() );
             bold[ 5 ][ column ] = LarvaTableViewModel.boldLabel( cell.getMissedRankingValue() );
-            cells[ 6 ][ column ] = LarvaStatFormat.formatRate( cell.getMissedInjectPerHatchPerMinute() );
+            // Epic 22: pooled spending gap with mean rounds per game, its ranking, pooled larva wait (not rated: OQ-10)
+            cells[ 6 ][ column ] = cell.getSpendingGapText();
+            cells[ 7 ][ column ] = textOrNotAvailable( cell.getSpendingGapRanking() );
+            bold[ 7 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpendingGapRankingValue() );
+            cells[ 8 ][ column ] = cell.getLarvaWaitText();
+            cells[ 9 ][ column ] = LarvaStatFormat.formatRate( cell.getMissedInjectPerHatchPerMinute() );
         }
         final int games = player.getGameCount( bucket );
         return new LarvaTableViewModel( bucketTitle( bucket, games ), LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, PHASE_ROW_LABELS, cells,

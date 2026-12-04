@@ -76,7 +76,7 @@ public final class LarvaSupplyBlockDumpCli {
         }
     }
 
-    private static List< Path > replays( final String[] args ) {
+    static List< Path > replays( final String[] args ) {
         final List< Path > replays = new ArrayList<>();
         boolean on = false;
         for ( final String arg : args ) {
@@ -164,7 +164,7 @@ public final class LarvaSupplyBlockDumpCli {
         return text.toString();
     }
 
-    private static String optional( final String[] args, final String flag ) {
+    static String optional( final String[] args, final String flag ) {
         for ( int i = 0; i + 1 < args.length; i++ )
             if ( flag.equals( args[ i ] ) )
                 return args[ i + 1 ];

@@ -90,7 +90,7 @@ public class LarvaTimelineModelBuilder {
         return new LarvaTimelineModel( TITLE, SUBTITLE, resolveModeLabel( integrationMode ), buildGroupOverviewLabelMap( rowList, larvaAnalysisReport ),
             playerPhaseTableMap, buildPlayerMilestonesMap( playerPhaseTableMap, replaySummary, larvaAnalysisReport ),
             buildPlayerSupplyRailMap( playerPhaseTableMap, replaySummary, larvaAnalysisReport ),
-            buildGroupColorMap( replaySummary, rowList ), larvaAnalysisReport, replayLengthMs, replayLengthLabel, EMPTY_MESSAGE, rowList );
+            buildPlayerSpendingLaneMap( playerPhaseTableMap, larvaAnalysisReport ), buildGroupColorMap( replaySummary, rowList ), larvaAnalysisReport, replayLengthMs, replayLengthLabel, EMPTY_MESSAGE, rowList );
     }
 
     /**
@@ -990,6 +990,21 @@ public class LarvaTimelineModelBuilder {
             railMap.put( playerName, railBuilder.build( playerName, analysis, matchup == null ? LarvaMatchupBucket.ALL : matchup, larvaAnalysisReport ) );
         }
         return railMap;
+    }
+
+    /** The Larva spent lane of every player with a spending rhythm (Epic 22), same order as the phase tables. */
+    static Map< String, LarvaSpendingLaneModel > buildPlayerSpendingLaneMap( final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap,
+            final LarvaAnalysisReport larvaAnalysisReport ) {
+        final Map< String, LarvaSpendingLaneModel > laneMap = new LinkedHashMap<>();
+        if ( larvaAnalysisReport == null )
+            return laneMap;
+        final LarvaSpendingLaneModelBuilder laneBuilder = new LarvaSpendingLaneModelBuilder();
+        for ( final String playerName : playerPhaseTableMap.keySet() ) {
+            final hu.aleks.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis rhythm = larvaAnalysisReport.getRhythmAnalysisByPlayerName().get( playerName );
+            if ( rhythm != null && !rhythm.getRounds().isEmpty() )
+                laneMap.put( playerName, laneBuilder.build( rhythm ) );
+        }
+        return laneMap;
     }
 
     static Map< String, LarvaPlayerMilestones > buildPlayerMilestonesMap( final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap,

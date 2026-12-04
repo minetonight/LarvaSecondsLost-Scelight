@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <extModManifestBean v="1">
     <name>Larva Seconds Lost</name>
-    <version major="3" minor="4" revision="0" v="1"/>
+    <version major="3" minor="5" revision="0" v="1"/>
     <buildInfo v="1">
-        <buildNumber>222</buildNumber>
-        <date>2026-11-30T03:19:25.651+02:00</date>
+        <buildNumber>232</buildNumber>
+        <date>2026-12-03T10:00:45.685+02:00</date>
     </buildInfo>
     <apiVersion major="1" minor="5" revision="2" v="1"/>
     <folder>larva-seconds-lost</folder>
@@ -18,7 +18,7 @@
         </contact>
     </authorList>
     <homePage>https://minetonight.github.io/scelight/larva-seconds-lost/</homePage>
-    <shortDesc>Zerg larva and inject analysis: missed larva, inject uptime, phase tables, macro milestones, league benchmarks and multi-replay averages.</shortDesc>
+    <shortDesc>Zerg larva and inject analysis: missed larva, spending rhythm, inject uptime, supply blocks, macro milestones, league benchmarks and multi-replay averages.</shortDesc>
     <description><![CDATA[
         <html><body>
             <p><b>Larva Seconds Lost</b> shows how well you use your larva and injects as Zerg, for one replay or averaged over many replays.</p>
@@ -27,7 +27,9 @@
                 <li><b>New replays open automatically:</b> when Scelight detects a new replay with a Zerg player, it is analyzed in the background and added as a sub-page.</li>
                 <li><b>Larva timeline</b> per hatchery: when larva sat at 3 (floating), inject uptime, and likely missed inject windows.</li>
                 <li><b>Phase table:</b> Early, Mid, Late and End game columns with larva generated, larva missed, missed inject value and inject uptime.</li>
-                <li><b>Benchmarks:</b> your larva generation and larva missed rates ranked against bands from higher-level games.</li>
+                <li><b>Benchmarks:</b> your larva generation, larva missed and spending gap ranked against bands from higher-level games.</li>
+                <li><b>Spending rhythm:</b> how often you come back to spend larva (the spending gap between rounds of eggs, and how long larva wait), with a Larva spent lane on the replay page.</li>
+                <li><b>Supply Management:</b> every supply block on the replay page, colored by its cause, with preventive and reactive overlords and a league rank.</li>
                 <li><b>Multi analysis:</b> pooled tables for All games, ZvP, ZvT and ZvZ for up to two tracked players.</li>
                 <li><b>Milestones:</b> when you reached 44, 55, 66 and 80 drones and 100, 150 and 200 supply, ranked per matchup against league bands, for one replay and as your median over many.</li>
                 <li><b>Updates:</b> the module checks its home page for new versions and can install them for you (restart Scelight to use the new version).</li>

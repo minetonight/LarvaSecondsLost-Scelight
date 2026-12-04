@@ -57,7 +57,7 @@ public final class UpdatePanel extends JPanel implements UpdateService.Listener 
 
         autoCheckBox.setSelected( service.isAutoCheck() );
         autoCheckBox.setToolTipText( "Once a day Larva Seconds Lost reads " + UpdateConfig.MODULE_XML_URL
-                + ". No data about you or your replays is sent." );
+                + ". No personal or replay data is sent." );
         wire( opener );
         statusChanged( service.getStatus() );
     }

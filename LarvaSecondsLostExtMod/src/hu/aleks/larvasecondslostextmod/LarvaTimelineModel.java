@@ -33,6 +33,9 @@ public class LarvaTimelineModel {
     /** Per-player Supply Management rails (Epic 21), keyed by player name. */
     private final Map< String, LarvaSupplyRailModel > playerSupplyRailMap;
 
+    /** Per-player Larva spent lanes (Epic 22), keyed by player name. */
+    private final Map< String, LarvaSpendingLaneModel > playerSpendingLaneMap;
+
     /** Per-player display colors keyed by player name. */
     private final Map< String, Color > groupColorMap;
 
@@ -85,7 +88,21 @@ public class LarvaTimelineModel {
             final Map< String, LarvaSupplyRailModel > playerSupplyRailMap, final Map< String, Color > groupColorMap,
             final LarvaAnalysisReport larvaAnalysisReport, final long replayLengthMs,
             final String replayLengthLabel, final String emptyMessage, final List< LarvaTimelineRow > rowList ) {
+        this( title, subtitle, modeLabel, groupOverviewLabelMap, playerPhaseTableMap, playerMilestonesMap, playerSupplyRailMap,
+                java.util.Collections.< String, LarvaSpendingLaneModel >emptyMap(), groupColorMap, larvaAnalysisReport, replayLengthMs, replayLengthLabel,
+                emptyMessage, rowList );
+    }
+
+    /**
+     * Creates a new timeline model with Supply Management rails (Epic 21) and Larva spent lanes (Epic 22).
+     */
+    public LarvaTimelineModel( final String title, final String subtitle, final String modeLabel, final Map< String, String > groupOverviewLabelMap,
+            final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap, final Map< String, LarvaPlayerMilestones > playerMilestonesMap,
+            final Map< String, LarvaSupplyRailModel > playerSupplyRailMap, final Map< String, LarvaSpendingLaneModel > playerSpendingLaneMap,
+            final Map< String, Color > groupColorMap, final LarvaAnalysisReport larvaAnalysisReport, final long replayLengthMs,
+            final String replayLengthLabel, final String emptyMessage, final List< LarvaTimelineRow > rowList ) {
         this.playerSupplyRailMap = Collections.unmodifiableMap( new LinkedHashMap<>( playerSupplyRailMap ) );
+        this.playerSpendingLaneMap = Collections.unmodifiableMap( new LinkedHashMap<>( playerSpendingLaneMap ) );
         this.title = title;
         this.subtitle = subtitle;
         this.modeLabel = modeLabel;
@@ -140,6 +157,15 @@ public class LarvaTimelineModel {
 
     Map< String, LarvaSupplyRailModel > getPlayerSupplyRailMap() {
         return playerSupplyRailMap;
+    }
+
+    /** @return the player's Larva spent lane, or <code>null</code> (no spending rhythm) */
+    LarvaSpendingLaneModel getPlayerSpendingLane( final String playerName ) {
+        return playerName == null ? null : playerSpendingLaneMap.get( playerName );
+    }
+
+    Map< String, LarvaSpendingLaneModel > getPlayerSpendingLaneMap() {
+        return playerSpendingLaneMap;
     }
 
     public Map< String, Color > getGroupColorMap() {

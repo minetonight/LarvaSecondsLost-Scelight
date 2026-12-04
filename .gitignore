@@ -794,3 +794,4 @@ knowhow/local-paths.md
 LarvaSecondsLostExtMod/release/deployment/*.zip
 __pycache__/
 LarvaSecondsLostExtMod/release/lint-tmp/
+maintainer-analysis/*

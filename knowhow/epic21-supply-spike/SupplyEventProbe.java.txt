@@ -1,0 +1,153 @@
+package hu.aleks.larvasecondslostextmod;
+
+import hu.scelightapi.sc2.rep.model.IEvent;
+import hu.scelightapi.sc2.rep.model.trackerevents.ITrackerEvents;
+import hu.scelightapi.sc2.rep.repproc.IRepProcessor;
+
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
+import java.nio.file.Paths;
+import java.util.HashMap;
+import java.util.Map;
+
+/** Throwaway probe: tracker events that matter for supply (overlords, eggs, town halls, food samples). */
+public final class SupplyEventProbe {
+
+    public static void main( final String[] args ) throws Exception {
+        try {
+            run( args );
+        } catch ( final Throwable t ) {
+            t.printStackTrace();
+        }
+        System.exit( 0 );
+    }
+
+    private static void run( final String[] args ) throws Exception {
+        final PrintStream out = new PrintStream( new FileOutputStream( FileDescriptor.out ), true, "UTF-8" );
+        System.setOut( System.err );
+        new StandaloneScelightBootstrap().ensureInitialized( null );
+        final ReflectiveScelightRepParserEngine engine = new ReflectiveScelightRepParserEngine();
+        for ( final String file : args ) {
+            final IRepProcessor repProc = engine.parseAndWrapReplay( Paths.get( file ) );
+            out.println( "### " + file );
+            if ( repProc != null ) out.println( "# build " + repProc.getReplay().getHeader().getBaseBuild() + " map " + repProc.getReplay().getDetails().getTitle() + " " + repProc.getReplay().getHeader().getVersionView() );
+            if ( repProc == null ) {
+                out.println( "# no parse" );
+                continue;
+            }
+            final hu.scelightapi.sc2.rep.repproc.IUser[] users = repProc.getUsersByPlayerId();
+            for ( int pid = 0; users != null && pid < users.length; pid++ )
+                if ( users[ pid ] != null )
+                    out.println( "# player p" + pid + "\t" + users[ pid ].getName() );
+            final IEvent[] events = repProc.getReplay().getTrackerEvents().getEvents();
+            final java.util.List< int[] > deaths = new java.util.ArrayList<>();
+            for ( final IEvent e : events )
+                if ( e != null && e.getId() == ITrackerEvents.ID_UNIT_DIED ) {
+                    final Integer t = tag( obj( e, "unitTagIndex" ), obj( e, "unitTagRecycle" ) );
+                    if ( t != null )
+                        deaths.add( new int[] { e.getLoop(), t.intValue() } );
+                }
+            final Map< Integer, String > typeByTag = new HashMap<>();
+            final Map< Integer, Object > ownerByTag = new HashMap<>();
+            for ( final IEvent e : events ) {
+                if ( e == null )
+                    continue;
+                final int id = e.getId();
+                final Integer tag = tag( obj( e, "unitTagIndex" ), obj( e, "unitTagRecycle" ) );
+                switch ( id ) {
+                    case ITrackerEvents.ID_PLAYER_STATS : {
+                        final hu.scelightapi.sc2.rep.model.trackerevents.IPlayerStatsEvent ps = (hu.scelightapi.sc2.rep.model.trackerevents.IPlayerStatsEvent) e;
+                        out.println( e.getLoop() + "\tSTATS\tp" + ps.getPlayerId() + "\t" + ( ps.getFoodUsed() / 4096.0 ) + "/" + ( ps.getFoodMade() / 4096.0 ) + "\tworkers=" + ps.getWorkersActiveCount() );
+                        break;
+                    }
+                    case ITrackerEvents.ID_UNIT_BORN :
+                    case ITrackerEvents.ID_UNIT_INIT : {
+                        final String type = str( e, "unitTypeName" );
+                        typeByTag.put( tag, type );
+                        ownerByTag.put( tag, obj( e, "controlPlayerId" ) );
+                        if ( interesting( type ) )
+                            out.println( e.getLoop() + "\t" + ( id == 1 ? "BORN" : "INIT" ) + "\tp" + obj( e, "controlPlayerId" ) + "\t" + type + "\ttag=" + tag
+                                    + "\tcreatorAbil=" + obj( e, "creatorAbilityName" ) + "\tcreatorTag=" + tag( obj( e, "creatorUnitTagIndex" ), obj( e, "creatorUnitTagRecycle" ) )
+                                    + "\txy=" + obj( e, "x" ) + "," + obj( e, "y" ) );
+                        break;
+                    }
+                    case ITrackerEvents.ID_UNIT_TYPE_CHANGE : {
+                        final String type = str( e, "unitTypeName" );
+                        final String old = typeByTag.put( tag, type );
+                        if ( interesting( type ) || interesting( old ) )
+                            out.println( e.getLoop() + "\tTYPE\tp" + ownerByTag.get( tag ) + "\t" + old + "->" + type + "\ttag=" + tag );
+                        break;
+                    }
+                    case ITrackerEvents.ID_UNIT_DONE : {
+                        final String type = typeByTag.get( tag );
+                        if ( interesting( type ) )
+                            out.println( e.getLoop() + "\tDONE\tp" + ownerByTag.get( tag ) + "\t" + type + "\ttag=" + tag );
+                        break;
+                    }
+                    case ITrackerEvents.ID_UNIT_DIED : {
+                        final String type = typeByTag.get( tag );
+                        if ( interesting( type ) )
+                            out.println( e.getLoop() + "\tDIED\tp" + ownerByTag.get( tag ) + "\t" + type + "\ttag=" + tag + "\tkillerP=" + obj( e, "killerPlayerId" )
+                                    + "\tkillerTag=" + tag( obj( e, "killerUnitTagIndex" ), obj( e, "killerUnitTagRecycle" ) ) + "\txy=" + obj( e, "x" ) + "," + obj( e, "y" ) );
+                        break;
+                    }
+                    default :
+                        break;
+                }
+            }
+            dumpCommands( repProc, deaths, out );
+        }
+    }
+
+    private static void dumpCommands( final IRepProcessor repProc, final java.util.List< int[] > deaths, final PrintStream out ) {
+        final IEvent[] game = repProc.getReplay().getGameEvents() == null ? null : repProc.getReplay().getGameEvents().getEvents();
+        final hu.scelightapi.sc2.rep.repproc.IUser[] byUser = repProc.getUsersByUserId();
+        final hu.scelightapi.sc2.rep.repproc.IUser[] byPlayer = repProc.getUsersByPlayerId();
+        final int[] lastLoop = { -1 };
+        hu.aleks.larvasecondslostextmod.queens.ReplayCommandStream.read( game, deaths, new hu.aleks.larvasecondslostextmod.queens.ReplayCommandStream.Listener() {
+            @Override
+            public void onCommand( final hu.aleks.larvasecondslostextmod.queens.ReplayCommandStream.Command c ) {
+                lastLoop[ 0 ] = Math.max( lastLoop[ 0 ], c.getLoop() );
+                final String a = String.valueOf( c.getAbilityId() );
+                final String k = String.valueOf( c.getCommandId() );
+                if ( !( a.contains( "Larva" ) || k.contains( "Overlord" ) ) )
+                    return;
+                int pid = -1;
+                for ( int i = 0; byUser != null && byPlayer != null && c.getUserId() < byUser.length && i < byPlayer.length; i++ )
+                    if ( byPlayer[ i ] != null && byPlayer[ i ] == byUser[ c.getUserId() ] )
+                        pid = i;
+                final StringBuilder sel = new StringBuilder();
+                final int[] tags = c.getSelection();
+                for ( int i = 0; tags != null && i < tags.length && i < 40; i++ )
+                    sel.append( i == 0 ? "" : "," ).append( tags[ i ] );
+                out.println( c.getLoop() + "\tCMD\tp" + pid + "\t" + a + "/" + k + "\tsel=" + sel );
+            }
+        } );
+        out.println( "# commands end " + lastLoop[ 0 ] );
+    }
+
+    private static Object obj( final IEvent e, final String f ) {
+        final Object o = e.get( f );
+        return o;
+    }
+
+    private static String str( final IEvent e, final String f ) {
+        final Object o = e.get( f );
+        return o == null ? null : o.toString();
+    }
+
+    private static boolean interesting( final String type ) {
+        if ( type == null )
+            return false;
+        return type.startsWith( "Overlord" ) || type.startsWith( "Overseer" ) || type.equals( "Egg" ) || type.contains( "Cocoon" ) || type.equals( "Hatchery" )
+                || type.equals( "Lair" ) || type.equals( "Hive" ) || type.equals( "Nexus" ) || type.startsWith( "CommandCenter" ) || type.startsWith( "OrbitalCommand" )
+                || type.startsWith( "PlanetaryFortress" ) || type.equals( "Pylon" ) || type.startsWith( "SupplyDepot" );
+    }
+
+    private static Integer tag( final Object index, final Object recycle ) {
+        if ( !( index instanceof Number ) || !( recycle instanceof Number ) )
+            return null;
+        return Integer.valueOf( ( (Number) index ).intValue() << 18 | ( (Number) recycle ).intValue() );
+    }
+}

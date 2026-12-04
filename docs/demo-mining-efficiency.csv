@@ -1,0 +1,8 @@
+time,0,30,60,90,120,150,180,210,240,270
+workers total,12,13,16,19,,,,,,
+miners minerals,12,13,16,16,,,,,,
+miners gas,0,0,0,3,,,,,,
+mining expected,,,,,,,,,,
+mining achieved,,,,,,,,,,
+efficiency,,,,,,,,,,
+under-used workers,,,,,,,,,,

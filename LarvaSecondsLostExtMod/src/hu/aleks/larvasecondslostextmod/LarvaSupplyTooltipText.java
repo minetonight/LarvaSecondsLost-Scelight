@@ -94,7 +94,7 @@ final class LarvaSupplyTooltipText {
         return line.toString();
     }
 
-    /** @return the losses grouped by kind and side: {@code 2 overlords killed near your bases at 6:05 and 6:08} */
+    /** @return the losses grouped by kind and side: {@code 2 overlords killed near the player's bases at 6:05 and 6:08} */
     static String describe( final List< SupplyLoss > losses ) {
         final Map< String, List< Integer > > groups = new LinkedHashMap<>();
         final Map< String, SupplyLoss > firstOfGroup = new LinkedHashMap<>();
@@ -112,7 +112,7 @@ final class LarvaSupplyTooltipText {
             final int count = group.getValue().size();
             final StringBuilder part = new StringBuilder().append( count ).append( ' ' ).append( noun( first.getKind(), count ) ).append( " killed" );
             if ( first.getKind() != SupplyLoss.Kind.TOWN_HALL )
-                part.append( first.getSide() == SupplyLoss.Side.OWN ? " near your bases" : " near the enemy bases" );
+                part.append( first.getSide() == SupplyLoss.Side.OWN ? " near the player's bases" : " near the enemy bases" );
             parts.add( part.append( " at " ).append( times( group.getValue() ) ).toString() );
         }
         return join( parts, "; " );

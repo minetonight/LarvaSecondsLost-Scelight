@@ -74,7 +74,7 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
             assertEquals( LarvaMultiAnalysisViewModelBuilder.SUPPLY_TITLE, tables.get( 1 ).getTitle() );
             assertEquals( 4, tables.get( 1 ).getRowCount() );
             for ( int i = 2; i < 6; i++ ) {
-                assertEquals( 7, tables.get( i ).getRowCount() );
+                assertEquals( 10, tables.get( i ).getRowCount() ); // seven larva rows and three spending rhythm rows (Epic 22)
                 assertEquals( 4, tables.get( i ).getColumnCount() );
                 assertEquals( "Metric", tables.get( i ).getCornerLabel() );
             }
@@ -91,7 +91,8 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
         assertEquals( "ZvZ — 2 games", a.get( 5 ).getTitle() );
         // CR-1.1: row 1 is the phase end, not the phase length
         assertEquals( "Avg phase end [m:ss]", a.get( 2 ).getRowLabel( 0 ) );
-        assertEquals( "Inject-missed larva [lrv / htch / min]", a.get( 2 ).getRowLabel( 6 ) );
+        assertEquals( "Spending gap [s (rounds)]", a.get( 2 ).getRowLabel( 6 ) );
+        assertEquals( "Inject-missed larva [lrv / htch / min]", a.get( 2 ).getRowLabel( 9 ) );
     }
 
     /** AC 3 (AC-12.3, OQ-4): a matchup without games shows n/a everywhere, phase length n/a (0/0). */
@@ -117,7 +118,8 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
         assertEquals( "7.16", all.getCell( 2, 0 ) ); // 66 larva * 1344 / 12391 loops
         assertEquals( "n/a", all.getCell( 3, 0 ) ); // fixture bands: no early larva gen band
         assertEquals( "0.76", all.getCell( 4, 0 ) );
-        assertEquals( "0.65", all.getCell( 6, 0 ) );
+        assertEquals( "0.65", all.getCell( 9, 0 ) ); // inject-missed larva, after the Epic 22 rows
+        assertEquals( "n/a", all.getCell( 6, 0 ) ); // no spending rhythm in these records
         final LarvaTableViewModel milestones = tables.get( 0 );
         assertEquals( "Milestone", milestones.getCornerLabel() );
         // E20-S06: per milestone, in game order, the time row and then its ranking row; E20-S11: the ranking rows are ditto rows

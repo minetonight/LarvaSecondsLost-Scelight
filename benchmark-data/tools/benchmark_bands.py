@@ -64,7 +64,13 @@ PHASES = ["EARLY", "MID", "LATE"]
 METRICS = {
     "spawnedLarvaPerHatchPerMinute": ("spawned", True),
     "larvaMissedPerHatchPerMinute": ("missed", False),
+    "spendingGapLoops": ("gap", False),  # Epic 22: mean of the kept gaps between spending rounds, in game loops
 }
+# Phases a metric is rated in (default PHASES). Epic 22 F-11: the spending gap separates the leagues in Early, Mid and Late.
+# The larva wait (column larvaWaitLoops) is not rated: it repeats the missed-larva rate (OQ-10).
+RATED_PHASES = {"spendingGapLoops": ["EARLY", "MID", "LATE"]}
+# Number format of the tier starts in the band file (default four decimals).
+VALUE_FORMATS = {"spendingGapLoops": "%.1f"}
 MIN_SAMPLES = 20
 
 
@@ -226,7 +232,7 @@ def read_rates(rate_csv: Path) -> tuple:
         for row in csv.DictReader(line for line in handle if not line.startswith("#")):
             replays[row["cohort"]].add(row["file"])
             for metric in METRICS:
-                if row[metric]:
+                if row.get(metric):
                     values[(metric, row["phase"], row["cohort"])].append(float(row[metric]))
     return values, replays
 
@@ -283,13 +289,15 @@ def write_properties(bands: dict, snapshot: dict, rate_csv: Path, output: Path) 
             rel(rate_csv), snapshot.get("season"), snapshot.get("seasonStart")),
         "# A tier starts halfway between its league median and the median of the league below; the lowest tier half a step below its own.",
         "# <metric>.<phase>=<label>:<tier start>,... weakest tier first. spawned: higher is better. missed: lower is better.",
+        "# gap: the spending gap in game loops (Epic 22), lower is better.",
     ]
     for metric, (prefix, _) in METRICS.items():
-        for phase in PHASES:
+        value_format = VALUE_FORMATS.get(metric, "%.4f")
+        for phase in RATED_PHASES.get(metric, PHASES):
             band = bands[(metric, phase)]
             if band["starts"]:
                 lines.append("%s.%s=%s" % (prefix, phase, ",".join(
-                    "%s:%.4f" % (label(cohort), start) for (cohort, _, _), start in zip(band["kept"], band["starts"]))))
+                    ("%s:" + value_format) % (label(cohort), start) for (cohort, _, _), start in zip(band["kept"], band["starts"]))))
     output.write_text("\n".join(lines) + "\n", encoding="ascii")
 
 

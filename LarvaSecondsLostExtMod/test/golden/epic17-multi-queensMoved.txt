@@ -10,6 +10,10 @@ player 1: name=ScorpionБГ key=2-S2-1-5946255 games=1 last=2026-07-03 18:55:08
     phase MID: missed=76 missedInject=60 spawned=123 hatchEligibleLoops=31723 injectEligibleLoops=31723 injectActiveLoops=14449 | missed/h/min=3.22 missedInject/h/min=2.54 spawned/h/min=5.21 uptime=45.55% spawnedRank=top 100% gold missedRank=top 90% gold end=13:55 (835714 ms) 1/1
     phase LATE: missed=143 missedInject=138 spawned=245 hatchEligibleLoops=67541 injectEligibleLoops=67541 injectActiveLoops=18206 | missed/h/min=2.85 missedInject/h/min=2.75 spawned/h/min=4.88 uptime=26.96% spawnedRank=top 60% plat missedRank=top 45% dia end=21:56 (1316205 ms) 1/1
     phase END: missed=0 missedInject=0 spawned=0 hatchEligibleLoops=0 injectEligibleLoops=0 injectActiveLoops=0 | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/1
+    rhythm EARLY: gapLoops=324.67 rounds/game=30.00 waitLoops=297.44 | gap=14.5 (30) gapRank=top 85% gold wait=13.3
+    rhythm MID: gapLoops=617.47 rounds/game=15.00 waitLoops=763.59 | gap=27.6 (15) gapRank=top 100% silver wait=34.1
+    rhythm LATE: gapLoops=639.81 rounds/game=17.00 waitLoops=747.40 | gap=28.6 (17) gapRank=top 25% silver wait=33.4
+    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
     milestone 44 drones: 9:45 (13120 loops) (1/1) rank=aim for 7:26
     milestone 55 drones: 10:42 (14400 loops) (1/1) rank=aim for 9:26
     milestone 100 supply: 11:11 (15040 loops) (1/1) rank=aim for 8:45
@@ -23,6 +27,10 @@ player 1: name=ScorpionБГ key=2-S2-1-5946255 games=1 last=2026-07-03 18:55:08
     phase MID: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase LATE: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase END: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
+    rhythm EARLY: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm MID: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm LATE: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
     milestone 44 drones: n/a (0/0) rank=n/a
     milestone 55 drones: n/a (0/0) rank=n/a
     milestone 100 supply: n/a (0/0) rank=n/a
@@ -36,6 +44,10 @@ player 1: name=ScorpionБГ key=2-S2-1-5946255 games=1 last=2026-07-03 18:55:08
     phase MID: missed=76 missedInject=60 spawned=123 hatchEligibleLoops=31723 injectEligibleLoops=31723 injectActiveLoops=14449 | missed/h/min=3.22 missedInject/h/min=2.54 spawned/h/min=5.21 uptime=45.55% spawnedRank=top 100% gold missedRank=top 90% gold end=13:55 (835714 ms) 1/1
     phase LATE: missed=143 missedInject=138 spawned=245 hatchEligibleLoops=67541 injectEligibleLoops=67541 injectActiveLoops=18206 | missed/h/min=2.85 missedInject/h/min=2.75 spawned/h/min=4.88 uptime=26.96% spawnedRank=top 60% plat missedRank=top 45% dia end=21:56 (1316205 ms) 1/1
     phase END: missed=0 missedInject=0 spawned=0 hatchEligibleLoops=0 injectEligibleLoops=0 injectActiveLoops=0 | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/1
+    rhythm EARLY: gapLoops=324.67 rounds/game=30.00 waitLoops=297.44 | gap=14.5 (30) gapRank=top 85% gold wait=13.3
+    rhythm MID: gapLoops=617.47 rounds/game=15.00 waitLoops=763.59 | gap=27.6 (15) gapRank=top 100% silver wait=34.1
+    rhythm LATE: gapLoops=639.81 rounds/game=17.00 waitLoops=747.40 | gap=28.6 (17) gapRank=top 25% silver wait=33.4
+    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
     milestone 44 drones: 9:45 (13120 loops) (1/1) rank=aim for 6:48
     milestone 55 drones: 10:42 (14400 loops) (1/1) rank=aim for 10:14
     milestone 100 supply: 11:11 (15040 loops) (1/1) rank=aim for 9:26
@@ -49,6 +61,10 @@ player 1: name=ScorpionБГ key=2-S2-1-5946255 games=1 last=2026-07-03 18:55:08
     phase MID: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase LATE: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase END: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
+    rhythm EARLY: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm MID: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm LATE: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
     milestone 44 drones: n/a (0/0) rank=n/a
     milestone 55 drones: n/a (0/0) rank=n/a
     milestone 100 supply: n/a (0/0) rank=n/a

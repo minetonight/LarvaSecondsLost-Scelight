@@ -2,6 +2,12 @@ package hu.aleks.larvasecondslostextmod;
 
 import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
 import hu.aleks.larvasecondslostextmod.supply.SupplyAnalyzer;
+import hu.aleks.larvasecondslostextmod.supply.SupplyBlock;
+import hu.aleks.larvasecondslostextmod.supply.SupplyZone;
+import hu.aleks.larvasecondslostextmod.rhythm.LarvaLifeCollector;
+import hu.aleks.larvasecondslostextmod.rhythm.PlayerLarvaLives;
+import hu.aleks.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis;
+import hu.aleks.larvasecondslostextmod.rhythm.RhythmAnalyzer;
 
 import hu.scelightapi.service.IFactory;
 import hu.scelightapi.sc2.balancedata.IBdUtil;
@@ -17,6 +23,7 @@ import hu.scelightapi.util.type.IXString;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -413,6 +420,9 @@ public class LarvaReplayAnalyzer {
         final Map< String, LarvaPlayerPhaseTable > playerPhaseTableByPlayerName = buildPlayerPhaseTables( repProc, replayEndLoop,
             resourceSnapshotsByPlayerName, spawningPoolCompletionLoopByPlayerName, hatcheryByTag, injectTimelineList, idleInjectTimelineList );
 
+        final Map< String, PlayerSupplyAnalysis > supplyAnalysisByPlayerName = buildSupplyAnalyses( repProc, trackerEventArray, gameEventArray );
+        final Map< String, PlayerRhythmAnalysis > rhythmAnalysisByPlayerName = buildRhythmAnalyses( repProc, trackerEventArray, replayEndLoop,
+                supplyAnalysisByPlayerName, playerPhaseTableByPlayerName, resourceSnapshotsByPlayerName );
         return new LarvaAnalysisReport( calibration, timelineList, injectTimelineList, INJECT_SIGNAL_CONCLUSION,
             idleInjectTimelineList, LarvaMissedInjectAnalysis.CONCLUSION, LarvaMissedInjectAnalysis.RADIUS,
             missedInjects.queens, missedInjects.queensWithPositions, missedInjects.spendsFromSelection, missedInjects.queenCommands,
@@ -421,7 +431,41 @@ public class LarvaReplayAnalyzer {
             directAssignmentCount, injectCorrelatedAssignmentCount, heuristicAssignmentCount, hatcheryMorphCount,
             trackerEventArray == null ? 0 : trackerEventArray.length, gameEventArray == null ? 0 : gameEventArray.length, fullReplayParseUsed,
             replayEndLoop, resourceSnapshotsByPlayerName, playerPhaseTableByPlayerName,
-            buildSupplyAnalyses( repProc, trackerEventArray, gameEventArray ) );
+            supplyAnalysisByPlayerName, rhythmAnalysisByPlayerName );
+    }
+
+    /**
+     * @return the spending rhythm of every player with a phase table (Epic 22), by player name: one {@link LarvaLifeCollector} pass, then
+     *         {@link RhythmAnalyzer} with the player's supply zones, phase intervals and resource snapshots
+     */
+    private Map< String, PlayerRhythmAnalysis > buildRhythmAnalyses( final IRepProcessor repProc, final IEvent[] trackerEventArray,
+            final int replayEndLoop, final Map< String, PlayerSupplyAnalysis > supplyByName, final Map< String, LarvaPlayerPhaseTable > phaseTables,
+            final Map< String, List< LarvaPlayerResourceSnapshot > > snapshotsByName ) {
+        final Map< String, PlayerRhythmAnalysis > byName = new LinkedHashMap<>();
+        for ( final Map.Entry< Integer, PlayerLarvaLives > entry : LarvaLifeCollector.collect( trackerEventArray, replayEndLoop ).entrySet() ) {
+            final String name = resolvePlayerName( repProc, entry.getKey() );
+            final LarvaPlayerPhaseTable table = phaseTables.get( name );
+            if ( table == null )
+                continue;
+            final Map< LarvaGamePhase, LarvaPhaseInterval > phases = new EnumMap<>( LarvaGamePhase.class );
+            for ( final LarvaGamePhase phase : LarvaGamePhase.values() )
+                if ( table.getPhaseInterval( phase ) != null )
+                    phases.put( phase, table.getPhaseInterval( phase ) );
+            final PlayerSupplyAnalysis supply = supplyByName.get( name );
+            final List< LarvaPlayerResourceSnapshot > snapshots = snapshotsByName.get( name );
+            final List< SupplyZone > zones = supply == null ? null : supplyZones( supply );
+            byName.put( name, RhythmAnalyzer.analyzePlayer( entry.getValue(), RhythmAnalyzer.supplyIntervals( zones ),
+                    RhythmAnalyzer.maxedIntervals( zones ), phases,
+                    snapshots == null ? Collections.< LarvaPlayerResourceSnapshot >emptyList() : snapshots ) );
+        }
+        return byName;
+    }
+
+    private static List< SupplyZone > supplyZones( final PlayerSupplyAnalysis supply ) {
+        final List< SupplyZone > zones = new ArrayList<>();
+        for ( final SupplyBlock block : supply.getBlocks() )
+            zones.add( block.getZone() );
+        return zones;
     }
 
     /** @return the supply rail of every Zerg player (Epic 21), by player name */

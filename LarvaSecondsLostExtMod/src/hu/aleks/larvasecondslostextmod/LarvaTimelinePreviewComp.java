@@ -111,7 +111,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
     private static final int STATUS_LABEL_GAP = LarvaRailStyle.STATUS_LABEL_GAP;
 
     /** Number of body rows shown in the per-player phase table. */
-    private static final int PHASE_TABLE_BODY_ROW_COUNT = 7;
+    private static final int PHASE_TABLE_BODY_ROW_COUNT = LarvaPhaseTableViewModels.SINGLE_REPLAY_ROW_LABELS.length;
 
     /** Height of the per-player phase table. */
     static final int PHASE_TABLE_HEIGHT = LarvaTablePainter.HEADER_HEIGHT + LarvaTablePainter.ROW_HEIGHT * PHASE_TABLE_BODY_ROW_COUNT;
@@ -143,6 +143,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
 
     /** Paints the Supply Management rails (Epic 21). */
     private final LarvaSupplyRailPainter supplyRailPainter = new LarvaSupplyRailPainter();
+
+    /** Paints the Larva spent lanes (Epic 22). */
+    private final LarvaSpendingLanePainter spendingLanePainter = new LarvaSpendingLanePainter();
 
     /**
      * Creates a new timeline preview component.
@@ -245,6 +248,16 @@ public class LarvaTimelinePreviewComp extends JPanel {
                 if ( supplyRail != null )
                     y += supplyRailPainter.paint( g, fm, supplyRail, LEFT_PAD, railLeft, railWidth, y, timelineModel.getReplayLengthMs(),
                             new LarvaSupplyRailPainter.Hotspots() {
+                                @Override
+                                public void add( final Rectangle bounds, final String tooltip ) {
+                                    tooltipHotspotList.add( new TooltipHotspot( bounds, tooltip ) );
+                                }
+                            } );
+                // Epic 22: the Larva spent lane between the Supply Management rail and the hatchery rails
+                final LarvaSpendingLaneModel spendingLane = timelineModel.getPlayerSpendingLane( groupLabel );
+                if ( spendingLane != null )
+                    y += spendingLanePainter.paint( g, fm, spendingLane, railLeft, railWidth, y, timelineModel.getReplayLengthMs(),
+                            new LarvaSpendingLanePainter.Hotspots() {
                                 @Override
                                 public void add( final Rectangle bounds, final String tooltip ) {
                                     tooltipHotspotList.add( new TooltipHotspot( bounds, tooltip ) );
@@ -570,6 +583,8 @@ public class LarvaTimelinePreviewComp extends JPanel {
         int supplyRailHeight = 0;
         for ( final LarvaSupplyRailModel supplyRail : timelineModel.getPlayerSupplyRailMap().values() )
             supplyRailHeight += LarvaSupplyRailPainter.heightOf( supplyRail );
+        for ( final LarvaSpendingLaneModel spendingLane : timelineModel.getPlayerSpendingLaneMap().values() )
+            supplyRailHeight += LarvaSpendingLanePainter.heightOf( spendingLane );
 
         final int preferredHeight = 132 + supplyRailHeight + timelineModel.getRowList().size() * ROW_STEP + Math.max( 0, groupCount - 1 ) * GROUP_GAP + groupCount * 14
             + groupOverviewCount * 14 + phaseTableCount * ( PHASE_TABLE_HEIGHT + PHASE_TABLE_GAP )

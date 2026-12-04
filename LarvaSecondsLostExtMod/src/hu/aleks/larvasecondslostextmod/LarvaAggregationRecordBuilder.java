@@ -59,6 +59,9 @@ final class LarvaAggregationRecordBuilder {
 
         /** Epic 21: the player's supply rail; <code>null</code> if the analysis has none. */
         hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis supply;
+
+        /** Epic 22: the player's spending rhythm; <code>null</code> if the analysis has none. */
+        hu.aleks.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis rhythm;
     }
 
     /**
@@ -95,6 +98,8 @@ final class LarvaAggregationRecordBuilder {
         if ( input.supply != null )
             builder.supply( input.supply.getBlockCount(), input.supply.getBlockedLoops(), input.supply.getPreventiveOverlords(),
                     input.supply.getBlockEndingOverlords() );
+        if ( input.rhythm != null )
+            builder.rhythmStats( input.rhythm.getStatsByPhase() );
         return builder.build();
     }
 
@@ -136,6 +141,7 @@ final class LarvaAggregationRecordBuilder {
             input.phaseTable = report.getPlayerPhaseTable( name );
             input.snapshots = report.getResourceSnapshotsByPlayerName().get( name );
             input.supply = report.getSupplyAnalysisByPlayerName().get( name );
+            input.rhythm = report.getRhythmAnalysisByPlayerName().get( name );
             game.addZergPlayer( buildPlayerRecord( input, converter ) );
         }
         return game.build();

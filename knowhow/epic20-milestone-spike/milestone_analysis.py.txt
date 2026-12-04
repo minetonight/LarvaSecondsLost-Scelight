@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Milestone times by league and matchup (throwaway analysis for the Epic 20 stories).
+
+Input: the MilestoneDumpProbe CSV (primary Zerg player per replay) and optionally the ZvZ opponent CSV.
+Method as benchmark_bands.py: league median of reached games, tier start halfway between medians, lowest tier half a step
+below its own median, MIN_SAMPLES reached games per league, medians must improve with skill (here: lower time is better).
+Times are game loops; shown as m:ss on the game clock (loops / 22.4, rounded down), as LarvaGameClock does.
+"""
+
+import csv
+import json
+import math
+import statistics
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+REPO = Path(sys.argv[1])
+PRIMARY = Path(sys.argv[2])
+OPPONENTS = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+
+LEAGUES = ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master", "GrandMaster", "pro"]
+SHORT = {"Bronze": "bronze", "Silver": "silver", "Gold": "gold", "Platinum": "plat", "Diamond": "dia", "Master": "masters",
+         "GrandMaster": "GM", "pro": "pro"}
+BUCKETS = ["All", "ZvP", "ZvT", "ZvZ"]
+TABLE = [("supply100", "100 supply"), ("drones66", "66 drones"), ("drones80", "80 drones"), ("supply200", "200 supply")]
+EXTRA = [("supply50", "50 supply"), ("drones30", "30 drones"), ("drones44", "44 drones"), ("drones55", "55 drones"),
+         ("drones75", "75 drones"), ("supply150", "150 supply")]
+MIN_SAMPLES = 20
+LOOPS_PER_SECOND = 22.4
+
+
+def clock(loops):
+    if loops is None:
+        return "-"
+    seconds = int(math.floor(loops / LOOPS_PER_SECOND))
+    return "%d:%02d" % (seconds // 60, seconds % 60)
+
+
+def read(path):
+    rows = []
+    with path.open(encoding="utf-8") as handle:
+        for row in csv.DictReader(line for line in handle if not line.startswith("#")):
+            for key in row:
+                if key.startswith(("supply", "drones")) or key in ("replayLoops", "lastLiveLoop", "maxWorkers", "maxSupply"):
+                    row[key] = int(row[key]) if row[key] != "" else None
+            rows.append(row)
+    return rows
+
+
+def mmr_by_file():
+    manifest = json.loads((REPO / "benchmark-data/manifests/replay-corpus-mmr-buckets-canonical.json").read_text())
+    return {Path(e["filePath"]).name: e for e in manifest["acceptedReplayList"]}
+
+
+def in_bucket(row, bucket):
+    return bucket == "All" or row["matchup"] == bucket
+
+
+def stats(rows, key):
+    reached = sorted(r[key] for r in rows if r[key] is not None)
+    n = len(rows)
+    if not reached:
+        return {"n": n, "k": 0, "median": None, "p25": None, "p75": None, "mean": None}
+    q = statistics.quantiles(reached, n=4) if len(reached) >= 2 else [reached[0]] * 3
+    return {"n": n, "k": len(reached), "median": statistics.median(reached), "p25": q[0], "p75": q[2],
+            "mean": statistics.mean(reached)}
+
+
+def choose_tiers(per_league):
+    """per_league: league -> stats. Lower time is better. Returns kept [(league, median, k)], dropped [(league, reason)]."""
+    kept, dropped = [], []
+    for league in reversed(LEAGUES):
+        s = per_league.get(league)
+        if s is None or s["n"] == 0:
+            continue
+        if s["k"] < MIN_SAMPLES:
+            dropped.append((league, "%d reached (< %d)" % (s["k"], MIN_SAMPLES)))
+        elif kept and not s["median"] > kept[-1][1]:
+            dropped.append((league, "median %s not later than %s %s" % (clock(s["median"]), SHORT[kept[-1][0]], clock(kept[-1][1]))))
+        else:
+            kept.append((league, s["median"], s["k"]))
+    kept.reverse()
+    return kept, dropped
+
+
+def tier_starts(medians):
+    starts = [medians[0] - (medians[1] - medians[0]) / 2.0]
+    starts += [(medians[i - 1] + medians[i]) / 2.0 for i in range(1, len(medians))]
+    return starts
+
+
+def spearman(xs, ys):
+    def ranks(values):
+        order = sorted(range(len(values)), key=lambda i: values[i])
+        result = [0.0] * len(values)
+        i = 0
+        while i < len(order):
+            j = i
+            while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+                j += 1
+            for t in range(i, j + 1):
+                result[order[t]] = (i + j) / 2.0 + 1
+            i = j + 1
+        return result
+    rx, ry = ranks(xs), ranks(ys)
+    mx, my = statistics.mean(rx), statistics.mean(ry)
+    cov = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    var = math.sqrt(sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry))
+    return cov / var if var else float("nan")
+
+
+def km_median(rows, key):
+    """Kaplan-Meier median time to the milestone; a game that ended first is censored at its last live sample."""
+    events = []
+    for r in rows:
+        if r[key] is not None:
+            events.append((r[key], 1))
+        elif r["lastLiveLoop"] is not None and r["lastLiveLoop"] >= 0:
+            events.append((r["lastLiveLoop"], 0))
+    events.sort()
+    at_risk = len(events)
+    survival = 1.0
+    i = 0
+    while i < len(events):
+        t = events[i][0]
+        d = c = 0
+        while i < len(events) and events[i][0] == t:
+            d += events[i][1]
+            c += 1 - events[i][1]
+            i += 1
+        if d:
+            survival *= 1.0 - d / float(at_risk)
+            if survival <= 0.5:
+                return t
+        at_risk -= d + c
+    return None
+
+
+def main():
+    rows = read(PRIMARY)
+    manifest = mmr_by_file()
+    for r in rows:
+        e = manifest.get(r["file"])
+        r["mmr"] = int(e["primaryZergMmr"]) if e and e.get("primaryZergMmr") is not None else None
+    opp = read(OPPONENTS) if OPPONENTS else []
+    for r in opp:
+        e = manifest.get(r["file"])
+        r["mmr"] = int(e["opponentMmr"]) if e and e.get("opponentMmr") is not None else None
+
+    out = []
+    w = out.append
+    w("## A. Corpus\n")
+    w("Primary Zerg player per replay (as the larva bands). League from the player's MMR and region, MMR-Ranges season 69; pro = elite corpus (Reynor, Serral).\n")
+    w("| league | ZvP | ZvT | ZvZ | all | median game length | ZvZ opponents (both-player check) |")
+    w("|---|---:|---:|---:|---:|---:|---:|")
+    for league in LEAGUES:
+        lr = [r for r in rows if r["cohort"] == league]
+        if not lr:
+            continue
+        counts = [sum(1 for r in lr if r["matchup"] == m) for m in ("ZvP", "ZvT", "ZvZ")]
+        length = statistics.median(r["lastLiveLoop"] for r in lr)
+        w("| %s | %d | %d | %d | %d | %s | %d |" % (SHORT[league], counts[0], counts[1], counts[2], len(lr), clock(length),
+                                                  sum(1 for r in opp if r["cohort"] == league)))
+    w("")
+
+    bands = {}
+    for key, title in TABLE + EXTRA:
+        extra = (key, title) in EXTRA and key != "drones44"
+        if not extra:
+            w("## B. %s\n" % title)
+        for bucket in BUCKETS:
+            per_league = {league: stats([r for r in rows if r["cohort"] == league and in_bucket(r, bucket)], key) for league in LEAGUES}
+            kept, dropped = choose_tiers(per_league)
+            starts = tier_starts([m for _, m, _ in kept]) if len(kept) >= 2 else []
+            bands[(key, bucket)] = (per_league, kept, dropped, starts)
+            if extra:
+                continue
+            w("**%s — %s**\n" % (title, bucket))
+            w("| league | reached k/n | median | p25–p75 | mean | tier start |")
+            w("|---|---:|---:|---:|---:|---:|")
+            start_of = {league: s for (league, _, _), s in zip(kept, starts)}
+            for league in LEAGUES:
+                s = per_league[league]
+                if s["n"] == 0:
+                    continue
+                w("| %s | %d/%d (%d%%) | %s | %s–%s | %s | %s |" % (
+                    SHORT[league], s["k"], s["n"], round(100.0 * s["k"] / s["n"]), clock(s["median"]), clock(s["p25"]), clock(s["p75"]),
+                    clock(s["mean"]), clock(start_of[league]) if league in start_of else "dropped"))
+            if dropped:
+                w("\nDropped: " + "; ".join("%s (%s)" % (SHORT[l], why) for l, why in dropped) + ".")
+            w("")
+
+    w("## C. How well each milestone follows MMR\n")
+    w("Spearman rank correlation of the milestone time with the player's MMR, ladder games that reached it (no pro). More negative = higher MMR reaches it earlier. Pro vs GM: medians of reached games.\n")
+    w("| milestone | All rho (k) | ZvP rho | ZvT rho | ZvZ rho | reached, silver / plat / masters / GM / pro (All) | GM median − pro median |")
+    w("|---|---:|---:|---:|---:|---|---:|")
+    for key, title in TABLE + EXTRA:
+        cells = []
+        for bucket in BUCKETS:
+            pts = [(r["mmr"], r[key]) for r in rows if r["mmr"] is not None and r[key] is not None and in_bucket(r, bucket)]
+            rho = spearman([p[0] for p in pts], [p[1] for p in pts]) if len(pts) > 10 else float("nan")
+            cells.append("%.2f (%d)" % (rho, len(pts)) if bucket == "All" else "%.2f" % rho)
+        per_league = bands[(key, "All")][0]
+        reach = " / ".join("%d%%" % round(100.0 * per_league[l]["k"] / per_league[l]["n"]) for l in ("Silver", "Platinum", "Master", "GrandMaster", "pro"))
+        gm, pro = per_league["GrandMaster"]["median"], per_league["pro"]["median"]
+        gap = "%+.1f s" % ((gm - pro) / LOOPS_PER_SECOND) if gm and pro else "-"
+        w("| %s%s | %s | %s |" % (title, "" if (key, title) in TABLE else " (extra)", " | ".join(cells), reach + " | " + gap))
+    w("")
+
+    w("## D. Bias checks (All matchups)\n")
+    w("### D1. Reached-only median vs Kaplan–Meier median\n")
+    w("Reached-only (what the table and these bands use) leaves out games that ended first. Kaplan–Meier counts them as censored at their last sample; it has no value when fewer than half the games get there.\n")
+    w("| milestone | " + " | ".join(SHORT[l] for l in LEAGUES[1:]) + " |")
+    w("|---|" + "---:|" * (len(LEAGUES) - 1))
+    for key, title in TABLE:
+        cells = []
+        for league in LEAGUES[1:]:
+            lr = [r for r in rows if r["cohort"] == league]
+            s = stats(lr, key)
+            cells.append("%s / %s" % (clock(s["median"]), clock(km_median(lr, key))))
+        w("| %s | %s |" % (title, " | ".join(cells)))
+    w("")
+    w("### D2. Winners vs losers (reached-only median)\n")
+    w("| milestone | " + " | ".join(SHORT[l] for l in LEAGUES[1:]) + " |")
+    w("|---|" + "---:|" * (len(LEAGUES) - 1))
+    for key, title in TABLE:
+        cells = []
+        for league in LEAGUES[1:]:
+            win = stats([r for r in rows if r["cohort"] == league and r["result"] == "Victory"], key)
+            lose = stats([r for r in rows if r["cohort"] == league and r["result"] == "Defeat"], key)
+            cells.append("%s / %s" % (clock(win["median"]), clock(lose["median"])))
+        w("| %s | %s |" % (title, " | ".join(cells)))
+    w("\nCells: winners / losers.\n")
+
+    if opp:
+        w("### D3. ZvZ: primary player only vs both Zerg players\n")
+        w("Both: the ZvZ opponent added with the league of their own MMR (%d players).\n" % len(opp))
+        w("| milestone | " + " | ".join(SHORT[l] for l in LEAGUES[1:-1]) + " |")
+        w("|---|" + "---:|" * (len(LEAGUES) - 2))
+        for key, title in TABLE:
+            cells = []
+            for league in LEAGUES[1:-1]:
+                one = stats([r for r in rows if r["cohort"] == league and r["matchup"] == "ZvZ"], key)
+                both = stats([r for r in rows + opp if r["cohort"] == league and r["matchup"] == "ZvZ"], key)
+                cells.append("%s (%d) / %s (%d)" % (clock(one["median"]), one["k"], clock(both["median"]), both["k"]))
+            w("| %s | %s |" % (title, " | ".join(cells)))
+        w("\nCells: median (reached) primary only / both players.\n")
+
+    w("### D4. Sampling: milestone loops are PlayerStats samples\n")
+    loops = [r[k] for r in rows for k, _ in TABLE if r[k] is not None]
+    w("%d milestone loops; %d%% are multiples of 160. A median can only move in 160-loop (7.1 s) steps; two leagues 1 sample apart are 7 s apart.\n" % (
+        len(loops), round(100.0 * sum(1 for v in loops if v % 160 == 0) / len(loops))))
+
+    w("## E. Leagues with a tier, per milestone and matchup\n")
+    w("Kept league medians (reached games) after the 20-game and must-improve rules; `n/a` = fewer than two tiers, not rated.\n")
+    w("| milestone | All | ZvP | ZvT | ZvZ |")
+    w("|---|---|---|---|---|")
+    for key, title in TABLE + EXTRA:
+        cells = []
+        for bucket in BUCKETS:
+            _, kept, _, starts = bands[(key, bucket)]
+            cells.append(" ".join("%s %s" % (SHORT[l], clock(m)) for l, m, _ in kept) if starts else "n/a")
+        w("| %s%s | %s |" % (title, "" if (key, title) in TABLE else " (extra)", " | ".join(cells)))
+    w("")
+
+    w("## F. Mean minus median (All, reached games)\n")
+    w("The multi page shows the mean; bands use medians. Seconds the mean is later than the median:\n")
+    w("| milestone | " + " | ".join(SHORT[l] for l in LEAGUES[1:]) + " |")
+    w("|---|" + "---:|" * (len(LEAGUES) - 1))
+    for key, title in TABLE + [("drones44", "44 drones")]:
+        per_league = bands[(key, "All")][0]
+        cells = []
+        for league in LEAGUES[1:]:
+            s = per_league[league]
+            cells.append("%+.0f" % ((s["mean"] - s["median"]) / LOOPS_PER_SECOND) if s["k"] >= MIN_SAMPLES else "-")
+        w("| %s | %s |" % (title, " | ".join(cells)))
+    w("\n`-`: fewer than %d reached games.\n" % MIN_SAMPLES)
+
+    w("## G. Tier starts (loops), as a band file would hold them\n")
+    w("```")
+    for key, title in TABLE + [("drones44", "44 drones")]:
+        for bucket in BUCKETS:
+            _, kept, dropped, starts = bands[(key, bucket)]
+            w("milestone.%s.%s=%s" % (key, bucket, ",".join("%s:%d" % (SHORT[l], round(s)) for (l, _, _), s in zip(kept, starts)) or "(not rated)"))
+    w("```")
+    print("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()

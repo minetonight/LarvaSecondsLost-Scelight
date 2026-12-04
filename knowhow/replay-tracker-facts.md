@@ -52,6 +52,15 @@ Scelight's `SelectionTracker` (app 6.5.4, 2020) loses most queen selections in c
 - Inject, tumor: 25. Transfusion: 50.
 - One inject lasts 641 loops, about 28.6 s (before 2026-11-26 the module used 29 × 16 × 36 / 26 = 642 loops). Since a queen needs 31.7 s for the next 25 energy, counting one missed inject per 29 s of red can exceed a player's energy budget by up to 11 % over long red stretches.
 
+## Larva (Epic 22)
+
+Checked on the benchmark corpus (1,988 Zerg player-games, 390,375 eggs) in [prompts/epic22-larva-rhythm.md](../prompts/epic22-larva-rhythm.md); code in `rhythm/LarvaLifeCollector`.
+
+- **Birth:** `UnitBorn` of `Larva`, owner in `controlPlayerId`, the hatchery as creator. The three starting larva are born at loop 0.
+- **Spend:** `UnitTypeChange Larva→Egg` keeps the tag, so each larva's wait (egg start − birth) is exact. Every egg start in the corpus had a larva birth before it, and no larva ended any other way than egg, `UnitDied` (killed, or with its hatchery) or the replay end.
+- **Hatch:** `UnitBorn` with the egg tag as creator and `creatorAbilityName = LarvaTrain`; a zergling egg gives two such births. The egg tag then becomes `Larva` again (`UnitTypeChange Egg→Larva`) without a new `UnitBorn`: it is not a new larva.
+- **Every larva counts:** the rhythm uses the player's own larva lives, not the hatchery assignment heuristic of `LarvaReplayAnalyzer` (which keeps only the larva it could assign to a hatchery).
+
 ## Supply (Epic 21)
 
 Checked on the benchmark corpus (1,625 replays, 2,146 Zerg player-games) in [prompts/epic21-supply-blocks.md](../prompts/epic21-supply-blocks.md); code in `supply/`.

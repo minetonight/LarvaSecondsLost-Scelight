@@ -1,6 +1,6 @@
 # Benchmark bands
 
-Written by `benchmark-data/tools/benchmark_bands.py` (`ant BENCHMARK_BANDS`) on 2026-11-26. Do not edit by hand.
+Written by `benchmark-data/tools/benchmark_bands.py` (`ant BENCHMARK_BANDS`) on 2026-12-03. Do not edit by hand.
 
 - Rates per replay and phase: [phase-rates.csv](phase-rates.csv) (primary Zerg player; per game clock minute, 1344 loops, as in `LarvaPhaseStats` since 2026-11-26).
 - Leagues: [MMR-Ranges](https://burnysc2.github.io/MMR-Ranges/) 1v1, season 69 (start 2026-11-10, site updated 2026-11-26 03:43, snapshot `benchmark-data/mmr-ranges/mmr-ranges-1v1.json`). The replays come from many seasons; one season's limits are used for all of them.
@@ -53,3 +53,19 @@ Tier starts:
 - EARLY: silver 1.5590, gold 1.5055, plat 1.1861, dia 0.8434, masters 0.6505, GM 0.4422, pro 0.2709.
 - MID: silver 3.4517, gold 3.2547, plat 2.9122, dia 2.5663, masters 2.1678, GM 1.6378, pro 1.0559.
 - LATE: silver 4.5192, gold 4.0993, plat 3.6014, dia 3.1425, masters 2.6231, GM 2.1671, pro 1.7931.
+
+## spendingGapLoops (lower is better)
+
+Median (replays) per league:
+
+| phase | bronze | silver | gold | plat | dia | masters | GM | pro |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| EARLY | - | 334.2727 (109) | 321.6775 (96) | 289.7562 (156) | 265.8947 (276) | 240.3440 (212) | 219.8170 (286) | 187.4286 (423) |
+| MID | - | 470.3986 (74) | 441.5972 (74) | 399.7500 (109) | 330.9167 (193) | 255.8000 (168) | 204.7080 (230) | 166.0646 (390) |
+| LATE | - | 715.9231 (29) | 540.5000 (19) | 445.6770 (24) | 363.5000 (65) | 312.2143 (88) | 242.2727 (119) | 191.4286 (275) |
+
+Tier starts:
+
+- EARLY: silver 340.5703, gold 327.9751, plat 305.7169, dia 277.8255, masters 253.1194, GM 230.0805, pro 203.6228.
+- MID: silver 484.7993, gold 455.9979, plat 420.6736, dia 365.3333, masters 293.3583, GM 230.2540, pro 185.3863.
+- LATE: silver 851.0461, plat 580.8001, dia 404.5885, masters 337.8571, GM 277.2435, pro 216.8506. Dropped: gold, 19 replays (fewer than 20).

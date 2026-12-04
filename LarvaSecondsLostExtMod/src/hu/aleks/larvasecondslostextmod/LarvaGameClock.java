@@ -78,6 +78,16 @@ public final class LarvaGameClock {
     }
 
     /**
+     * @param loops a duration in game loops (a mean may have a fraction), or null
+     * @return game clock seconds with one decimal, such as {@code 15.7} (Epic 22 phase-table cells); null for null
+     */
+    public static String formatSecondsTenths( final Double loops ) {
+        if ( loops == null )
+            return null;
+        return String.format( java.util.Locale.ROOT, "%.1f", loops.doubleValue() / LOOPS_PER_SECOND );
+    }
+
+    /**
      * @param loop game loop
      * @return game clock time as {@code m:ss}, or {@code h:mm:ss} from one hour on
      */

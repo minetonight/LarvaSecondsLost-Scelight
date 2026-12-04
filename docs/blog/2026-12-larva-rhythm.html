@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pros spend larva four times per inject</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Same look as the November 2026 supply blocks post: tokens, fonts and cards, light and dark. */
+:root {
+  --bg: #f3f2f7;
+  --surface: #ffffff;
+  --ink: #1d1b26;
+  --ink-2: #5d5a6b;
+  --ink-3: #8a8798;
+  --rule: #dddae6;
+  --grid: #ecebf2;
+  --accent: #5b3fc4;
+  --band: #ebe8f3;
+  --neg: #b3261e;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16141d; --surface: #1f1c28; --ink: #ecebf2; --ink-2: #aaa6b9; --ink-3: #807c90;
+    --rule: #34303f; --grid: #2a2735; --accent: #a594f2; --band: #26232f; --neg: #f2857c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #16141d; --surface: #1f1c28; --ink: #ecebf2; --ink-2: #aaa6b9; --ink-3: #807c90;
+  --rule: #34303f; --grid: #2a2735; --accent: #a594f2; --band: #26232f; --neg: #f2857c; color-scheme: dark;
+}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15.5px/1.6 var(--font-body); }
+.wrap { max-width: 880px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 44px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font: 500 12px/1 var(--font-data); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(36px, 6vw, 56px)/0.98 var(--font-display); letter-spacing: .005em; margin: 0; text-wrap: balance; }
+h2 { font: 700 30px/1.05 var(--font-display); margin: 0; letter-spacing: .01em; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { font-size: 18px; line-height: 1.55; max-width: 64ch; }
+section { display: grid; gap: 16px; min-width: 0; }
+ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 68ch; }
+a { color: var(--accent); }
+b { font-weight: 600; }
+.figure { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px 10px; min-width: 0; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; font: 12.5px/1.4 var(--font-data); font-variant-numeric: tabular-nums; min-width: 100%; }
+th, td { padding: 5px 10px; text-align: right; border-bottom: 1px solid var(--grid); }
+td { white-space: nowrap; }
+th { font: 600 12px/1.3 var(--font-body); color: var(--ink-2); border-bottom-color: var(--rule); vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; }
+tr.pro td { background: var(--band); }
+td.neg { color: var(--neg); }
+.legend { font-size: 13.5px; color: var(--ink-2); }
+.swatch { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgb(128 128 128 / .7); vertical-align: -1px; }
+/* the screenshots are wider than the text column: shown up to their real width, centered on the page */
+figure { --fig-w: min(1040px, max(100%, calc(100vw - 48px))); width: var(--fig-w); margin: 0 calc((100% - var(--fig-w)) / 2); display: grid; gap: 10px; }
+figure a { display: block; overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 8px; }
+figure img { display: block; width: 100%; max-width: 1012px; min-width: 40rem; height: auto; border-radius: 4px; margin: 0 auto; }
+figcaption { font-size: 13.5px; color: var(--ink-2); width: min(880px, 100%); margin: 0 auto; }
+footer { font-size: 13px; color: var(--ink-2); display: grid; gap: 8px; border-top: 1px solid var(--rule); padding-top: 18px; }
+blockquote { margin: 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); color: var(--ink-2); max-width: 64ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Zerg spending rhythm · 1,990 games · silver to pro</div>
+  <h1>Pros spend larva four times per inject. The macro cycle is too slow.</h1>
+  <p class="meta">How often Zerg players come back to their hatcheries, in 1,990 games from silver to Serral and Reynor.</p>
+  <p class="lede">Most Zerg players learned macro as a cycle: every time the injects pop, inject again, check supply, spend the larva, spread creep, then go back to the army until the next pop. It is easy to teach and easy to remember. It also says, without saying it, that larva are spent once per inject.</p>
+
+  <p class="lede">So I counted how often players really spend larva, and when. <b>No league spends at inject time.</b> Silver players start a round of eggs every 20 seconds in the mid game, pros every 7. And in every league, spending is no more likely right after an inject pops than at any other moment.</p>
+</header>
+
+<section>
+<h2>How I counted</h2>
+
+<p>The games: 1,990 Zerg player-games in ZvP, ZvT and ZvZ. Most are ladder games from silver to grandmaster, with the league taken from the player's MMR. The other 423 are tournament games of Reynor and Serral.</p>
+
+<p>A replay records the moment every larva turns into an egg, so the counting is exact to the game loop:</p>
+
+<ul>
+    <li><b>A round</b> is a burst of eggs, each started at most 3 seconds after the one before. Three drones and an overlord made in one go are one round.</li>
+    <li><b>The spending gap</b> is the time from the start of one round to the start of the next. The table shows the average per game, then the median game per league.</li>
+    <li>A gap is left out when, for more than half of it, there was no larva to spend or the player was supply blocked or maxed out. Waiting for larva that does not exist is not a mistake.</li>
+    <li><b>The larva wait</b> is how long a larva sat at the hatchery, from its birth until it became an egg.</li>
+</ul>
+</section>
+
+<section>
+<h2>The ladder in one number</h2>
+
+<div class="figure"><div class="tbl">
+<table>
+    <thead>
+        <tr><th>league</th><th class="num">spending gap, early game</th><th class="num">spending gap, mid game</th><th class="num">spending gap, late game</th><th class="num">larva wait, mid game</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>silver</td><td class="num">14.8 s</td><td class="num">20.3 s</td><td class="num">30.7 s</td><td class="num">31.0 s</td></tr>
+        <tr><td>gold</td><td class="num">14.1 s</td><td class="num">19.7 s</td><td class="num">24.1 s</td><td class="num">26.3 s</td></tr>
+        <tr><td>platinum</td><td class="num">13.0 s</td><td class="num">16.9 s</td><td class="num">18.9 s</td><td class="num">20.3 s</td></tr>
+        <tr><td>diamond</td><td class="num">12.0 s</td><td class="num">14.3 s</td><td class="num">16.2 s</td><td class="num">17.5 s</td></tr>
+        <tr><td>masters</td><td class="num">10.9 s</td><td class="num">11.4 s</td><td class="num">13.9 s</td><td class="num">13.2 s</td></tr>
+        <tr><td>grandmaster</td><td class="num">9.8 s</td><td class="num">9.2 s</td><td class="num">10.8 s</td><td class="num">10.8 s</td></tr>
+        <tr class="pro"><td>pro</td><td class="num">8.4 s</td><td class="num"><b>7.4 s</b></td><td class="num">8.5 s</td><td class="num">5.8 s</td></tr>
+    </tbody>
+</table>
+</div></div>
+
+<p>The gap gets shorter with every league, in every phase. In the mid game a pro starts a round every 7.4 seconds, a diamond player every 14, a silver player every 20. Pros make 83% of their larva into eggs within 10 seconds of birth; silver players 18%.</p>
+
+<p><b>Of all the larva numbers I tried, this one follows skill most closely.</b> In the mid game its correlation with MMR is −0.72 (Spearman). Missed larva, the usual measure of larva skill, reaches −0.58, and larva generated less. The rules behind the gap barely matter: counting every gap, or merging eggs 2 seconds apart instead of 3, moves that correlation by less than 0.02.</p>
+</section>
+
+<section>
+<h2>"Every 30 seconds" against the data</h2>
+
+<p>The macro cycle is best known from PiG. A 2017 guide that points to his <i>PiG Daily #161</i> for it writes the Zerg version as:</p>
+
+<blockquote>"Inject &gt; Check Supply &gt; Spend Larva + Control Group Eggs &gt; Spread Creep", and "zerg only need to execute it every 30 seconds."<br><span class="legend">(<a href="https://swarmscblog.wordpress.com/2017/11/22/introductory-starcraft-2-macro-cycle-and-control-grouping-eggs-u-sigilsc2/">Introductory StarCraft 2: Macro Cycle and Control Grouping Eggs</a>, Swarm SC blog, 2017)</span></blockquote>
+
+<p>An inject takes 29 seconds. If players spent larva at inject time, two things would show up in replays. The gap would be close to 29 seconds. And rounds would bunch up in the first seconds after an inject pops.</p>
+
+<p><b>The first test fails in every league.</b> In the mid game, even silver players start a round every 20 seconds, about 1.4 rounds per inject. Pros fit almost four rounds into one inject. The only group that spends at macro-cycle pace is silver in the late game (30.7 s).</p>
+
+<p><b>The second test fails too.</b> An inject's larva are born together, three larva 4 game loops apart, so every pop can be found in the replay. For every round I checked whether it started within 5 seconds after one of the player's injects popped. With three or more hatcheries injected at different times, those 5-second windows cover about a quarter of the mid game. If spending had nothing to do with injects, about a quarter of the rounds would land in them by chance. If players spent at inject time, far more would.</p>
+
+<div class="figure"><div class="tbl">
+<table>
+    <thead>
+        <tr><th>league (mid game)</th><th class="num">rounds per inject (29 s)</th><th class="num">share of time within 5 s after a pop</th><th class="num">share of rounds started there</th><th class="num">share of eggs started there</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>silver</td><td class="num">1.4</td><td class="num">25.2%</td><td class="num">24.5%</td><td class="num">27.7%</td></tr>
+        <tr><td>gold</td><td class="num">1.5</td><td class="num">23.5%</td><td class="num">25.6%</td><td class="num">27.7%</td></tr>
+        <tr><td>platinum</td><td class="num">1.7</td><td class="num">24.1%</td><td class="num">25.0%</td><td class="num">28.8%</td></tr>
+        <tr><td>diamond</td><td class="num">2.0</td><td class="num">26.3%</td><td class="num">26.4%</td><td class="num">29.3%</td></tr>
+        <tr><td>masters</td><td class="num">2.5</td><td class="num">25.1%</td><td class="num">27.8%</td><td class="num">31.9%</td></tr>
+        <tr><td>grandmaster</td><td class="num">3.2</td><td class="num">26.4%</td><td class="num">28.1%</td><td class="num">33.1%</td></tr>
+        <tr class="pro"><td>pro</td><td class="num">3.9</td><td class="num">28.6%</td><td class="num">29.7%</td><td class="num">37.4%</td></tr>
+    </tbody>
+</table>
+</div></div>
+
+<p>The share of rounds right after a pop matches the share of time, within three points, in every league. <b>Nobody times their spending to the inject.</b> Not silver players, who come back rarely, and not pros, who come back all the time. A 3-second window and the late game give the same picture.</p>
+
+<p>Only the egg column moves a little: after a pop there is more larva on the ground, so a round there is bigger, more so for pros. Even so, pros make 63% of their eggs outside those windows.</p>
+
+<p>That does not make the cycle useless. It is a good routine for injects and overlords, and a beginner who does it every 30 seconds beats one who forgets. But as a model for spending larva it is wrong, and it caps you at about one round per inject. That is silver's late-game pace.</p>
+</section>
+
+<section>
+<h2>"5sd": the habit the numbers point to</h2>
+<p>ViBE, the American Zerg behind the <a href="https://youtube.com/playlist?list=PLRnGcRtGcaOw">B2GM Zerg series on YouTube</a>, has a shorter rule: <b>5sd</b>. Hatchery hotkey 5, S to select the larva, D for drones. It is not tied to a timer. It is a reflex: whenever the army does not need you this second, tap 5sd and spend what is there.</p>
+
+<p>That is what the top of the table looks like. A pro's mid-game larva waits 5.8 seconds. Nobody checks a timer every 6 seconds; they glance at the hatcheries between other actions, all the time. A silver player's larva waits 31 seconds, longer than an inject.</p>
+
+<p>A waiting larva is not always a lost larva. A hatchery keeps making larva until it has 3, and an inject adds 3 more whenever it is used. But every second a larva waits is a second later for the drone it becomes, and an earlier drone mines longer. That is why the wait and the gap follow MMR, even in games where little larva is lost.</p>
+</section>
+
+<section>
+<h2>What it looks like: platinum and Serral, same scale</h2>
+
+<p>Two ZvT games of about 21 minutes, shown from 4:00 to 10:00 at the same scale (2 pixels per second). This is the Supply Management rail and the <b>Larva spent</b> lane of Larva Seconds Lost, with the hatchery rails below.</p>
+
+<ul class="legend">
+    <li>Larva spent: a <span class="swatch" style="background:#43a047"></span> green tick for each round. After a round that left larva while minerals and supply allowed more, a <span class="swatch" style="background:#ec407a"></span> pink box with the larva left; when the next round comes too soon for the box, the tick is <span class="swatch" style="background:#c62828"></span> red instead.</li>
+    <li>Hatchery rails: <span class="swatch" style="background:#dc4646"></span> red bars are the times a hatchery sat at 3 or more larva, when it makes no new larva by itself.</li>
+</ul>
+
+<figure>
+    <a href="img/2026-12-larva-rhythm-plat-zvt.png"><img src="img/2026-12-larva-rhythm-plat-zvt.png" alt="Larva spent lane of a platinum Zerg in a ZvT from 4:00 to 10:00: about 21 green ticks with long gaps, pink boxes up to 14 larva, and long red 3-larva bars on all three hatchery rails."></a>
+    <figcaption><b>Platinum, ZvT, 20:52 (mid-game gap 17.5 s, late-game 23.4 s).</b> 21 rounds in these six minutes, one every 17 seconds. Between rounds every hatchery fills up to 3 larva and stops (the long red bars), and several rounds leave larva behind with money in the bank: the boxes with 5, 6 and 14.</figcaption>
+</figure>
+
+<figure>
+    <a href="img/2026-12-larva-rhythm-serral-zvt.png"><img src="img/2026-12-larva-rhythm-serral-zvt.png" alt="Larva spent lane of Serral in a ZvT from 4:00 to 10:00: about 42 ticks, evenly spaced, and short red bars on the hatchery rails."></a>
+    <figcaption><b>Serral, ZvT, 21:21.</b> 42 rounds in the same six minutes, one every 8.6 seconds. The ticks come so close that most leftover boxes do not fit (red ticks): he is back before they could matter. The red 3-larva bars are shorter and fewer.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>A case study: what holds the maintainer back</h2>
+
+<p>The obvious test case is the maintainer of Larva Seconds Lost: 728 ladder games from March to November 2026, median MMR 3,070, platinum on both EU and NA. Below are the four skill numbers the module rates, each pooled over all games, next to the platinum and diamond medians. The percentages say how far the player is from each median. <b>+ is always better</b>: more larva generated, fewer missed, more overlords in time, shorter gaps. − is worse.</p>
+
+<div class="figure"><div class="tbl">
+<table>
+    <thead>
+        <tr><th>skill</th><th>phase</th><th class="num">the player</th><th class="num">platinum</th><th class="num">vs platinum</th><th class="num">diamond</th><th class="num">vs diamond</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>larva generated (per hatchery per minute)</td><td>mid</td><td class="num">6.62</td><td class="num">6.41</td><td class="num">+3%</td><td class="num">7.05</td><td class="num neg">−6%</td></tr>
+        <tr><td></td><td>late</td><td class="num">4.77</td><td class="num">4.63</td><td class="num">+3%</td><td class="num">5.92</td><td class="num neg"><b>−19%</b></td></tr>
+        <tr><td>larva missed (per hatchery per minute)</td><td>mid</td><td class="num">2.40</td><td class="num">2.67</td><td class="num">+10%</td><td class="num">2.46</td><td class="num">+3%</td></tr>
+        <tr><td></td><td>late</td><td class="num">3.06</td><td class="num">3.31</td><td class="num">+8%</td><td class="num">2.97</td><td class="num neg">−3%</td></tr>
+        <tr><td>supply: block-ending overlords started in time</td><td>whole game</td><td class="num">42.5%</td><td class="num">41.6%</td><td class="num">+2%</td><td class="num">53.4%</td><td class="num neg"><b>−20%</b></td></tr>
+        <tr class="pro"><td>spending gap</td><td>mid</td><td class="num">17.7 s</td><td class="num">17.8 s</td><td class="num">+1%</td><td class="num">14.8 s</td><td class="num neg"><b>−20%</b></td></tr>
+        <tr class="pro"><td></td><td>late</td><td class="num">23.1 s</td><td class="num">19.9 s</td><td class="num neg"><b>−16%</b></td><td class="num">16.2 s</td><td class="num neg"><b>−42%</b></td></tr>
+    </tbody>
+</table>
+</div>
+<p class="legend">League values: the median game of each league; for supply, the league's pooled share. Larva per hatchery per minute of game time. Bold: 15% or more.</p>
+</div>
+
+<p><b>Finding.</b> Against the platinum median the player is ahead on every number but one, by 1 to 10%. The exception is the late-game spending gap: 16% slower than platinum, between the gold (24.1 s) and platinum (19.9 s) medians. Against diamond, only missed larva is within reach (+3% in the mid game, −3% in the late game): injects and queens are diamond level. Larva generation and supply are 6 to 20% behind diamond. The spending gap is 20% behind diamond in the mid game and 42% behind in the late game, the largest distance in the table. The spending rhythm is the weakest of the four. The larva wait tells the same story: 20.4 seconds in the mid game, the platinum median.</p>
+
+<p>The player's own games point the same way. Split into quarters by spending gap, the fastest quarter (under 12.6 s) missed 2.0 larva per hatchery per minute in the mid game, the slowest quarter (over 19.4 s) 2.6.</p>
+
+<p><b>Coaching.</b> The larva are there: in the mid game the queens and injects lose fewer of them than a typical diamond player does. But they sit at the hatcheries for 20 seconds before being spent. Of the four numbers, the gap follows MMR most closely, and it is the one furthest behind. The diamond tier starts at 16.3 s in the mid game (1.4 s less per gap) and 18.1 s in the late game (5 s less). In practice that means coming back about twice per inject instead of one and a half times, 5sd in the moments the army can wait, and no waiting for the inject to pop. The late game needs it most.</p>
+</section>
+
+<section>
+<h2>What this means for your games</h2>
+
+<ul>
+    <li>Inject on a cycle if it helps you, but spend larva on a reflex, not on the timer.</li>
+    <li>One number to practice: the mid-game spending gap. The tiers start at 18.8 s (platinum), 16.3 s (diamond), 13.1 s (masters), 10.3 s (grandmaster) and 8.3 s (pro).</li>
+    <li>Watch the larva wait more than the larva lost. A larva that waits 30 seconds is not lost, but its drone is late.</li>
+    <li>Leftover larva after a round is normal. In every league about half of the rounds end with larva left while minerals and supply would have allowed more (silver 50%, pros 43%). What separates the leagues is how soon the next round comes.</li>
+</ul>
+</section>
+
+<section>
+<h2>Caveats</h2>
+
+<ul>
+    <li>The pro sample is two players, Reynor and Serral, in tournament games. The ladder games come from several seasons, with the league taken from the player's MMR using one season's league limits.</li>
+    <li>Inject pops are found from their larva (three born 4 loops apart). A natural larva born in the same loop as an inject's is rare and does not change the shares.</li>
+    <li>The case study pools 728 games of one player. Pooled numbers sit closer to the middle than single games, and a percentage above or below a median is not a percentile.</li>
+    <li>The gap measures when eggs are started, not why. A player who saves larva on purpose for a remax or a tech switch has long gaps for a good reason; that is rare before the late game.</li>
+</ul>
+</section>
+
+<footer>
+  <p>These numbers come from <a href="https://minetonight.github.io/scelight/larva-seconds-lost/">Larva Seconds Lost</a>, a Scelight module that analyzes Zerg larva and supply. Version 3.5 adds the spending gap and the larva wait to the phase table, ranks the gap against these leagues, and draws the Larva spent lane on every replay page, as in the two pictures above.</p>
+  <p>Sources: the macro cycle quote is from <a href="https://swarmscblog.wordpress.com/2017/11/22/introductory-starcraft-2-macro-cycle-and-control-grouping-eggs-u-sigilsc2/">the Swarm SC blog (2017)</a>, which refers to PiG Daily #161. ViBE's <a href="https://youtube.com/playlist?list=PLRnGcRtGcaOw">B2GM 2027 Zerg series</a> on YouTube.</p>
+</footer>
+</div>
+</body>
+</html>

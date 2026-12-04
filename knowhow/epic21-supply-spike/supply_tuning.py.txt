@@ -1,0 +1,299 @@
+# Epic 21 spike (S14): cause window, Supply Management metric, overlord-egg command matching, pro habits.
+# Usage: python3 supply_tuning.py <probe output with CMD lines> <repo root>
+import sys, math, json, collections, statistics
+from pathlib import Path
+
+probe, root = sys.argv[1], Path(sys.argv[2])
+sys.path.insert(0, str(root / 'benchmark-data/tools'))
+import benchmark_bands as bb  # league_of, REGIONS, load_snapshot
+
+LOOPS_PER_S = 22.4
+EGG = 400
+WINDOWS = [5, 10, 15, 18, 20, 25, 30, 45, 60]
+ORDER = ['Silver', 'Gold', 'Platinum', 'Diamond', 'Master', 'GrandMaster', 'pro']
+
+snapshot = bb.load_snapshot()
+lst = {}
+for l in open(root / 'benchmark-data/tmp/bands-replays.tsv'):
+    if l.startswith('#') or not l.strip(): continue
+    f = l.rstrip('\n').split('\t'); lst[f[0].split('/')[-1]] = (f[1], f[2], f[3])
+mmr = {}
+for e in json.loads((root / 'benchmark-data/manifests/replay-corpus-mmr-buckets-canonical.json').read_text())['acceptedReplayList']:
+    mmr[e['filePath'].split('/')[-1]] = e
+
+
+def league_from(toon, value):
+    region = bb.REGIONS.get(str(toon or '').split('-')[0])
+    if region is None or value is None: return None
+    return bb.league_of(int(value), region, snapshot['leagues'])
+
+
+def games():
+    cur = None
+    for l in open(probe):
+        l = l.rstrip('\n')
+        if l.startswith('###'):
+            if cur: yield cur
+            cur = {'file': l[4:].split('/')[-1], 'ev': [], 'names': {}}; continue
+        if cur is None or not l: continue
+        if l.startswith('# player'):
+            p, n = l[len('# player '):].split('\t', 1); cur['names'][p] = n; continue
+        if l.startswith('#'): continue
+        cur['ev'].append(l.split('\t'))
+    if cur: yield cur
+
+
+PROV = lambda t, H: 8 if (t or '').startswith(('Overlord', 'Overseer')) else H if t in ('Hatchery', 'Lair', 'Hive') else 0
+TOWN = ('Hatchery', 'Lair', 'Hive', 'Nexus', 'CommandCenter', 'OrbitalCommand', 'PlanetaryFortress', 'CommandCenterFlying', 'OrbitalCommandFlying')
+
+match = collections.Counter()
+records = []  # one per player-game
+for g in games():
+    ev = g['ev']; info = lst.get(g['file'])
+    if info is None: continue
+    primary, cohort, matchup = info
+    starts = {}
+    for f in ev:
+        if f[1] == 'BORN' and f[0] == '0' and f[3] in ('Hatchery', 'Nexus', 'CommandCenter'):
+            x, y = f[7].split('=')[1].split(','); starts[f[2]] = (int(x), int(y))
+    zergs = sorted(set(f[2] for f in ev if f[1] == 'BORN' and f[3] == 'Hatchery' and f[0] == '0'))
+    # town halls of everyone: tag -> (owner, x, y, alive_from, alive_to)
+    halls = {}
+    for f in ev:
+        if f[1] in ('BORN', 'INIT') and f[3] in TOWN:
+            x, y = f[7].split('=')[1].split(','); halls[f[4]] = [f[2], int(x), int(y), int(f[0]), 10 ** 9]
+        elif f[1] == 'DIED' and f[4] in halls: halls[f[4]][4] = int(f[0])
+    for p in zergs:
+        enemies = [q for q in starts if q != p]
+        if len(enemies) != 1: continue
+        name = g['names'].get(p)
+        man = mmr.get(g['file'])
+        if cohort == 'pro':
+            if name != primary: continue  # pros: the named player only
+            rec_mmr, league = None, 'pro'
+        elif name == primary:
+            rec_mmr, league = (man or {}).get('primaryZergMmr'), cohort
+        elif matchup == 'ZvZ' and man and man.get('opponentMmr') is not None:
+            rec_mmr = man['opponentMmr']; league = league_from(man.get('opponentToon'), rec_mmr)
+            if league is None: continue
+        else: continue
+        mine = [f for f in ev if f[2] == p]
+        stats = [(int(f[0]), float(f[3].split('/')[0]), float(f[3].split('/')[1])) for f in mine if f[1] == 'STATS']
+        if len(stats) < 10: continue
+        H = stats[0][2] - 8
+        type_of = {}; steps = []
+        for f in mine:
+            if f[1] == 'CMD': continue
+            loop = int(f[0]); tag = f[4]
+            if f[1] == 'BORN':
+                type_of[tag] = f[3]
+                if f[0] != '0': steps.append((loop, PROV(f[3], H)))
+            elif f[1] == 'INIT': type_of[tag] = f[3] + '@init'
+            elif f[1] == 'DONE': type_of[tag] = f[3]; steps.append((loop, PROV(f[3], H)))
+            elif f[1] == 'TYPE':
+                if not str(type_of.get(tag, '')).endswith('@init'): type_of[tag] = f[3].split('->')[1]
+        # eggs
+        egg_start = collections.defaultdict(list); hatched = {}
+        for f in mine:
+            if f[1] == 'TYPE' and f[3] == 'Larva->Egg': egg_start[f[4][4:]].append(int(f[0]))
+            if f[1] == 'BORN' and f[0] != '0' and f[5] == 'creatorAbil=LarvaTrain':
+                hatched[(f[6].split('=')[1], int(f[0]))] = f[3]
+        cmds = []
+        for f in mine:
+            if f[1] == 'CMD' and f[3].startswith('Larva/'):
+                cmds.append((int(f[0]), f[3].split('/')[1], set(f[4][4:].split(',')) if len(f) > 4 else set()))
+
+        def cmd_type(tag, L):
+            best = None
+            for c in cmds:
+                if L - 8 <= c[0] <= L and tag in c[2]:
+                    best = c
+            return best[1] if best else None
+        ovs = []  # (egg start, born)
+        for (ctag, born), t in hatched.items():
+            if t != 'Overlord': continue
+            st = [x for x in egg_start.get(ctag, []) if x <= born]
+            ovs.append((st[-1] if st else born - EGG, born))
+        ov_eggs = set((ctag, born - EGG) for (ctag, born), t in hatched.items() if t == 'Overlord')
+        died_at = {}
+        for f in mine:
+            if f[1] == 'DIED' and f[3] == 'Egg': died_at[f[4][4:]] = int(f[0])
+        for tag, ls in egg_start.items():
+            for L in ls:
+                truth = 'Overlord' if (tag, L) in ov_eggs else 'killed' if tag in died_at and died_at[tag] < L + EGG else 'other'
+                pred = cmd_type(tag, L)
+                match[(truth, 'Overlord' if pred == 'Overlord' else 'none' if pred is None else 'other')] += 1
+        ov_starts = set(s for s, b in ovs)
+        costing = sorted(L for tag, ls in egg_start.items() for L in ls if L not in ov_starts)
+        # losses (cap) and killed overlord eggs
+        losses = []
+        own_halls = lambda loop: [(h[1], h[2]) for h in halls.values() if h[0] == p and h[3] <= loop < h[4]]
+        enemy_halls = lambda loop: [(h[1], h[2]) for h in halls.values() if h[0] != p and h[3] <= loop < h[4]]
+
+        def side(x, y, loop):
+            o, e = own_halls(loop), enemy_halls(loop)
+            if not o or not e:
+                o, e = [starts[p]], [starts[enemies[0]]]
+            do = min(math.hypot(x - a, y - b) for a, b in o); de = min(math.hypot(x - a, y - b) for a, b in e)
+            return 'enemy' if de < do else 'own'
+        killed_ov_eggs = []
+        for f in mine:
+            if f[1] != 'DIED' or f[5] == 'killerP=' + p[1:] or f[5] == 'killerP=None': continue
+            loop = int(f[0]); x, y = map(int, f[7].split('=')[1].split(','))
+            t = type_of.get(f[4], f[3]); v = PROV(t, H)
+            if v and not str(t).endswith('@init'):
+                losses.append((loop, 'hatch' if t in ('Hatchery', 'Lair', 'Hive') else 'ovi', side(x, y, loop), v))
+            elif f[3] == 'Egg':
+                st = [s for s in egg_start.get(f[4][4:], []) if s <= loop]
+                if st and cmd_type(f[4][4:], st[-1]) == 'Overlord':
+                    killed_ov_eggs.append((st[-1], loop)); losses.append((loop, 'egg', side(x, y, loop), 8))
+        first_ov = min([b for s, b in ovs] or [10 ** 9])
+        last_live = max([s[0] for s in stats if s[2] > 0] or [0])
+        minutes = last_live / (60 * LOOPS_PER_S)
+        blocks = []; opening = None; maxed_s = 0.0
+        s = None
+        series = [x for x in stats if x[0] <= last_live] + [(10 ** 9, 0, 1)]
+        for i, (loop, u, m) in enumerate(series):
+            c = min(m, 200)
+            blocked = 0 < m and u > c - 1
+            if blocked and s is None: s = i
+            if not blocked and s is not None:
+                a = s; s = None
+                prev = series[a - 1][0] if a > 0 else 0; first, u1, m1 = series[a]
+                last = series[i - 1][0]; nxt = series[i][0] if series[i][0] < 10 ** 9 else None
+                if m1 >= 200:
+                    maxed_s += ((nxt or last) - first) / LOOPS_PER_S; continue
+                lo = [x for x in losses if prev < x[0] <= first and x[1] != 'egg']
+                eg = [x for x in costing if prev < x <= first]
+                start = lo[0][0] if lo else eg[-1] if eg else (prev + first) / 2.0
+                ups = [b for st, b in ovs if last < b <= (nxt or 0)] + [l for l, d in steps if d > 0 and last < l <= (nxt or 0)]
+                end = min(ups) if ups else ((last + nxt) / 2.0 if nxt else last)
+                if first < first_ov + 1 and m1 <= 15:
+                    opening = (end - start) / LOOPS_PER_S; continue
+                enders = [(st, b) for st, b in ovs if start < b <= end + 1]
+                blocks.append({'start': start, 'end': end, 'u1': u1, 'm1': m1, 'prev': prev, 'first': first, 'enders': enders,
+                               'egg_start': start in eg})
+        # overlord headroom: free supply at each overlord egg start (cap from samples is fine at sample granularity)
+        headroom = []
+        for st, b in ovs:
+            before = [x for x in stats if x[0] <= st]
+            if before and b > first_ov: headroom.append((min(before[-1][2], 200) - before[-1][1], before[-1][2]))
+        batch = sum(1 for st, b in ovs if any(o != (st, b) and abs(o[0] - st) <= 45 for o in ovs))
+        rec = {'league': league, 'mmr': rec_mmr, 'matchup': matchup, 'minutes': minutes, 'opening': opening, 'maxed_s': maxed_s,
+               'blocks': blocks, 'losses': losses, 'killed_ov_eggs': killed_ov_eggs, 'headroom': headroom, 'ovis': len(ovs), 'batch': batch}
+        records.append(rec)
+
+print('player-games', len(records), collections.Counter(r['league'] for r in records))
+print('command matching (hatched type, command type):', dict(match))
+kov = sum(len(r['killed_ov_eggs']) for r in records); print('killed overlord eggs (by command)', kov)
+
+
+def rank(v):
+    o = sorted(range(len(v)), key=lambda i: v[i]); r = [0.0] * len(v); i = 0
+    while i < len(o):
+        j = i
+        while j + 1 < len(o) and v[o[j + 1]] == v[o[i]]: j += 1
+        for k in range(i, j + 1): r[o[k]] = (i + j) / 2.0
+        i = j + 1
+    return r
+
+
+def spearman(x, y):
+    rx, ry = rank(x), rank(y); mx, my = sum(rx) / len(rx), sum(ry) / len(ry)
+    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry)); den = math.sqrt(sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry))
+    return num / den if den else float('nan')
+
+
+def causes(b, W, losses):
+    win = [x for x in losses if b['start'] - W * LOOPS_PER_S <= x[0] <= b['first']]
+    lost = sum(x[3] for x in win)
+    if not win or b['u1'] > min(b['m1'] + lost, 200) - 1: return 'red', win
+    by = collections.Counter()
+    for x in win: by['purple' if x[1] == 'hatch' else 'yellow' if x[2] == 'own' else 'orange'] += x[3]
+    pri = {'purple': 0, 'yellow': 1, 'orange': 2}
+    return sorted(by.items(), key=lambda kv: (-kv[1], pri[kv[0]]))[0][0], win
+
+
+def metric_table(name, fn, higher_better):
+    vals = [(fn(r), r) for r in records]
+    lad = [(v, r['mmr']) for v, r in vals if v is not None and r['mmr'] is not None]
+    rho = spearman([a for a, b in lad], [b for a, b in lad]) if len(lad) > 10 else float('nan')
+    meds = []
+    for L in ORDER:
+        vs = [v for v, r in vals if v is not None and r['league'] == L]
+        meds.append('%s %.2f' % (L[:4], statistics.median(vs)) if vs else '%s -' % L[:4])
+    print('%-44s rho %+.3f (n=%d)  medians: %s' % (name, rho, len(lad), ', '.join(meds)))
+    return rho
+
+
+per10 = lambda r: max(r['minutes'], 1.0) / 10.0
+print('\n== cause window: red (forgot) blocked seconds per 10 min, red blocks per 10 min, preventive share in red blocks ==')
+for W in WINDOWS:
+    def red_s(r, W=W): return sum((b['end'] - b['start']) / LOOPS_PER_S for b in r['blocks'] if causes(b, W, r['losses'])[0] == 'red') / per10(r)
+    def red_n(r, W=W): return sum(1 for b in r['blocks'] if causes(b, W, r['losses'])[0] == 'red') / per10(r)
+    def red_pre(r, W=W):
+        e = [st < b['start'] for b in r['blocks'] if causes(b, W, r['losses'])[0] == 'red' for st, bo in b['enders']]
+        return None if not e else sum(e) / float(len(e))
+    shares = collections.Counter(causes(b, W, r['losses'])[0] for r in records for b in r['blocks'])
+    tot = float(sum(shares.values()))
+    print('W=%2ds  colors %s' % (W, ', '.join('%s %.1f%%' % (k, 100 * v / tot) for k, v in sorted(shares.items()))))
+    metric_table('  red blocked s / 10 min', red_s, False)
+    metric_table('  red blocks / 10 min', red_n, False)
+    metric_table('  preventive share, red blocks only', red_pre, True)
+
+
+def pre_share(r, nb=None):
+    e = [(st, b['start']) for b in r['blocks'] for st, bo in b['enders']]
+    if not e: return nb
+    return sum(1 for st, s0 in e if st < s0) / float(len(e))
+
+
+print('\n== candidate Supply Management metrics (all blocks) ==')
+metric_table('preventive share (no data: excluded)', lambda r: pre_share(r), True)
+metric_table('preventive share (no blocks: 100%)', lambda r: 1.0 if not r['blocks'] else pre_share(r), True)
+metric_table('reactive overlords / 10 min', lambda r: sum(1 for b in r['blocks'] for st, bo in b['enders'] if st >= b['start']) / per10(r), False)
+metric_table('blocked s / 10 min', lambda r: sum((b['end'] - b['start']) / LOOPS_PER_S for b in r['blocks']) / per10(r), False)
+metric_table('blocks / 10 min', lambda r: len(r['blocks']) / per10(r), False)
+metric_table('median lead s (egg start before block)', lambda r: statistics.median([(b['start'] - st) / LOOPS_PER_S for b in r['blocks'] for st, bo in b['enders']]) if any(b['enders'] for b in r['blocks']) else None, True)
+metric_table('opening block s', lambda r: r['opening'], False)
+
+print('\n== pooled preventive share per league (overlords that ended a block) ==')
+for L in ORDER:
+    rs = [r for r in records if r['league'] == L]
+    e = [(st, b['start']) for r in rs for b in r['blocks'] for st, bo in b['enders']]
+    pre = sum(1 for st, s0 in e if st < s0)
+    games_no_block = sum(1 for r in rs if not r['blocks'])
+    blen = [(b['end'] - b['start']) / LOOPS_PER_S for r in rs for b in r['blocks']]
+    head = [h for r in rs for h, cap in r['headroom'] if 30 <= cap < 100]
+    head2 = [h for r in rs for h, cap in r['headroom'] if 100 <= cap < 200]
+    batch = sum(r['batch'] for r in rs) / float(max(1, sum(r['ovis'] for r in rs)))
+    print('%-12s n=%4d preventive %.0f%% (%d/%d)  no-block games %d%%  block length median %.1f s  blocks/game %.2f  free supply at overlord start (cap 30-99) median %.1f, (cap 100-199) %.1f  overlords started with another within 2 s %.0f%%' % (
+        L, len(rs), 100.0 * pre / max(1, len(e)), pre, len(e), 100 * games_no_block // max(1, len(rs)), statistics.median(blen) if blen else 0,
+        sum(len(r['blocks']) for r in rs) / float(len(rs)), statistics.median(head) if head else 0, statistics.median(head2) if head2 else 0, 100 * batch))
+
+print('\n== final table (block: free supply < 1; window W; colors by most supply lost, then purple > yellow > orange; side by nearest town hall) ==')
+for W in (10, 18):
+    print('W=%d s' % W)
+    print('| league | player-games | opening block (median) | blocks / game | blocked s / game (median) | block length (median) | red | orange | yellow | purple | preventive overlords | games maxed | maxed time (median, maxed games) |')
+    print('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|')
+    for L in ORDER + ['all']:
+        rs = [r for r in records if L == 'all' or r['league'] == L]
+        cols = collections.Counter(causes(b, W, r['losses'])[0] for r in rs for b in r['blocks']); n = float(max(1, sum(cols.values())))
+        e = [st < b['start'] for r in rs for b in r['blocks'] for st, bo in b['enders']]
+        bs = [sum((b['end'] - b['start']) / LOOPS_PER_S for b in r['blocks']) for r in rs]
+        bl = [(b['end'] - b['start']) / LOOPS_PER_S for r in rs for b in r['blocks']]
+        op = [r['opening'] for r in rs if r['opening'] is not None]
+        mx = [r['maxed_s'] for r in rs if r['maxed_s'] > 0]
+        print('| %s | %d | %.0f s | %.1f | %.0f s | %.1f s | %d%% | %d%% | %d%% | %d%% | %d%% | %d%% | %s |' % (
+            L, len(rs), statistics.median(op), sum(len(r['blocks']) for r in rs) / float(len(rs)), statistics.median(bs), statistics.median(bl),
+            round(100 * cols['red'] / n), round(100 * cols['orange'] / n), round(100 * cols['yellow'] / n), round(100 * cols['purple'] / n),
+            round(100.0 * sum(e) / max(1, len(e))), round(100.0 * len(mx) / len(rs)), ('%.0f s' % statistics.median(mx)) if mx else '-'))
+# matchup split of the pooled preventive share
+print('\npooled preventive share by matchup')
+for mu in ('ZvP', 'ZvT', 'ZvZ'):
+    row = []
+    for L in ORDER:
+        rs = [r for r in records if r['league'] == L and r['matchup'] == mu]
+        e = [st < b['start'] for r in rs for b in r['blocks'] for st, bo in b['enders']]
+        row.append('%s %d%% (%d g)' % (L[:4], round(100.0 * sum(e) / max(1, len(e))), len(rs)))
+    print(mu, ', '.join(row))

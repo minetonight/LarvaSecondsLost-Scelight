@@ -15,8 +15,9 @@ import java.util.regex.Pattern;
  * {@code TEST_GOLDEN_MULTI} runs it with {@code main(goldenDump, viewModelDump)}, and
  * {@code LarvaMultiViewGoldenCheckTest} covers the comparison logic on synthetic data.
  *
- * <p>Mapping, per player and bucket: the golden phase line gives the seven rows (phase end with {@code (k/n)}, uptime, spawned,
- * spawned ranking, missed, missed ranking, missed inject), the golden milestone lines give the milestone table cells: per
+ * <p>Mapping, per player and bucket: the golden phase line gives seven rows (phase end with {@code (k/n)}, uptime, spawned,
+ * spawned ranking, missed, missed ranking, missed inject), the golden rhythm line the three Epic 22 rows (spending gap with rounds,
+ * its ranking, larva wait), the golden milestone lines give the milestone table cells: per
  * milestone the time row ({@code m:ss (k/n)}) and the ranking row (E20-S06).</p>
  */
 public final class LarvaMultiViewGoldenCheck {
@@ -27,11 +28,13 @@ public final class LarvaMultiViewGoldenCheck {
     private static final Pattern SUPPLY_LINE = Pattern.compile( "^\\s+supply: preventive=(\\d+)/(\\d+) share=(\\S+) rank=(.*?) blocks=\\d+ games=\\d+ "
             + "blocksPerGame=(\\S+) blocked=(.*)$" );
     private static final int SUPPLY_ROWS = 4;
+    /** Epic 22: the pooled spending rhythm of a phase: gap text, gap ranking, wait text. */
+    private static final Pattern RHYTHM_LINE = Pattern.compile( "^\\s+rhythm \\w+: .*\\| gap=(.*?) gapRank=(.*?) wait=(\\S+)$" );
     private static final Pattern PLAYER_LINE = Pattern.compile( "^player \\d+: name=.*" );
     private static final Pattern BUCKET_LINE = Pattern.compile( "^\\s+bucket (\\w+) games=(\\d+)$" );
     private static final int BUCKETS = 4;
     private static final int PHASES = 4;
-    private static final int PHASE_ROWS = 7;
+    private static final int PHASE_ROWS = 10;
     private static final int MILESTONES = LarvaMilestone.values().length;
 
     private LarvaMultiViewGoldenCheck() {
@@ -77,19 +80,20 @@ public final class LarvaMultiViewGoldenCheck {
             compareMilestoneTable( problems, p, player, tables.get( 0 ) );
             compareSupplyTable( problems, p, player, tables.get( 1 ) );
             for ( int b = 0; b < BUCKETS; b++ )
-                comparePhaseTable( problems, p, b, player[ b ], tables.get( b + 2 ) );
+                comparePhaseTable( problems, p, b, player[ b ], player[ 3 * BUCKETS + b ], tables.get( b + 2 ) );
         }
         return problems;
     }
 
     private static void comparePhaseTable( final List< String > problems, final int p, final int b, final String[][] golden,
-            final List< String > rows ) {
+            final String[][] rhythm, final List< String > rows ) {
         if ( rows.size() != PHASE_ROWS )
             problems.add( "player " + ( p + 1 ) + " table " + b + ": " + rows.size() + " rows" );
         for ( int row = 0; row < Math.min( PHASE_ROWS, rows.size() ); row++ ) {
             final String[] cells = cells( rows.get( row ) );
             for ( int phase = 0; phase < PHASES; phase++ ) {
-                final String expectedCell = phase < golden.length ? goldenPhaseCell( golden[ phase ], row ) : null;
+                final String expectedCell = phase >= golden.length ? null
+                        : row >= 6 && row <= 8 ? ( phase < rhythm.length ? rhythm[ phase ][ row - 6 ] : null ) : goldenPhaseCell( golden[ phase ], row );
                 final String actualCell = phase < cells.length ? cells[ phase ] : null;
                 if ( expectedCell == null || !expectedCell.equals( actualCell ) )
                     problems.add( "player " + ( p + 1 ) + " bucket " + b + " row " + row + " phase " + phase + ": golden '" + expectedCell
@@ -163,7 +167,8 @@ public final class LarvaMultiViewGoldenCheck {
     /**
      * @return per player: index 0..3 = phase lines of bucket ALL..ZVZ (each String[] of the 9 groups), index 4..7 = milestone lines of
      *         the bucket (each String[] of time, k, n, ranking), index 8..11 = the supply line of the bucket (preventive, overlords,
-     *         share, ranking, blocks per game, blocked; Epic 21); stored as {@code [slot][line][group]}
+     *         share, ranking, blocks per game, blocked; Epic 21), index 12..15 = the rhythm lines of the bucket (gap, gap ranking, wait;
+     *         Epic 22); stored as {@code [slot][line][group]}
      */
     private static List< String[][][] > parseGolden( final String golden, final List< String > problems ) {
         final List< List< List< String[] > > > all = new ArrayList<>();
@@ -190,19 +195,23 @@ public final class LarvaMultiViewGoldenCheck {
         final Matcher phase = PHASE_LINE.matcher( line );
         final Matcher milestone = MILESTONE_LINE.matcher( line );
         final Matcher supply = SUPPLY_LINE.matcher( line );
+        final Matcher rhythm = RHYTHM_LINE.matcher( line );
         if ( phase.matches() )
             slots.get( bucket ).add( groups( phase, 9 ) );
         else if ( milestone.matches() )
             slots.get( BUCKETS + bucket ).add( groups( milestone, 4 ) );
         else if ( supply.matches() )
             slots.get( 2 * BUCKETS + bucket ).add( groups( supply, 6 ) );
-        else if ( line.trim().startsWith( "phase " ) || line.trim().startsWith( "milestone " ) || line.trim().startsWith( "supply: " ) )
+        else if ( rhythm.matches() )
+            slots.get( 3 * BUCKETS + bucket ).add( groups( rhythm, 3 ) );
+        else if ( line.trim().startsWith( "phase " ) || line.trim().startsWith( "milestone " ) || line.trim().startsWith( "supply: " )
+                || line.trim().startsWith( "rhythm " ) )
             problems.add( "unparsable golden line: " + line );
     }
 
     private static List< List< String[] > > newSlots() {
         final List< List< String[] > > slots = new ArrayList<>();
-        for ( int i = 0; i < 3 * BUCKETS; i++ )
+        for ( int i = 0; i < 4 * BUCKETS; i++ )
             slots.add( new ArrayList< String[] >() );
         return slots;
     }

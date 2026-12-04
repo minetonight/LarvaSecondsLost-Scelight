@@ -1,0 +1,45 @@
+# Epic 21 spike: rebuild each Zerg player's supply cap from tracker events and compare it with
+# PlayerStats foodMade at every sample. Input: SupplyEventProbe output. Usage: python3 cap_ledger_check.py <probe output> [town hall supply, default 6]
+# Result 2026-11-29: 197,904 of 197,931 samples equal (99.986 %) with overlord family 8, town hall 6;
+# the 5.0.16 fixture (queensMoved) matches 186 of 186 only with town hall 4.
+import sys, collections
+H = int(sys.argv[2]) if len(sys.argv) > 2 else 6
+PROV = lambda t: 8 if (t or '').startswith(('Overlord', 'Overseer')) else H if t in ('Hatchery', 'Lair', 'Hive') else 0
+def games(path):
+    cur = None
+    for l in open(path):
+        l = l.rstrip('\n')
+        if l.startswith('###'):
+            if cur: yield cur
+            cur = []; continue
+        if cur is None or not l or l.startswith('#'): continue
+        cur.append(l.split('\t'))
+    if cur: yield cur
+C = collections.Counter(); diffs = collections.Counter()
+for ev in games(sys.argv[1]):
+    zergs = sorted(set(f[2] for f in ev if f[1] == 'BORN' and f[3] == 'Hatchery' and f[0] == '0'))
+    for p in zergs:
+        mine = [f for f in ev if f[2] == p]
+        stats = [(int(f[0]), float(f[3].split('/')[0]), float(f[3].split('/')[1])) for f in mine if f[1] == 'STATS']
+        if not stats: continue
+        type_of = {}; steps = []
+        for f in mine:
+            loop = int(f[0]); tag = f[4] if len(f) > 4 else None
+            if f[1] == 'BORN':
+                type_of[tag] = f[3]
+                if f[0] != '0': steps.append((loop, PROV(f[3])))
+            elif f[1] == 'INIT': type_of[tag] = f[3] + '@init'   # unfinished buildings give no supply
+            elif f[1] == 'DONE': type_of[tag] = f[3]; steps.append((loop, PROV(f[3])))
+            elif f[1] == 'TYPE':
+                if not str(type_of.get(tag, '')).endswith('@init'): type_of[tag] = f[3].split('->')[1]
+            elif f[1] == 'DIED':
+                t = type_of.get(tag, f[3])
+                if not str(t).endswith('@init'): steps.append((loop, -PROV(t)))
+        steps.sort(key=lambda s: s[0]); j = 0; cap = stats[0][2]
+        for loop, u, m in stats:
+            while j < len(steps) and steps[j][0] < loop:   # a PlayerStats sample comes before unit events of the same loop
+                cap += steps[j][1]; j += 1
+            C['samples'] += 1
+            if cap == m: C['match'] += 1       # foodMade is not capped at 200 in PlayerStats
+            else: diffs[m - cap] += 1
+print(dict(C), '%.3f%%' % (100.0 * C['match'] / max(1, C['samples']))); print(diffs.most_common(6))

@@ -1,0 +1,51 @@
+# Epic 22 spike (S01): the F-1 sanity check. Rebuilds the larva leaks analysis's gap numbers (extras.py: eggs of the Mid and Late
+# phases, 3 s rounds, pooled median of the gaps, games split into quarters by their median gap) from RhythmProbe output on exact loops,
+# next to the module-style values (mean of kept gaps, larva wait).
+# Usage: python3 maintainer_sanity.py <RhythmProbe output of one player's games>   (keep that output out of git: it names the player)
+import sys, statistics
+
+LPS = 22.4
+W = round(3 * LPS)
+
+
+def parse(line):
+    f = line.rstrip('\n').split('\t')
+    phases = {p: tuple(map(int, se.split('-'))) for p, se in (x.split(':') for x in f[7].split(',') if x)}
+    missed = {p: float(r) for p, r in (x.split(':') for x in f[8].split(',') if x)}
+    eggs = [] if f[10] == '-' else list(map(int, f[10].split(',')))
+    lives = [] if f[11] == '-' else [(int(b), int(e), k) for b, e, k in (x.split(':') for x in f[11].split(','))]
+    return phases, missed, eggs, lives
+
+
+def in_phase(phases, loop, names):
+    return any(p in phases and phases[p][0] <= loop < phases[p][1] for p in names)
+
+
+pooled, per_game, mid_waits = [], [], []
+for line in open(sys.argv[1], encoding='utf-8'):
+    if not line.startswith('P\t'):
+        continue
+    phases, missed, eggs, lives = parse(line)
+    ml = [e for e in eggs if in_phase(phases, e, ('MID', 'LATE'))]
+    rounds = []
+    for loop in ml:
+        if rounds and loop - rounds[-1][1] <= W:
+            rounds[-1][1] = loop
+        else:
+            rounds.append([loop, loop])
+    gaps = [b[0] - a[0] for a, b in zip(rounds, rounds[1:])]
+    pooled.extend(gaps)
+    if gaps and 'MID' in missed:
+        per_game.append((statistics.median(gaps), missed['MID']))
+    mid_waits.extend(e - b for b, e, k in lives if k == 'E' and in_phase(phases, b, ('MID',)))
+
+per_game.sort()
+q = len(per_game) // 4
+print('games with Mid/Late gaps', len(per_game), ' gaps', len(pooled))
+print('pooled median gap, Mid+Late: %.1f s (sliced analysis: 15.7 s)' % (statistics.median(pooled) / LPS))
+print('pooled mean gap, Mid+Late: %.1f s' % (statistics.mean(pooled) / LPS))
+print('fastest quarter: game median gap at its edge %.1f s, Mid missed (mean of games) %.2f' % (
+    per_game[q][0] / LPS, statistics.mean(m for _, m in per_game[:q])))
+print('slowest quarter: game median gap at its edge %.1f s, Mid missed (mean of games) %.2f' % (
+    per_game[-q][0] / LPS, statistics.mean(m for _, m in per_game[-q:])))
+print('Mid larva wait: mean %.1f s, median %.1f s' % (statistics.mean(mid_waits) / LPS, statistics.median(mid_waits) / LPS))

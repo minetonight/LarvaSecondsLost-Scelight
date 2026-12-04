@@ -61,7 +61,7 @@ public class LarvaSupplyTooltipTextTest {
                 new OverlordEgg( start + loop( 0, 5 ), loop( 6, 31 ), false, false ) );
         final String html = LarvaSupplyTooltipText.tooltip( block, SIX, null );
         assertTrue( html, html.startsWith( "<html><b>Supply block: overlords lost at home</b><br/>Block: 6:12 - 6:31 (19 s)<br/>Supply: 76/66 at 6:13" ) );
-        assertTrue( html, html.contains( "Cause: 2 overlords killed near your bases at 6:05 and 6:08 (-16 supply)" ) );
+        assertTrue( html, html.contains( "Cause: 2 overlords killed near the player's bases at 6:05 and 6:08 (-16 supply)" ) );
         assertTrue( html, html.contains( "Ended by: 2 overlords hatched at 6:29 and 6:31" ) );
         assertTrue( html, html.contains( "Overlords: look reactive (2 eggs started 3 s to 5 s after the block began)" ) );
         assertFalse( html.contains( "Resource snapshot" ) );

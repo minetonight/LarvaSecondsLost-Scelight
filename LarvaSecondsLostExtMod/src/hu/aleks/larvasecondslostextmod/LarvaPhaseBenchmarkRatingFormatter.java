@@ -29,6 +29,12 @@ public class LarvaPhaseBenchmarkRatingFormatter {
     /** Band key prefix of larva missed per hatchery per minute (lower is better). */
     static final String MISSED = "missed";
 
+    /** Band key prefix of the spending gap in game loops (Epic 22; lower is better). */
+    static final String GAP = "gap";
+
+    /** Band key prefix of the larva wait in game loops (Epic 22; accepted, but not rated: OQ-10). */
+    static final String WAIT = "wait";
+
     /** Bands by key {@code <metric>.<PHASE>}. */
     private static final Map< String, Bands > BANDS = loadBands();
 
@@ -72,6 +78,15 @@ public class LarvaPhaseBenchmarkRatingFormatter {
         return rank( phase == null ? null : BANDS.get( MISSED + '.' + phase.name() ), value, false );
     }
 
+    /**
+     * @param phase phase to rate
+     * @param loops the spending gap (mean of the kept gaps) in game loops
+     * @return the spending-gap ranking (Epic 22), lower is better; {@code n/a} for a phase without bands
+     */
+    LarvaRanking rankSpendingGap( final LarvaGamePhase phase, final Double loops ) {
+        return rank( phase == null ? null : BANDS.get( GAP + '.' + phase.name() ), loops, false );
+    }
+
     /** @return true if the packaged band file was read and holds at least one band */
     static boolean hasBands() {
         return !BANDS.isEmpty();
@@ -103,7 +118,7 @@ public class LarvaPhaseBenchmarkRatingFormatter {
         final Map< String, Bands > bands = new HashMap<>();
         for ( final String key : properties.stringPropertyNames() ) {
             final boolean higherIsBetter = key.startsWith( SPAWNED + '.' );
-            if ( !higherIsBetter && !key.startsWith( MISSED + '.' ) )
+            if ( !higherIsBetter && !key.startsWith( MISSED + '.' ) && !key.startsWith( GAP + '.' ) && !key.startsWith( WAIT + '.' ) )
                 throw new IllegalArgumentException( "Unknown band metric: " + key );
             LarvaGamePhase.valueOf( key.substring( key.indexOf( '.' ) + 1 ) );
             final LarvaBenchmarkTiers tiers = LarvaBenchmarkTiers.parse( key, properties.getProperty( key ), higherIsBetter );

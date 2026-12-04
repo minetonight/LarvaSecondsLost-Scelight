@@ -68,4 +68,27 @@ public class LarvaPhaseBenchmarkRatingFormatterTest {
     public void unknownPhasesAreRejected() {
         parse( "missed.LATER", "gold:2.0,plat:1.0" );
     }
+
+    /** Epic 22: the spending gap is rated lower-is-better from the fixture's gap.MID (loops); no band in Early reads n/a. */
+    @Test
+    public void spendingGapIsLowerIsBetterInLoops() {
+        final LarvaPhaseBenchmarkRatingFormatter formatter = new LarvaPhaseBenchmarkRatingFormatter();
+        assertEquals( "top 100% silver", formatter.rankSpendingGap( LarvaGamePhase.MID, Double.valueOf( 600 ) ).getText() );
+        assertEquals( "top 5% pro", formatter.rankSpendingGap( LarvaGamePhase.MID, Double.valueOf( 100 ) ).getText() );
+        assertTrue( formatter.rankSpendingGap( LarvaGamePhase.MID, Double.valueOf( 300 ) ).getText().endsWith( "dia" ) );
+        assertEquals( "n/a", formatter.rankSpendingGap( LarvaGamePhase.EARLY, Double.valueOf( 300 ) ).getText() );
+        assertEquals( "n/a", formatter.rankSpendingGap( LarvaGamePhase.MID, null ).getText() );
+    }
+
+    /** The parser accepts the Epic 22 keys (gap and wait) next to spawned and missed. */
+    @Test
+    public void gapAndWaitKeysAreAccepted() {
+        assertEquals( 1, parse( "gap.LATE", "gold:500,pro:200" ).size() );
+        assertEquals( 1, parse( "wait.MID", "gold:500,pro:200" ).size() );
+    }
+
+    @Test( expected = IllegalArgumentException.class )
+    public void unknownMetricsAreRejected() {
+        parse( "rhythm.MID", "gold:2.0,plat:1.0" );
+    }
 }

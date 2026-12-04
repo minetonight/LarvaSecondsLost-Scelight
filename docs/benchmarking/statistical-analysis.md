@@ -221,3 +221,13 @@ The Supply Management rank of the replay page and the multi page rates the **pre
 - **Method:** per league and bucket the **pooled** share (sum of preventive over sum of block-ending overlords; a league needs 20 games with at least one), not a median of games: a game has only a few block-ending overlords (0, 1/3, 1/2, ...), so per-game medians tie between leagues. Tier starts halfway between league shares, the weakest half a step below its own; walking down from pro, a league whose share is not lower than the next kept league is named in that tier (`masters/GM`). Higher is better; values in the band file are per mille.
 - **Files:** `benchmark-data/tools/supply_bands.py`, `ant SUPPLY_BANDS` (list, `LarvaSupplyBlockDumpCli` into `benchmark-data/exports/supply-blocks.csv`, bands), band file `src/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties`, report `benchmark-data/exports/supply-bands.md`.
 - **Texts:** `top p% <league>` (bold league), below the weakest tier `aim for 22%`, a game without blocks `no supply blocks`, blocks but no overlord ended one `n/a`.
+
+## Spending gap bands (Epic 22, since 2026-12-03)
+
+The phase tables rate the **spending gap**: the mean time between the starts of two spending rounds (eggs at most 3 s apart are one round), over the gaps that count (for at least half of the gap the player had larva and was not supply blocked or maxed).
+
+- **Why this number.** Over the ladder player-games of the corpus it follows MMR more closely than any larva metric the module rates (Spearman ρ −0.55 Early, −0.72 Mid, −0.62 Late, against −0.36, −0.58, −0.42 for larva missed), and its league medians fall with every league in all three phases (Mid: silver 20.3 s, dia 14.3 s, GM 9.2 s, pro 7.4 s). Analysis: [prompts/epic22-larva-rhythm.md](../../prompts/epic22-larva-rhythm.md) F-6 to F-11.
+- **Not rated:** the larva wait (birth to egg). It moves with larva missed (ρ 0.83–0.94 between the two), so it would rate the same thing twice (OQ-10). It is shown without a ranking.
+- **Corpus, leagues and method:** those of the larva bands (`benchmark_bands.py`, `ant BENCHMARK_BANDS`): primary Zergs, league medians of the per-game values, tier starts halfway between medians, 20 replays per league; lower is better. Phases: Early, Mid, Late (`RATED_PHASES`); End has too few games. Values in game loops (`gap.EARLY`, `gap.MID`, `gap.LATE`), the CSV column `spendingGapLoops` of `benchmark-data/exports/phase-rates.csv`.
+- **Matchups:** one band for all matchups. Per matchup the league medians differ from All only in single cells, never across a matchup's leagues (F-9).
+- **Multi page:** pooled over the games (all counted gaps together), as the larva rows; it sits closer to the middle than single games.

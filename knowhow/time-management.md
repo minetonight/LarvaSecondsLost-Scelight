@@ -37,6 +37,8 @@ Build times: `UnitInit` to `UnitDone` of the same tag. Overlord egg: `Larva→Eg
 
 Hand-picked limits (bridge limit 90 s, command lookback 40 s, tumor windows 30 s and 60 s, minimum game length 4 min) are game clock seconds, converted with `LarvaGameClock.secondsToLoops`.
 
+Epic 22 (spending rhythm, `rhythm/`): the round merge window `SpendingRoundDetector.ROUND_MERGE_LOOPS` = `secondsToLoops( 3 )` = 67 loops, and the larva wait thresholds of the dump (`RhythmPhaseStats.WAIT_OVER_SECONDS` 5, 10, 15 s = 112, 224, 336 loops) are hand-picked game clock seconds too. The spending gap and the larva wait are means in loops (a `Double`); the phase table shows them as seconds with one decimal through `LarvaGameClock.formatSecondsTenths` (`15.7`). The gap bands are in loops (`gap.<PHASE>` in `larva-benchmark-bands.properties`).
+
 ## What went wrong before
 
 Until 2026-11-26 the module mixed three bases:

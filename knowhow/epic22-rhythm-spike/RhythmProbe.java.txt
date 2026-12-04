@@ -1,0 +1,243 @@
+package hu.aleks.larvasecondslostextmod;
+
+import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
+import hu.aleks.larvasecondslostextmod.supply.SupplyBlock;
+import hu.aleks.larvasecondslostextmod.supply.SupplyZone;
+import hu.scelightapi.sc2.rep.model.IEvent;
+import hu.scelightapi.sc2.rep.model.trackerevents.ITrackerEvents;
+import hu.scelightapi.sc2.rep.repproc.IRepProcessor;
+import hu.scelightapi.sc2.rep.repproc.IUser;
+
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Throwaway probe (Epic 22, S01): per listed player the raw facts of the spending rhythm. One tab-separated line per player:
+ *
+ * <pre>
+ * P file player cohort matchup role replayLoops phases missed zones eggs lives eggsWithoutBirth otherEnds
+ *   phases  EARLY:start-end,MID:start-end,...       (LarvaPlayerPhaseTable intervals, loops)
+ *   missed  EARLY:rate,MID:rate,...                 (missed larva per hatchery per minute, the ranked phase-table metric)
+ *   zones   O:start-end;B:start-end;M:start-end     (supply zones: opening, block, maxed)
+ *   eggs    loop,loop,...                           (every Larva-to-Egg of the player, sorted)
+ *   lives   birth:end:kind,...                      (every larva of the player; kind E egg, D died, A alive at the end, O other)
+ * </pre>
+ *
+ * Run with Java 8, never while Scelight runs: {@code RhythmProbe <milestone list tsv>}. Leagues and MMR are joined in Python.
+ */
+public final class RhythmProbe {
+
+    public static void main( final String[] args ) throws Exception {
+        try {
+            run( args );
+        } catch ( final Throwable t ) {
+            t.printStackTrace();
+        }
+        System.exit( 0 );
+    }
+
+    private static void run( final String[] args ) throws Exception {
+        final PrintStream out = new PrintStream( new FileOutputStream( FileDescriptor.out ), true, "UTF-8" );
+        System.setOut( System.err );
+        new StandaloneScelightBootstrap().ensureInitialized( args.length > 1 ? Paths.get( args[ 1 ] ) : null );
+        final ReflectiveScelightRepParserEngine engine = new ReflectiveScelightRepParserEngine();
+        final LarvaReplayAnalyzer analyzer = new LarvaReplayAnalyzer( new ReflectiveScelightFactory().createFactory() );
+        String lastFile = null;
+        IRepProcessor repProc = null;
+        LarvaAnalysisReport report = null;
+        Map< Integer, PlayerLarva > larvaByPlayer = null;
+        for ( final String line : Files.readAllLines( Paths.get( args[ 0 ] ), StandardCharsets.UTF_8 ) ) {
+            final String[] parts = line.split( "\t" );
+            if ( line.trim().isEmpty() || line.startsWith( "#" ) || parts.length < 4 )
+                continue;
+            final String path = LarvaAnalysisCheckCli.expand( parts[ 0 ], System.getenv() );
+            final String file = Paths.get( path ).getFileName().toString();
+            final String role = parts.length > 4 ? parts[ 4 ].trim() : "primary";
+            try {
+                if ( !path.equals( lastFile ) ) {
+                    lastFile = path;
+                    repProc = engine.parseAndWrapReplay( Paths.get( path ) );
+                    report = repProc == null ? null : analyzer.analyze( repProc, true );
+                    larvaByPlayer = repProc == null ? null : collect( repProc.getReplay().getTrackerEvents().getEvents(),
+                            report.getReplayLengthLoops() );
+                }
+                if ( repProc == null ) {
+                    out.println( "# no parse " + file );
+                    continue;
+                }
+                final Integer playerId = playerId( repProc, parts[ 1 ] );
+                final LarvaPlayerPhaseTable table = report.getPlayerPhaseTableByPlayerName().get( parts[ 1 ] );
+                final PlayerLarva larva = playerId == null ? null : larvaByPlayer.get( playerId );
+                if ( table == null || larva == null ) {
+                    out.println( "# no data " + file + " " + parts[ 1 ] );
+                    continue;
+                }
+                out.println( "P\t" + file + '\t' + parts[ 1 ].replace( '\t', ' ' ) + '\t' + parts[ 2 ] + '\t' + parts[ 3 ] + '\t' + role + '\t'
+                        + report.getReplayLengthLoops() + '\t' + phases( table ) + '\t' + missed( table ) + '\t'
+                        + zones( report.getSupplyAnalysisByPlayerName().get( parts[ 1 ] ) ) + '\t' + larva.eggs() + '\t' + larva.lives() + '\t'
+                        + larva.eggsWithoutBirth + '\t' + larva.otherEnds );
+            } catch ( final RuntimeException e ) {
+                out.println( "# ERROR " + file + ": " + e );
+            }
+        }
+    }
+
+    private static Integer playerId( final IRepProcessor repProc, final String name ) {
+        final IUser[] users = repProc.getUsersByPlayerId();
+        for ( int id = 0; users != null && id < users.length; id++ )
+            if ( users[ id ] != null && name.equals( users[ id ].getName() ) )
+                return Integer.valueOf( id );
+        return null;
+    }
+
+    private static String phases( final LarvaPlayerPhaseTable table ) {
+        final StringBuilder text = new StringBuilder();
+        for ( final LarvaGamePhase phase : LarvaGamePhase.values() ) {
+            final LarvaPhaseInterval interval = table.getPhaseInterval( phase );
+            if ( interval == null || interval.getEndLoop() <= interval.getStartLoop() )
+                continue;
+            text.append( text.length() == 0 ? "" : "," ).append( phase ).append( ':' ).append( interval.getStartLoop() ).append( '-' )
+                    .append( interval.getEndLoop() );
+        }
+        return text.toString();
+    }
+
+    private static String missed( final LarvaPlayerPhaseTable table ) {
+        final StringBuilder text = new StringBuilder();
+        for ( final LarvaGamePhase phase : LarvaGamePhase.values() ) {
+            final LarvaPhaseStats stats = table.getPhaseStats( phase );
+            final Double rate = stats == null ? null : stats.getMissedLarvaPerHatchPerMinute();
+            if ( rate == null )
+                continue;
+            text.append( text.length() == 0 ? "" : "," ).append( phase ).append( ':' ).append( String.format( java.util.Locale.ROOT, "%.4f", rate ) );
+        }
+        return text.toString();
+    }
+
+    private static String zones( final PlayerSupplyAnalysis analysis ) {
+        final StringBuilder text = new StringBuilder();
+        if ( analysis != null )
+            for ( final SupplyBlock block : analysis.getBlocks() ) {
+                final SupplyZone zone = block.getZone();
+                text.append( text.length() == 0 ? "" : ";" ).append( zone.getKind().name().charAt( 0 ) ).append( ':' ).append( zone.getStartLoop() )
+                        .append( '-' ).append( zone.getEndLoop() );
+            }
+        return text.length() == 0 ? "-" : text.toString();
+    }
+
+    // ---- larva lives: one pass over the tracker events ----
+
+    private static final class PlayerLarva {
+        final List< Integer > eggLoops = new ArrayList<>();
+        final List< int[] > lives = new ArrayList<>(); // birth, end, kind char
+        int eggsWithoutBirth;
+        int otherEnds;
+
+        String eggs() {
+            Collections.sort( eggLoops );
+            final StringBuilder text = new StringBuilder();
+            for ( final Integer loop : eggLoops )
+                text.append( text.length() == 0 ? "" : "," ).append( loop );
+            return text.length() == 0 ? "-" : text.toString();
+        }
+
+        String lives() {
+            final StringBuilder text = new StringBuilder();
+            for ( final int[] life : lives )
+                text.append( text.length() == 0 ? "" : "," ).append( life[ 0 ] ).append( ':' ).append( life[ 1 ] ).append( ':' ).append( (char) life[ 2 ] );
+            return text.length() == 0 ? "-" : text.toString();
+        }
+    }
+
+    private static Map< Integer, PlayerLarva > collect( final IEvent[] events, final int replayEndLoop ) {
+        final Map< Integer, PlayerLarva > byPlayer = new HashMap<>();
+        final Map< Integer, int[] > liveByTag = new HashMap<>(); // tag -> {owner, birth}
+        final Map< Integer, String > typeByTag = new HashMap<>();
+        final Map< Integer, Integer > ownerByTag = new HashMap<>();
+        for ( final IEvent e : events ) {
+            if ( e == null )
+                continue;
+            final int id = e.getId();
+            if ( id != ITrackerEvents.ID_UNIT_BORN && id != ITrackerEvents.ID_UNIT_INIT && id != ITrackerEvents.ID_UNIT_TYPE_CHANGE
+                    && id != ITrackerEvents.ID_UNIT_DIED )
+                continue;
+            final Integer tag = tag( (Object) e.get( "unitTagIndex" ), (Object) e.get( "unitTagRecycle" ) );
+            if ( tag == null )
+                continue;
+            final int loop = e.getLoop();
+            if ( id == ITrackerEvents.ID_UNIT_BORN || id == ITrackerEvents.ID_UNIT_INIT ) {
+                final String type = String.valueOf( (Object) e.get( "unitTypeName" ) );
+                Integer owner = integer( (Object) e.get( "controlPlayerId" ) );
+                if ( owner == null )
+                    owner = integer( (Object) e.get( "upkeepPlayerId" ) );
+                typeByTag.put( tag, type );
+                if ( owner != null )
+                    ownerByTag.put( tag, owner );
+                if ( "Larva".equals( type ) && owner != null )
+                    liveByTag.put( tag, new int[] { owner.intValue(), loop } );
+            } else if ( id == ITrackerEvents.ID_UNIT_TYPE_CHANGE ) {
+                final String type = String.valueOf( (Object) e.get( "unitTypeName" ) );
+                final String before = typeByTag.put( tag, type );
+                final int[] live = liveByTag.remove( tag );
+                if ( live != null ) {
+                    final PlayerLarva larva = player( byPlayer, live[ 0 ] );
+                    if ( "Egg".equals( type ) ) {
+                        larva.lives.add( new int[] { live[ 1 ], loop, 'E' } );
+                        larva.eggLoops.add( Integer.valueOf( loop ) );
+                    } else {
+                        larva.lives.add( new int[] { live[ 1 ], loop, 'O' } );
+                        larva.otherEnds++;
+                    }
+                } else if ( "Egg".equals( type ) && !"Egg".equals( before ) && ownerByTag.containsKey( tag ) ) {
+                    final PlayerLarva larva = player( byPlayer, ownerByTag.get( tag ).intValue() );
+                    larva.eggLoops.add( Integer.valueOf( loop ) );
+                    larva.eggsWithoutBirth++;
+                }
+            } else {
+                final int[] live = liveByTag.remove( tag );
+                if ( live != null )
+                    player( byPlayer, live[ 0 ] ).lives.add( new int[] { live[ 1 ], loop, 'D' } );
+                typeByTag.remove( tag );
+                ownerByTag.remove( tag );
+            }
+        }
+        for ( final int[] live : liveByTag.values() )
+            player( byPlayer, live[ 0 ] ).lives.add( new int[] { live[ 1 ], replayEndLoop, 'A' } );
+        for ( final PlayerLarva larva : byPlayer.values() )
+            Collections.sort( larva.lives, new java.util.Comparator< int[] >() {
+                @Override
+                public int compare( final int[] a, final int[] b ) {
+                    return a[ 0 ] != b[ 0 ] ? Integer.compare( a[ 0 ], b[ 0 ] ) : Integer.compare( a[ 1 ], b[ 1 ] );
+                }
+            } );
+        return byPlayer;
+    }
+
+    private static PlayerLarva player( final Map< Integer, PlayerLarva > byPlayer, final int playerId ) {
+        PlayerLarva larva = byPlayer.get( Integer.valueOf( playerId ) );
+        if ( larva == null ) {
+            larva = new PlayerLarva();
+            byPlayer.put( Integer.valueOf( playerId ), larva );
+        }
+        return larva;
+    }
+
+    private static Integer integer( final Object value ) {
+        return value instanceof Number ? Integer.valueOf( ( (Number) value ).intValue() ) : null;
+    }
+
+    private static Integer tag( final Object index, final Object recycle ) {
+        if ( !( index instanceof Number ) || !( recycle instanceof Number ) )
+            return null;
+        return Integer.valueOf( ( ( (Number) index ).intValue() << 18 ) | ( (Number) recycle ).intValue() );
+    }
+}

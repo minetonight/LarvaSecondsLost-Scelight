@@ -1,0 +1,118 @@
+package hu.aleks.larvasecondslostextmod;
+
+import hu.scelightapi.sc2.rep.model.details.IDetails;
+import hu.scelightapi.sc2.rep.model.details.IPlayer;
+import hu.scelightapi.sc2.rep.repproc.IRepProcessor;
+
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+
+/**
+ * Throwaway probe: per replay, the primary Zerg player's first PlayerStats sample loop at or above several supply and drone
+ * thresholds (same rule as LarvaMilestoneCalculator), plus game length, last live sample, maxima and result.
+ * Input: the bands list TSV (replay, player, cohort, matchup). Output CSV on stdout.
+ */
+public final class MilestoneDumpProbe {
+
+    static final int[] SUPPLY = { 50, 100, 150, 200 };
+
+    static final int[] DRONES = { 30, 44, 55, 66, 75, 80 };
+
+    public static void main( final String[] args ) {
+        try {
+            final Path list = Paths.get( args[ 0 ] ).toAbsolutePath();
+            final String appDir = args.length > 1 ? args[ 1 ] : null;
+            final PrintStream csv = new PrintStream( new FileOutputStream( FileDescriptor.out ), true, "UTF-8" );
+            System.setOut( System.err );
+            new StandaloneScelightBootstrap().ensureInitialized( appDir == null ? null : Paths.get( appDir ) );
+            final ReflectiveScelightRepParserEngine engine = new ReflectiveScelightRepParserEngine();
+            final LarvaReplayAnalyzer analyzer = new LarvaReplayAnalyzer( new ReflectiveScelightFactory().createFactory() );
+            final StringBuilder header = new StringBuilder( "file,cohort,matchup,player,result,replayLoops,lastLiveLoop,maxWorkers,maxSupply" );
+            for ( final int s : SUPPLY )
+                header.append( ",supply" ).append( s );
+            for ( final int d : DRONES )
+                header.append( ",drones" ).append( d );
+            csv.println( header );
+            int done = 0;
+            for ( final String line : Files.readAllLines( list, StandardCharsets.UTF_8 ) ) {
+                final String[] parts = line.split( "\t" );
+                if ( line.trim().length() == 0 || line.startsWith( "#" ) || parts.length < 4 )
+                    continue;
+                dumpOne( Paths.get( LarvaAnalysisCheckCli.expand( parts[ 0 ], System.getenv() ) ), parts[ 1 ], parts[ 2 ], parts[ 3 ], engine,
+                        analyzer, csv );
+                if ( ++done % 100 == 0 )
+                    System.err.println( "PROGRESS " + done );
+            }
+            System.exit( 0 );
+        } catch ( final Exception e ) {
+            System.err.println( "ERROR: " + e );
+            e.printStackTrace();
+            System.exit( 1 );
+        }
+    }
+
+    private static void dumpOne( final Path replay, final String player, final String cohort, final String matchup,
+            final ReflectiveScelightRepParserEngine engine, final LarvaReplayAnalyzer analyzer, final PrintStream csv ) {
+        try {
+            final IRepProcessor repProc = engine.parseAndWrapReplay( replay );
+            if ( repProc == null ) {
+                csv.println( "# no parse " + replay.getFileName() );
+                return;
+            }
+            final LarvaAnalysisReport report = analyzer.analyze( repProc, true );
+            final List< LarvaPlayerResourceSnapshot > snaps = report.getResourceSnapshotsByPlayerName().get( player );
+            if ( snaps == null || snaps.isEmpty() ) {
+                csv.println( "# no snapshots for " + player + " in " + replay.getFileName() );
+                return;
+            }
+            int lastLive = -1, maxWorkers = 0, maxSupplyFixed = 0;
+            final int[] supplyLoop = new int[ SUPPLY.length ];
+            final int[] droneLoop = new int[ DRONES.length ];
+            java.util.Arrays.fill( supplyLoop, -1 );
+            java.util.Arrays.fill( droneLoop, -1 );
+            for ( final LarvaPlayerResourceSnapshot s : snaps ) {
+                final int loop = s.getLoop();
+                final int w = s.getWorkersActiveCount() == null ? 0 : s.getWorkersActiveCount().intValue();
+                final int f = s.getFoodUsed() == null ? 0 : s.getFoodUsed().intValue();
+                if ( w > 0 || f > 0 )
+                    lastLive = Math.max( lastLive, loop );
+                maxWorkers = Math.max( maxWorkers, w );
+                maxSupplyFixed = Math.max( maxSupplyFixed, f );
+                for ( int i = 0; i < SUPPLY.length; i++ )
+                    if ( (long) f >= (long) SUPPLY[ i ] * LarvaMilestoneCalculator.FOOD_FIXED_POINT_SCALE && ( supplyLoop[ i ] < 0 || loop < supplyLoop[ i ] ) )
+                        supplyLoop[ i ] = loop;
+                for ( int i = 0; i < DRONES.length; i++ )
+                    if ( w >= DRONES[ i ] && ( droneLoop[ i ] < 0 || loop < droneLoop[ i ] ) )
+                        droneLoop[ i ] = loop;
+            }
+            final StringBuilder row = new StringBuilder();
+            row.append( replay.getFileName() ).append( ',' ).append( cohort ).append( ',' ).append( matchup ).append( ',' )
+                    .append( player.replace( ",", " " ) ).append( ',' ).append( result( repProc, player ) ).append( ',' )
+                    .append( report.getReplayLengthLoops() ).append( ',' ).append( lastLive ).append( ',' ).append( maxWorkers ).append( ',' )
+                    .append( maxSupplyFixed / LarvaMilestoneCalculator.FOOD_FIXED_POINT_SCALE );
+            for ( final int v : supplyLoop )
+                row.append( ',' ).append( v < 0 ? "" : String.valueOf( v ) );
+            for ( final int v : droneLoop )
+                row.append( ',' ).append( v < 0 ? "" : String.valueOf( v ) );
+            csv.println( row );
+        } catch ( final RuntimeException e ) {
+            csv.println( "# ERROR " + replay.getFileName() + ": " + e );
+        }
+    }
+
+    private static String result( final IRepProcessor repProc, final String player ) {
+        final IDetails details = repProc.getReplay() == null ? null : repProc.getReplay().getDetails();
+        if ( details == null || details.getPlayerList() == null )
+            return "";
+        for ( final IPlayer p : details.getPlayerList() )
+            if ( p != null && player.equals( p.getName() ) )
+                return p.getResult() == null ? "" : p.getResult().toString();
+        return "";
+    }
+}

@@ -1,0 +1,70 @@
+# Epic 22 blog check (F-14): are spending rounds timed by inject pops?
+# python3 inject_sync.py <S01 probe output tsv> [window loops, default 112 = 5 s]
+# Inject pops: three larva births 3-5 loops apart. Per league and phase: share of time within the window after any pop,
+# share of rounds (3 s chains of egg starts) and of eggs started there; lift = rounds share / time share. All player-games.
+import sys,collections,bisect
+W=int(sys.argv[2]) if len(sys.argv)>2 else 112   # window after a pop, loops (5 s)
+ORDER=['Silver','Gold','Platinum','Diamond','Master','GrandMaster','pro']
+def pops(births):
+    b=sorted(births); out=[]; i=0
+    while i+2<len(b):
+        if 3<=b[i+1]-b[i]<=5 and 3<=b[i+2]-b[i+1]<=5:
+            out.append(b[i]); i+=3
+        else: i+=1
+    return out
+def rounds(eggs):
+    r=[];s=None;last=None;n=0
+    for e in sorted(eggs):
+        if last is None or e-last>67:
+            if s is not None: r.append((s,n))
+            s=e;n=0
+        n+=1;last=e
+    if s is not None: r.append((s,n))
+    return r
+def covered(pp,a,b):
+    # length of union of [p,p+W) within [a,b)
+    tot=0;cur=None
+    for p in pp:
+        lo,hi=max(p,a),min(p+W,b)
+        if hi<=lo: continue
+        if cur and lo<=cur[1]: cur[1]=max(cur[1],hi)
+        else:
+            if cur: tot+=cur[1]-cur[0]
+            cur=[lo,hi]
+    if cur: tot+=cur[1]-cur[0]
+    return tot
+agg=collections.defaultdict(lambda: collections.Counter())
+cohort_map={}
+for l in open(sys.argv[1],encoding='utf-8'):
+    p=l.rstrip('\n').split('\t')
+    if p[0]!='P': continue
+    coh=p[3]
+    ph={}
+    for x in p[7].split(','):
+        k,v=x.split(':'); a,b=v.split('-'); ph[k]=(int(a),int(b))
+    eggs=[int(x) for x in p[10].split(',') if x.isdigit()]
+    births=[int(x.split(':')[0]) for x in p[11].split(',') if x and x.split(':')[0].isdigit()]
+    pp=pops(births)
+    R=rounds(eggs)
+    for phase in ('EARLY','MID','LATE'):
+        if phase not in ph: continue
+        a,b=ph[phase]
+        PP=[x for x in pp if x<b]
+        if not [x for x in PP if x>=a-W]: continue
+        rr=[(s,n) for s,n in R if a<=s<b]
+        if not rr: continue
+        c=agg[(coh,phase)]
+        c['games']+=1; c['len']+=b-a; c['cov']+=covered(PP,a,b); c['pops']+=len([x for x in PP if a<=x<b])
+        for s,n in rr:
+            i=bisect.bisect_right(PP,s)-1
+            inwin= i>=0 and s-PP[i]<W
+            c['rounds']+=1; c['eggs']+=n
+            if inwin: c['rin']+=1; c['ein']+=n
+print('window %.1f s'%(W/22.4))
+print('phase  league       games  roundsPerPop  share of time  rounds in window  lift  eggs in window')
+for phase in ('EARLY','MID','LATE'):
+    for coh in ORDER:
+        c=agg.get((coh,phase))
+        if not c or c['games']<20: continue
+        t=c['cov']/c['len']; r=c['rin']/c['rounds']; e=c['ein']/c['eggs']
+        print('%-6s %-12s %5d  %5.2f  %5.1f%%  %5.1f%%  %4.2f  %5.1f%%'%(phase,coh,c['games'],c['rounds']/max(1,c['pops']),100*t,100*r,r/t,100*e))

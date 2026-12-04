@@ -30,8 +30,27 @@ public final class LarvaAggregatedPhaseCell {
 
     private final int gameCount;
 
+    /** Epic 22: pooled spending gap in loops, mean rounds per game, the gap's ranking, pooled larva wait in loops (null: none). */
+    private final Double spendingGapLoops;
+
+    private final Double meanRounds;
+
+    private final LarvaRanking spendingGapRanking;
+
+    private final Double larvaWaitLoops;
+
     LarvaAggregatedPhaseCell( final LarvaGamePhase phase, final LarvaPhaseStats pooled, final LarvaRanking spawnedRanking,
             final LarvaRanking missedRanking, final Long meanEndMs, final int reachedCount, final int gameCount ) {
+        this( phase, pooled, spawnedRanking, missedRanking, meanEndMs, reachedCount, gameCount, null, null, null, null );
+    }
+
+    LarvaAggregatedPhaseCell( final LarvaGamePhase phase, final LarvaPhaseStats pooled, final LarvaRanking spawnedRanking,
+            final LarvaRanking missedRanking, final Long meanEndMs, final int reachedCount, final int gameCount, final Double spendingGapLoops,
+            final Double meanRounds, final LarvaRanking spendingGapRanking, final Double larvaWaitLoops ) {
+        this.spendingGapLoops = spendingGapLoops;
+        this.meanRounds = meanRounds;
+        this.spendingGapRanking = spendingGapRanking;
+        this.larvaWaitLoops = larvaWaitLoops;
         this.phase = phase;
         this.pooledStats = pooled;
         this.missedPerHatchPerMinute = pooled == null ? null : pooled.getMissedLarvaPerHatchPerMinute();
@@ -107,5 +126,42 @@ public final class LarvaAggregatedPhaseCell {
     /** @return n: player-games in the bucket */
     public int getGameCount() {
         return gameCount;
+    }
+
+    /** @return the pooled spending gap in loops (Epic 22), or null */
+    public Double getSpendingGapLoops() {
+        return spendingGapLoops;
+    }
+
+    /** @return the mean rounds per game in the phase, or null */
+    public Double getMeanRounds() {
+        return meanRounds;
+    }
+
+    /** @return {@code 15.7 (42)}: the pooled spending gap in seconds and the mean rounds per game, rounded; {@code n/a} without a kept gap */
+    public String getSpendingGapText() {
+        if ( spendingGapLoops == null )
+            return LarvaStatFormat.NOT_AVAILABLE;
+        return LarvaGameClock.formatSecondsTenths( spendingGapLoops ) + " (" + ( meanRounds == null ? 0L : Math.round( meanRounds.doubleValue() ) ) + ")";
+    }
+
+    /** @return the spending gap's ranking text, or null */
+    public String getSpendingGapRanking() {
+        return spendingGapRanking == null ? null : spendingGapRanking.getText();
+    }
+
+    /** @return the spending gap's ranking with its league label (bold on the page), or null */
+    public LarvaRanking getSpendingGapRankingValue() {
+        return spendingGapRanking;
+    }
+
+    /** @return the pooled larva wait in loops (Epic 22; not rated, OQ-10), or null */
+    public Double getLarvaWaitLoops() {
+        return larvaWaitLoops;
+    }
+
+    /** @return the pooled larva wait in seconds with one decimal, or {@code n/a} */
+    public String getLarvaWaitText() {
+        return larvaWaitLoops == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaGameClock.formatSecondsTenths( larvaWaitLoops );
     }
 }

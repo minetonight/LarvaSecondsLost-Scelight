@@ -1,5 +1,7 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.rhythm.RhythmPhaseStats;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -202,6 +204,9 @@ public final class LarvaAggregator {
                 final LarvaPhaseStats stats = record.getPhaseStats().get( phase );
                 if ( stats != null )
                     sums.add( stats );
+                final RhythmPhaseStats rhythm = record.getRhythmStats().get( phase );
+                if ( rhythm != null )
+                    sums.addRhythm( rhythm );
                 final Long endMs = record.getPhaseEndDisplayMs().get( phase );
                 if ( endMs != null ) {
                     sums.endMsSum += endMs.longValue();
@@ -240,8 +245,13 @@ public final class LarvaAggregator {
                 // END has no benchmark anchors, so the formatter itself answers n/a (D-3).
                 final LarvaRanking spawnedRanking = spawned == null ? null : RATINGS.rankSpawnedLarva( phase, spawned );
                 final LarvaRanking missedRanking = missed == null ? null : RATINGS.rankMissedLarva( phase, missed );
+                // Epic 22: pooled as the larva rows: summed kept-gap loops / kept gaps, summed wait loops / waited larva
+                final Double gapLoops = sums.keptGaps == 0 ? null : Double.valueOf( (double) sums.keptGapLoops / sums.keptGaps );
+                final Double meanRounds = sums.rhythmGames == 0 ? null : Double.valueOf( (double) sums.rounds / sums.rhythmGames );
+                final Double waitLoops = sums.waitedLarva == 0 ? null : Double.valueOf( (double) sums.waitLoops / sums.waitedLarva );
+                final LarvaRanking gapRanking = gapLoops == null ? null : RATINGS.rankSpendingGap( phase, gapLoops );
                 cells.put( phase, new LarvaAggregatedPhaseCell( phase, pooled, spawnedRanking, missedRanking,
-                        meanHalfUp( sums.endMsSum, sums.reached ), sums.reached, games ) );
+                        meanHalfUp( sums.endMsSum, sums.reached ), sums.reached, games, gapLoops, meanRounds, gapRanking, waitLoops ) );
             }
             return cells;
         }
@@ -278,6 +288,28 @@ public final class LarvaAggregator {
         private long endMsSum;
 
         private int reached;
+
+        /** Epic 22: the spending rhythm, summed over the games that have it in this phase. */
+        private int rhythmGames;
+
+        private long keptGaps;
+
+        private long keptGapLoops;
+
+        private long rounds;
+
+        private long waitedLarva;
+
+        private long waitLoops;
+
+        void addRhythm( final RhythmPhaseStats stats ) {
+            rhythmGames++;
+            keptGaps += stats.getKeptGaps();
+            keptGapLoops += stats.getKeptGapLoops();
+            rounds += stats.getRounds();
+            waitedLarva += stats.getWaitedLarva();
+            waitLoops += stats.getWaitLoops();
+        }
 
         void add( final LarvaPhaseStats stats ) {
             statsCount++;
