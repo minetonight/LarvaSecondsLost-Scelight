@@ -15,6 +15,12 @@ public final class SupplyUnits {
     /** The supply cap of the game: 200. */
     public static final int MAX_CAP = 200 * ONE;
 
+    /**
+     * Maxed out from this much used at the 200 cap: 198.5 (maintainer, 2026-12-14). Lenient on purpose: with 1 or 1.5 free a player
+     * at the cap is maxed, not idle.
+     */
+    public static final int MAXED_MIN_USED = MAX_CAP - 3 * ONE / 2;
+
     /** Supply an overlord, overlord cocoon, overseer or transport overlord gives (the same in every build checked, F-2). */
     public static final int OVERLORD_SUPPLY = 8 * ONE;
 
@@ -36,6 +42,17 @@ public final class SupplyUnits {
             "CommandCenterFlying", "OrbitalCommand", "OrbitalCommandFlying", "PlanetaryFortress" ) );
 
     private SupplyUnits() {
+    }
+
+    /**
+     * The one maxed rule of the module: the supply rail's black zones, the Larva spent lane's boxes and its "maxed out" tooltip.
+     *
+     * @param used supply used, fixed point
+     * @param made supply made or the cap, fixed point (not capped at 200 in the tracker)
+     * @return true at the 200 cap with at least {@link #MAXED_MIN_USED} used
+     */
+    public static boolean isMaxed( final int used, final int made ) {
+        return made >= MAX_CAP && used >= MAXED_MIN_USED;
     }
 
     /** @return true for an overlord, overlord cocoon, overseer (any mode) or transport overlord: units that give supply */

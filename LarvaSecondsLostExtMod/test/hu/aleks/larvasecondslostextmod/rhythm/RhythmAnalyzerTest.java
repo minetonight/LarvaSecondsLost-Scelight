@@ -31,6 +31,9 @@ public class RhythmAnalyzerTest {
         assertFalse( RhythmAnalyzer.couldSpend( 11, snapshot( 0, 720, 200, 200 ) ) ); // maxed: an overlord adds nothing at the 200 cap
         assertFalse( RhythmAnalyzer.couldSpend( 3, snapshot( 0, 900, 199.5, 216 ) ) );
         assertTrue( RhythmAnalyzer.couldSpend( 3, snapshot( 0, 60, 198, 216 ) ) ); // two free supply below 200
+        assertFalse( RhythmAnalyzer.couldSpend( 3, snapshot( 0, 900, 198.5, 216 ) ) ); // maxed from 198.5: 1.5 free does not count
+        assertFalse( RhythmAnalyzer.couldSpend( 3, snapshot( 0, 900, 199, 200 ) ) );
+        assertTrue( RhythmAnalyzer.couldSpend( 3, snapshot( 0, 100, 198.5, 198 ) ) ); // below the cap: not maxed, an overlord helps
         assertTrue( RhythmAnalyzer.couldSpend( 3, snapshot( 0, 100, 190, 192 ) ) ); // blocked below the cap: an overlord helps
     }
 
@@ -38,7 +41,9 @@ public class RhythmAnalyzerTest {
     public void maxed() {
         assertTrue( RhythmAnalyzer.isMaxed( snapshot( 0, 720, 200, 200 ) ) );
         assertTrue( RhythmAnalyzer.isMaxed( snapshot( 0, 720, 199.5, 208 ) ) );
-        assertFalse( RhythmAnalyzer.isMaxed( snapshot( 0, 720, 199, 200 ) ) ); // one free supply
+        assertTrue( RhythmAnalyzer.isMaxed( snapshot( 0, 720, 199, 200 ) ) ); // one free supply still counts as maxed
+        assertTrue( RhythmAnalyzer.isMaxed( snapshot( 0, 720, 198.5, 200 ) ) );
+        assertFalse( RhythmAnalyzer.isMaxed( snapshot( 0, 720, 198, 200 ) ) ); // two free supply
         assertFalse( RhythmAnalyzer.isMaxed( snapshot( 0, 720, 192, 192 ) ) ); // blocked, not maxed
         assertFalse( RhythmAnalyzer.isMaxed( null ) );
     }

@@ -31,7 +31,7 @@ public final class RoundSnapshot {
         this( larvaLeft, snapshot, couldSpend, hatchedTypeCounts, killedEggs, unhatchedEggs, false );
     }
 
-    /** @param maxedAtEnd the round ended inside a maxed-out zone (200/200) */
+    /** @param maxedAtEnd the round ended inside a maxed-out zone (198.5 or more of 200) */
     public RoundSnapshot( final int larvaLeft, final LarvaPlayerResourceSnapshot snapshot, final boolean couldSpend,
             final Map< String, Integer > hatchedTypeCounts, final int killedEggs, final int unhatchedEggs, final boolean maxedAtEnd ) {
         this.maxedAtEnd = maxedAtEnd;
@@ -71,7 +71,7 @@ public final class RoundSnapshot {
         return unhatchedEggs;
     }
 
-    /** @return true if the round ended inside a maxed-out zone (200/200): nothing more could be made */
+    /** @return true if the round ended inside a maxed-out zone (198.5 or more of 200): nothing more is counted as possible */
     public boolean isMaxedAtEnd() {
         return maxedAtEnd;
     }

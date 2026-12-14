@@ -183,7 +183,8 @@ Free supply: cap minus used at the last sample before the egg start (opening ove
 ### 3.1 Definitions
 
 - **Used** `u`: PlayerStats `foodUsed` (halves possible). **Cap** `c`: the ledger's cap, `min(foodMade, 200)` when shown.
-- **Blocked:** free supply below 1, `u > c − 1`, and `c < 200`: nothing but an overlord can be made (`65.5/66` is a block). **Maxed:** `c ≥ 200` and `u > 199`.
+- **Blocked:** free supply below 1, `u > c − 1`, and `c < 200`: nothing but an overlord can be made (`65.5/66` is a block). **Maxed:** `c ≥ 200` and `u ≥ 198.5` (3.5.1, maintainer 2026-12-14; until 3.5: `u > 199`). One rule for the rail and the Larva spent lane: `SupplyUnits.isMaxed`.
+- **Maxed zone end:** the first own unit death (or drone that became a building) after the last maxed sample, whatever that unit cost. In a fight the zone ends at the first death, so it marks where the fight starts; a sample at 199.5 or 200 can sit right at such an end, and a zone of a few loops is invisible on the rail. Counting the freed supply per unit type was considered and declined (maintainer, 2026-12-14).
 - **Zone:** one contiguous blocked or maxed interval, start and end pinned (F-3). Blocked ↔ maxed splits it.
 - **Opening block:** a block whose first sample comes before the first overlord from an egg is born, at a cap of 15 or less.
 - **Loss:** an enemy-killed overlord, overseer, overlord cocoon, finished town hall, or overlord egg (F-12; counts 8, the supply it would have given).

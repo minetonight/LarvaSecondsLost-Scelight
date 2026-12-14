@@ -39,7 +39,10 @@ public class SupplyBlockDetectorTest {
         assertFalse( SupplyBlockDetector.isBlocked( 65 * S, 66 * S ) );
         assertFalse( SupplyBlockDetector.isBlocked( 200 * S, 200 * S ) );
         assertTrue( SupplyBlockDetector.isMaxed( (int) ( 199.5 * S ), 200 * S ) );
-        assertFalse( SupplyBlockDetector.isMaxed( 199 * S, 200 * S ) );
+        assertTrue( SupplyBlockDetector.isMaxed( 199 * S, 200 * S ) );
+        assertTrue( SupplyBlockDetector.isMaxed( (int) ( 198.5 * S ), 200 * S ) ); // lenient: 1.5 free at the cap is maxed
+        assertFalse( SupplyBlockDetector.isMaxed( 198 * S, 200 * S ) );
+        assertFalse( SupplyBlockDetector.isMaxed( (int) ( 198.5 * S ), 198 * S ) ); // below the cap: a block, not maxed
     }
 
     @Test

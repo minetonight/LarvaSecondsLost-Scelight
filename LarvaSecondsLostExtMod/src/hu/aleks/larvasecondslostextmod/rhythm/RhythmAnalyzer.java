@@ -144,10 +144,10 @@ public final class RhythmAnalyzer {
 
     /**
      * OQ-6: larva left, and minerals for a unit with a free supply, or minerals for an overlord (which needs no supply). Gas is ignored.
-     * An overlord counts only below the 200 cap: a maxed player (200/200) has nothing to spend larva on.
+     * An overlord counts only below the 200 cap. A maxed player (198.5 or more at the cap, {@link #isMaxed}) has nothing to spend larva on.
      */
     static boolean couldSpend( final int larvaLeft, final LarvaPlayerResourceSnapshot snapshot ) {
-        if ( larvaLeft < 1 || snapshot == null || snapshot.getMineralsCurrent() == null )
+        if ( larvaLeft < 1 || snapshot == null || snapshot.getMineralsCurrent() == null || isMaxed( snapshot ) )
             return false;
         final int minerals = snapshot.getMineralsCurrent().intValue();
         if ( minerals >= MINERALS_FOR_OVERLORD && !isCapReached( snapshot ) )
@@ -162,9 +162,10 @@ public final class RhythmAnalyzer {
         return snapshot != null && snapshot.getFoodMade() != null && snapshot.getFoodMade().intValue() >= SUPPLY_CAP;
     }
 
-    /** @return true if the cap is at 200 and less than one supply is free: nothing larva makes can be made */
+    /** @return true if the cap is at 200 and 198.5 or more is used ({@link SupplyUnits#isMaxed(int, int)}); false if unknown */
     public static boolean isMaxed( final LarvaPlayerResourceSnapshot snapshot ) {
-        return isCapReached( snapshot ) && snapshot.getFoodUsed() != null && SUPPLY_CAP - snapshot.getFoodUsed().intValue() < SupplyUnits.ONE;
+        return isCapReached( snapshot ) && snapshot.getFoodUsed() != null
+                && SupplyUnits.isMaxed( snapshot.getFoodUsed().intValue(), snapshot.getFoodMade().intValue() );
     }
 
     /** @return the first snapshot with {@code loop >= loop}, or null; snapshots sorted by loop */

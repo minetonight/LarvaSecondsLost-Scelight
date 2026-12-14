@@ -18,7 +18,7 @@ Written for the agents that implement Epic 21 and for the maintainer who reviews
 | Topic | Decision | Epic |
 |---|---|---|
 | Block | free supply below 1: `used > cap − 1`, cap below 200. `65.5/66` is a block. | 3.1 |
-| Maxed | cap 200 (or more) and `used > 199`: black | 3.1 |
+| Maxed | cap 200 (or more) and `used ≥ 198.5` (3.5.1; was `used > 199`): black | 3.1 |
 | Opening block | gray zone; its own label part `opening 14 s`; not in the block count | OQ-1 |
 | Cause window | 400 loops (18 s, `LarvaGameClock.OVERLORD_EGG_LOOPS`), losses 18–30 s before only in the red tooltip | OQ-4, F-10 |
 | Causality | a loss counts only if `used ≤ min(cap + lost, 200) − 1` at the first blocked sample | 3.1 |
@@ -115,7 +115,7 @@ The maintainer wrote `Rank: 55% *dia*`. The stories use `Rank: top 55% **dia**`,
 **Do:**
 
 - Input: the player's samples, ledger, egg starts (minus overlord eggs: hatched overlords by creator tag, and killed eggs that S09 calls overlord eggs), cap events, freed-supply events, last live sample loop.
-- Blocked at a sample: `used > min( cap, 200 ) − 1` with cap below 200; maxed: cap at 200 or more and `used > 199` (fixed point). Runs of samples give zones; a change between blocked and maxed splits them.
+- Blocked at a sample: `used > min( cap, 200 ) − 1` with cap below 200; maxed: cap at 200 or more and `used ≥ 198.5` (fixed point; 3.5.1, was `used > 199`). Runs of samples give zones; a change between blocked and maxed splits them.
 - Start between the last unblocked sample `P` and the first blocked one `F` (F-3): the first cap-lowering loss in `( P, F ]`; else the last supply-costing egg start in `( P, F ]`; else `( P + F ) / 2`. End between the last blocked sample `L` and the next `N`: the first cap raise or freed-supply event in `( L, N ]`; else `( L + N ) / 2`; no `N`: the last live sample. Keep `startFoundBy`, `endFoundBy` (enum).
 - Kind: OPENING when `F` comes before the first overlord born from an egg and the cap at `F` is 15 or less; MAXED; else BLOCK.
 - `SupplyBlock`: kind, start, end, used and cap at `F` (the tooltip's `76/66`), found-by fields; the cause and overlord parts are filled by S03/S04 (immutable: S03/S04 return new instances or a separate result object, `SupplyBlockReport`).

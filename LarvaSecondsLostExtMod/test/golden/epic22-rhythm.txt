@@ -3,7 +3,7 @@
 #gap,file,player,phase,startLoop,length,noLarva,supply,unusable,reason
 player,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,ScorpionБГ,EARLY,30,12,3896,30,9497,283.5,4188,66,19631,259,47,35,22,0,0,0
 player,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,ScorpionБГ,MID,15,15,9262,15,9262,583,8682,123,93921,490,118,99,91,0,0,0
-player,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,ScorpionБГ,LATE,17,16,10237,16,10237,480.5,9674,219,163680,355,182,145,112,26,0,0
+player,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,ScorpionБГ,LATE,17,16,10237,16,10237,480.5,9557,219,163680,355,182,145,112,26,0,0
 round,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,10,10,1,2,false,160,Drone=1,0,0
 round,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,240,240,1,2,false,320,Drone=1,0,0
 round,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,385,385,1,1,false,480,Drone=1,0,0
@@ -115,7 +115,7 @@ gap,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,LATE,18769,3
 gap,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,LATE,19126,311,0,0,0,KEPT
 gap,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,LATE,19437,835,0,106,106,KEPT
 gap,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,LATE,20272,693,0,0,0,KEPT
-gap,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,LATE,20965,1988,6,256,262,KEPT
+gap,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,LATE,20965,1988,6,373,379,KEPT
 gap,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,LATE,22953,441,0,84,84,KEPT
 gap,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,LATE,23394,430,0,0,0,KEPT
 gap,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,LATE,23824,619,0,0,0,KEPT

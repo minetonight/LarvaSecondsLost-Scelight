@@ -61,9 +61,9 @@ public final class SupplyBlockDetector {
         return cap > 0 && cap < SupplyUnits.MAX_CAP && used > cap - SupplyUnits.ONE;
     }
 
-    /** @return true at 200 cap with more than 199 used */
+    /** @return true at the 200 cap with 198.5 or more used ({@link SupplyUnits#isMaxed(int, int)}) */
     public static boolean isMaxed( final int used, final int cap ) {
-        return cap >= SupplyUnits.MAX_CAP && used > SupplyUnits.MAX_CAP - SupplyUnits.ONE;
+        return SupplyUnits.isMaxed( used, cap );
     }
 
     /** @return the zones in loop order */

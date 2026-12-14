@@ -11,7 +11,10 @@ public final class SupplyZone {
         OPENING,
         /** Free supply below 1 with a cap below 200. */
         BLOCK,
-        /** 200 cap and more than 199 used. */
+        /**
+         * 200 cap and 198.5 or more used ({@link SupplyUnits#isMaxed(int, int)}). It ends at the first own unit death (or drone that
+         * became a building) after the last maxed sample, whatever that unit cost: in a fight the zone ends where the fight starts.
+         */
         MAXED
     }
 

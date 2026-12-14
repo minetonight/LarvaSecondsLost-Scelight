@@ -1,6 +1,6 @@
 #player,file,cohort,matchup,role,player,replayLoops,lastLiveLoop,ledgerMismatches,blocks,blockedLoops,openingLoops,maxedLoops,preventiveOverlords,blockEndingOverlords,zones,startsPinned
 #zone,file,player,kind,cause,startLoop,endLoop,startEdge,endEdge,endProvider,used,cap,causeLosses,lossesDuring,earlierLosses,overlords,verdict
-player,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,ScorpionБГ,29483,29441,0,6,2936,1912,84,2,5,8,8
+player,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,ScorpionБГ,29483,29441,0,6,2936,1912,201,2,5,9,8
 zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,OPENING,OPENING,539,2451,EGG,CAP_RAISE,OVERLORD,12,12,,,,2051-2451R,REACTIVE
 zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,FORGOT,3535,4396,EGG,CAP_RAISE,OVERLORD,24,24,,,,3996-4396R,REACTIVE
 zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,HATCHERY_LOST,4955,5698,LOSS,CAP_RAISE,OVERLORD,30.5,28,TOWN_HALL@OWN@4955,,,5298-5698R,REACTIVE
@@ -8,6 +8,7 @@ zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,FORGO
 zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,FORGOT,15946,16298,EGG,CAP_RAISE,TOWN_HALL,107.5,108,,,,,NONE
 zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,FORGOT,19451,19557,EGG,CAP_RAISE,OVERLORD,155.5,156,,,,19157-19557P,PREVENTIVE
 zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,BLOCK,OVERLORD_LOST_AT_HOME,21109,21365,LOSS,CAP_RAISE,OVERLORD,188,184,OVERLORD@ENEMY@20924;OVERLORD@OWN@21109,,,20965-21365P,PREVENTIVE
+zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,MAXED,MAXED,22000,22117,MIDDLE,SUPPLY_FREED,,198.5,200,,,,,NONE
 zone,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,MAXED,MAXED,22960,23044,EGG,SUPPLY_FREED,,200,200,,,,,NONE
 player,qeens-by-scenario.SC2Replay,-,-,-,ScorpionБГ,18050,18006,0,3,1025,287,1065,1,3,6,6
 zone,qeens-by-scenario.SC2Replay,ScorpionБГ,OPENING,OPENING,390,677,EGG,CAP_RAISE,OVERLORD,14,14,,,,277-677P,PREVENTIVE
