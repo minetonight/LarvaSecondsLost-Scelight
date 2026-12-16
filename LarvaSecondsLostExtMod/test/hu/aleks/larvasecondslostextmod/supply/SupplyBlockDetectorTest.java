@@ -54,7 +54,7 @@ public class SupplyBlockDetectorTest {
         final SupplyZone zone = zones.get( 0 );
         assertEquals( SupplyZone.Kind.BLOCK, zone.getKind() );
         assertEquals( 3600, zone.getStartLoop() );
-        assertEquals( SupplyZone.Edge.EGG, zone.getStartEdge() );
+        assertEquals( SupplyZone.Edge.UNIT_START, zone.getStartEdge() );
         assertEquals( 4000, zone.getEndLoop() );
         assertEquals( SupplyZone.Edge.CAP_RAISE, zone.getEndEdge() );
         assertEquals( CapChange.Provider.OVERLORD, zone.getEndProvider() );

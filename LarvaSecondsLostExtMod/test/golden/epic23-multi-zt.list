@@ -1,0 +1,7 @@
+# E23-S23 multi golden, races zerg,terran: the Zerg + Terran layout (TvZ beside ZvT).
+# A replay listed three times pools to its own values, so the Terran's cells must equal the replay page's (epic23-production.txt);
+# three games also pass the second player's rule (3 games of the other race).
+../../../benchmark-data/queensMoved/2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay
+../../../benchmark-data/queensMoved/2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay
+../../../benchmark-data/queensMoved/2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay
+../../../benchmark-data/injectsQueued/2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay

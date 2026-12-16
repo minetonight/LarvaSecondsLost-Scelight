@@ -97,4 +97,13 @@ public class LarvaAutoOpenPolicyTest {
         assertTrue( stats.lastDecisions().get( 0 ).endsWith( "f5" ) );
     }
 
+
+    @Test
+    public void aTerranOrProtoss1v1QualifiesATeamGameWithoutZergDoesNot() {
+        final LarvaAutoOpenPolicy.RaceView terranOrProtoss = new LarvaAutoOpenPolicy.RaceView( false, true );
+        assertTrue( LarvaAutoOpenPolicy.qualifies( Arrays.asList( terranOrProtoss, terranOrProtoss ) ) );
+        assertFalse( LarvaAutoOpenPolicy.qualifies( Arrays.asList( terranOrProtoss, terranOrProtoss, terranOrProtoss, terranOrProtoss ) ) );
+        assertFalse( LarvaAutoOpenPolicy.qualifies( Arrays.asList( terranOrProtoss, new LarvaAutoOpenPolicy.RaceView( false, false ) ) ) );
+        assertFalse( LarvaAutoOpenPolicy.qualifies( Arrays.asList( terranOrProtoss ) ) );
+    }
 }

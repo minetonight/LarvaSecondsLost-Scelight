@@ -46,7 +46,7 @@ final class LarvaMultiAnalysisRunner {
     private final ThreadFactory threadFactory;
     private final LarvaClock clock;
     private final List< Path > files;
-    private final boolean ladderOnly;
+    private final LarvaMultiAnalysisOptions options;
     private final boolean usePreFilter;
     private final LarvaMultiAnalysisListener listener;
     private final LarvaCancellationToken token = new LarvaCancellationToken();
@@ -68,20 +68,20 @@ final class LarvaMultiAnalysisRunner {
      * @param threadFactory creates the worker thread (daemon)
      * @param clock time source for the throttling
      * @param files replay files in processing order (copied)
-     * @param ladderOnly <code>true</code> to accept only ladder games
+     * @param options the target races and the game kind filter
      * @param usePreFilter <code>true</code> to use the metadata pre-filter
      * @param listener callbacks on the EDT
      */
     LarvaMultiAnalysisRunner( final ILogger logger, final SourceFactory sourceFactory, final Executor edtExecutor,
-            final ThreadFactory threadFactory, final LarvaClock clock, final List< Path > files, final boolean ladderOnly,
-            final boolean usePreFilter, final LarvaMultiAnalysisListener listener ) {
+            final ThreadFactory threadFactory, final LarvaClock clock, final List< Path > files,
+            final LarvaMultiAnalysisOptions options, final boolean usePreFilter, final LarvaMultiAnalysisListener listener ) {
         this.logger = logger;
         this.sourceFactory = sourceFactory;
         this.edtExecutor = edtExecutor;
         this.threadFactory = threadFactory;
         this.clock = clock;
         this.files = Collections.unmodifiableList( new ArrayList<>( files ) );
-        this.ladderOnly = ladderOnly;
+        this.options = options;
         this.usePreFilter = usePreFilter;
         this.listener = listener;
     }
@@ -157,10 +157,10 @@ final class LarvaMultiAnalysisRunner {
                 postProgress( k, n, fileName, failed );
             }
         }, clock );
-        logger.info( LarvaMultiAnalysisPipeline.LOG_PREFIX + "started " + files.size() + " files, ladderOnly=" + ladderOnly + ", preFilter=" + usePreFilter );
+        logger.info( LarvaMultiAnalysisPipeline.LOG_PREFIX + "started " + files.size() + " files, " + options + ", preFilter=" + usePreFilter );
         try {
             final LarvaMultiAnalysisPipeline pipeline = new LarvaMultiAnalysisPipeline( logger, sourceFactory.create(), usePreFilter );
-            final LarvaAggregationResult aggregated = pipeline.run( files, ladderOnly, trackingSink( sink ), token );
+            final LarvaAggregationResult aggregated = pipeline.run( files, options, trackingSink( sink ), token );
             sink.flush();
             // Off the EDT: the page only paints this immutable model (E17-S15).
             final LarvaMultiAnalysisViewModel viewModel = LarvaMultiAnalysisViewModelBuilder.build( aggregated, Locale.getDefault(),

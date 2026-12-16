@@ -28,6 +28,18 @@ final class LarvaTableViewModel {
     /** Bold part per cell, rows x columns, null entries for none; null for no bold at all. */
     private final Bold[][] bold;
 
+    /** A tooltip per column header (HTML), null entries for none; null for no tooltips (E23-S18). */
+    private String[] headerTooltips;
+
+    /**
+     * Per row the text of a merged row, null for an ordinary row; null for none. A merged row keeps its label; one cell spans all the
+     * columns (maintainer 2026-12-16: the third base and the army supply at 8:00 of the T/P phase table).
+     */
+    private String[] mergedTexts;
+
+    /** Per merged row its bold parts, in order; null for none. */
+    private Bold[][] mergedBolds;
+
     /** The bold part {@code [start, end)} of a cell text. Immutable. */
     static final class Bold {
 
@@ -107,6 +119,63 @@ final class LarvaTableViewModel {
                     throw new IllegalArgumentException( "Bold part ends after the text of cell " + row + "," + column );
         }
         return copy;
+    }
+
+    /**
+     * @param tooltips a tooltip per column header, null entries for none
+     * @return this model, its headers with the tooltips
+     */
+    LarvaTableViewModel withHeaderTooltips( final String[] tooltips ) {
+        if ( tooltips != null && tooltips.length != columnHeaders.length )
+            throw new IllegalArgumentException( "One tooltip per column header is required" );
+        headerTooltips = tooltips == null ? null : tooltips.clone();
+        return this;
+    }
+
+    /**
+     * Makes a row a merged row: its label, then one cell across all the columns instead of its cells.
+     *
+     * @param row the row
+     * @param text the merged cell's text
+     * @param parts the bold parts of the text, in order and not overlapping
+     * @return this model
+     */
+    LarvaTableViewModel withMergedRow( final int row, final String text, final Bold... parts ) {
+        if ( text == null )
+            throw new IllegalArgumentException( "A merged row needs a text" );
+        int end = 0;
+        for ( final Bold part : parts ) {
+            if ( part.start < end || part.end > text.length() )
+                throw new IllegalArgumentException( "Bold parts of a merged row must be in order and inside its text" );
+            end = part.end;
+        }
+        if ( mergedTexts == null ) {
+            mergedTexts = new String[ rowLabels.length ];
+            mergedBolds = new Bold[ rowLabels.length ][];
+        }
+        mergedTexts[ row ] = text;
+        mergedBolds[ row ] = parts.clone();
+        return this;
+    }
+
+    /** @return true if the row is a merged row */
+    boolean isMergedRow( final int row ) {
+        return mergedTexts != null && mergedTexts[ row ] != null;
+    }
+
+    /** @return the merged cell's text, or null for an ordinary row */
+    String getMergedText( final int row ) {
+        return mergedTexts == null ? null : mergedTexts[ row ];
+    }
+
+    /** @return the merged cell's bold parts, empty for none */
+    Bold[] getMergedBolds( final int row ) {
+        return mergedBolds == null || mergedBolds[ row ] == null ? new Bold[ 0 ] : mergedBolds[ row ].clone();
+    }
+
+    /** @return the tooltip of the column's header, or null */
+    String getHeaderTooltip( final int column ) {
+        return headerTooltips == null ? null : headerTooltips[ column ];
     }
 
     String getTitle() {

@@ -1,5 +1,10 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.LarvaProductionBenchmarkRatingFormatter.Metric;
+import hu.aleks.larvasecondslostextmod.production.PlayerSkillMetrics;
+import hu.aleks.larvasecondslostextmod.production.ProductionGameSums;
+import hu.aleks.larvasecondslostextmod.production.WindowSums;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -34,6 +39,18 @@ final class LarvaMultiAnalysisDumpFormatter {
         return sb.toString();
     }
 
+    /**
+     * System property the golden runs set (2026-12-16): the goldens are committed, and no player identity key may be, so their player lines
+     * read {@code key=<redacted>}. Other dumps keep the key.
+     */
+    static final String REDACT_KEYS_PROPERTY = "larva.dump.redactKeys";
+
+    static final String REDACTED_KEY = "<redacted>";
+
+    private static String key( final String identityKey ) {
+        return Boolean.getBoolean( REDACT_KEYS_PROPERTY ) ? REDACTED_KEY : identityKey;
+    }
+
     private static void appendSkipped( final StringBuilder sb, final LarvaAggregationResult result ) {
         sb.append( "skipped: " ).append( result.getSkipped().size() ).append( NL );
         for ( final LarvaSkippedReplay skipped : result.getSkipped() )
@@ -42,9 +59,13 @@ final class LarvaMultiAnalysisDumpFormatter {
 
     private static void appendPlayer( final StringBuilder sb, final int rank, final LarvaAggregationResult.PlayerResult player ) {
         final LarvaTrackedPlayer tracked = player.getPlayer();
-        sb.append( "player " ).append( rank ).append( ": name=" ).append( tracked.getDisplayName() ).append( " key=" ).append( tracked.getIdentityKey() )
+        sb.append( "player " ).append( rank ).append( ": name=" ).append( tracked.getDisplayName() ).append( " key=" ).append( key( tracked.getIdentityKey() ) )
                 .append( " games=" ).append( tracked.getGameCount() ).append( " last=" ).append( formatDate( tracked.getLastGameDate() ) ).append( NL );
-        for ( final LarvaMatchupBucket bucket : LarvaMatchupBucket.values() ) {
+        if ( !tracked.isZerg() ) {
+            appendTerranProtossPlayer( sb, player );
+            return;
+        }
+        for ( final LarvaMatchupBucket bucket : LarvaMatchupBucket.ZERG_BUCKETS ) {
             sb.append( "  bucket " ).append( bucket ).append( " games=" ).append( player.getGameCount( bucket ) ).append( NL );
             for ( final LarvaGamePhase phase : LarvaGamePhase.values() )
                 appendPhase( sb, player.getPhaseCell( bucket, phase ) );
@@ -54,6 +75,54 @@ final class LarvaMultiAnalysisDumpFormatter {
                 appendMilestone( sb, player.getMilestoneCell( bucket, milestone ) );
             appendSupply( sb, player.getSupplyCell( bucket ) );
         }
+    }
+
+    /**
+     * Epic 23 (E23-S23): a Terran or Protoss player's buckets. Per phase the mean end, then per window the pooled sums and, after the bar,
+     * every row of the page as {@code label=text}; the 0:00 to 6:00 and game windows give the two uptime rows of the milestones table.
+     */
+    private static void appendTerranProtossPlayer( final StringBuilder sb, final LarvaAggregationResult.PlayerResult player ) {
+        final LarvaRace race = player.getPlayer().getRace();
+        sb.append( "  race=" ).append( race.getDisplayName() ).append( NL );
+        final String[] rows = LarvaMultiTerranProtossTables.phaseRowLabels( race );
+        for ( final LarvaMatchupBucket bucket : player.getBuckets() ) {
+            sb.append( "  bucket " ).append( bucket ).append( " games=" ).append( player.getGameCount( bucket ) ).append( NL );
+            for ( final LarvaGamePhase phase : LarvaGamePhase.values() ) {
+                final LarvaAggregatedPhaseCell cell = player.getPhaseCell( bucket, phase );
+                sb.append( "    phase " ).append( phase ).append( ": end=" )
+                        .append( cell.getMeanEndMs() == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaStatFormat.formatMinSec( cell.getMeanEndMs().longValue() ) )
+                        .append( " (" ).append( cell.getMeanEndMs() == null ? "n/a" : cell.getMeanEndMs() + " ms" ).append( ") " )
+                        .append( cell.getReachedCount() ).append( '/' ).append( cell.getGameCount() ).append( NL );
+            }
+            for ( final String window : ProductionGameSums.WINDOWS )
+                appendProduction( sb, player.getProductionCell( bucket, window ), rows );
+            for ( final LarvaMilestone milestone : LarvaMilestone.values() )
+                appendMilestone( sb, player.getMilestoneCell( bucket, milestone ) );
+            appendSupply( sb, player.getSupplyCell( bucket ) );
+        }
+    }
+
+    private static void appendProduction( final StringBuilder sb, final LarvaAggregatedProductionCell cell, final String[] rows ) {
+        final WindowSums pooled = cell.getPooled();
+        sb.append( "    production " ).append( cell.getWindow() ).append( ": " ).append( pooled == null ? "no sums" : pooled.describe() ).append( " games=" )
+                .append( cell.getWindowGames() ).append( '/' ).append( cell.getGameCount() ).append( " |" );
+        if ( PlayerSkillMetrics.TO6MIN.equals( cell.getWindow() ) || PlayerSkillMetrics.GAME.equals( cell.getWindow() ) ) {
+            final Metric metric = PlayerSkillMetrics.TO6MIN.equals( cell.getWindow() ) ? Metric.WORKER_PRODUCTION : Metric.ARMY_PRODUCTION;
+            sb.append( " uptime=" ).append( LarvaMultiTerranProtossTables.uptimeText( cell, metric ) ).append( "; rank=" )
+                    .append( cell.getRanking( metric ).getText() );
+            if ( PlayerSkillMetrics.GAME.equals( cell.getWindow() ) )
+                sb.append( "; " ).append( LarvaMultiTerranProtossTables.gameLine( cell ).text );
+            sb.append( NL );
+            return;
+        }
+        for ( int row = 1; row < rows.length; row++ ) {
+            if ( LarvaTerranProtossTableViewModels.isGameRow( rows[ row ] ) )
+                continue;
+            final Metric metric = LarvaTerranProtossTableViewModels.rankedMetric( rows[ row ] );
+            sb.append( row == 1 ? " " : "; " ).append( rows[ row ] ).append( '=' ).append( metric == null
+                    ? LarvaTerranProtossTableViewModels.pooledCell( rows[ row ], pooled, cell.getWindowGames() ) : cell.getRanking( metric ).getText() );
+        }
+        sb.append( NL );
     }
 
     private static void appendPhase( final StringBuilder sb, final LarvaAggregatedPhaseCell cell ) {
@@ -100,8 +169,8 @@ final class LarvaMultiAnalysisDumpFormatter {
 
     /** Epic 21: the Supply Management cell of the bucket. */
     private static void appendSupply( final StringBuilder sb, final LarvaAggregatedSupplyCell cell ) {
-        sb.append( "    supply: preventive=" ).append( cell.getPreventiveOverlords() ).append( '/' ).append( cell.getBlockEndingOverlords() )
-                .append( " share=" ).append( LarvaSupplyBenchmarkRatingFormatter.formatShare( cell.getPreventiveOverlords(), cell.getBlockEndingOverlords() ) )
+        sb.append( "    supply: preventive=" ).append( cell.getPreventiveProviders() ).append( '/' ).append( cell.getBlockEndingProviders() )
+                .append( " share=" ).append( LarvaSupplyBenchmarkRatingFormatter.formatShare( cell.getPreventiveProviders(), cell.getBlockEndingProviders() ) )
                 .append( " rank=" ).append( text( cell.getRanking().getText() ) ).append( " blocks=" ).append( cell.getSupplyBlocks() ).append( " games=" )
                 .append( cell.getSupplyGames() ).append( " blocksPerGame=" ).append( cell.getBlocksPerGameText() ).append( " blocked=" )
                 .append( cell.getBlockedText() ).append( NL );

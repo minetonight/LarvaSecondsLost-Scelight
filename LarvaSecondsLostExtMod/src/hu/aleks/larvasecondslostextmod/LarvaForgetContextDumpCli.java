@@ -336,8 +336,8 @@ public final class LarvaForgetContextDumpCli {
                 + LarvaAggregationRecordBuilder.buildIdentityKey( me.getToon(), name ) + ',' + name.replace( ",", " " ) + ',' + matchup( repProc, playerId )
                 + ',' + ( me.getPlayer() == null || me.getPlayer().getResult() == null ? "" : me.getPlayer().getResult() ) + ',' + replayEnd + ','
                 + endLoop + ',' + phaseStarts[ 1 ] + ',' + phaseStarts[ 2 ] + ',' + phaseStarts[ 3 ] + ',' + missed + eligible + supply.getBlockCount()
-                + ',' + supply.getBlockedLoops() + ',' + supply.getOpeningLoops() + ',' + supply.getMaxedLoops() + ',' + supply.getPreventiveOverlords()
-                + ',' + supply.getBlockEndingOverlords() + ',' + forgotBlocks + ',' + forgotLoops );
+                + ',' + supply.getBlockedLoops() + ',' + supply.getOpeningLoops() + ',' + supply.getMaxedLoops() + ',' + supply.getPreventiveProviders()
+                + ',' + supply.getBlockEndingProviders() + ',' + forgotBlocks + ',' + forgotLoops );
 
         final IReplay rep = repProc.getReplay();
         final IEvent[] tracker = rep.getTrackerEvents() == null ? null : rep.getTrackerEvents().getEvents();

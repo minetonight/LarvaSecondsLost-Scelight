@@ -14,6 +14,9 @@ import java.util.List;
  */
 public final class SupplyCapLedger {
 
+    /** A command center's or nexus's supply when the first sample does not tell. */
+    static final int TERRAN_PROTOSS_TOWN_HALL_SUPPLY = 15 * SupplyUnits.ONE;
+
     private final int townHallSupply;
 
     /** Loops where the cap changes, ascending. */
@@ -42,8 +45,27 @@ public final class SupplyCapLedger {
     public static SupplyCapLedger build( final List< SupplySample > samples, final List< CapChange > capChanges ) {
         if ( samples.isEmpty() )
             return new SupplyCapLedger( SupplyUnits.DEFAULT_TOWN_HALL_SUPPLY, 0, new int[ 0 ], new int[ 0 ], 0 );
+        return build( samples, capChanges, townHallSupplyOf( samples.get( 0 ).getMade() ) );
+    }
+
+    /**
+     * The Terran and Protoss ledger (epic 23, 3.6, F-15): the first sample is one command center or nexus alone (15; 13 on 5.0.16,
+     * F-8); depots, pylons and supply drops give 8.
+     *
+     * @param samples the player's PlayerStats samples in loop order
+     * @param capChanges the player's cap events, supply drops included
+     * @return the ledger, resynced at every sample that disagrees
+     */
+    public static SupplyCapLedger buildTerranProtoss( final List< SupplySample > samples, final List< CapChange > capChanges ) {
+        if ( samples.isEmpty() )
+            return new SupplyCapLedger( TERRAN_PROTOSS_TOWN_HALL_SUPPLY, 0, new int[ 0 ], new int[ 0 ], 0 );
         final int initialCap = samples.get( 0 ).getMade();
-        final int townHallSupply = townHallSupplyOf( initialCap );
+        return build( samples, capChanges, initialCap > 0 && initialCap <= TERRAN_PROTOSS_TOWN_HALL_SUPPLY ? initialCap
+                : TERRAN_PROTOSS_TOWN_HALL_SUPPLY );
+    }
+
+    private static SupplyCapLedger build( final List< SupplySample > samples, final List< CapChange > capChanges, final int townHallSupply ) {
+        final int initialCap = samples.get( 0 ).getMade();
         final List< CapChange > changes = new ArrayList<>( capChanges );
         Collections.sort( changes, new Comparator< CapChange >() {
             @Override
@@ -90,9 +112,9 @@ public final class SupplyCapLedger {
         return value > 0 && value <= SupplyUnits.DEFAULT_TOWN_HALL_SUPPLY ? value : SupplyUnits.DEFAULT_TOWN_HALL_SUPPLY;
     }
 
-    /** @return the supply a change adds (negative for a death) */
+    /** @return the supply a change adds (negative for a death); depots, pylons and supply drops give as much as an overlord */
     public static int signedSupply( final CapChange change, final int townHallSupply ) {
-        final int supply = change.getProvider() == CapChange.Provider.OVERLORD ? SupplyUnits.OVERLORD_SUPPLY : townHallSupply;
+        final int supply = change.getProvider() == CapChange.Provider.TOWN_HALL ? townHallSupply : SupplyUnits.OVERLORD_SUPPLY;
         return change.isGain() ? supply : -supply;
     }
 

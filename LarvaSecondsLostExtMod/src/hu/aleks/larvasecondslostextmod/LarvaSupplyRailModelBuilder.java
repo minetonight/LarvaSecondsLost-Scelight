@@ -1,6 +1,6 @@
 package hu.aleks.larvasecondslostextmod;
 
-import hu.aleks.larvasecondslostextmod.supply.OverlordEgg;
+import hu.aleks.larvasecondslostextmod.supply.ProviderLine;
 import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
 import hu.aleks.larvasecondslostextmod.supply.SupplyBlock;
 
@@ -22,6 +22,15 @@ final class LarvaSupplyRailModelBuilder {
      */
     LarvaSupplyRailModel build( final String playerName, final PlayerSupplyAnalysis analysis, final LarvaMatchupBucket bucket,
             final LarvaAnalysisReport report ) {
+        return build( playerName, analysis, bucket, report, LarvaRace.ZERG );
+    }
+
+    /**
+     * @param race the player's race: the words of the tooltips and the lane (epic 23, 3.6)
+     */
+    LarvaSupplyRailModel build( final String playerName, final PlayerSupplyAnalysis analysis, final LarvaMatchupBucket bucket,
+            final LarvaAnalysisReport report, final LarvaRace race ) {
+        final LarvaSupplyVocabulary words = LarvaSupplyVocabulary.of( race );
         final List< LarvaSupplyRailModel.Zone > zones = new ArrayList<>();
         final List< LarvaSupplyRailModel.Line > lines = new ArrayList<>();
         for ( final SupplyBlock block : analysis.getBlocks() ) {
@@ -29,15 +38,16 @@ final class LarvaSupplyRailModelBuilder {
             final LarvaPlayerResourceSnapshot snapshot = report == null ? null : report.findLatestResourceSnapshot( playerName, firstLoop );
             zones.add( new LarvaSupplyRailModel.Zone( LarvaGameClock.loopToMs( block.getZone().getStartLoop() ),
                     LarvaGameClock.loopToMs( block.getZone().getEndLoop() ), block.getCause(),
-                    LarvaSupplyTooltipText.tooltip( block, analysis.getTownHallSupply(), snapshot ) ) );
-            for ( final OverlordEgg egg : block.getOverlords() )
-                lines.add( new LarvaSupplyRailModel.Line( LarvaGameClock.loopToMs( egg.getEggStartLoop() ), LarvaGameClock.loopToMs( egg.getEndLoop() ),
-                        egg.isPreventive(), egg.isKilled() ) );
+                    LarvaSupplyTooltipText.tooltip( block, analysis.getTownHallSupply(), snapshot, words, analysis.getCauseWindowLoops() ) ) );
+            for ( final ProviderLine line : block.getProviderLines() )
+                lines.add( new LarvaSupplyRailModel.Line( LarvaGameClock.loopToMs( line.getStartLoop() ), LarvaGameClock.loopToMs( line.getEndLoop() ),
+                        line.isPreventive(), line.isKilled() ) );
         }
-        final LarvaRanking ranking = ratingFormatter.rank( bucket, analysis.getPreventiveOverlords(), analysis.getBlockEndingOverlords(),
+        final LarvaRanking ranking = ratingFormatter.rank( bucket, analysis.getPreventiveProviders(), analysis.getBlockEndingProviders(),
                 analysis.getBlockCount() );
         return new LarvaSupplyRailModel( rankLine( ranking ), blocksLabel( analysis.getBlockCount(), analysis.getBlockedLoops() ),
-                extraLabel( analysis.getOpeningLoops(), analysis.getMaxedLoops() ), LarvaGameClock.loopToMs( analysis.getLastLiveLoop() ), zones, lines );
+                extraLabel( analysis.getOpeningLoops(), analysis.getMaxedLoops() ), LarvaGameClock.loopToMs( analysis.getLastLiveLoop() ), zones, lines,
+                words.laneLabel );
     }
 
     /** @return {@code Rank: } before the ranking, keeping its bold league */

@@ -30,7 +30,7 @@ final class LarvaSupplyRailModel {
         }
     }
 
-    /** An overlord egg line above the rail (no tooltip). */
+    /** A provider line above the rail: an overlord egg, a supply depot or pylon from placement to finish, a supply drop (no tooltip). */
     static final class Line {
 
         final long startMs;
@@ -61,8 +61,17 @@ final class LarvaSupplyRailModel {
 
     final List< Line > lines;
 
+    /** The lane's name: {@code Overlords}, {@code Depots} or {@code Pylons} (epic 23, 3.6). */
+    final String laneLabel;
+
     LarvaSupplyRailModel( final LarvaRanking rank, final String blocksLabel, final String extraLabel, final long railEndMs, final List< Zone > zones,
             final List< Line > lines ) {
+        this( rank, blocksLabel, extraLabel, railEndMs, zones, lines, LarvaSupplyVocabulary.ZERG.laneLabel );
+    }
+
+    LarvaSupplyRailModel( final LarvaRanking rank, final String blocksLabel, final String extraLabel, final long railEndMs, final List< Zone > zones,
+            final List< Line > lines, final String laneLabel ) {
+        this.laneLabel = laneLabel;
         this.rank = rank;
         this.blocksLabel = blocksLabel;
         this.extraLabel = extraLabel;

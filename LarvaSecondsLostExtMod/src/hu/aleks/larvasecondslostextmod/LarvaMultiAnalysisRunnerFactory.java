@@ -28,22 +28,22 @@ final class LarvaMultiAnalysisRunnerFactory {
      *
      * @param module the running module
      * @param files replay files in processing order
-     * @param ladderOnly <code>true</code> to accept only ladder games
+     * @param options the target races and the game kind filter
      * @param listener callbacks on the EDT
      * @return the runner; call {@link LarvaMultiAnalysisRunner#start()}
      */
-    static LarvaMultiAnalysisRunner create( final LarvaSecondsLostModule module, final List< Path > files, final boolean ladderOnly,
+    static LarvaMultiAnalysisRunner create( final LarvaSecondsLostModule module, final List< Path > files, final LarvaMultiAnalysisOptions options,
             final LarvaMultiAnalysisListener listener ) {
-        return create( module, files, ladderOnly, true, listener );
+        return create( module, files, options, true, listener );
     }
 
     /** Same, with an explicit pre-filter switch (dev measurements). */
-    static LarvaMultiAnalysisRunner create( final LarvaSecondsLostModule module, final List< Path > files, final boolean ladderOnly,
+    static LarvaMultiAnalysisRunner create( final LarvaSecondsLostModule module, final List< Path > files, final LarvaMultiAnalysisOptions options,
             final boolean usePreFilter, final LarvaMultiAnalysisListener listener ) {
         final LarvaMultiAnalysisRunner.SourceFactory sourceFactory = new LarvaMultiAnalysisRunner.SourceFactory() {
             @Override
             public LarvaAggregationSource create() {
-                return new LarvaServiceAggregationSource( new ReplaySummaryService( module ) );
+                return new LarvaServiceAggregationSource( new ReplaySummaryService( module ), options );
             }
         };
         final ThreadFactory threads = new ThreadFactory() {
@@ -55,7 +55,7 @@ final class LarvaMultiAnalysisRunnerFactory {
                 return thread;
             }
         };
-        return new LarvaMultiAnalysisRunner( module.logger, sourceFactory, EDT_EXECUTOR, threads, LarvaClock.SYSTEM, files, ladderOnly, usePreFilter,
+        return new LarvaMultiAnalysisRunner( module.logger, sourceFactory, EDT_EXECUTOR, threads, LarvaClock.SYSTEM, files, options, usePreFilter,
                 listener );
     }
 }

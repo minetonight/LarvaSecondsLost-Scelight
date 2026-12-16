@@ -1,6 +1,7 @@
 package hu.aleks.larvasecondslostextmod;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.EnumMap;
@@ -61,6 +62,13 @@ public final class LarvaAggregationResult {
         return skipped;
     }
 
+    /** @return the buckets of a tracked player: the Zerg ones, or All and the player's matchup against Zerg (epic 23) */
+    static List< LarvaMatchupBucket > bucketsOf( final LarvaTrackedPlayer player ) {
+        if ( player.isZerg() )
+            return LarvaMatchupBucket.ZERG_BUCKETS;
+        return Collections.unmodifiableList( Arrays.asList( LarvaMatchupBucket.ALL, LarvaMatchupBucket.of( player.getRace(), LarvaRace.ZERG ) ) );
+    }
+
     /** Immutable per-player section: counts, phase cells and milestone cells per bucket. */
     public static final class PlayerResult {
 
@@ -74,10 +82,25 @@ public final class LarvaAggregationResult {
 
         private final Map< LarvaMatchupBucket, LarvaAggregatedSupplyCell > supplyCells;
 
+        /** Epic 23 (E23-S23): the production cells of a Terran or Protoss player by bucket and window; empty for a Zerg player. */
+        private final Map< LarvaMatchupBucket, Map< String, LarvaAggregatedProductionCell > > productionCells;
+
         PlayerResult( final LarvaTrackedPlayer player, final Map< LarvaMatchupBucket, Integer > gameCounts,
                 final Map< LarvaMatchupBucket, Map< LarvaGamePhase, LarvaAggregatedPhaseCell > > phaseCells,
                 final Map< LarvaMatchupBucket, Map< LarvaMilestone, LarvaAggregatedMilestoneCell > > milestoneCells,
                 final Map< LarvaMatchupBucket, LarvaAggregatedSupplyCell > supplyCells ) {
+            this( player, gameCounts, phaseCells, milestoneCells, supplyCells,
+                    Collections.< LarvaMatchupBucket, Map< String, LarvaAggregatedProductionCell > > emptyMap() );
+        }
+
+        PlayerResult( final LarvaTrackedPlayer player, final Map< LarvaMatchupBucket, Integer > gameCounts,
+                final Map< LarvaMatchupBucket, Map< LarvaGamePhase, LarvaAggregatedPhaseCell > > phaseCells,
+                final Map< LarvaMatchupBucket, Map< LarvaMilestone, LarvaAggregatedMilestoneCell > > milestoneCells,
+                final Map< LarvaMatchupBucket, LarvaAggregatedSupplyCell > supplyCells,
+                final Map< LarvaMatchupBucket, Map< String, LarvaAggregatedProductionCell > > productionCells ) {
+            this.productionCells = Collections.unmodifiableMap( productionCells.isEmpty()
+                    ? new EnumMap< LarvaMatchupBucket, Map< String, LarvaAggregatedProductionCell > >( LarvaMatchupBucket.class )
+                    : new EnumMap<>( productionCells ) );
             this.supplyCells = Collections.unmodifiableMap( new EnumMap<>( supplyCells ) );
             this.player = player;
             this.gameCounts = Collections.unmodifiableMap( new EnumMap<>( gameCounts ) );
@@ -87,6 +110,17 @@ public final class LarvaAggregationResult {
 
         public LarvaTrackedPlayer getPlayer() {
             return player;
+        }
+
+        /** @return the player's buckets in display order: All, ZvP, ZvT, ZvZ for a Zerg player; All and TvZ (or PvZ) otherwise */
+        public List< LarvaMatchupBucket > getBuckets() {
+            return bucketsOf( player );
+        }
+
+        /** @return a production cell of a Terran or Protoss player (E23-S23); null for a Zerg player or another bucket */
+        LarvaAggregatedProductionCell getProductionCell( final LarvaMatchupBucket bucket, final String window ) {
+            final Map< String, LarvaAggregatedProductionCell > cells = productionCells.get( bucket );
+            return cells == null ? null : cells.get( window );
         }
 
         /** @return player-games in the bucket (0 for an empty matchup, OQ-4) */

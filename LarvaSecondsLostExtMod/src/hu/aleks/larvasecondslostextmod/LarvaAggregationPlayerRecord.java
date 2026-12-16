@@ -44,14 +44,18 @@ public final class LarvaAggregationPlayerRecord {
 
     private final int blockedLoops;
 
-    private final int preventiveOverlords;
+    private final int preventiveProviders;
 
-    private final int blockEndingOverlords;
+    private final int blockEndingProviders;
 
     /** Epic 22: the spending rhythm per phase (immutable value objects); empty without a rhythm analysis. */
     private final Map< LarvaGamePhase, RhythmPhaseStats > rhythmStats;
 
+    /** Epic 23 (E23-S23): the production, energy and capacity sums of a Terran or Protoss player-game; null for a Zerg player. */
+    private final hu.aleks.larvasecondslostextmod.production.ProductionGameSums production;
+
     private LarvaAggregationPlayerRecord( final Builder b ) {
+        production = b.production;
         identityKey = b.identityKey;
         toonString = b.toonString;
         name = b.name;
@@ -64,8 +68,8 @@ public final class LarvaAggregationPlayerRecord {
         milestoneLoops = Collections.unmodifiableMap( copy( LarvaMilestone.class, b.milestoneLoops ) );
         supplyBlocks = b.supplyBlocks;
         blockedLoops = b.blockedLoops;
-        preventiveOverlords = b.preventiveOverlords;
-        blockEndingOverlords = b.blockEndingOverlords;
+        preventiveProviders = b.preventiveProviders;
+        blockEndingProviders = b.blockEndingProviders;
         rhythmStats = Collections.unmodifiableMap( copy( LarvaGamePhase.class, b.rhythmStats ) );
         missingPhaseTable = b.missingPhaseTable;
     }
@@ -150,18 +154,23 @@ public final class LarvaAggregationPlayerRecord {
     }
 
     /** @return block-ending overlords started before their block, or -1 */
-    public int getPreventiveOverlords() {
-        return preventiveOverlords;
+    public int getPreventiveProviders() {
+        return preventiveProviders;
     }
 
     /** @return overlords born inside supply blocks, or -1 */
-    public int getBlockEndingOverlords() {
-        return blockEndingOverlords;
+    public int getBlockEndingProviders() {
+        return blockEndingProviders;
     }
 
     /** @return the spending rhythm per phase (Epic 22); empty without a rhythm analysis */
     public Map< LarvaGamePhase, RhythmPhaseStats > getRhythmStats() {
         return rhythmStats;
+    }
+
+    /** @return the production sums of a Terran or Protoss player-game (E23-S23); null for a Zerg player or without an analysis */
+    public hu.aleks.larvasecondslostextmod.production.ProductionGameSums getProduction() {
+        return production;
     }
 
     /** Mutable builder (Java 7 style). Inputs are copied on {@link #build()}. */
@@ -191,11 +200,19 @@ public final class LarvaAggregationPlayerRecord {
 
         private int blockedLoops = -1;
 
-        private int preventiveOverlords = -1;
+        private int preventiveProviders = -1;
 
-        private int blockEndingOverlords = -1;
+        private int blockEndingProviders = -1;
 
         private final Map< LarvaGamePhase, RhythmPhaseStats > rhythmStats = new EnumMap<>( LarvaGamePhase.class );
+
+        private hu.aleks.larvasecondslostextmod.production.ProductionGameSums production;
+
+        /** Epic 23: the production sums of a Terran or Protoss player-game. */
+        public Builder production( final hu.aleks.larvasecondslostextmod.production.ProductionGameSums production ) {
+            this.production = production;
+            return this;
+        }
 
         /** Epic 22: the game's spending rhythm per phase. */
         public Builder rhythmStats( final Map< LarvaGamePhase, RhythmPhaseStats > rhythmStats ) {
@@ -206,11 +223,11 @@ public final class LarvaAggregationPlayerRecord {
         }
 
         /** Epic 21: the game's supply numbers (all zero or more). */
-        public Builder supply( final int supplyBlocks, final int blockedLoops, final int preventiveOverlords, final int blockEndingOverlords ) {
+        public Builder supply( final int supplyBlocks, final int blockedLoops, final int preventiveProviders, final int blockEndingProviders ) {
             this.supplyBlocks = supplyBlocks;
             this.blockedLoops = blockedLoops;
-            this.preventiveOverlords = preventiveOverlords;
-            this.blockEndingOverlords = blockEndingOverlords;
+            this.preventiveProviders = preventiveProviders;
+            this.blockEndingProviders = blockEndingProviders;
             return this;
         }
 
@@ -243,7 +260,7 @@ public final class LarvaAggregationPlayerRecord {
 
         /**
          * @param matchup
-         *            {@code ZVP}, {@code ZVT}, {@code ZVZ} or null for unknown; {@code ALL} is rejected
+         *            {@code ZVP}, {@code ZVT}, {@code ZVZ}, {@code TVZ}, {@code PVZ} or null for unknown; {@code ALL} is rejected
          * @return this builder
          */
         public Builder matchup( final LarvaMatchupBucket matchup ) {

@@ -45,7 +45,8 @@ public class LarvaMultiAnalysisPipelineTest {
     }
 
     private LarvaAggregationResult run( final boolean preFilter, final boolean ladderOnly, final LarvaCancellationToken token, final String... names ) {
-        return new LarvaMultiAnalysisPipeline( new StdErrLogger( false, false ), source, preFilter ).run( files( names ), ladderOnly, sink, token );
+        return new LarvaMultiAnalysisPipeline( new StdErrLogger( false, false ), source, preFilter ).run( files( names ),
+                LarvaMultiAnalysisOptions.zerg( ladderOnly ), sink, token );
     }
 
     @Test

@@ -3,7 +3,10 @@ package hu.aleks.larvasecondslostextmod;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
+import hu.aleks.larvasecondslostextmod.supply.SupplyBlock;
 import hu.aleks.larvasecondslostextmod.supply.SupplyBlockCause;
+import hu.aleks.larvasecondslostextmod.supply.SupplyUnits;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -21,13 +24,24 @@ public class LarvaSupplyRailTest {
 
     @Test
     public void labelLines() {
-        assertEquals( "3 supply blocks (41 s)", LarvaSupplyRailModelBuilder.blocksLabel( 3, LarvaGameClock.secondsToLoops( 41 ) ) );
-        assertEquals( "1 supply block (9 s)", LarvaSupplyRailModelBuilder.blocksLabel( 1, LarvaGameClock.secondsToLoops( 9 ) ) );
+        assertEquals( "3 supply blocks (41s)", LarvaSupplyRailModelBuilder.blocksLabel( 3, LarvaGameClock.secondsToLoops( 41 ) ) );
+        assertEquals( "1 supply block (9s)", LarvaSupplyRailModelBuilder.blocksLabel( 1, LarvaGameClock.secondsToLoops( 9 ) ) );
         assertEquals( "no supply blocks", LarvaSupplyRailModelBuilder.blocksLabel( 0, 0 ) );
-        assertEquals( "opening 14 s, maxed for 1:08",
+        assertEquals( "opening 14s, maxed for 1:08",
                 LarvaSupplyRailModelBuilder.extraLabel( LarvaGameClock.secondsToLoops( 14 ), LarvaGameClock.secondsToLoops( 68 ) ) );
-        assertEquals( "opening 14 s", LarvaSupplyRailModelBuilder.extraLabel( LarvaGameClock.secondsToLoops( 14 ), 0 ) );
+        assertEquals( "opening 14s", LarvaSupplyRailModelBuilder.extraLabel( LarvaGameClock.secondsToLoops( 14 ), 0 ) );
         assertEquals( "", LarvaSupplyRailModelBuilder.extraLabel( 0, 0 ) );
+    }
+
+    @Test
+    public void theLaneIsNamedAfterTheProvider() {
+        final PlayerSupplyAnalysis empty = new PlayerSupplyAnalysis( 1, Collections.< SupplyBlock >emptyList(), 0, 15 * SupplyUnits.ONE, 1000,
+                SupplyUnits.DEPOT_BUILD_LOOPS );
+        final LarvaSupplyRailModelBuilder builder = new LarvaSupplyRailModelBuilder();
+        assertEquals( "Depots", builder.build( "p", empty, LarvaMatchupBucket.TVZ, null, LarvaRace.TERRAN ).laneLabel );
+        assertEquals( "Pylons", builder.build( "p", empty, LarvaMatchupBucket.PVZ, null, LarvaRace.PROTOSS ).laneLabel );
+        assertEquals( "Overlords", builder.build( "p", empty, LarvaMatchupBucket.ZVT, null ).laneLabel );
+        assertEquals( "Rank: no supply blocks", builder.build( "p", empty, LarvaMatchupBucket.TVZ, null, LarvaRace.TERRAN ).rank.getText() );
     }
 
     @Test
@@ -40,8 +54,8 @@ public class LarvaSupplyRailTest {
 
     @Test
     public void theModelListsFourLinesOnlyWithExtras() {
-        final LarvaSupplyRailModel withExtra = model( "opening 14 s" );
-        assertEquals( Arrays.asList( "Supply Management", "Rank: top 55% dia", "3 supply blocks (41 s)", "opening 14 s" ), withExtra.getTextLines() );
+        final LarvaSupplyRailModel withExtra = model( "opening 14s" );
+        assertEquals( Arrays.asList( "Supply Management", "Rank: top 55% dia", "3 supply blocks (41s)", "opening 14s" ), withExtra.getTextLines() );
         assertEquals( 3, model( "" ).getTextLines().size() );
         assertEquals( LarvaSupplyRailPainter.LINE_STEP * 3 + LarvaSupplyRailPainter.GAP_BELOW_TEXT, LarvaSupplyRailPainter.heightOf( withExtra ) );
     }
@@ -49,7 +63,7 @@ public class LarvaSupplyRailTest {
     @Test
     public void paintsInTheHatcheryRailStyleWithAPurpleOutline() {
         final List< LarvaSupplyRailModel.Zone > zones = Arrays.asList( new LarvaSupplyRailModel.Zone( 100000L, 200000L, SupplyBlockCause.FORGOT, "red" ),
-                new LarvaSupplyRailModel.Zone( 400000L, 500000L, SupplyBlockCause.SCOUT_OVERLORD_LOST, "orange" ) );
+                new LarvaSupplyRailModel.Zone( 400000L, 500000L, SupplyBlockCause.PROVIDER_LOST_FAR, "orange" ) );
         final List< LarvaSupplyRailModel.Line > lines = Arrays.asList( new LarvaSupplyRailModel.Line( 80000L, 98000L, true, false ),
                 new LarvaSupplyRailModel.Line( 600000L, 610000L, false, true ) );
         final LarvaSupplyRailModel model = new LarvaSupplyRailModel( LarvaRanking.plain( "Rank: n/a" ), "2 supply blocks (3:20)", "", 1000000L, zones, lines );
@@ -109,7 +123,7 @@ public class LarvaSupplyRailTest {
     }
 
     private static LarvaSupplyRailModel model( final String extra ) {
-        return new LarvaSupplyRailModel( LarvaSupplyRailModelBuilder.rankLine( LarvaRanking.withLabel( "top 55% ", "dia", "" ) ), "3 supply blocks (41 s)",
+        return new LarvaSupplyRailModel( LarvaSupplyRailModelBuilder.rankLine( LarvaRanking.withLabel( "top 55% ", "dia", "" ) ), "3 supply blocks (41s)",
                 extra, 1000L, Collections.< LarvaSupplyRailModel.Zone >emptyList(), Collections.< LarvaSupplyRailModel.Line >emptyList() );
     }
 }

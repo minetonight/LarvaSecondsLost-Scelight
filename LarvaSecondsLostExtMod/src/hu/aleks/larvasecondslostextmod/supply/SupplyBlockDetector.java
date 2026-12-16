@@ -28,35 +28,36 @@ public final class SupplyBlockDetector {
 
     private final List< CapChange > capChanges;
 
-    private final int[] costingEggStarts;
+    private final int[] costingStarts;
 
     private final int[] freedSupplyLoops;
 
-    private final int firstOverlordFromEggLoop;
+    private final int firstProviderLoop;
 
     private final int lastLiveLoop;
 
     /**
      * @param samples the player's samples in loop order
      * @param ledger the player's cap ledger
-     * @param capChanges the player's cap events
-     * @param costingEggStarts loops of egg starts that cost supply (not overlord eggs), ascending
+     * @param capChanges the player's cap events, in loop order
+     * @param costingStarts loops of unit starts that cost supply, ascending: egg starts but overlord eggs (Zerg), production interval
+     *            starts and warp-ins (Terran, Protoss)
      * @param freedSupplyLoops loops where supply was freed, ascending
-     * @param firstOverlordFromEggLoop the birth of the first overlord from an egg, or {@link Integer#MAX_VALUE}
+     * @param firstProviderLoop the first overlord from an egg, or the first depot or pylon finished; {@link Integer#MAX_VALUE} without one
      * @param lastLiveLoop the player's last live sample
      */
     public SupplyBlockDetector( final List< SupplySample > samples, final SupplyCapLedger ledger, final List< CapChange > capChanges,
-            final int[] costingEggStarts, final int[] freedSupplyLoops, final int firstOverlordFromEggLoop, final int lastLiveLoop ) {
+            final int[] costingStarts, final int[] freedSupplyLoops, final int firstProviderLoop, final int lastLiveLoop ) {
         this.samples = samples;
         this.ledger = ledger;
         this.capChanges = capChanges;
-        this.costingEggStarts = costingEggStarts;
+        this.costingStarts = costingStarts;
         this.freedSupplyLoops = freedSupplyLoops;
-        this.firstOverlordFromEggLoop = firstOverlordFromEggLoop;
+        this.firstProviderLoop = firstProviderLoop;
         this.lastLiveLoop = lastLiveLoop;
     }
 
-    /** @return true if nothing but an overlord can be made: free supply below 1 (65.5/66 is a block) */
+    /** @return true if nothing but a provider can be made: free supply below 1 (65.5/66 is a block) */
     public static boolean isBlocked( final int used, final int cap ) {
         return cap > 0 && cap < SupplyUnits.MAX_CAP && used > cap - SupplyUnits.ONE;
     }
@@ -114,7 +115,7 @@ public final class SupplyBlockDetector {
         final SupplyZone.Kind kind;
         if ( state == State.MAXED )
             kind = SupplyZone.Kind.MAXED;
-        else if ( first.getLoop() < firstOverlordFromEggLoop && first.getCap() <= OPENING_MAX_CAP )
+        else if ( first.getLoop() < firstProviderLoop && first.getCap() <= OPENING_MAX_CAP )
             kind = SupplyZone.Kind.OPENING;
         else
             kind = SupplyZone.Kind.BLOCK;
@@ -123,26 +124,26 @@ public final class SupplyBlockDetector {
 
     /**
      * @return {loop, edge ordinal} of a zone start between the unblocked sample {@code before} and {@code first}: the first moment
-     *         that is blocked, walking the losses and the last costing egg in order. Used supply only grows at egg starts, so before
-     *         the last costing egg it is taken as the earlier sample's, from it on as the later sample's.
+     *         that is blocked, walking the losses and the last costing start in order. Used supply only grows at egg starts, so before
+     *         the last costing start it is taken as the earlier sample's, from it on as the later sample's.
      */
     private int[] startOf( final State state, final SupplySample before, final SupplySample first ) {
         if ( before == null )
             return edge( first.getLoop(), SupplyZone.Edge.MIDDLE );
-        final int egg = lastWithin( costingEggStarts, before, first );
+        final int egg = lastWithin( costingStarts, before, first );
         if ( state == State.BLOCK ) {
             for ( final CapChange change : capChanges ) {
                 if ( change.isGain() || !within( change.getLoop(), before, first ) )
                     continue;
                 if ( egg >= 0 && egg <= change.getLoop() && isBlockedAt( first.getUsed(), egg ) )
-                    return edge( egg, SupplyZone.Edge.EGG );
+                    return edge( egg, SupplyZone.Edge.UNIT_START );
                 final int used = egg >= 0 && egg <= change.getLoop() ? first.getUsed() : before.getUsed();
                 if ( isBlockedAt( used, change.getLoop() ) )
                     return edge( change.getLoop(), SupplyZone.Edge.LOSS );
             }
         }
         if ( egg >= 0 )
-            return edge( egg, SupplyZone.Edge.EGG );
+            return edge( egg, SupplyZone.Edge.UNIT_START );
         return edge( middle( before, first ), SupplyZone.Edge.MIDDLE );
     }
 

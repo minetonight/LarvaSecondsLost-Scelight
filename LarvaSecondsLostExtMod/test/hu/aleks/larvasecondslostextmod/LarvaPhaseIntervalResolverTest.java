@@ -75,4 +75,15 @@ public class LarvaPhaseIntervalResolverTest {
         assertEquals( END, LarvaPhaseIntervalResolver.firstLoopAbove( Arrays.asList( snap( END + 50, 40 ) ), 36, END ) );
         assertEquals( -1, LarvaPhaseIntervalResolver.firstLoopAbove( Arrays.asList( snap( 100, 40 ) ), 36, 0 ) );
     }
+
+    /** E23-S12: a Terran who stays below 66 workers (MULEs are not in the workers count, F-16) never reaches Late. */
+    @Test
+    public void terranWhoNeverReachesLate() {
+        final Map< LarvaGamePhase, LarvaPhaseInterval > m = LarvaPhaseIntervalResolver.resolve( Arrays.asList( snap( 160, 12 ), snap( 4000, 40 ),
+                snap( 9000, 62 ) ), END );
+        assertEquals( 4000, start( m, LarvaGamePhase.MID ) );
+        assertEquals( END, m.get( LarvaGamePhase.MID ).getEndLoop() );
+        assertEquals( END, start( m, LarvaGamePhase.LATE ) );
+        assertEquals( 0, m.get( LarvaGamePhase.LATE ).getDurationLoops() );
+    }
 }

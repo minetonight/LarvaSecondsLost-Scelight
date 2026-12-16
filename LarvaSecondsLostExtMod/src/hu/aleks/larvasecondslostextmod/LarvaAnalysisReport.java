@@ -1,5 +1,9 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.energy.PlayerEnergyAnalysis;
+import hu.aleks.larvasecondslostextmod.production.PlayerProductionAnalysis;
+import hu.aleks.larvasecondslostextmod.production.ResearchIntervals;
+import hu.aleks.larvasecondslostextmod.production.TerranProtossPlayerAnalysis;
 import hu.aleks.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis;
 import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
 
@@ -101,6 +105,18 @@ public class LarvaAnalysisReport {
     /** Per-player spending rhythm (Epic 22), players with a phase table only. */
     private final Map< String, PlayerRhythmAnalysis > rhythmAnalysisByPlayerName;
 
+    /** Race of every named player, in player order (E23-S04). */
+    private final Map< String, LarvaRace > raceByPlayerName;
+
+    /** The Terran or Protoss player of a TvZ or PvZ game (Epic 23). */
+    private final Map< String, TerranProtossPlayerAnalysis > terranProtossByPlayerName;
+
+    /** The research of every Zerg player (2026-12-16), by player name */
+    private final Map< String, ResearchIntervals.Result > zergResearchByPlayerName;
+
+    /** The birth loops of the queens every hatchery trained (2026-12-16), by the hatchery's combined tag */
+    private final Map< Integer, List< Integer > > queenBirthsByHatcheryTag;
+
     /**
      * Creates a new larva analysis report.
      *
@@ -121,6 +137,10 @@ public class LarvaAnalysisReport {
      * @param playerPhaseTableByPlayerName per-player phase tables
      * @param supplyAnalysisByPlayerName per-player supply rails (Epic 21)
      * @param rhythmAnalysisByPlayerName per-player spending rhythm (Epic 22)
+     * @param raceByPlayerName race of every named player (E23-S04); may be null
+     * @param terranProtossByPlayerName the T/P player's structures and energy (Epic 23); may be null
+     * @param zergResearchByPlayerName the Zerg players' research (2026-12-16); may be null
+     * @param queenBirthsByHatcheryTag the queens every hatchery trained, see {@link ZergQueenTrainings}; may be null
      */
         public LarvaAnalysisReport( final LarvaHeuristicCalibration calibration, final List< HatcheryLarvaTimeline > timelineList,
             final List< HatcheryInjectTimeline > injectTimelineList, final String injectSignalConclusion,
@@ -135,7 +155,15 @@ public class LarvaAnalysisReport {
              final Map< String, List< LarvaPlayerResourceSnapshot > > resourceSnapshotsByPlayerName,
              final Map< String, LarvaPlayerPhaseTable > playerPhaseTableByPlayerName,
              final Map< String, PlayerSupplyAnalysis > supplyAnalysisByPlayerName,
-             final Map< String, PlayerRhythmAnalysis > rhythmAnalysisByPlayerName ) {
+             final Map< String, PlayerRhythmAnalysis > rhythmAnalysisByPlayerName,
+             final Map< String, LarvaRace > raceByPlayerName,
+             final Map< String, TerranProtossPlayerAnalysis > terranProtossByPlayerName,
+             final Map< String, ResearchIntervals.Result > zergResearchByPlayerName,
+             final Map< Integer, List< Integer > > queenBirthsByHatcheryTag ) {
+        this.queenBirthsByHatcheryTag = queenBirthsByHatcheryTag == null ? Collections.< Integer, List< Integer > >emptyMap()
+                : Collections.unmodifiableMap( new LinkedHashMap<>( queenBirthsByHatcheryTag ) );
+        this.zergResearchByPlayerName = zergResearchByPlayerName == null ? Collections.< String, ResearchIntervals.Result >emptyMap()
+                : Collections.unmodifiableMap( new LinkedHashMap<>( zergResearchByPlayerName ) );
         this.calibration = calibration;
         this.timelineList = Collections.unmodifiableList( new ArrayList<>( timelineList ) );
         this.injectTimelineList = Collections.unmodifiableList( new ArrayList<>( injectTimelineList ) );
@@ -167,6 +195,10 @@ public class LarvaAnalysisReport {
                 : Collections.unmodifiableMap( new LinkedHashMap<>( supplyAnalysisByPlayerName ) );
         this.rhythmAnalysisByPlayerName = rhythmAnalysisByPlayerName == null ? Collections.< String, PlayerRhythmAnalysis >emptyMap()
                 : Collections.unmodifiableMap( new LinkedHashMap<>( rhythmAnalysisByPlayerName ) );
+        this.raceByPlayerName = raceByPlayerName == null ? Collections.< String, LarvaRace >emptyMap()
+                : Collections.unmodifiableMap( new LinkedHashMap<>( raceByPlayerName ) );
+        this.terranProtossByPlayerName = terranProtossByPlayerName == null ? Collections.< String, TerranProtossPlayerAnalysis >emptyMap()
+                : Collections.unmodifiableMap( new LinkedHashMap<>( terranProtossByPlayerName ) );
     }
 
     public LarvaHeuristicCalibration getCalibration() {
@@ -333,6 +365,66 @@ public class LarvaAnalysisReport {
     /** @return the supply rail of each Zerg player (Epic 21), by player name */
     public Map< String, PlayerSupplyAnalysis > getSupplyAnalysisByPlayerName() {
         return supplyAnalysisByPlayerName;
+    }
+
+    /** @return race of every named player in player order (E23-S04); empty if unknown */
+    public Map< String, LarvaRace > getRaceByPlayerName() {
+        return raceByPlayerName;
+    }
+
+    /** @return the players of the given race, in player order (E23-S04) */
+    public List< String > getPlayerNamesOfRace( final LarvaRace race ) {
+        final List< String > names = new ArrayList<>();
+        for ( final Map.Entry< String, LarvaRace > entry : raceByPlayerName.entrySet() )
+            if ( entry.getValue() == race )
+                names.add( entry.getKey() );
+        return names;
+    }
+
+    /** @return the birth loops of the queens the hatchery trained, ascending; empty for none */
+    public List< Integer > getQueenBirths( final int hatcheryTag ) {
+        final List< Integer > births = queenBirthsByHatcheryTag.get( Integer.valueOf( hatcheryTag ) );
+        return births == null ? Collections.< Integer >emptyList() : births;
+    }
+
+    /** @return the research of every Zerg player (2026-12-16), by player name */
+    public Map< String, ResearchIntervals.Result > getZergResearchByPlayerName() {
+        return zergResearchByPlayerName;
+    }
+
+    /** @return the Terran or Protoss players of a 1v1 (Epic 23; TvZ and PvZ ranked, any 1v1 since 2026-12-16), by player name */
+    public Map< String, TerranProtossPlayerAnalysis > getTerranProtossByPlayerName() {
+        return terranProtossByPlayerName;
+    }
+
+    /** @return the townhall energy of the T/P player (E23-S06), by player name */
+    public Map< String, PlayerEnergyAnalysis > getEnergyAnalysisByPlayerName() {
+        final Map< String, PlayerEnergyAnalysis > byName = new LinkedHashMap<>();
+        for ( final Map.Entry< String, TerranProtossPlayerAnalysis > entry : terranProtossByPlayerName.entrySet() )
+            byName.put( entry.getKey(), entry.getValue().getEnergy() );
+        return byName;
+    }
+
+    /**
+     * @return the milestones of the Terran or Protoss player of a TvZ or PvZ game (E23-S12), by player name: the Zerg calculator on the
+     *         player's {@code PlayerStats} samples (MULEs are not in the workers count, F-16); empty otherwise
+     */
+    Map< String, LarvaPlayerMilestones > getTerranProtossMilestones() {
+        final Map< String, LarvaPlayerMilestones > byName = new LinkedHashMap<>();
+        for ( final Map.Entry< String, TerranProtossPlayerAnalysis > entry : terranProtossByPlayerName.entrySet() ) {
+            final LarvaMatchupBucket matchup = LarvaMatchupBucket.of( entry.getValue().getRace(), entry.getValue().getOpponentRace() );
+            byName.put( entry.getKey(), new LarvaPlayerMilestones( matchup,
+                    LarvaMilestoneCalculator.compute( resourceSnapshotsByPlayerName.get( entry.getKey() ) ) ) );
+        }
+        return byName;
+    }
+
+    /** @return the production of the Terran or Protoss player of a TvZ or PvZ game (E23-S10), by player name; empty otherwise */
+    public Map< String, PlayerProductionAnalysis > getProductionAnalysisByPlayerName() {
+        final Map< String, PlayerProductionAnalysis > byName = new LinkedHashMap<>();
+        for ( final Map.Entry< String, TerranProtossPlayerAnalysis > entry : terranProtossByPlayerName.entrySet() )
+            byName.put( entry.getKey(), entry.getValue().getProduction() );
+        return byName;
     }
 
     /** @return the spending rhythm of each player with a phase table (Epic 22), by player name */

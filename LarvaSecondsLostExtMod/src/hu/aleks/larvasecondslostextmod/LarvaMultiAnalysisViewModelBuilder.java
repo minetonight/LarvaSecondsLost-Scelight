@@ -8,15 +8,24 @@ import java.util.TimeZone;
 /**
  * Turns a {@link LarvaAggregationResult} into the display model of the multi page (E17-S15, FR-8, FR-12 to FR-14). Pure
  * and stateless; no cell is ever empty: a missing value reads {@code n/a} (user decision 2026-11-24).
+ *
+ * <p>Epic 23 (E23-S23, 3.9): a Terran or Protoss player gets an All and a TvZ (or PvZ) table ({@link LarvaMultiTerranProtossTables}).
+ * The two columns are built row by row; when a Zerg player is tracked, the rows follow the Zerg tables and the XvZ table sits on the row
+ * of the same games seen from the Zerg (TvZ beside ZvT, PvZ beside ZvP), the other rows of that column stay empty (a null table).
+ * Without a Zerg player the rows are All, then XvZ. A run with only Zerg as the target race shows the page as before.</p>
  */
 final class LarvaMultiAnalysisViewModelBuilder {
 
     /** Row labels of a matchup table, in display order (FR-12). */
-    static final String[] PHASE_ROW_LABELS = new String[] { "Avg phase end [m:ss]", "Inject uptime [%]", "Larva gen [lrv / htch / min]",
-        "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Spending gap [s (rounds)]", "spending gap ranking",
-        "Larva wait [s]", "Inject-missed larva [lrv / htch / min]" };
+    static final String[] PHASE_ROW_LABELS = new String[] { "Avg phase end [m:ss]", "Inject uptime [%]", "Inject-missed larva [lrv / htch / min]",
+        "Larva gen [lrv / htch / min]", "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Larva gap [s]",
+        "larva gap ranking", "Larva wait [s]" };
 
-    static final String HELP_LINE = "Ranking rows compare the player's averages (milestones: medians; preventive overlords and spending gap: pooled over the games) with per-game benchmark bands; they sit closer to the middle than single games.";
+    static final String HELP_LINE = "Ranking rows compare the player's averages (milestones: medians; preventive overlords and larva gap: pooled over the games) with per-game benchmark bands; they sit closer to the middle than single games.";
+
+    /** The help line of a run with Terran or Protoss as a target race (E23-S23). */
+    static final String HELP_LINE_RACES = "Ranking rows compare each player's averages with the per-game benchmark bands of the player's race and"
+            + " matchup (milestones: medians; all other rows: pooled over the games); they sit closer to the middle than single games.";
 
     /** Epic 21: the Supply Management table, under the milestones. */
     static final String SUPPLY_TITLE = "Supply Management (preventive overlords pooled over the games)";
@@ -49,17 +58,68 @@ final class LarvaMultiAnalysisViewModelBuilder {
      */
     static LarvaMultiAnalysisViewModel build( final LarvaAggregationResult result, final Locale locale, final TimeZone timeZone ) {
         final String summary = result.getFilterSummary().toText();
+        final LarvaMultiAnalysisOptions options = result.getFilterSummary().getOptions();
         final List< String > skipped = skippedLines( result );
         if ( result.getPlayers().isEmpty() || result.getDistinctGameCount() == 0 )
-            return new LarvaMultiAnalysisViewModel( null, summary, null, LarvaMultiAnalysisViewModel.EMPTY_MESSAGE,
+            return new LarvaMultiAnalysisViewModel( null, summary, null, emptyMessage( options ),
                     new ArrayList< LarvaMultiAnalysisViewModel.PlayerSection >(), skipped );
+        final boolean zergRows = hasZergPlayer( result );
         final List< LarvaMultiAnalysisViewModel.PlayerSection > sections = new ArrayList<>();
         for ( final LarvaAggregationResult.PlayerResult player : result.getPlayers() )
-            sections.add( new LarvaMultiAnalysisViewModel.PlayerSection( playerName( player ), playerTables( player ) ) );
-        return new LarvaMultiAnalysisViewModel( header( result, locale, timeZone ), summary, HELP_LINE, null, sections, skipped );
+            sections.add( new LarvaMultiAnalysisViewModel.PlayerSection( heading( player, options ),
+                    player.getPlayer().isZerg() ? playerTables( player ) : terranProtossTables( player, zergRows ) ) );
+        return new LarvaMultiAnalysisViewModel( header( result, locale, timeZone ), summary, zergOnly( options ) ? HELP_LINE : HELP_LINE_RACES, null,
+                sections, skipped );
     }
 
-    /** @return {@code Averaged larva stats for A, B for 37 replays from <start> to <end>} (AC-8.1) */
+    /** @return true for the page as before epic 23: Zerg is the only target race */
+    private static boolean zergOnly( final LarvaMultiAnalysisOptions options ) {
+        return !options.hasTerranOrProtoss();
+    }
+
+    /** @return {@code No eligible Zerg games in the selection}, {@code No eligible Zerg or Terran games in the selection} */
+    static String emptyMessage( final LarvaMultiAnalysisOptions options ) {
+        return zergOnly( options ) ? LarvaMultiAnalysisViewModel.EMPTY_MESSAGE : "No eligible " + options.racesText() + " games in the selection";
+    }
+
+    private static boolean hasZergPlayer( final LarvaAggregationResult result ) {
+        for ( final LarvaAggregationResult.PlayerResult player : result.getPlayers() )
+            if ( player.getPlayer().isZerg() )
+                return true;
+        return false;
+    }
+
+    /** @return the player's name; with Terran or Protoss as a target, followed by the race: {@code Clem (EU) — Terran} */
+    private static String heading( final LarvaAggregationResult.PlayerResult player, final LarvaMultiAnalysisOptions options ) {
+        return zergOnly( options ) ? playerName( player ) : playerName( player ) + EM_DASH + player.getPlayer().getRace().getDisplayName();
+    }
+
+    /**
+     * @param zergRows true if a Zerg player is tracked: the rows are the Zerg's (milestones, supply, All, ZvP, ZvT, ZvZ) and the XvZ table
+     *            sits on the row of the same games from the Zerg side; false: milestones, supply, All, XvZ
+     * @return the player's column, a null entry for an empty cell
+     */
+    static List< LarvaTableViewModel > terranProtossTables( final LarvaAggregationResult.PlayerResult player, final boolean zergRows ) {
+        final List< LarvaTableViewModel > tables = new ArrayList<>();
+        tables.add( LarvaMultiTerranProtossTables.milestoneTable( player ) );
+        tables.add( LarvaMultiTerranProtossTables.supplyTable( player ) );
+        final LarvaMatchupBucket matchup = player.getBuckets().get( 1 );
+        if ( !zergRows ) {
+            for ( final LarvaMatchupBucket bucket : player.getBuckets() )
+                tables.add( LarvaMultiTerranProtossTables.phaseTable( player, bucket ) );
+            return tables;
+        }
+        for ( final LarvaMatchupBucket row : LarvaMatchupBucket.ZERG_BUCKETS ) {
+            final boolean sameGames = row == LarvaMatchupBucket.ALL || row == LarvaMatchupBucket.of( LarvaRace.ZERG, player.getPlayer().getRace() );
+            tables.add( !sameGames ? null : LarvaMultiTerranProtossTables.phaseTable( player, row == LarvaMatchupBucket.ALL ? row : matchup ) );
+        }
+        return tables;
+    }
+
+    /**
+     * @return {@code Averaged larva stats for A, B for 37 replays from <start> to <end>} (AC-8.1); with Terran or Protoss as a target the
+     *         races replace "larva": {@code Averaged Zerg and Terran stats for ...}
+     */
     static String header( final LarvaAggregationResult result, final Locale locale, final TimeZone timeZone ) {
         final StringBuilder names = new StringBuilder();
         for ( final LarvaAggregationResult.PlayerResult player : result.getPlayers() ) {
@@ -68,7 +128,9 @@ final class LarvaMultiAnalysisViewModelBuilder {
             names.append( playerName( player ) );
         }
         final int n = result.getDistinctGameCount();
-        final StringBuilder sb = new StringBuilder( "Averaged larva stats for " ).append( names ).append( " for " ).append( n )
+        final LarvaMultiAnalysisOptions options = result.getFilterSummary().getOptions();
+        final String stats = zergOnly( options ) ? "larva" : options.racesText().replace( " or ", " and " );
+        final StringBuilder sb = new StringBuilder( "Averaged " ).append( stats ).append( " stats for " ).append( names ).append( " for " ).append( n )
                 .append( n == 1 ? " replay" : " replays" );
         if ( result.getStartDate() != null && result.getEndDate() != null )
             sb.append( ' ' ).append( LarvaShortDateFormatter.formatRange( result.getStartDate(), result.getEndDate(), locale, timeZone ) );
@@ -87,7 +149,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
         // CR-1.3: the small milestone table comes first, then All / ZvP / ZvT / ZvZ.
         tables.add( milestoneTable( player ) );
         tables.add( supplyTable( player ) ); // Epic 21
-        for ( final LarvaMatchupBucket bucket : LarvaMatchupBucket.values() )
+        for ( final LarvaMatchupBucket bucket : LarvaMatchupBucket.ZERG_BUCKETS )
             tables.add( phaseTable( player, bucket ) );
         return tables;
     }
@@ -102,26 +164,32 @@ final class LarvaMultiAnalysisViewModelBuilder {
             headers[ column ] = LarvaPhaseHeaderLabels.resolve( phases[ column ] );
             cells[ 0 ][ column ] = timeWithCount( cell.getMeanEndMs(), cell.getReachedCount(), cell.getGameCount() );
             cells[ 1 ][ column ] = LarvaStatFormat.formatPercent( cell.getInjectUptimePercent() );
-            cells[ 2 ][ column ] = LarvaStatFormat.formatRate( cell.getSpawnedPerHatchPerMinute() );
-            cells[ 3 ][ column ] = textOrNotAvailable( cell.getSpawnedRanking() );
-            bold[ 3 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpawnedRankingValue() ); // E20-S12: league inside the bands
-            cells[ 4 ][ column ] = LarvaStatFormat.formatRate( cell.getMissedPerHatchPerMinute() );
-            cells[ 5 ][ column ] = textOrNotAvailable( cell.getMissedRanking() );
-            bold[ 5 ][ column ] = LarvaTableViewModel.boldLabel( cell.getMissedRankingValue() );
-            // Epic 22: pooled spending gap with mean rounds per game, its ranking, pooled larva wait (not rated: OQ-10)
-            cells[ 6 ][ column ] = cell.getSpendingGapText();
-            cells[ 7 ][ column ] = textOrNotAvailable( cell.getSpendingGapRanking() );
-            bold[ 7 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpendingGapRankingValue() );
-            cells[ 8 ][ column ] = cell.getLarvaWaitText();
-            cells[ 9 ][ column ] = LarvaStatFormat.formatRate( cell.getMissedInjectPerHatchPerMinute() );
+            cells[ 2 ][ column ] = LarvaStatFormat.formatRate( cell.getMissedInjectPerHatchPerMinute() ); // after the uptime (2026-12-16)
+            cells[ 3 ][ column ] = LarvaStatFormat.formatRate( cell.getSpawnedPerHatchPerMinute() );
+            cells[ 4 ][ column ] = textOrNotAvailable( cell.getSpawnedRanking() );
+            bold[ 4 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpawnedRankingValue() ); // E20-S12: league inside the bands
+            cells[ 5 ][ column ] = LarvaStatFormat.formatRate( cell.getMissedPerHatchPerMinute() );
+            cells[ 6 ][ column ] = textOrNotAvailable( cell.getMissedRanking() );
+            bold[ 6 ][ column ] = LarvaTableViewModel.boldLabel( cell.getMissedRankingValue() );
+            // Epic 22: pooled larva gap with mean rounds per game, its ranking, pooled larva wait (not rated: OQ-10)
+            cells[ 7 ][ column ] = larvaGapText( cell );
+            cells[ 8 ][ column ] = textOrNotAvailable( cell.getSpendingGapRanking() );
+            bold[ 8 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpendingGapRankingValue() );
+            cells[ 9 ][ column ] = LarvaStatFormat.formatSeconds( cell.getLarvaWaitLoops() );
         }
         final int games = player.getGameCount( bucket );
         return new LarvaTableViewModel( bucketTitle( bucket, games ), LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, PHASE_ROW_LABELS, cells,
                 bold );
     }
 
+    /** @return {@code 15.7s (42 rounds)}: the pooled larva gap and the mean rounds per game, rounded; {@code n/a} without a kept gap */
+    static String larvaGapText( final LarvaAggregatedPhaseCell cell ) {
+        final Double rounds = cell.getMeanRounds();
+        return LarvaStatFormat.formatGap( cell.getSpendingGapLoops(), rounds == null ? 0L : Math.round( rounds.doubleValue() ) );
+    }
+
     private static LarvaTableViewModel milestoneTable( final LarvaAggregationResult.PlayerResult player ) {
-        final LarvaMatchupBucket[] buckets = LarvaMatchupBucket.values();
+        final LarvaMatchupBucket[] buckets = LarvaMatchupBucket.ZERG_BUCKETS.toArray( new LarvaMatchupBucket[ 0 ] );
         final LarvaMilestone[] milestones = LarvaMilestone.values();
         final String[] headers = new String[ buckets.length ];
         // E20-S06: each milestone has its time row, then its ranking row, as the larva rows of the phase tables.
@@ -149,27 +217,37 @@ final class LarvaMultiAnalysisViewModelBuilder {
 
     /** Epic 21: per bucket the pooled preventive share (percent bold), its ranking, blocks per game and the median blocked time. */
     private static LarvaTableViewModel supplyTable( final LarvaAggregationResult.PlayerResult player ) {
-        final LarvaMatchupBucket[] buckets = LarvaMatchupBucket.values();
+        final LarvaMatchupBucket[] buckets = LarvaMatchupBucket.ZERG_BUCKETS.toArray( new LarvaMatchupBucket[ 0 ] );
         final String[] headers = new String[ buckets.length ];
         final String[][] cells = new String[ SUPPLY_ROW_LABELS.length ][ buckets.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ SUPPLY_ROW_LABELS.length ][ buckets.length ];
         for ( int column = 0; column < buckets.length; column++ ) {
             headers[ column ] = buckets[ column ].getLabel();
-            final LarvaAggregatedSupplyCell cell = player.getSupplyCell( buckets[ column ] );
-            cells[ 0 ][ column ] = cell.getShareText();
-            if ( cell.getBlockEndingOverlords() > 0 )
-                bold[ 0 ][ column ] = LarvaTableViewModel.bold( 0, cell.getShareText().indexOf( ' ' ) );
-            cells[ 1 ][ column ] = textOrNotAvailable( cell.getRanking().getText() );
-            bold[ 1 ][ column ] = LarvaTableViewModel.boldLabel( cell.getRanking() );
-            cells[ 2 ][ column ] = cell.getBlocksPerGameText();
-            cells[ 3 ][ column ] = cell.getBlockedText();
+            supplyColumn( player.getSupplyCell( buckets[ column ] ), cells, bold, column );
         }
         return new LarvaTableViewModel( SUPPLY_TITLE, SUPPLY_CORNER_LABEL, headers, SUPPLY_ROW_LABELS, cells, bold );
     }
 
+    /** Fills one bucket's column of a Supply Management table: the share (percent bold), its ranking, blocks per game, blocked time. */
+    static void supplyColumn( final LarvaAggregatedSupplyCell cell, final String[][] cells, final LarvaTableViewModel.Bold[][] bold, final int column ) {
+        cells[ 0 ][ column ] = cell.getShareText();
+        if ( cell.getBlockEndingProviders() > 0 )
+            bold[ 0 ][ column ] = LarvaTableViewModel.bold( 0, cell.getShareText().indexOf( ' ' ) );
+        cells[ 1 ][ column ] = textOrNotAvailable( cell.getRanking().getText() );
+        bold[ 1 ][ column ] = LarvaTableViewModel.boldLabel( cell.getRanking() );
+        cells[ 2 ][ column ] = cell.getBlocksPerGameText();
+        cells[ 3 ][ column ] = cell.getBlockedText();
+    }
+
     /** @return {@code 100 supply used at:} or {@code 66 drones made by:} */
     static String milestoneRowLabel( final LarvaMilestone milestone ) {
-        return milestone.getThreshold() + ( milestone.getKind() == LarvaMilestone.Kind.SUPPLY ? " supply used at:" : " drones made by:" );
+        return milestoneRowLabel( milestone, LarvaRace.ZERG );
+    }
+
+    /** @return {@code 100 supply used at:}, {@code 66 drones made by:}, {@code 66 SCVs made by:} or {@code 66 probes made by:} */
+    static String milestoneRowLabel( final LarvaMilestone milestone, final LarvaRace race ) {
+        return milestone.getKind() == LarvaMilestone.Kind.SUPPLY ? milestone.getThreshold() + " supply used at:"
+                : milestone.getLabel( race ) + " made by:";
     }
 
     /** @return {@code All games — 12 games}, {@code ZvP — 0 games} (OQ-4) */

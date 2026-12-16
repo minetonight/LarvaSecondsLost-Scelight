@@ -7,7 +7,7 @@ public final class SupplyZone {
 
     /** The kind of zone. */
     public enum Kind {
-        /** The block every game opens with, before the first overlord from an egg (OQ-1). */
+        /** The block every game opens with, before the first overlord from an egg, depot or pylon (OQ-1). */
         OPENING,
         /** Free supply below 1 with a cap below 200. */
         BLOCK,
@@ -22,9 +22,7 @@ public final class SupplyZone {
     public enum Edge {
         /** A loss lowered the cap below what was used. */
         LOSS,
-        /** The last egg that cost supply. */
-        EGG,
-        /** An overlord hatched or a hatchery finished. */
+        /** An overlord hatched, a town hall, depot or pylon finished, or a supply drop landed. */
         CAP_RAISE,
         /** An own unit died or a drone became a building. */
         SUPPLY_FREED,
@@ -33,7 +31,9 @@ public final class SupplyZone {
         /** No event: the middle between two samples. */
         MIDDLE,
         /** The player's last live sample. */
-        GAME_END
+        GAME_END,
+        /** The last unit start that cost supply: a larva egg (Zerg), a trained unit or a warp-in (Terran, Protoss; epic 23, 3.6). */
+        UNIT_START
     }
 
     private final Kind kind;

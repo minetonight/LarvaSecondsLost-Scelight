@@ -15,14 +15,20 @@ public enum LarvaEligibility {
     /** The replay is not a 1v1 game. */
     NOT_1V1( "not 1v1" ),
 
-    /** Only with "Ladder games only": the game mode is not AMM (null or unknown included). */
+    /** Only with the "Ladder" filter: the game mode is not AMM (null or unknown included). */
     NON_LADDER( "non-ladder" ),
+
+    /** Only with the "Customs" filter: the game mode is AMM (a ladder game). */
+    LADDER_GAME( "ladder" ),
 
     /** The game is shorter than the minimum length. */
     TOO_SHORT( "< 4 min" ),
 
-    /** No Zerg player in the replay. */
-    NO_ZERG( "no Zerg" );
+    /**
+     * No player of a target race in a supported matchup (epic 23, 3.9): no Zerg when Zerg is a target, no Terran of a TvZ when Terran is,
+     * no Protoss of a PvZ when Protoss is.
+     */
+    NO_TARGET_RACE( "no player of the target races" );
 
     private final String label;
 

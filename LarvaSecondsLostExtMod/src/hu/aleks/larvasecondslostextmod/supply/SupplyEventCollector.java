@@ -155,13 +155,15 @@ public final class SupplyEventCollector {
         if ( !born ) {
             if ( SupplyUnits.isDroneBuilding( type ) )
                 playerEvents( playerId.intValue() ).addFreedSupply( loop );
+            else if ( SupplyUnits.isSupplyStructure( type ) )
+                playerEvents( playerId.intValue() ).addProviderStart( UnitEvent.start( loop, tag.intValue() ) );
             return;
         }
         if ( loop > 0 && SupplyUnits.isOverlordFamily( type ) )
             playerEvents( playerId.intValue() ).addCapChange( CapChange.gain( loop, CapChange.Provider.OVERLORD, tag.intValue() ) );
         final Integer creatorTag = tagOf( event, "creatorUnitTagIndex", "creatorUnitTagRecycle" );
         if ( creatorTag != null && LARVA_TRAIN.equals( text( event.get( "creatorAbilityName" ) ) ) )
-            playerEvents( playerId.intValue() ).addBirth( EggEvent.birth( loop, creatorTag.intValue(), type ) );
+            playerEvents( playerId.intValue() ).addBirth( UnitEvent.birth( loop, creatorTag.intValue(), type ) );
     }
 
     private void onUnitDone( final IEvent event ) {
@@ -170,8 +172,10 @@ public final class SupplyEventCollector {
         if ( unit == null || unit.finished )
             return;
         unit.finished = true;
-        if ( SupplyUnits.isZergTownHall( unit.type ) )
+        if ( SupplyUnits.isZergTownHall( unit.type ) || SupplyUnits.isTerranProtossTownHall( unit.type ) )
             playerEvents( unit.playerId ).addCapChange( CapChange.gain( event.getLoop(), CapChange.Provider.TOWN_HALL, tag.intValue() ) );
+        else if ( SupplyUnits.isSupplyStructure( unit.type ) )
+            playerEvents( unit.playerId ).addCapChange( CapChange.gain( event.getLoop(), CapChange.Provider.SUPPLY_STRUCTURE, tag.intValue() ) );
     }
 
     private void onTypeChange( final IEvent event ) {
@@ -181,7 +185,7 @@ public final class SupplyEventCollector {
         if ( unit == null || type == null )
             return;
         if ( EGG.equals( type ) && !EGG.equals( unit.type ) )
-            playerEvents( unit.playerId ).addEggStart( EggEvent.start( event.getLoop(), tag.intValue() ) );
+            playerEvents( unit.playerId ).addEggStart( UnitEvent.start( event.getLoop(), tag.intValue() ) );
         unit.type = type;
     }
 
@@ -206,9 +210,15 @@ public final class SupplyEventCollector {
         else if ( SupplyUnits.isZergTownHall( unit.type ) && unit.finished )
             events.addCapChange( CapChange.loss( loop, CapChange.Provider.TOWN_HALL, tag.intValue(), killer, x, y ) );
         else if ( EGG.equals( unit.type ) )
-            events.addEggDeath( EggEvent.death( loop, tag.intValue(), killer, x, y ) );
-        else if ( SupplyUnits.costsSupply( unit.type ) )
+            events.addEggDeath( UnitEvent.death( loop, tag.intValue(), killer, x, y ) );
+        else if ( SupplyUnits.costsSupply( unit.type ) || SupplyUnits.costsTerranProtossSupply( unit.type ) )
             events.addFreedSupply( loop );
+        else if ( SupplyUnits.isTerranProtossTownHall( unit.type ) && unit.finished )
+            events.addCapChange( CapChange.loss( loop, CapChange.Provider.TOWN_HALL, tag.intValue(), killer, x, y ) );
+        else if ( SupplyUnits.isSupplyStructure( unit.type ) && unit.finished )
+            events.addCapChange( CapChange.loss( loop, CapChange.Provider.SUPPLY_STRUCTURE, tag.intValue(), killer, x, y ) );
+        else if ( SupplyUnits.isSupplyStructure( unit.type ) )
+            events.addProviderDeath( UnitEvent.death( loop, tag.intValue(), killer, x, y ) );
     }
 
     private PlayerSupplyEvents playerEvents( final int playerId ) {

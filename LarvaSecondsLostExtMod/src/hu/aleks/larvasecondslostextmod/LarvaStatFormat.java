@@ -52,6 +52,27 @@ final class LarvaStatFormat {
     }
 
     /**
+     * A table cell in seconds (maintainer 2026-12-16: the unit follows the number in every table).
+     *
+     * @param loops a duration in game loops; may be <code>null</code>
+     * @return e.g. <code>21.3s</code>, or {@link #NOT_AVAILABLE} for <code>null</code>
+     */
+    static String formatSeconds( final Double loops ) {
+        return loops == null ? NOT_AVAILABLE : LarvaGameClock.formatSecondsTenths( loops ) + "s";
+    }
+
+    /**
+     * A gap cell with the count of the player's uses it averages over: the larva, MULE and chrono gaps.
+     *
+     * @param loops the mean gap in game loops; may be <code>null</code>
+     * @param rounds the counted rounds (larva spending rounds, MULE or chrono casts)
+     * @return e.g. <code>21.3s (11 rounds)</code> or <code>4.0s (1 round)</code>; {@link #NOT_AVAILABLE} for <code>null</code>
+     */
+    static String formatGap( final Double loops, final long rounds ) {
+        return loops == null ? NOT_AVAILABLE : formatSeconds( loops ) + " (" + rounds + ( rounds == 1L ? " round)" : " rounds)" );
+    }
+
+    /**
      * Formats a duration as <code>m:ss</code> (minutes are not wrapped into hours).
      *
      * @param ms duration in milliseconds; negative values are treated as 0

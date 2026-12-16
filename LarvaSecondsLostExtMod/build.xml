@@ -85,6 +85,8 @@
               tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-milestone-bands.properties" />
         <copy file="${testFolder}/resources/larva-supply-bands-fixture.properties"
               tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties" />
+        <copy file="${testFolder}/resources/larva-production-bands-fixture.properties"
+              tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-production-bands.properties" />
     </target>
 
     <target name="TEST" depends="COMPILE_TESTS" description="Compiles and runs all *Test classes with JUnit 4; fails the build on any failure.">
@@ -121,6 +123,7 @@
         <mkdir dir="${testBinFolder}" />
         <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaMultiAnalysisCli" fork="true" failonerror="true"
               output="${goldenMultiActual}" error="${testBinFolder}/epic17-multi-queensMoved.stderr.txt">
+            <sysproperty key="larva.dump.redactKeys" value="true" /><!-- committed goldens carry no player identity keys -->
             <classpath>
                 <pathelement location="${binFolder}" />
                 <pathelement location="${extModApiJar}" />
@@ -154,7 +157,52 @@
         </java>
     </target>
 
-    <target name="TEST_GOLDEN_MULTI" depends="COMPILE_TESTS,GOLDEN_MULTI_RUN,GOLDEN_MULTI_VIEW_RUN" description="Diffs the --multi dump against test/golden/epic17-multi-queensMoved.txt and checks the view-model cells against it (needs Scelight and Java 8).">
+    <!-- E23-S23: the multi page of Terran and Protoss players. Two list files of committed fixture replays, some listed several times (a
+         replay listed three times pools to its own values, which must equal the replay page's): races zerg,terran (the Zerg + Terran
+         layout) and races terran,protoss with the mixed filter (the layout without a Zerg). Each run writes its dump and its view model;
+         the dumps are diffed against test/golden/epic23-multi-zt.txt and epic23-multi-tp.txt, the view models checked cell by cell. -->
+    <macrodef name="multi-golden-run">
+        <attribute name="list" />
+        <attribute name="races" />
+        <attribute name="filter" />
+        <attribute name="output" />
+        <element name="extra-args" optional="true" />
+        <sequential>
+            <mkdir dir="${testBinFolder}" />
+            <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaMultiAnalysisCli" fork="true" failonerror="true"
+                  output="@{output}" error="@{output}.stderr.txt">
+                <sysproperty key="larva.dump.redactKeys" value="true" /><!-- committed goldens carry no player identity keys -->
+                <classpath>
+                    <pathelement location="${binFolder}" />
+                    <pathelement location="${extModApiJar}" />
+                    <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                    <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+                </classpath>
+                <arg value="--multi" />
+                <arg value="@{list}" />
+                <arg value="--races" />
+                <arg value="@{races}" />
+                <arg value="--filter" />
+                <arg value="@{filter}" />
+                <extra-args />
+                <arg value="--scelight-app-dir" />
+                <arg value="${scelightFolder}" />
+            </java>
+        </sequential>
+    </macrodef>
+
+    <target name="GOLDEN_MULTI_TP_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Runs the Terran and Protoss --multi dumps and view models of the epic 23 list files into bin-test.">
+        <multi-golden-run list="${testFolder}/golden/epic23-multi-zt.list" races="zerg,terran" filter="ladder" output="${testBinFolder}/epic23-multi-zt.actual.txt" />
+        <multi-golden-run list="${testFolder}/golden/epic23-multi-zt.list" races="zerg,terran" filter="ladder" output="${testBinFolder}/epic23-multi-zt.view.txt">
+            <extra-args><arg value="--view-model" /></extra-args>
+        </multi-golden-run>
+        <multi-golden-run list="${testFolder}/golden/epic23-multi-tp.list" races="terran,protoss" filter="mixed" output="${testBinFolder}/epic23-multi-tp.actual.txt" />
+        <multi-golden-run list="${testFolder}/golden/epic23-multi-tp.list" races="terran,protoss" filter="mixed" output="${testBinFolder}/epic23-multi-tp.view.txt">
+            <extra-args><arg value="--view-model" /></extra-args>
+        </multi-golden-run>
+    </target>
+
+    <target name="TEST_GOLDEN_MULTI" depends="COMPILE_TESTS,GOLDEN_MULTI_RUN,GOLDEN_MULTI_VIEW_RUN,GOLDEN_MULTI_TP_RUN" description="Diffs the --multi dumps against test/golden/epic17-multi-queensMoved.txt, epic23-multi-zt.txt and epic23-multi-tp.txt and checks the view-model cells against them (needs Scelight and Java 8).">
         <condition property="goldenMultiMatches">
             <filesmatch file1="${goldenMultiFile}" file2="${goldenMultiActual}" />
         </condition>
@@ -164,6 +212,28 @@
             <arg value="${goldenMultiFile}" />
             <arg value="${goldenMultiViewActual}" />
         </java>
+        <condition property="goldenMultiZtMatches">
+            <filesmatch file1="${testFolder}/golden/epic23-multi-zt.txt" file2="${testBinFolder}/epic23-multi-zt.actual.txt" />
+        </condition>
+        <fail message="Zerg + Terran multi dump differs from the golden: diff ${testFolder}/golden/epic23-multi-zt.txt ${testBinFolder}/epic23-multi-zt.actual.txt" unless="goldenMultiZtMatches" />
+        <condition property="goldenMultiTpMatches">
+            <filesmatch file1="${testFolder}/golden/epic23-multi-tp.txt" file2="${testBinFolder}/epic23-multi-tp.actual.txt" />
+        </condition>
+        <fail message="Terran + Protoss multi dump differs from the golden: diff ${testFolder}/golden/epic23-multi-tp.txt ${testBinFolder}/epic23-multi-tp.actual.txt" unless="goldenMultiTpMatches" />
+        <echo>Terran and Protoss multi dumps match their goldens.</echo>
+        <java classname="hu.aleks.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
+            <arg value="${testFolder}/golden/epic23-multi-zt.txt" />
+            <arg value="${testBinFolder}/epic23-multi-zt.view.txt" />
+        </java>
+        <java classname="hu.aleks.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
+            <arg value="${testFolder}/golden/epic23-multi-tp.txt" />
+            <arg value="${testBinFolder}/epic23-multi-tp.view.txt" />
+        </java>
+    </target>
+
+    <target name="GOLDEN_MULTI_TP_REGENERATE" depends="GOLDEN_MULTI_TP_RUN" description="Overwrites the two epic 23 multi goldens with the current dumps (review and commit manually).">
+        <copy file="${testBinFolder}/epic23-multi-zt.actual.txt" tofile="${testFolder}/golden/epic23-multi-zt.txt" overwrite="true" />
+        <copy file="${testBinFolder}/epic23-multi-tp.actual.txt" tofile="${testFolder}/golden/epic23-multi-tp.txt" overwrite="true" />
     </target>
 
     <target name="GOLDEN_MULTI_REGENERATE" depends="GOLDEN_MULTI_RUN" description="Overwrites the golden with the current dump (review and commit manually).">
@@ -266,6 +336,21 @@
     <property name="milestoneBandsTool" location="../benchmark-data/tools/milestone_bands.py" />
     <property name="milestoneBandsList" location="../benchmark-data/tmp/milestone-replays.tsv" />
     <property name="milestoneTimes" location="../benchmark-data/exports/milestone-times.csv" />
+    <!-- Epic 23: the Terran and Protoss players of TvZ and PvZ games (production_bands.py list), for the TVZ and PVZ bands. -->
+    <property name="productionBandsTool" location="../benchmark-data/tools/production_bands.py" />
+    <property name="tpList" location="../benchmark-data/tmp/tp-replays.tsv" />
+    <property name="milestoneTimesTp" location="../benchmark-data/exports/milestone-times-tp.csv" />
+    <property name="supplyBlocksTp" location="../benchmark-data/exports/supply-blocks-tp.csv" />
+    <property name="productionDump" location="../benchmark-data/exports/production-dump.csv" />
+
+    <target name="TP_LIST" description="Writes the T/P player list benchmark-data/tmp/tp-replays.tsv (Epic 23).">
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg value="${productionBandsTool}" />
+            <arg value="list" />
+            <arg value="--output" />
+            <arg value="${tpList}" />
+        </exec>
+    </target>
 
     <target name="MILESTONE_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES"
             description="Rebuilds the milestone bands: league buckets by MMR, per-player milestone loops, league medians, tier starts between medians.">
@@ -290,10 +375,27 @@
             <arg value="--list" />
             <arg value="${milestoneBandsList}" />
         </java>
+        <antcall target="TP_LIST" />
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaMilestoneDumpCli" fork="true" failonerror="true"
+              output="${milestoneTimesTp}" error="${testBinFolder}/milestone-times-tp.stderr.txt">
+            <env key="REPO" value="${repoFolder}" />
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--list" />
+            <arg value="${tpList}" />
+        </java>
         <exec executable="python3" dir="${repoFolder}" failonerror="true">
             <arg value="${milestoneBandsTool}" />
             <arg value="bands" />
             <arg value="${milestoneTimes}" />
+            <arg value="--tp-times" />
+            <arg value="${milestoneTimesTp}" />
         </exec>
     </target>
 
@@ -330,10 +432,67 @@
             <arg value="--list" />
             <arg value="${milestoneBandsList}" />
         </java>
+        <antcall target="TP_LIST" />
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSupplyBlockDumpCli" fork="true" failonerror="true"
+              output="${supplyBlocksTp}" error="${testBinFolder}/supply-blocks-tp.stderr.txt">
+            <env key="REPO" value="${repoFolder}" />
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--with-terran-protoss" />
+            <arg value="--list" />
+            <arg value="${tpList}" />
+        </java>
         <exec executable="python3" dir="${repoFolder}" failonerror="true">
             <arg value="${supplyBandsTool}" />
             <arg value="bands" />
             <arg value="${supplyBlocks}" />
+            <arg value="--tp-blocks" />
+            <arg value="${supplyBlocksTp}" />
+        </exec>
+    </target>
+
+    <!--
+         Epic 23: production bands of the Terran and Protoss tables (S19). Needs Scelight, Java 8 and python3.
+           ant PRODUCTION_BANDS                     uses the MMR-Ranges snapshot in benchmark-data/mmr-ranges
+         Writes benchmark-data/tmp/tp-replays.tsv, benchmark-data/exports/production-dump.csv, benchmark-data/exports/production-bands.md,
+         benchmark-data/exports/tp-ranking-research.md and the band file src/hu/aleks/larvasecondslostextmod/larva-production-bands.properties.
+         Only the rated set of S14 (F-24): production_band_writer.RATED. Then run TEST and review the diff.
+    -->
+    <target name="PRODUCTION_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES,TP_LIST"
+            description="Rebuilds the T/P production bands: per-player production dump, league medians, tier starts between medians.">
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaProductionDumpCli" fork="true" failonerror="true"
+              output="${productionDump}" error="${testBinFolder}/production-dump.stderr.txt">
+            <env key="REPO" value="${repoFolder}" />
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--list" />
+            <arg value="${tpList}" />
+            <arg value="--players-only" />
+        </java>
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg value="${productionBandsTool}" />
+            <arg value="research" />
+            <arg value="--dump" />
+            <arg value="${productionDump}" />
+        </exec>
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg value="${productionBandsTool}" />
+            <arg value="bands" />
+            <arg value="--dump" />
+            <arg value="${productionDump}" />
         </exec>
     </target>
 
@@ -356,6 +515,7 @@
             </classpath>
             <arg value="--scelight-app-dir" />
             <arg value="${scelightFolder}" />
+            <arg value="--with-terran-protoss" />
             <arg value="--replays" />
             <arg value="${repoFolder}/benchmark-data/queensMoved" />
             <arg value="${repoFolder}/benchmark-data/queens-scenarios" />
@@ -372,6 +532,83 @@
 
     <target name="GOLDEN_SUPPLY_REGENERATE" depends="GOLDEN_SUPPLY_RUN" description="Overwrites the supply golden with the current dump (review and commit manually).">
         <copy file="${goldenSupplyActual}" tofile="${goldenSupplyFile}" overwrite="true" />
+    </target>
+
+    <!--
+         Epic 23 golden (E23-S13): the Terran and Protoss analysis of the TvZ fixtures (benchmark-data/queensMoved, injectsQueued) and the
+         PvZ fixtures (benchmark-data/tp-fixtures): structure lives, add-ons, casts, production intervals, warp-ins, uptimes and skill
+         metrics (needs Scelight and Java 8). Run: ant TEST_GOLDEN_PRODUCTION. Regenerate: ant GOLDEN_PRODUCTION_REGENERATE, review the diff,
+         commit manually.
+    -->
+    <property name="goldenProductionFile" value="${testFolder}/golden/epic23-production.txt" />
+    <property name="goldenProductionActual" value="${testBinFolder}/epic23-production.actual.txt" />
+
+    <target name="GOLDEN_PRODUCTION_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the T/P analysis of the fixture replays into bin-test.">
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaProductionDumpCli" fork="true" failonerror="true"
+              output="${goldenProductionActual}" error="${testBinFolder}/epic23-production.stderr.txt">
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--replays" />
+            <arg value="${repoFolder}/benchmark-data/queensMoved/2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay" />
+            <arg value="${repoFolder}/benchmark-data/injectsQueued/2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay" />
+            <arg value="${repoFolder}/benchmark-data/tp-fixtures" />
+        </java>
+    </target>
+
+    <target name="TEST_GOLDEN_PRODUCTION" depends="GOLDEN_PRODUCTION_RUN" description="Diffs the T/P analysis against test/golden/epic23-production.txt (needs Scelight and Java 8).">
+        <condition property="goldenProductionMatches">
+            <filesmatch file1="${goldenProductionFile}" file2="${goldenProductionActual}" />
+        </condition>
+        <fail message="T/P analysis differs from the golden: diff ${goldenProductionFile} ${goldenProductionActual}" unless="goldenProductionMatches" />
+        <echo>T/P analysis matches the golden.</echo>
+    </target>
+
+    <target name="GOLDEN_PRODUCTION_REGENERATE" depends="GOLDEN_PRODUCTION_RUN" description="Overwrites the T/P golden with the current dump (review and commit manually).">
+        <copy file="${goldenProductionActual}" tofile="${goldenProductionFile}" overwrite="true" />
+    </target>
+
+    <!--
+         Epic 22 golden: the spending rhythm of benchmark-data/queensMoved and benchmark-data/queens-scenarios (needs Scelight and Java 8).
+         Run: ant TEST_GOLDEN_RHYTHM. Regenerate: ant GOLDEN_RHYTHM_REGENERATE, review the diff, commit manually.
+    -->
+    <property name="goldenRhythmFile" value="${testFolder}/golden/epic22-rhythm.txt" />
+    <property name="goldenRhythmActual" value="${testBinFolder}/epic22-rhythm.actual.txt" />
+
+    <target name="GOLDEN_RHYTHM_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the spending rhythm of the fixture replays into bin-test.">
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaRhythmDumpCli" fork="true" failonerror="true"
+              output="${goldenRhythmActual}" error="${testBinFolder}/epic22-rhythm.stderr.txt">
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--replays" />
+            <arg value="${repoFolder}/benchmark-data/queensMoved" />
+            <arg value="${repoFolder}/benchmark-data/queens-scenarios" />
+        </java>
+    </target>
+
+    <target name="TEST_GOLDEN_RHYTHM" depends="GOLDEN_RHYTHM_RUN" description="Diffs the spending rhythm against test/golden/epic22-rhythm.txt (needs Scelight and Java 8).">
+        <condition property="goldenRhythmMatches">
+            <filesmatch file1="${goldenRhythmFile}" file2="${goldenRhythmActual}" />
+        </condition>
+        <fail message="Spending rhythm differs from the golden: diff ${goldenRhythmFile} ${goldenRhythmActual}" unless="goldenRhythmMatches" />
+        <echo>Spending rhythm matches the golden.</echo>
+    </target>
+
+    <target name="GOLDEN_RHYTHM_REGENERATE" depends="GOLDEN_RHYTHM_RUN" description="Overwrites the rhythm golden with the current dump (review and commit manually).">
+        <copy file="${goldenRhythmActual}" tofile="${goldenRhythmFile}" overwrite="true" />
     </target>
 
     <target name="BUILD_RELEASE" depends="PACKAGE_RELEASE,CHECK_RELEASE" description="Creates a release and deployment of the external module, then checks it." />

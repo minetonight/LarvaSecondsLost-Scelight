@@ -43,6 +43,12 @@ public class LarvaTimelineRow {
     private final List< LarvaTimelineDecoration > decorationList;
 
     /**
+     * The queens the hatchery trained (2026-12-16), each a {@link LarvaTimelineSegment.Kind#QUEEN_TRAINING} stretch: painted as a stripe
+     * on top of the rail. Kept apart from the segments, so the golden and verification dumps stay as they were.
+     */
+    private final List< LarvaTimelineSegment > queenTrainingList;
+
+    /**
      * Creates a new timeline row.
      *
      * @param groupLabel player grouping label
@@ -59,6 +65,20 @@ public class LarvaTimelineRow {
              final long startMs, final long endMs, final int missedLarvaCount, final int potentialInjectedLarvaMissedCount,
              final List< LarvaTimelineSegment > segmentList, final List< LarvaTimelineMarker > markerList,
              final List< LarvaTimelineDecoration > decorationList ) {
+        this( groupLabel, rowLabel, detailLabel, secondaryDetailLabel, startMs, endMs, missedLarvaCount, potentialInjectedLarvaMissedCount,
+                segmentList, markerList, decorationList, Collections.< LarvaTimelineSegment >emptyList() );
+    }
+
+    /**
+     * Creates a new timeline row with the queens its hatchery trained.
+     *
+     * @param queenTrainingList the queen trainings, in start order
+     */
+    public LarvaTimelineRow( final String groupLabel, final String rowLabel, final String detailLabel, final String secondaryDetailLabel,
+             final long startMs, final long endMs, final int missedLarvaCount, final int potentialInjectedLarvaMissedCount,
+             final List< LarvaTimelineSegment > segmentList, final List< LarvaTimelineMarker > markerList,
+             final List< LarvaTimelineDecoration > decorationList, final List< LarvaTimelineSegment > queenTrainingList ) {
+        this.queenTrainingList = Collections.unmodifiableList( new ArrayList<>( queenTrainingList ) );
         this.groupLabel = groupLabel;
         this.rowLabel = rowLabel;
         this.detailLabel = detailLabel;
@@ -128,6 +148,11 @@ public class LarvaTimelineRow {
 
     public List< LarvaTimelineMarker > getMarkerList() {
         return markerList;
+    }
+
+    /** @return the queens the hatchery trained, in start order; empty for none */
+    public List< LarvaTimelineSegment > getQueenTrainingList() {
+        return queenTrainingList;
     }
 
     public List< LarvaTimelineDecoration > getDecorationList() {

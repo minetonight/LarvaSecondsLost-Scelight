@@ -29,17 +29,31 @@ final class LarvaGameKinds {
     /**
      * @param opponentRace
      *            race of the opponent, may be null
-     * @return {@code ZVP}, {@code ZVT} or {@code ZVZ}; null for a null or other race (E17-S11, D-7)
+     * @return {@code ZVP}, {@code ZVT} or {@code ZVZ} for a Zerg player; null for a null or other race (E17-S11, D-7)
      */
     static LarvaMatchupBucket matchupOf( final IRace opponentRace ) {
         if ( opponentRace == null )
-            return null;
-        if ( IRace.PROTOSS.equals( opponentRace ) )
-            return LarvaMatchupBucket.ZVP;
-        if ( IRace.TERRAN.equals( opponentRace ) )
-            return LarvaMatchupBucket.ZVT;
-        if ( IRace.ZERG.equals( opponentRace ) )
-            return LarvaMatchupBucket.ZVZ;
-        return null;
+            return null; // before any SDK constant: unit tests pass null without the Scelight runtime
+        return LarvaMatchupBucket.of( LarvaRace.ZERG, raceOf( opponentRace ) );
+    }
+
+    /**
+     * @param race the player's race, may be null
+     * @param opponentRace race of the opponent, may be null
+     * @return the player's matchup ({@link LarvaMatchupBucket#of}); null for other pairings (Epic 23)
+     */
+    static LarvaMatchupBucket matchupOf( final IRace race, final IRace opponentRace ) {
+        return race == null || opponentRace == null ? null : LarvaMatchupBucket.of( raceOf( race ), raceOf( opponentRace ) );
+    }
+
+    /** @return the module's race for Scelight's race; {@link LarvaRace#OTHER} for null (E23-S04) */
+    static LarvaRace raceOf( final IRace race ) {
+        if ( IRace.ZERG.equals( race ) )
+            return LarvaRace.ZERG;
+        if ( IRace.TERRAN.equals( race ) )
+            return LarvaRace.TERRAN;
+        if ( IRace.PROTOSS.equals( race ) )
+            return LarvaRace.PROTOSS;
+        return LarvaRace.OTHER;
     }
 }

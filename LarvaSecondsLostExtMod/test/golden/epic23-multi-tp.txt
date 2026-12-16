@@ -1,0 +1,86 @@
+== Multi analysis dump ==
+filter: selected 8 · eligible 8 · excluded: not 1v1 0, non-ladder 0, < 4 min 0, no Terran or Protoss 0, failed to parse 0
+distinct eligible games: 7
+date range (UTC): 2025-05-24 17:04:14 .. 2026-07-03 18:55:08
+skipped: 0
+tracked players: 2
+player 1: name=LiquidMaNa key=<redacted> games=4 last=2025-07-27 14:19:08
+  race=Protoss
+  bucket ALL games=4
+    phase EARLY: end=4:45 (285714 ms) 4/4
+    phase MID: end=10:07 (607142 ms) 4/4
+    phase LATE: end=13:55 (835848 ms) 4/4
+    phase END: end=n/a (n/a) 0/4
+    production EARLY: worker=27348/31960 army=13816/23844 reactor=0/0 allIdle=10028/23844 energyMissed=0/31960 wait=10144/24 chrono=8840/8960 capacity=13970/21015 games=4/4 | Worker production [%]=86%; worker production ranking=top 45% masters; Army production [%]=58%; army production ranking=top 5% pro; Group all-idle [%]=42%; Production capacity [%]=66% (under); capacity ranking=top 85% pro; Chrono gap [s]=18.9s (6 rounds); chrono gap ranking=top 5% pro; Chrono efficiency [%]=99%
+    production MID: worker=32668/78788 army=108836/182916 reactor=0/0 allIdle=32548/62452 energyMissed=0/78788 wait=50232/48 chrono=14700/14728 capacity=72001/60449 games=4/4 | Worker production [%]=41%; worker production ranking=top 95% masters; Army production [%]=60%; army production ranking=n/a; Group all-idle [%]=52%; Production capacity [%]=119% (over); capacity ranking=top 65% GM; Chrono gap [s]=46.7s (12 rounds); chrono gap ranking=top 85% masters; Chrono efficiency [%]=100%
+    production LATE: worker=13008/74508 army=117084/229332 reactor=0/0 allIdle=21928/61476 energyMissed=0/74508 wait=38572/20 chrono=1424/4984 capacity=84956/54314 games=4/4 | Worker production [%]=17%; worker production ranking=n/a; Army production [%]=51%; army production ranking=top 95% pro; Group all-idle [%]=36%; Production capacity [%]=156% (over); capacity ranking=n/a; Chrono gap [s]=86.1s (5 rounds); chrono gap ranking=top 100% masters; Chrono efficiency [%]=29%
+    production END: no sums games=0/4 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production TO6MIN: worker=34000/45272 army=30576/54128 reactor=0/0 allIdle=17716/37156 energyMissed=0/45272 wait=11328/32 chrono=12424/12544 capacity=26294/31331 games=4/4 | uptime=75% (4/4); rank=top 95% masters
+    production GAME: worker=73024/185256 army=239736/436092 reactor=0/0 allIdle=64504/147772 energyMissed=0/185256 wait=98948/92 chrono=24964/28672 capacity=170927/135778 third=26812/4 army8=540672/4 games=4/4 | uptime=55% (4/4); rank=top 10% pro; Third base: 4:59 (4/4), top 25% dia  ·  Army supply at 8:00: 33 (4/4), top 45% gold
+    milestone 44 drones: 6:04 (8160 loops) (4/4) rank=top 90% plat
+    milestone 55 drones: 7:01 (9440 loops) (4/4) rank=aim for 6:57
+    milestone 100 supply: 8:34 (11520 loops) (4/4) rank=top 20% gold
+    milestone 66 drones: 8:55 (12000 loops) (4/4) rank=aim for 8:23
+    milestone 150 supply: 11:25 (15360 loops) (4/4) rank=aim for 10:01
+    milestone 80 drones: n/a (0/4) rank=n/a
+    milestone 200 supply: n/a (0/4) rank=n/a
+    supply: preventive=20/28 share=71% rank=top 45% GM/pro blocks=40 games=4 blocksPerGame=10.0 blocked=3:08
+  bucket PVZ games=4
+    phase EARLY: end=4:45 (285714 ms) 4/4
+    phase MID: end=10:07 (607142 ms) 4/4
+    phase LATE: end=13:55 (835848 ms) 4/4
+    phase END: end=n/a (n/a) 0/4
+    production EARLY: worker=27348/31960 army=13816/23844 reactor=0/0 allIdle=10028/23844 energyMissed=0/31960 wait=10144/24 chrono=8840/8960 capacity=13970/21015 games=4/4 | Worker production [%]=86%; worker production ranking=top 45% masters; Army production [%]=58%; army production ranking=top 5% pro; Group all-idle [%]=42%; Production capacity [%]=66% (under); capacity ranking=top 85% pro; Chrono gap [s]=18.9s (6 rounds); chrono gap ranking=top 5% pro; Chrono efficiency [%]=99%
+    production MID: worker=32668/78788 army=108836/182916 reactor=0/0 allIdle=32548/62452 energyMissed=0/78788 wait=50232/48 chrono=14700/14728 capacity=72001/60449 games=4/4 | Worker production [%]=41%; worker production ranking=top 95% masters; Army production [%]=60%; army production ranking=n/a; Group all-idle [%]=52%; Production capacity [%]=119% (over); capacity ranking=top 65% GM; Chrono gap [s]=46.7s (12 rounds); chrono gap ranking=top 85% masters; Chrono efficiency [%]=100%
+    production LATE: worker=13008/74508 army=117084/229332 reactor=0/0 allIdle=21928/61476 energyMissed=0/74508 wait=38572/20 chrono=1424/4984 capacity=84956/54314 games=4/4 | Worker production [%]=17%; worker production ranking=n/a; Army production [%]=51%; army production ranking=top 95% pro; Group all-idle [%]=36%; Production capacity [%]=156% (over); capacity ranking=n/a; Chrono gap [s]=86.1s (5 rounds); chrono gap ranking=top 100% masters; Chrono efficiency [%]=29%
+    production END: no sums games=0/4 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production TO6MIN: worker=34000/45272 army=30576/54128 reactor=0/0 allIdle=17716/37156 energyMissed=0/45272 wait=11328/32 chrono=12424/12544 capacity=26294/31331 games=4/4 | uptime=75% (4/4); rank=top 95% masters
+    production GAME: worker=73024/185256 army=239736/436092 reactor=0/0 allIdle=64504/147772 energyMissed=0/185256 wait=98948/92 chrono=24964/28672 capacity=170927/135778 third=26812/4 army8=540672/4 games=4/4 | uptime=55% (4/4); rank=top 10% pro; Third base: 4:59 (4/4), top 25% dia  ·  Army supply at 8:00: 33 (4/4), top 45% gold
+    milestone 44 drones: 6:04 (8160 loops) (4/4) rank=top 90% plat
+    milestone 55 drones: 7:01 (9440 loops) (4/4) rank=aim for 6:57
+    milestone 100 supply: 8:34 (11520 loops) (4/4) rank=top 20% gold
+    milestone 66 drones: 8:55 (12000 loops) (4/4) rank=aim for 8:23
+    milestone 150 supply: 11:25 (15360 loops) (4/4) rank=aim for 10:01
+    milestone 80 drones: n/a (0/4) rank=n/a
+    milestone 200 supply: n/a (0/4) rank=n/a
+    supply: preventive=20/28 share=71% rank=top 45% GM/pro blocks=40 games=4 blocksPerGame=10.0 blocked=3:08
+player 2: name=fificent key=<redacted> games=3 last=2026-07-03 18:55:08
+  race=Terran
+  bucket ALL games=3
+    phase EARLY: end=9:31 (571428 ms) 3/3
+    phase MID: end=21:54 (1314330 ms) 3/3
+    phase LATE: end=n/a (n/a) 0/3
+    phase END: end=n/a (n/a) 0/3
+    production EARLY: worker=31092/64458 army=49506/94551 reactor=3822/11106 allIdle=19041/50397 energyMissed=171/60075 wait=3777/12 chrono=0/0 capacity=29973/31295 games=3/3 | Worker production [%]=48%; worker production ranking=top 100% silver; Army production [%]=52%; army production ranking=top 10% silver; Reactor slots [%]=34%; reactor slots ranking=top 55% silver; Group all-idle [%]=38%; Production capacity [%]=96% (under); capacity ranking=top 100% silver; MULE gap [s]=14.1s (4 rounds); MULE gap ranking=top 50% gold/plat
+    production MID: worker=56835/181608 army=196218/523392 reactor=39786/147183 allIdle=71145/149448 energyMissed=1320/149361 wait=162627/102 chrono=0/0 capacity=146702/77413 games=3/3 | Worker production [%]=31%; worker production ranking=top 95% plat; Army production [%]=37%; army production ranking=top 100% silver; Reactor slots [%]=27%; reactor slots ranking=top 100% silver; Group all-idle [%]=48%; Production capacity [%]=190% (over); capacity ranking=top 100% silver; MULE gap [s]=71.2s (34 rounds); MULE gap ranking=top 100% silver/gold
+    production LATE: no sums games=0/3 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production END: no sums games=0/3 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production TO6MIN: worker=21843/31101 army=14364/20181 reactor=0/0 allIdle=2010/11031 energyMissed=0/17451 wait=3777/12 chrono=0/0 capacity=8575/15426 games=3/3 | uptime=70% (3/3); rank=top 50% gold/plat
+    production GAME: worker=87927/246066 army=245724/617943 reactor=43608/158289 allIdle=90186/199845 energyMissed=1491/209436 wait=166404/114 chrono=0/0 capacity=176675/108708 third=16857/3 army8=344064/3 games=3/3 | uptime=40% (3/3); rank=top 95% silver; Third base: 4:10 (3/3), top 35% masters  ·  Army supply at 8:00: 28 (3/3), top 65% silver
+    milestone 44 drones: 10:14 (13760 loops) (3/3) rank=aim for 7:08
+    milestone 55 drones: 11:32 (15520 loops) (3/3) rank=aim for 9:27
+    milestone 100 supply: 11:04 (14880 loops) (3/3) rank=aim for 10:17
+    milestone 66 drones: n/a (0/3) rank=n/a
+    milestone 150 supply: 15:50 (21280 loops) (3/3) rank=aim for 12:08
+    milestone 80 drones: n/a (0/3) rank=n/a
+    milestone 200 supply: n/a (0/3) rank=n/a
+    supply: preventive=3/21 share=14% rank=aim for 15% blocks=15 games=3 blocksPerGame=5.0 blocked=3:33
+  bucket TVZ games=3
+    phase EARLY: end=9:31 (571428 ms) 3/3
+    phase MID: end=21:54 (1314330 ms) 3/3
+    phase LATE: end=n/a (n/a) 0/3
+    phase END: end=n/a (n/a) 0/3
+    production EARLY: worker=31092/64458 army=49506/94551 reactor=3822/11106 allIdle=19041/50397 energyMissed=171/60075 wait=3777/12 chrono=0/0 capacity=29973/31295 games=3/3 | Worker production [%]=48%; worker production ranking=top 100% silver; Army production [%]=52%; army production ranking=top 10% silver; Reactor slots [%]=34%; reactor slots ranking=top 55% silver; Group all-idle [%]=38%; Production capacity [%]=96% (under); capacity ranking=top 100% silver; MULE gap [s]=14.1s (4 rounds); MULE gap ranking=top 50% gold/plat
+    production MID: worker=56835/181608 army=196218/523392 reactor=39786/147183 allIdle=71145/149448 energyMissed=1320/149361 wait=162627/102 chrono=0/0 capacity=146702/77413 games=3/3 | Worker production [%]=31%; worker production ranking=top 95% plat; Army production [%]=37%; army production ranking=top 100% silver; Reactor slots [%]=27%; reactor slots ranking=top 100% silver; Group all-idle [%]=48%; Production capacity [%]=190% (over); capacity ranking=top 100% silver; MULE gap [s]=71.2s (34 rounds); MULE gap ranking=top 100% silver/gold
+    production LATE: no sums games=0/3 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production END: no sums games=0/3 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production TO6MIN: worker=21843/31101 army=14364/20181 reactor=0/0 allIdle=2010/11031 energyMissed=0/17451 wait=3777/12 chrono=0/0 capacity=8575/15426 games=3/3 | uptime=70% (3/3); rank=top 50% gold/plat
+    production GAME: worker=87927/246066 army=245724/617943 reactor=43608/158289 allIdle=90186/199845 energyMissed=1491/209436 wait=166404/114 chrono=0/0 capacity=176675/108708 third=16857/3 army8=344064/3 games=3/3 | uptime=40% (3/3); rank=top 95% silver; Third base: 4:10 (3/3), top 35% masters  ·  Army supply at 8:00: 28 (3/3), top 65% silver
+    milestone 44 drones: 10:14 (13760 loops) (3/3) rank=aim for 7:08
+    milestone 55 drones: 11:32 (15520 loops) (3/3) rank=aim for 9:27
+    milestone 100 supply: 11:04 (14880 loops) (3/3) rank=aim for 10:17
+    milestone 66 drones: n/a (0/3) rank=n/a
+    milestone 150 supply: 15:50 (21280 loops) (3/3) rank=aim for 12:08
+    milestone 80 drones: n/a (0/3) rank=n/a
+    milestone 200 supply: n/a (0/3) rank=n/a
+    supply: preventive=3/21 share=14% rank=aim for 15% blocks=15 games=3 blocksPerGame=5.0 blocked=3:33

@@ -25,7 +25,7 @@ public class LarvaMultiAnalysisPageCompTest {
         final List< Path > files = new ArrayList< Path >();
         files.add( Paths.get( "a.SC2Replay" ) );
         files.add( Paths.get( "b.SC2Replay" ) );
-        final LarvaMultiAnalysisPageController controller = new LarvaMultiAnalysisPageController( files, true, new LarvaMultiPageLabels( true, 1 ),
+        final LarvaMultiAnalysisPageController controller = new LarvaMultiAnalysisPageController( files, LarvaMultiAnalysisOptions.DEFAULT, new LarvaMultiPageLabels( true, 1 ),
                 null, new LarvaMultiAnalysisPageController.LabelSink() {
                     @Override
                     public void setLabel( final String label ) {

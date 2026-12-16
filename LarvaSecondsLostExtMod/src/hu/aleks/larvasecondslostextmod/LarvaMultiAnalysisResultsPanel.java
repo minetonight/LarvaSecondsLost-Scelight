@@ -25,7 +25,8 @@ import javax.swing.SwingConstants;
 /**
  * Results of a finished multi analysis (E17-S15): header, filter summary and help line on top, a two-column grid of equal
  * width (player 1 left, player 2 right) below, and a collapsible skipped list at the bottom (FR-8, FR-12 to FR-15, OQ-1,
- * OQ-3). Each column stacks the player heading, the milestone table and the All / ZvP / ZvT / ZvZ tables (CR-1.3).
+ * OQ-3). Each column stacks the player heading, the milestone table and the All / ZvP / ZvT / ZvZ tables (CR-1.3). A Terran or Protoss
+ * player's All and TvZ (or PvZ) tables sit on the rows of the same games of a Zerg player; its other cells stay empty (epic 23, 3.9).
  *
  * <p>The grid is built row by row: every grid row (heading, one table row) is a {@code GridLayout(1, 2)} panel, so both columns
  * have the same width and the tables of both players always have the same top and height, even when one of them wraps a wide
@@ -71,19 +72,19 @@ final class LarvaMultiAnalysisResultsPanel extends JPanel {
         int row = 0;
         if ( model.getHeader() != null ) {
             headerLabel.setText( model.getHeader() );
-            headerLabel.setFont( headerLabel.getFont().deriveFont( Font.BOLD ) );
+            headerLabel.setFont( LarvaFonts.bold( headerLabel.getFont() ) );
             addRow( headerLabel, row++, 0.0 );
         }
         summaryLabel.setText( model.getFilterSummary() );
         addRow( summaryLabel, row++, 0.0 );
         if ( model.getHelpLine() != null ) {
             helpLabel.setText( model.getHelpLine() );
-            helpLabel.setFont( helpLabel.getFont().deriveFont( Font.ITALIC ) );
+            helpLabel.setFont( LarvaFonts.styled( helpLabel.getFont(), Font.ITALIC ) );
             addRow( helpLabel, row++, 0.0 );
         }
         if ( model.getEmptyMessage() != null ) {
             emptyLabel.setText( model.getEmptyMessage() );
-            emptyLabel.setFont( emptyLabel.getFont().deriveFont( Font.BOLD ) );
+            emptyLabel.setFont( LarvaFonts.bold( emptyLabel.getFont() ) );
             addRow( emptyLabel, row++, 0.0 );
         }
     }
@@ -103,8 +104,8 @@ final class LarvaMultiAnalysisResultsPanel extends JPanel {
         for ( int row = 0; row < tableRows; row++ ) {
             final JPanel[] cells = newGridRow();
             for ( int column = 0; column < PLAYER_COLUMNS; column++ ) {
-                if ( column >= model.getPlayers().size() )
-                    continue; // empty placeholder cell, keeps the width of the left one (OQ-1)
+                if ( column >= model.getPlayers().size() || model.getPlayers().get( column ).getTables().get( row ) == null )
+                    continue; // empty placeholder cell, keeps the width of the other one (OQ-1; epic 23 alignment, 3.9)
                 final LarvaTableComp table = new LarvaTableComp( model.getPlayers().get( column ).getTables().get( row ) );
                 tablesByColumn.get( column ).add( table );
                 cells[ column ].add( table, BorderLayout.WEST );

@@ -1,5 +1,9 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.production.ProductionGameSums;
+import hu.aleks.larvasecondslostextmod.production.TerranProtossPlayerAnalysis;
+import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
+
 import hu.scelightapi.sc2.rep.model.IReplay;
 import hu.scelightapi.sc2.rep.model.attributesevents.IGameMode;
 import hu.scelightapi.sc2.rep.model.details.IDetails;
@@ -96,8 +100,8 @@ final class LarvaAggregationRecordBuilder {
             addPhaseData( builder, input.phaseTable, converter );
         builder.milestoneLoops( LarvaMilestoneCalculator.compute( input.snapshots ) );
         if ( input.supply != null )
-            builder.supply( input.supply.getBlockCount(), input.supply.getBlockedLoops(), input.supply.getPreventiveOverlords(),
-                    input.supply.getBlockEndingOverlords() );
+            builder.supply( input.supply.getBlockCount(), input.supply.getBlockedLoops(), input.supply.getPreventiveProviders(),
+                    input.supply.getBlockEndingProviders() );
         if ( input.rhythm != null )
             builder.rhythmStats( input.rhythm.getStatsByPhase() );
         return builder.build();
@@ -144,7 +148,56 @@ final class LarvaAggregationRecordBuilder {
             input.rhythm = report.getRhythmAnalysisByPlayerName().get( name );
             game.addZergPlayer( buildPlayerRecord( input, converter ) );
         }
+        addTerranProtossPlayers( game, details, report, converter );
         return game.build();
+    }
+
+    /**
+     * Epic 23: the Terran or Protoss player of a 1v1 against Zerg. With a report (S23) the record carries the player's production sums,
+     * phase ends, milestones and supply; without one, or when the report has no analysis of the player (the run does not target the race),
+     * identity and matchup only, flagged as missing its analysis.
+     */
+    private static void addTerranProtossPlayers( final LarvaAggregationGameRecord.Builder game, final IDetails details, final LarvaAnalysisReport report,
+            final LoopTimeConverter converter ) {
+        if ( details == null || details.getPlayerList() == null )
+            return;
+        for ( final IPlayer player : details.getPlayerList() ) {
+            if ( player == null || player.getName() == null || player.getName().length() == 0
+                    || !LarvaGameKinds.raceOf( player.getRace() ).isTerranOrProtoss() )
+                continue;
+            final PlayerInput input = newPlayerInput( details, player );
+            final LarvaMatchupBucket matchup = LarvaGameKinds.matchupOf( input.race, input.opponentRace );
+            if ( matchup == null )
+                continue;
+            final LarvaAggregationPlayerRecord.Builder builder = new LarvaAggregationPlayerRecord.Builder().identityKey( input.identityKey )
+                    .toonString( input.toonString ).name( input.name ).race( input.race ).opponentRace( input.opponentRace ).matchup( matchup );
+            final TerranProtossPlayerAnalysis analysis = report == null ? null : report.getTerranProtossByPlayerName().get( input.name );
+            final ProductionGameSums production = ProductionGameSums.of( analysis );
+            if ( production == null )
+                builder.missingPhaseTable( true );
+            else
+                addTerranProtossValues( builder.production( production ), analysis, report.getResourceSnapshotsByPlayerName().get( input.name ),
+                        converter );
+            game.addTerranProtossPlayer( builder.build() );
+        }
+    }
+
+    /** E23-S23: phase ends (as the Zerg ones, D-9), milestones on the player's own samples (E23-S12) and the supply numbers. */
+    private static void addTerranProtossValues( final LarvaAggregationPlayerRecord.Builder builder, final TerranProtossPlayerAnalysis analysis,
+            final List< LarvaPlayerResourceSnapshot > snapshots, final LoopTimeConverter converter ) {
+        final Map< LarvaGamePhase, Integer > endLoops = new EnumMap<>( LarvaGamePhase.class );
+        final Map< LarvaGamePhase, Long > endMs = new EnumMap<>( LarvaGamePhase.class );
+        for ( final Map.Entry< LarvaGamePhase, LarvaPhaseInterval > entry : analysis.getPhases().entrySet() ) {
+            final LarvaPhaseInterval interval = entry.getValue();
+            if ( interval == null || interval.getDurationLoops() <= 0 )
+                continue;
+            endLoops.put( entry.getKey(), Integer.valueOf( interval.getEndLoop() ) );
+            endMs.put( entry.getKey(), Long.valueOf( converter.loopToTimeMs( interval.getEndLoop() ) ) );
+        }
+        builder.phaseEndLoops( endLoops ).phaseEndDisplayMs( endMs ).milestoneLoops( LarvaMilestoneCalculator.compute( snapshots ) );
+        final PlayerSupplyAnalysis supply = analysis.getSupply();
+        if ( supply != null )
+            builder.supply( supply.getBlockCount(), supply.getBlockedLoops(), supply.getPreventiveProviders(), supply.getBlockEndingProviders() );
     }
 
     /**
@@ -172,6 +225,7 @@ final class LarvaAggregationRecordBuilder {
                     .name( input.name ).race( input.race ).opponentRace( input.opponentRace )
                 .matchup( LarvaGameKinds.matchupOf( input.opponentRace ) ).build() );
         }
+        addTerranProtossPlayers( game, details, null, null );
         return game.build();
     }
 

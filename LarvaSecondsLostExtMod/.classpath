@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- For the IDE (VS Code Java / Eclipse) only; ant's build.xml builds the module. The IDE compiles into bin-ide and bin-ide-test, never into
+     ant's bin and bin-test, so ant always compiles the released classes itself (Java 7 target). -->
 <classpath>
-    <classpathentry kind="src" path="src"/>
-    <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-1.7"/>
-    <classpathentry kind="lib" path="/home/aleks/Development/Java/LarvaSecondsLost-Scelight/ScelightExtModSDK/Scelight-ext-mod-api/1.5.2/lib/scelight-ext-mod-api-1.5.2.jar"/>
-    <classpathentry kind="output" path="bin"/>
+    <classpathentry kind="src" path="src" output="bin-ide"/>
+    <classpathentry kind="src" path="test" output="bin-ide-test"/>
+    <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-1.8"/>
+    <classpathentry kind="lib" path="../ScelightExtModSDK/Scelight-ext-mod-api/1.5.2/lib/scelight-ext-mod-api-1.5.2.jar"/>
+    <classpathentry kind="lib" path="lib/jakarta.xml.bind-api-2.3.3.jar"/>
+    <classpathentry kind="lib" path="lib/javax.activation-api-1.2.0.jar"/>
+    <classpathentry kind="lib" path="lib/jaxb-impl-2.3.3.jar"/>
+    <classpathentry kind="lib" path="test-lib/junit-4.13.2.jar"/>
+    <classpathentry kind="lib" path="test-lib/hamcrest-core-1.3.jar"/>
+    <classpathentry kind="output" path="bin-ide"/>
 </classpath>

@@ -29,23 +29,23 @@ public class LarvaTablePainterTest {
         assertEquals( 4, model.getColumnCount() );
         assertEquals( "Early game [<37]", model.getColumnHeader( 0 ) );
         assertEquals( "End game [90+]", model.getColumnHeader( 3 ) );
-        assertArrayEquals( new String[] { "Phase span", "Inject uptime [%]", "Larva gen [lrv / htch / min]", "larva gen ranking",
-            "Larva missed [lrv / htch / min]", "larva missed ranking", "Spending gap [s (rounds)]", "spending gap ranking", "Larva wait [s]",
-            "Inject-missed larva [lrv / htch / min]" }, rowLabels( model ) );
+        assertArrayEquals( new String[] { "Phase span", "Inject uptime [%]", "Inject-missed larva [lrv / htch / min]",
+            "Larva gen [lrv / htch / min]", "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Larva gap [s]",
+            "larva gap ranking", "Larva wait [s]" }, rowLabels( model ) );
         // Game clock: 4000 loops = 178.6 s; rates per game clock minute (1344 loops), 1.4 times the pre-2026-11-26 values.
         assertEquals( "0:00-2:58", model.getCell( 0, 0 ) );
         assertEquals( "66.65%", model.getCell( 1, 0 ) );
-        assertEquals( "2.35", model.getCell( 2, 0 ) );
-        assertEquals( "n/a", model.getCell( 3, 0 ) ); // fixture bands: no early larva gen band
-        assertEquals( "0.50", model.getCell( 4, 0 ) );
-        assertEquals( "top 50% masters", model.getCell( 5, 0 ) ); // fixture bands (test/resources)
-        assertEquals( "n/a", model.getCell( 6, 0 ) ); // no report: no spending rhythm
-        assertEquals( "n/a", model.getCell( 8, 0 ) );
-        assertEquals( "0.34", model.getCell( 9, 0 ) );
-        assertEquals( "0.00", model.getCell( 4, 3 ) );
+        assertEquals( "0.34", model.getCell( 2, 0 ) ); // inject-missed larva, right after the inject uptime
+        assertEquals( "2.35", model.getCell( 3, 0 ) );
+        assertEquals( "n/a", model.getCell( 4, 0 ) ); // fixture bands: no early larva gen band
+        assertEquals( "0.50", model.getCell( 5, 0 ) );
+        assertEquals( "top 50% masters", model.getCell( 6, 0 ) ); // fixture bands (test/resources)
+        assertEquals( "n/a", model.getCell( 7, 0 ) ); // no report: no spending rhythm
+        assertEquals( "n/a", model.getCell( 9, 0 ) );
+        assertEquals( "0.00", model.getCell( 5, 3 ) );
     }
 
-    /** Epic 22: the spending gap with its rounds, its ranking (fixture gap.MID) and the larva wait. */
+    /** Epic 22: the larva gap with its rounds, its ranking (fixture gap.MID) and the larva wait. */
     @Test
     public void rhythmRowsShowGapRoundsRankingAndWait() {
         final java.util.List< hu.aleks.larvasecondslostextmod.rhythm.SpendingGap > gaps = java.util.Arrays.asList(
@@ -60,10 +60,10 @@ public class LarvaTablePainterTest {
                 java.util.Collections.< hu.aleks.larvasecondslostextmod.rhythm.SpendingRound >emptyList(),
                 java.util.Collections.< hu.aleks.larvasecondslostextmod.rhythm.RoundSnapshot >emptyList(), gaps, stats, 0, 0 );
         final LarvaTableViewModel model = LarvaPhaseTableViewModels.fromPlayerPhaseTable( LarvaPhaseTableRenderFixture.fullTable( "A" ), rhythm, null );
-        assertEquals( "15.0 (3)", model.getCell( 6, 1 ) ); // mean of 300 and 372 loops = 336 loops = 15.0 s
-        assertTrue( model.getCell( 7, 1 ), model.getCell( 7, 1 ).endsWith( "plat" ) ); // 336 loops: between the plat (375) and dia (320) starts
-        assertEquals( "6.7", model.getCell( 8, 1 ) ); // 150 loops
-        assertEquals( "n/a", model.getCell( 6, 0 ) ); // no stats in Early
+        assertEquals( "15.0s (3 rounds)", model.getCell( 7, 1 ) ); // mean of 300 and 372 loops = 336 loops = 15.0 s
+        assertTrue( model.getCell( 8, 1 ), model.getCell( 8, 1 ).endsWith( "plat" ) ); // 336 loops: between the plat (375) and dia (320) starts
+        assertEquals( "6.7s", model.getCell( 9, 1 ) ); // 150 loops
+        assertEquals( "n/a", model.getCell( 7, 0 ) ); // no stats in Early
     }
 
     @Test
@@ -180,6 +180,17 @@ public class LarvaTablePainterTest {
         final LarvaTableViewModel untitled = new LarvaTableViewModel( null, "Metric", new String[] { "A" }, new String[] { "r" }, new String[][] { { "1" } } );
         final LarvaTableViewModel titled = new LarvaTableViewModel( "ZvP - 3 games", "Metric", new String[] { "A" }, new String[] { "r" }, new String[][] { { "1" } } );
         assertEquals( LarvaTablePainter.TITLE_HEIGHT, new LarvaTablePainter().measure( fm, titled ).height - new LarvaTablePainter().measure( fm, untitled ).height );
+    }
+
+    /** Epic 23: a title wider than its table widens the reserved size, so the multi page does not cut it. */
+    @Test
+    public void measureReservesTheWidthOfALongTitle() {
+        final FontMetrics fm = metrics();
+        final String title = "Milestones (median time, reached / games; uptimes pooled over the games and some more words)";
+        final LarvaTableViewModel titled = new LarvaTableViewModel( title, "Metric", new String[] { "A" }, new String[] { "r" }, new String[][] { { "1" } } );
+        final LarvaTableViewModel untitled = new LarvaTableViewModel( null, "Metric", new String[] { "A" }, new String[] { "r" }, new String[][] { { "1" } } );
+        assertTrue( fm.stringWidth( title ) > new LarvaTablePainter().measure( fm, untitled ).width );
+        assertEquals( fm.stringWidth( title ), new LarvaTablePainter().measure( fm, titled ).width );
     }
 
     /** AC-3: Metric + All/ZvP/ZvT/ZvZ and 4 rows with long cells: all ink lies inside the measured size and the last grid lines are inside it. */

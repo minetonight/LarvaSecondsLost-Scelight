@@ -33,7 +33,7 @@ final class LarvaMultiAnalysisPageController implements LarvaMultiAnalysisListen
 
     /** Creates the run of a page; production wiring uses {@link LarvaMultiAnalysisRunnerFactory}. */
     interface RunFactory {
-        RunHandle create( List< Path > files, boolean ladderOnly, LarvaMultiAnalysisListener listener );
+        RunHandle create( List< Path > files, LarvaMultiAnalysisOptions options, LarvaMultiAnalysisListener listener );
     }
 
     /** Receives the new tree label of the page. */
@@ -42,7 +42,7 @@ final class LarvaMultiAnalysisPageController implements LarvaMultiAnalysisListen
     }
 
     private final List< Path > files;
-    private final boolean ladderOnly;
+    private final LarvaMultiAnalysisOptions options;
     private final LarvaMultiPageLabels labels;
     private final RunFactory runFactory;
     private final LabelSink labelSink;
@@ -60,10 +60,10 @@ final class LarvaMultiAnalysisPageController implements LarvaMultiAnalysisListen
     private LarvaMultiAnalysisView view;
     private volatile boolean disposed;
 
-    LarvaMultiAnalysisPageController( final List< Path > files, final boolean ladderOnly, final LarvaMultiPageLabels labels,
+    LarvaMultiAnalysisPageController( final List< Path > files, final LarvaMultiAnalysisOptions options, final LarvaMultiPageLabels labels,
             final RunFactory runFactory, final LabelSink labelSink, final ILogger logger ) {
         this.files = Collections.unmodifiableList( new ArrayList< Path >( files ) );
-        this.ladderOnly = ladderOnly;
+        this.options = options;
         this.labels = labels;
         this.runFactory = runFactory;
         this.labelSink = labelSink;
@@ -75,7 +75,7 @@ final class LarvaMultiAnalysisPageController implements LarvaMultiAnalysisListen
     void start() {
         if ( run != null )
             throw new IllegalStateException( "Multi analysis already started." );
-        run = runFactory.create( files, ladderOnly, this );
+        run = runFactory.create( files, options, this );
         run.start();
     }
 
@@ -198,8 +198,9 @@ final class LarvaMultiAnalysisPageController implements LarvaMultiAnalysisListen
         return label;
     }
 
-    boolean isLadderOnly() {
-        return ladderOnly;
+    /** @return the target races and the game kind filter captured when the button was clicked */
+    LarvaMultiAnalysisOptions getOptions() {
+        return options;
     }
 
     LarvaMultiAnalysisViewModel getViewModel() {

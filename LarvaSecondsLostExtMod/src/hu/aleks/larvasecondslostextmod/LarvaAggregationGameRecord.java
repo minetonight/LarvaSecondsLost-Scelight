@@ -36,6 +36,9 @@ public final class LarvaAggregationGameRecord {
 
     private final List< LarvaAggregationPlayerRecord > zergPlayers;
 
+    /** Epic 23: the Terran or Protoss player of a 1v1 against Zerg (TvZ, PvZ); identity and matchup only until S23. */
+    private final List< LarvaAggregationPlayerRecord > terranProtossPlayers;
+
     private final List< String > diagnosticFlags;
 
     private LarvaAggregationGameRecord( final Builder b ) {
@@ -48,6 +51,7 @@ public final class LarvaAggregationGameRecord {
         lengthLoops = b.lengthLoops;
         fullParse = b.fullParse;
         zergPlayers = Collections.unmodifiableList( new ArrayList<>( b.zergPlayers ) );
+        terranProtossPlayers = Collections.unmodifiableList( new ArrayList<>( b.terranProtossPlayers ) );
         diagnosticFlags = Collections.unmodifiableList( new ArrayList<>( b.diagnosticFlags ) );
     }
 
@@ -99,6 +103,11 @@ public final class LarvaAggregationGameRecord {
         return zergPlayers;
     }
 
+    /** @return the Terran or Protoss player of a TvZ or PvZ game (Epic 23), at most one; empty for every other game */
+    public List< LarvaAggregationPlayerRecord > getTerranProtossPlayers() {
+        return terranProtossPlayers;
+    }
+
     /** @return unmodifiable replay-level diagnostic flags */
     public List< String > getDiagnosticFlags() {
         return diagnosticFlags;
@@ -124,6 +133,8 @@ public final class LarvaAggregationGameRecord {
         private boolean fullParse;
 
         private final List< LarvaAggregationPlayerRecord > zergPlayers = new ArrayList<>();
+
+        private final List< LarvaAggregationPlayerRecord > terranProtossPlayers = new ArrayList<>();
 
         private final List< String > diagnosticFlags = new ArrayList<>();
 
@@ -171,6 +182,14 @@ public final class LarvaAggregationGameRecord {
             if ( player == null )
                 throw new IllegalArgumentException( "Player record is required." );
             zergPlayers.add( player );
+            return this;
+        }
+
+        /** Epic 23: adds the Terran or Protoss player of a TvZ or PvZ game. */
+        public Builder addTerranProtossPlayer( final LarvaAggregationPlayerRecord player ) {
+            if ( player == null )
+                throw new IllegalArgumentException( "Player record is required." );
+            terranProtossPlayers.add( player );
             return this;
         }
 

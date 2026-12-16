@@ -71,3 +71,20 @@ Checked on the benchmark corpus (1,625 replays, 2,146 Zerg player-games) in [pro
 - **Cap from events:** first sample's `foodMade`, +8 per overlord `UnitBorn` (overseers, cocoons and transports keep it), + one town hall's supply per hatchery `UnitDone` (unfinished ones give nothing), minus both on `UnitDied`. Equals `foodMade` on 99.986% of 197,931 samples (`supply/SupplyCapLedger`).
 - **Patch 5.0.16** (the `queensMoved` fixture, July 2026): 8 starting workers, Zerg 8/12, Terran 8/13, a hatchery gives **4** supply. The ledger takes the town hall value from the first sample (`first foodMade − 8`).
 - **Losses:** `UnitDied` has the killer's player id and the death point (tracker scale), so the side of the map is decidable; the unit type comes from a tag → type map.
+- **The game's end for a player** (epic 23, F-22): the game writes a last `PlayerStats` sample, off the 160-loop grid, when the game ends for that player: at the player's own leave, at a defeat, or at the **opponent's leave**. After the opponent's leave the winner sits on the victory screen, where units keep training and a player may play on alone for minutes; no more samples come. A player wiped out gets 0/0 samples. On 1,077 T/P player-games: 749 at the own leave, 315 at the opponent's leave, 8 defeats, 5 wiped out. So the end of a player's game is the earlier of the leave and the last sample with supply (`TerranProtossReplayAnalyzer.endLoopOf`); unit events after it are no evidence of a decoding stop.
+
+## Terran and Protoss (Epic 23)
+
+Checked on 1,079 T/P player-games of TvZ and PvZ (builds 60321 to 95841) in [prompts/epic23-terran-protoss.md](../prompts/epic23-terran-protoss.md) F-10 to F-16; probe and method in [epic23-tp-spike/](epic23-tp-spike/README.md).
+
+- **Trained units:** `UnitBorn` names the structure (`creatorUnitTagIndex`/`Recycle`) and a train ability (`BarracksTrain`, `FactoryTrain`, `StarportTrain`, `CommandCenterTrain` also on orbitals and fortresses, `NexusTrain`, `GatewayTrain`, `RoboticsFacilityTrain`, `StargateTrain`). Births of one unit from one building come the balance-data time **minus one loop** apart (SCV 271, marine 399).
+- **Not production:** `CalldownMULE`, `CarrierHangar`, `AdeptPhaseShift`, `PurificationNovaTargeted`, hallucinations, changelings, 16 beacons per player at loop 0.
+- **Warp-ins:** `UnitInit` (no creator) in the same loop as the `WarpGate` train command; `UnitDone` 80–95 loops later in a nexus or warp gate power field, about 256 loops elsewhere.
+- **Morphs** change type at their **end**: orbital 559 loops after `UpgradeToOrbital`, fortress 799. Gateways become warp gates by themselves about 160 loops after Warp Gate research (`Upgrade` event), with no command.
+- **Add-ons** change type 1 loop after the building lifts (`BarracksReactor → Reactor`) and 0 or 1 loop after it lands (`Reactor → BarracksReactor`), never in the lift's loop. Lift and land are `X ↔ XFlying` type changes of the building.
+- **MULE:** `UnitBorn` with the orbital as creator and `CalldownMULE`: the caster is exact. Scans and supply drops leave no tracker trace; a supply drop shows as +8 `foodMade` about 60 loops after the command.
+- **Ability names shift:** Scelight names commands from older balance data. On 5.0.14+ chrono is decoded as `NexusMassRecall` and recall has no name; decode Protoss nexus spells by raw `abilLink` per build (table in the epic, F-13). Terran townhall names are stable.
+- **Chrono:** +50% for 448 loops (20 s game clock) from the command; probes 181 loops apart under it.
+- **Energy:** an orbital has 50 when its morph ends, a nexus 50 at `UnitDone`, the starting nexus 50 at loop 0.
+- **Supply:** cap = first `foodMade` + 8 per depot or pylon `UnitDone` + 15 per townhall `UnitDone` + 8 per supply drop cast, minus on death (99.1% of samples). Depot 480 loops, pylon 400.
+- **Workers:** MULEs are not in `workersActiveCount`.

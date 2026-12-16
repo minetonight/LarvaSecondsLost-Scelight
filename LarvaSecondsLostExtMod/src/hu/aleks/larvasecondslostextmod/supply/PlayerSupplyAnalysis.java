@@ -16,8 +16,17 @@ public final class PlayerSupplyAnalysis {
 
     private final int lastLiveLoop;
 
+    private final int causeWindowLoops;
+
     public PlayerSupplyAnalysis( final int playerId, final List< SupplyBlock > blocks, final int ledgerMismatches, final int townHallSupply,
             final int lastLiveLoop ) {
+        this( playerId, blocks, ledgerMismatches, townHallSupply, lastLiveLoop, SupplyBlockCauseClassifier.WINDOW_LOOPS );
+    }
+
+    /** @param causeWindowLoops the cause window: an overlord egg, or a depot's or pylon's build time (epic 23, 3.6) */
+    public PlayerSupplyAnalysis( final int playerId, final List< SupplyBlock > blocks, final int ledgerMismatches, final int townHallSupply,
+            final int lastLiveLoop, final int causeWindowLoops ) {
+        this.causeWindowLoops = causeWindowLoops;
         this.playerId = playerId;
         this.blocks = Collections.unmodifiableList( blocks );
         this.ledgerMismatches = ledgerMismatches;
@@ -48,6 +57,11 @@ public final class PlayerSupplyAnalysis {
         return lastLiveLoop;
     }
 
+    /** @return the loops before a block in which a lost provider caused it */
+    public int getCauseWindowLoops() {
+        return causeWindowLoops;
+    }
+
     /** @return supply blocks, the opening block and maxed intervals not counted */
     public int getBlockCount() {
         int count = 0;
@@ -71,10 +85,11 @@ public final class PlayerSupplyAnalysis {
     }
 
     /**
-     * @return block-ending overlords whose egg started before the block (the benchmark's numerator). Supply blocks only: whether the
-     *         opening overlord comes before the 14th drone is the build order, not skill (pro 54% against 84% in blocks, S05).
+     * @return block-ending providers (overlords, depots, pylons, supply drops) that started before the block (the benchmark's
+     *         numerator); a supply drop by its cast (F-22). Supply blocks only: whether the opening overlord comes before the 14th drone is the build order, not skill (pro
+     *         54% against 84% in blocks, S05).
      */
-    public int getPreventiveOverlords() {
+    public int getPreventiveProviders() {
         int count = 0;
         for ( final SupplyBlock block : blocks )
             if ( block.getZone().getKind() == SupplyZone.Kind.BLOCK )
@@ -82,12 +97,12 @@ public final class PlayerSupplyAnalysis {
         return count;
     }
 
-    /** @return overlords born inside a supply block (the benchmark's denominator; the opening and maxed left out) */
-    public int getBlockEndingOverlords() {
+    /** @return providers that finished inside a supply block (the benchmark's denominator; the opening and maxed left out) */
+    public int getBlockEndingProviders() {
         int count = 0;
         for ( final SupplyBlock block : blocks )
             if ( block.getZone().getKind() == SupplyZone.Kind.BLOCK )
-                count += block.getEndingOverlordCount();
+                count += block.getEndingProviderCount();
         return count;
     }
 

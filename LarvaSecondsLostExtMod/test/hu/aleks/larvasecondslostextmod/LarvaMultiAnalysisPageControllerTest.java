@@ -67,10 +67,10 @@ public class LarvaMultiAnalysisPageControllerTest {
     }
 
     private LarvaMultiAnalysisPageController create() {
-        final LarvaMultiAnalysisPageController controller = new LarvaMultiAnalysisPageController( files, true, new LarvaMultiPageLabels( true, 1 ),
+        final LarvaMultiAnalysisPageController controller = new LarvaMultiAnalysisPageController( files, LarvaMultiAnalysisOptions.DEFAULT, new LarvaMultiPageLabels( true, 1 ),
                 new LarvaMultiAnalysisPageController.RunFactory() {
                     @Override
-                    public LarvaMultiAnalysisPageController.RunHandle create( final List< Path > f, final boolean ladderOnly,
+                    public LarvaMultiAnalysisPageController.RunHandle create( final List< Path > f, final LarvaMultiAnalysisOptions options,
                             final LarvaMultiAnalysisListener l ) {
                         listener = l;
                         return new LarvaMultiAnalysisPageController.RunHandle() {

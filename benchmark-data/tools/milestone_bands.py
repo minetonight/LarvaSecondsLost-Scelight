@@ -15,12 +15,16 @@ MIN_SAMPLES games per league; medians must improve with skill, else the league i
 - Buckets ALL, ZVP, ZVT, ZVZ. ALL and the matchup buckets use the primary Zerg player of each replay, as the larva bands do. The ZVZ
   bucket also uses the second Zerg player of each ladder ZvZ, in the league of their own MMR (E20 OQ-4), only there, so ZvZ games do
   not weigh twice in ALL.
+- Buckets TVZ and PVZ (Epic 23, S19): the Terran and Protoss players of benchmark-data/tmp/tp-replays.tsv (`production_bands.py list`),
+  dumped by LarvaMilestoneDumpCli into a second CSV (`--tp-times`). The milestones count SCVs and probes instead of drones. Games
+  shorter than 4:00 for the T/P player are left out (S14, F-24).
 
 Commands (from the repository root; `ant MILESTONE_BANDS` in LarvaSecondsLostExtMod runs all three):
 
     python3 benchmark-data/tools/milestone_bands.py list --output benchmark-data/tmp/milestone-replays.tsv
     java ... LarvaMilestoneDumpCli --list benchmark-data/tmp/milestone-replays.tsv > benchmark-data/exports/milestone-times.csv
-    python3 benchmark-data/tools/milestone_bands.py bands benchmark-data/exports/milestone-times.csv
+    python3 benchmark-data/tools/milestone_bands.py bands benchmark-data/exports/milestone-times.csv \
+        --tp-times benchmark-data/exports/milestone-times-tp.csv
 """
 
 from __future__ import annotations
@@ -39,9 +43,14 @@ import benchmark_bands as bb  # noqa: E402  (the league code and rules are share
 ROOT = bb.ROOT
 BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-milestone-bands.properties"
 REPORT_FILE = ROOT / "benchmark-data/exports/milestone-bands.md"
-BUCKETS = ["ALL", "ZVP", "ZVT", "ZVZ"]
-BUCKET_LABELS = {"ALL": "All", "ZVP": "ZvP", "ZVT": "ZvT", "ZVZ": "ZvZ"}
+BUCKETS = ["ALL", "ZVP", "ZVT", "ZVZ", "TVZ", "PVZ"]
+BUCKET_LABELS = {"ALL": "All", "ZVP": "ZvP", "ZVT": "ZvT", "ZVZ": "ZvZ", "TVZ": "TvZ", "PVZ": "PvZ"}
 MATCHUP_BUCKETS = {"ZvP": "ZVP", "ZvT": "ZVT", "ZvZ": "ZVZ"}
+# Epic 23: the T/P list's matchups and roles; a T/P player counts only in its own bucket.
+TP_BUCKETS = {"TvZ": "TVZ", "PvZ": "PVZ"}
+TP_ROLES = ("ladder", "pro")
+# Epic 23 S14 (F-24): T/P games shorter than 4:00 (in loops) are left out.
+TP_MIN_LOOPS = 4 * 1344
 # Columns of LarvaMilestoneDumpCli before the milestone columns (one per LarvaMilestone, its name).
 FIXED_COLUMNS = ["file", "cohort", "matchup", "role", "player", "result", "replayLoops", "lastLiveLoop"]
 PRIMARY, OPPONENT = "primary", "opponent"
@@ -94,29 +103,40 @@ def write_list(output: Path) -> int:
 # ---------------------------------------------------------------------------------------------------------------- bands
 
 
-def read_times(times_csv: Path) -> tuple:
+def read_times(times_csv: Path, tp_times: Path = None) -> tuple:
     """(milestone names, reached loops per (milestone, bucket, cohort), games per (bucket, cohort))."""
     reached = defaultdict(list)
     games = defaultdict(int)
+    milestones = read_csv(times_csv, reached, games)
+    if tp_times is not None:
+        read_csv(tp_times, reached, games)
+    return milestones, reached, games
+
+
+def buckets_of(row: dict, times_csv: Path) -> list:
+    bucket = MATCHUP_BUCKETS.get(row["matchup"])
+    if row["matchup"] in TP_BUCKETS and row["role"] in TP_ROLES:
+        return [TP_BUCKETS[row["matchup"]]] if int(row["lastLiveLoop"]) >= TP_MIN_LOOPS else []
+    if row["role"] == PRIMARY:
+        return ["ALL"] + ([bucket] if bucket else [])
+    if row["role"] == OPPONENT and bucket == "ZVZ":
+        return ["ZVZ"]
+    raise SystemExit("%s: unexpected role %r for matchup %r" % (bb.rel(times_csv), row["role"], row["matchup"]))
+
+
+def read_csv(times_csv: Path, reached: dict, games: dict) -> list:
     with times_csv.open(encoding="utf-8") as handle:
         reader = csv.DictReader(line for line in handle if not line.startswith("#"))
         if reader.fieldnames[:len(FIXED_COLUMNS)] != FIXED_COLUMNS:
             raise SystemExit("%s: header %s is not the one of LarvaMilestoneDumpCli" % (bb.rel(times_csv), reader.fieldnames))
         milestones = reader.fieldnames[len(FIXED_COLUMNS):]
         for row in reader:
-            bucket = MATCHUP_BUCKETS.get(row["matchup"])
-            if row["role"] == PRIMARY:
-                buckets = ["ALL"] + ([bucket] if bucket else [])
-            elif row["role"] == OPPONENT and bucket == "ZVZ":
-                buckets = ["ZVZ"]
-            else:
-                raise SystemExit("%s: unexpected role %r for matchup %r" % (bb.rel(times_csv), row["role"], row["matchup"]))
-            for target in buckets:
+            for target in buckets_of(row, times_csv):
                 games[(target, row["cohort"])] += 1
                 for milestone in milestones:
                     if row[milestone]:
                         reached[(milestone, target, row["cohort"])].append(int(row[milestone]))
-    return milestones, reached, games
+    return milestones
 
 
 def choose_tiers(stats: dict) -> tuple:
@@ -174,7 +194,7 @@ def loop_text(value: float) -> str:
     return str(int(value)) if value == int(value) else ("%.2f" % value).rstrip("0").rstrip(".")
 
 
-def write_properties(bands: dict, milestones: list, snapshot: dict, times_csv: Path, output: Path) -> None:
+def write_properties(bands: dict, milestones: list, snapshot: dict, times_csv: Path, output: Path, tp_times: Path = None) -> None:
     lines = [
         "# Milestone bands of the milestone rankings. Written by benchmark-data/tools/milestone_bands.py; do not edit by hand.",
         "# Times: %s. Leagues: MMR-Ranges 1v1 season %s (start %s), by the player's region; pro: elite corpus." % (
@@ -184,6 +204,9 @@ def write_properties(bands: dict, milestones: list, snapshot: dict, times_csv: P
         "# A label names the leagues of its tier (plat/dia: plat is not one sample later than dia). One tier: its pace, read as <label> pace m:ss.",
         "# <LarvaMilestone>.<LarvaMatchupBucket>=<label>:<tier start loop>,... weakest tier first; lower is better.",
     ]
+    if tp_times is not None:
+        lines.append("# TVZ and PVZ (Epic 23): the Terran and Protoss players of %s, SCVs and probes for drones, games of 4:00 or more." %
+                     bb.rel(tp_times))
     for milestone in milestones:
         for bucket in BUCKETS:
             band = bands[(milestone, bucket)]
@@ -202,7 +225,8 @@ def write_report(bands: dict, milestones: list, games: dict, snapshot: dict, tim
            "- Leagues: [MMR-Ranges](%s) 1v1, season %s (start %s), as the larva bands (`benchmark-bands.md`). Pro: the elite corpus." % (
                snapshot["source"], snapshot.get("season"), snapshot.get("seasonStart")),
            "- Players: the primary Zerg of each replay in All, ZvP, ZvT and ZvZ; the ZvZ bucket also has the second Zerg of each ladder "
-           "ZvZ, in the league of their own MMR.",
+           "ZvZ, in the league of their own MMR. TvZ and PvZ: the Terran and Protoss players of the T/P list (Epic 23), in the league "
+           "of their own MMR, games of 4:00 or more; their milestones count SCVs and probes.",
            "- Method: median per league over the games that reached the milestone (`k/n` below); a tier starts halfway between its "
            "median and the median of the league below; the weakest tier half a step below its own median. A league needs %d games "
            "that reached it, and its median must be at least one `PlayerStats` sample (%d loops, 7.1 s) later than the next kept "
@@ -241,11 +265,11 @@ def write_report(bands: dict, milestones: list, games: dict, snapshot: dict, tim
     output.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
-def write_bands(times_csv: Path, properties: Path, report: Path) -> int:
+def write_bands(times_csv: Path, properties: Path, report: Path, tp_times: Path = None) -> int:
     snapshot = bb.load_snapshot()
-    milestones, reached, games = read_times(times_csv)
+    milestones, reached, games = read_times(times_csv, tp_times)
     bands = compute_bands(milestones, reached)
-    write_properties(bands, milestones, snapshot, times_csv, properties)
+    write_properties(bands, milestones, snapshot, times_csv, properties, tp_times)
     write_report(bands, milestones, games, snapshot, times_csv, report)
     for (milestone, bucket), band in bands.items():
         tiers = " ".join("%s=%s" % (label, game_clock(start)) for label, start in zip(band["labels"], band["starts"]))
@@ -264,10 +288,11 @@ def main(argv: list) -> int:
     bands.add_argument("times_csv", type=Path)
     bands.add_argument("--properties", type=Path, default=BANDS_FILE)
     bands.add_argument("--report", type=Path, default=REPORT_FILE)
+    bands.add_argument("--tp-times", type=Path, default=None, help="LarvaMilestoneDumpCli CSV of the T/P list (TVZ, PVZ buckets)")
     args = parser.parse_args(argv)
     if args.command == "list":
         return write_list(args.output)
-    return write_bands(args.times_csv, args.properties, args.report)
+    return write_bands(args.times_csv, args.properties, args.report, args.tp_times)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,308 @@
+#!/usr/bin/env python3
+"""Epic 23 spike (S01): facts from the TpReplayProbe output. Standard library only.
+
+    python3 tp_probe_summary.py <probe tsv> <repo root> <section> [...]
+
+Sections: workers (the 6:00 window question), facts (births, abilities, morphs, add-ons, MULEs, supply, decoding stops),
+traintimes, chrono, warpins, energy. Each prints Markdown tables.
+"""
+
+from __future__ import annotations
+
+import json
+import statistics
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+LOOPS_PER_SECOND = 22.4
+WORKER_TRAIN_LOOPS = 272  # SCV and probe: 17 game-data seconds x 16 (balance data); S01 checks the spacing
+TOWNHALLS = {"CommandCenter", "OrbitalCommand", "PlanetaryFortress", "Nexus"}
+FLYING = {"CommandCenterFlying", "OrbitalCommandFlying"}
+LEAGUES = ["Silver", "Gold", "Platinum", "Diamond", "Master", "GrandMaster", "pro"]
+LABEL = {"Silver": "silver", "Gold": "gold", "Platinum": "plat", "Diamond": "dia", "Master": "masters", "GrandMaster": "GM", "pro": "pro"}
+
+
+def clock(loop: float) -> str:
+    seconds = int(loop / LOOPS_PER_SECOND)
+    return "%d:%02d" % (seconds // 60, seconds % 60)
+
+
+def minutes(m: float) -> int:
+    return int(round(m * 60 * LOOPS_PER_SECOND))
+
+
+class Game:
+    def __init__(self, fields):
+        (_, self.file, self.player, self.league, self.role, self.race, self.listed_build, base, loops, last_game, workers, leave,
+         self.opponent) = fields[:13]
+        self.build = int(base)
+        self.loops = int(loops)
+        self.last_game_loop = int(last_game)
+        self.start_workers = int(workers)
+        self.leave = int(leave)
+        self.stats, self.births, self.inits, self.done, self.died, self.changes, self.upgrades, self.commands = ([] for _ in range(8))
+
+    @property
+    def end(self) -> int:
+        return self.leave if self.leave > 0 else self.loops
+
+
+def read_probe(path: Path) -> list:
+    games, game = [], None
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            f = line.rstrip("\n").split("\t")
+            kind = f[0]
+            if kind == "G":
+                game = Game(f)
+                games.append(game)
+            elif game is None or kind.startswith("#"):
+                continue
+            elif kind == "S":
+                game.stats.append((int(f[1]), int(f[2]), int(f[3]), int(f[4]), int(f[5]), int(f[6]), int(f[7]), int(f[8])))
+            elif kind == "B":
+                game.births.append((int(f[1]), int(f[2]), f[3], int(f[4]) if f[4] else None, f[5], f[6], f[7], f[8]))
+            elif kind == "I":
+                game.inits.append((int(f[1]), int(f[2]), f[3], f[4], f[5]))
+            elif kind == "F":
+                game.done.append((int(f[1]), int(f[2]), f[3]))
+            elif kind == "X":
+                game.died.append((int(f[1]), int(f[2]), f[3], f[4]))
+            elif kind == "T":
+                game.changes.append((int(f[1]), int(f[2]), f[3], f[4]))
+            elif kind == "U":
+                game.upgrades.append((int(f[1]), f[2], f[3]))
+            elif kind == "C":
+                game.commands.append((int(f[1]), f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10]))
+    return games
+
+
+def mmr_by_file(root: Path) -> dict:
+    """Ladder opponent MMR per replay file name (the T/P player's own MMR)."""
+    manifest = json.loads((root / "benchmark-data/manifests/replay-corpus-mmr-buckets-canonical.json").read_text(encoding="utf-8"))
+    return {Path(e["filePath"]).name: e.get("opponentMmr") for e in manifest["acceptedReplayList"]}
+
+
+def spearman(xs: list, ys: list) -> float:
+    def ranks(values):
+        order = sorted(range(len(values)), key=lambda i: values[i])
+        result = [0.0] * len(values)
+        i = 0
+        while i < len(order):
+            j = i
+            while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+                j += 1
+            for k in range(i, j + 1):
+                result[order[k]] = (i + j) / 2.0
+            i = j + 1
+        return result
+    if len(xs) < 3:
+        return float("nan")
+    rx, ry = ranks(xs), ranks(ys)
+    mx, my = statistics.mean(rx), statistics.mean(ry)
+    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    den = (sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry)) ** 0.5
+    return num / den if den else float("nan")
+
+
+# ---------------------------------------------------------------------------------------------------------------- townholds
+
+
+def merge(intervals: list) -> list:
+    result = []
+    for start, end in sorted(intervals):
+        if end <= start:
+            continue
+        if result and start <= result[-1][1]:
+            result[-1][1] = max(result[-1][1], end)
+        else:
+            result.append([start, end])
+    return result
+
+
+def overlap(intervals: list, lo: int, hi: int) -> int:
+    return sum(max(0, min(end, hi) - max(start, lo)) for start, end in intervals)
+
+
+def townhall_timelines(game: Game) -> list:
+    """Per townhall: (available intervals, busy intervals). Available = finished, not flying, before death or the end. Busy = worker
+    production [birth - train, birth), cut at the previous birth of the same townhall (chrono shortens it), plus morphs
+    (CC -> orbital or fortress: from the type change back to the command, S01 checks), which count as busy."""
+    start, end_of = {}, {}
+    for loop, tag, unit, *_ in game.births:
+        if unit in ("CommandCenter", "Nexus") and loop == 0:
+            start[tag] = 0
+    for loop, tag, unit in game.done:
+        if unit in TOWNHALLS:
+            start.setdefault(tag, loop)
+    for loop, tag, unit, _ in game.died:
+        if tag in start:
+            end_of[tag] = loop
+    flying = defaultdict(list)
+    morph = defaultdict(list)
+    lift = {}
+    for loop, tag, old, new in game.changes:
+        if tag not in start:
+            continue
+        if new in FLYING:
+            lift[tag] = loop
+        elif old in FLYING and tag in lift:
+            flying[tag].append((lift.pop(tag), loop))
+        elif old == "CommandCenter" and new in ("OrbitalCommand", "PlanetaryFortress"):
+            duration = 560 if new == "OrbitalCommand" else 806  # balance data: 35 and 50.4 game-data seconds (S01 checks)
+            morph[tag].append((loop - duration, loop))
+    births = defaultdict(list)
+    for loop, tag, unit, creator, creator_type, ability, *_ in game.births:
+        if unit in ("SCV", "Probe") and creator in start and loop > 0:
+            births[creator].append(loop)
+    result = []
+    for tag, begin in start.items():
+        end = min(end_of.get(tag, game.end), game.end)
+        if tag in lift:
+            flying[tag].append((lift[tag], end))
+        available = []
+        cursor = begin
+        for a, b in sorted(flying[tag]):
+            available.append([cursor, a])
+            cursor = b
+        available.append([cursor, end])
+        available = merge(available)
+        busy = []
+        previous = None
+        for loop in sorted(births[tag]):
+            lo = loop - WORKER_TRAIN_LOOPS
+            if previous is not None:
+                lo = max(lo, previous)
+            busy.append([lo, loop])
+            previous = loop
+        busy += [[a, b] for a, b in morph[tag]]
+        busy = merge(busy)
+        busy = [[max(a, c), min(b, d)] for a, b in busy for c, d in available if min(b, d) > max(a, c)]
+        result.append((available, merge(busy)))
+    return result
+
+
+def uptime(timelines: list, lo: int, hi: int):
+    available = sum(overlap(a, lo, hi) for a, _ in timelines)
+    busy = sum(overlap(b, lo, hi) for _, b in timelines)
+    return None if available == 0 else busy / available
+
+
+def workers_at(game: Game, loop: int):
+    """workersActiveCount of the last sample at or before the loop."""
+    value = None
+    for sample in game.stats:
+        if sample[0] > loop:
+            break
+        value = sample[1]
+    return value
+
+
+def first_loop_workers(game: Game, count: int):
+    for sample in game.stats:
+        if sample[1] >= count:
+            return sample[0]
+    return None
+
+
+def peak_worker_loop(game: Game, until: int):
+    """(loop, count) of the first sample at 95% of the highest worker count before `until`."""
+    samples = [s for s in game.stats if s[0] <= until]
+    if not samples:
+        return None
+    peak = max(s[1] for s in samples)
+    for s in samples:
+        if s[1] >= 0.95 * peak:
+            return s[0], peak
+    return None
+
+
+def section_workers(games: list, root: Path) -> None:
+    mmr = mmr_by_file(root)
+    usable = [g for g in games if g.start_workers == 12]
+    print("## The 6:00 window: townhall worker production by minute\n")
+    print("Player-games with 12 starting workers: %d of %d. Uptime = worker-production loops / available townhall loops (finished, "
+          "not flying), all townhalls of the player; a minute counts only for games still running at its end.\n" % (len(usable), len(games)))
+    for race in ("Terran", "Protoss"):
+        print("### %s: median townhall uptime per minute (%%)\n" % race)
+        header = ["League", "n"] + ["%d-%d" % (m, m + 1) for m in range(1, 15)]
+        print("| " + " | ".join(header) + " |")
+        print("|---|" + "---:|" * (len(header) - 1))
+        for league in LEAGUES:
+            subset = [g for g in usable if g.race == race and g.league == league]
+            if not subset:
+                continue
+            cells = []
+            for m in range(1, 15):
+                values = []
+                for g in subset:
+                    if g.end < minutes(m + 1):
+                        continue
+                    u = uptime(townhall_timelines(g), minutes(m), minutes(m + 1))
+                    if u is not None:
+                        values.append(u)
+                cells.append("%.0f" % (100 * statistics.median(values)) if len(values) >= 10 else "")
+            print("| %s | %d | %s |" % (LABEL[league], len(subset), " | ".join(cells)))
+        print()
+    print("### Window end: league separation of the uptime from 0:00 to the window end\n")
+    print("Spearman rho with the player's MMR over the ladder player-games that lasted past the window end, and the pro and silver "
+          "medians. The window that separates the leagues best is the one with the largest rho.\n")
+    print("| Race | Window | n ladder | rho with MMR | silver | plat | masters | GM | pro |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    for race in ("Terran", "Protoss"):
+        for end in (4, 5, 6, 7, 8, 9, 10, 12):
+            xs, ys, by_league = [], [], defaultdict(list)
+            for g in usable:
+                if g.race != race or g.end < minutes(end):
+                    continue
+                u = uptime(townhall_timelines(g), 0, minutes(end))
+                if u is None:
+                    continue
+                by_league[g.league].append(u)
+                if g.role == "ladder" and mmr.get(g.file) is not None:
+                    xs.append(mmr[g.file])
+                    ys.append(u)
+            med = lambda league: "%.0f" % (100 * statistics.median(by_league[league])) if len(by_league[league]) >= 10 else ""
+            print("| %s | 0:00-%d:00 | %d | %.2f | %s | %s | %s | %s | %s |" % (race, end, len(xs), spearman(xs, ys), med("Silver"), med("Platinum"),
+                                                                                 med("Master"), med("GrandMaster"), med("pro")))
+    print()
+    print("### When the worker count levels off\n")
+    print("Median per league: workersActiveCount at 6:00, 8:00 and 10:00; the time of the first sample at 95% of the highest count "
+          "before 14:00 (games that lasted 14:00); the time the player first had 60 workers.\n")
+    print("| Race | League | n | workers 6:00 | 8:00 | 10:00 | 95% of peak at | peak | 60 workers at |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    for race in ("Terran", "Protoss"):
+        for league in LEAGUES:
+            subset = [g for g in usable if g.race == race and g.league == league]
+            if not subset:
+                continue
+            def med_workers(m):
+                values = [workers_at(g, minutes(m)) for g in subset if g.end >= minutes(m)]
+                values = [v for v in values if v is not None]
+                return "%d" % statistics.median(values) if values else ""
+            long_games = [g for g in subset if g.end >= minutes(14)]
+            peaks = [peak_worker_loop(g, minutes(14)) for g in long_games]
+            peaks = [p for p in peaks if p]
+            sixty = [first_loop_workers(g, 60) for g in subset]
+            sixty = [s for s in sixty if s is not None]
+            print("| %s | %s | %d | %s | %s | %s | %s | %s | %s |" % (
+                race, LABEL[league], len(subset), med_workers(6), med_workers(8), med_workers(10),
+                clock(statistics.median([p[0] for p in peaks])) if peaks else "", "%d" % statistics.median([p[1] for p in peaks]) if peaks else "",
+                clock(statistics.median(sixty)) + " (%d%%)" % (100 * len(sixty) // len(subset)) if sixty else ""))
+    print()
+
+
+SECTIONS = {"workers": section_workers}
+
+
+def main(argv: list) -> int:
+    probe, root = Path(argv[0]), Path(argv[1])
+    games = read_probe(probe)
+    for name in argv[2:] or ["workers"]:
+        SECTIONS[name](games, root)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

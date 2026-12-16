@@ -1,0 +1,22 @@
+<html>
+<body>
+    <p><b>All players</b>: one block per player. Hover anything for details.</p>
+    <ul>
+        <li><b>Time axis</b> under the phase table: 0:00 to the replay's length, for the rails below it.</li>
+        <li><b>Phase table:</b> Early, Mid, Late and End start when the player's Workers Active count goes above 36, 66 and 89. The ranking rows compare each value with ladder games by league (silver to GM) and pro games (Zerg in every matchup, Terran and Protoss in TvZ and PvZ only): <i>top 30% <b>dia</b></i> is a value inside the diamond tier.</li>
+        <li><b>Supply Management</b> (the purple-framed rail): every supply block, colored by its cause. The thin lane beside it (Overlords, Depots or Pylons) shows the supply providers that ended a block: green started before the block (preventive), red after it started (reactive).</li>
+    </ul>
+    <p><b>Zerg</b>: the milestones, the phase table, the time axis, the Supply Management rail, the Larva spent lane and one rail per hatchery, numbered by completion (Hatchery 1 is the starting one).</p>
+    <ul>
+        <li><b>Red bars</b> on a hatchery rail: the hatchery sat at 3 or more larva, so it made no new larva.</li>
+        <li><b>Black ticks</b> on a hatchery rail: one missed larva for every 10.7s at 3 or more larva (240 game loops).</li>
+        <li><b>Gray numbers</b> (6, 9, 12, ...): the moments a hatchery reached that many idle larva.</li>
+        <li><b>Green lane</b> under a hatchery: injected. <b>Dark red lane</b>: a queen with enough energy was near the hatchery and did not inject it.</li>
+        <li><b>Purple stripe</b> on top of a hatchery rail: a queen in training there, from 36s before her birth to the birth; hover for the times. A queen cancelled or still in training at the end does not show.</li>
+        <li><b>Black ticks</b> on the dark red lane: one missed inject (3 larva) for every 28.6s of red (641 game loops).</li>
+        <li><b>Overlords lane</b> above the supply rail: the overlords that ended a block.</li>
+        <li><b>Research</b> group (under the hatchery rails): one rail per research building (evolution chambers, spawning pool, roach warren, spire, ...), <b>green</b> while researching; hover for the upgrade (Liquipedia's name). A hatchery, lair or hive is listed only if it researched something (burrow, overlord speed) or morphed: its morphs to a lair and a hive are <b>slate</b>. Click the group's name (&#9656;) to show its buildings; it starts collapsed. Hover the group rail for the upgrades researched at that time.</li>
+        <li><b>Larva spent</b> (the thin lane under the supply rail): one green tick per spending round; a pink box shows larva left while minerals and supply allowed more.</li>
+    </ul>
+</body>
+</html>

@@ -56,12 +56,14 @@ final class LarvaTablePainter {
      *
      * @param fm font metrics of the font used for painting
      * @param model model
-     * @return size to reserve; width is the natural width (at least 220), unconstrained by any maximum
+     * @return size to reserve; width is the natural width (at least 220), unconstrained by any maximum, or the title's when that is
+     *         wider (the title is painted in the same font and is never cut)
      */
     Dimension measure( final FontMetrics fm, final LarvaTableViewModel model ) {
         final int[] columnWidths = resolveColumnWidths( fm, model );
-        return new Dimension( Math.max( MIN_TABLE_WIDTH, naturalTableWidth( resolveMetricColumnWidth( fm, model ), columnWidths ) ) + 1,
-                titleOffset( model ) + rowTops( model )[ model.getRowCount() ] + 1 );
+        final int tableWidth = Math.max( MIN_TABLE_WIDTH, naturalTableWidth( fm, model, resolveMetricColumnWidth( fm, model ), columnWidths ) ) + 1;
+        final int titleWidth = model.hasTitle() ? fm.stringWidth( model.getTitle() ) : 0;
+        return new Dimension( Math.max( tableWidth, titleWidth ), titleOffset( model ) + rowTops( model )[ model.getRowCount() ] + 1 );
     }
 
     /**
@@ -78,7 +80,7 @@ final class LarvaTablePainter {
     int paint( final Graphics2D g, final FontMetrics fm, final LarvaTableViewModel model, final int left, final int top, final int maxWidth ) {
         final int metricColumnWidth = resolveMetricColumnWidth( fm, model );
         final int[] columnWidths = resolveColumnWidths( fm, model );
-        final int tableWidth = Math.min( Math.max( MIN_TABLE_WIDTH, naturalTableWidth( metricColumnWidth, columnWidths ) ),
+        final int tableWidth = Math.min( Math.max( MIN_TABLE_WIDTH, naturalTableWidth( fm, model, metricColumnWidth, columnWidths ) ),
                 Math.max( MIN_TABLE_WIDTH, maxWidth ) );
         final int titleOffset = titleOffset( model );
         final int tableTop = top + titleOffset;
@@ -97,9 +99,24 @@ final class LarvaTablePainter {
             columnX[ column + 2 ] = columnX[ column + 1 ] + columnWidths[ column ];
 
         paintBackground( g, model, rowTops, left, tableTop, tableWidth );
-        paintGrid( g, rowTops, columnX, tableTop, tableWidth );
+        paintGrid( g, model, rowTops, columnX, tableTop, tableWidth );
         paintTexts( g, fm, model, rowTops, columnX, columnWidths, left, tableTop );
         return titleOffset + tableHeight;
+    }
+
+    /**
+     * @return the bounds of each column header as {@link #paint} lays it out (the metric column not included), for header tooltips
+     */
+    java.util.List< java.awt.Rectangle > headerBounds( final FontMetrics fm, final LarvaTableViewModel model, final int left, final int top ) {
+        final int[] columnWidths = resolveColumnWidths( fm, model );
+        final java.util.List< java.awt.Rectangle > bounds = new java.util.ArrayList<>();
+        int x = left + resolveMetricColumnWidth( fm, model );
+        final int tableTop = top + titleOffset( model );
+        for ( final int columnWidth : columnWidths ) {
+            bounds.add( new java.awt.Rectangle( x, tableTop, columnWidth, HEADER_HEIGHT ) );
+            x += columnWidth;
+        }
+        return bounds;
     }
 
     private void paintBackground( final Graphics2D g, final LarvaTableViewModel model, final int[] rowTops, final int left, final int top,
@@ -116,13 +133,26 @@ final class LarvaTablePainter {
         }
     }
 
-    private void paintGrid( final Graphics2D g, final int[] rowTops, final int[] columnX, final int top, final int tableWidth ) {
+    private void paintGrid( final Graphics2D g, final LarvaTableViewModel model, final int[] rowTops, final int[] columnX, final int top,
+            final int tableWidth ) {
         final int left = columnX[ 0 ];
         final int tableHeight = rowTops[ rowTops.length - 1 ];
         g.setColor( GRID_COLOR );
         g.drawRect( left, top, tableWidth, tableHeight );
-        for ( int i = 1; i < columnX.length - 1; i++ )
-            g.drawLine( columnX[ i ], top, columnX[ i ], top + tableHeight );
+        // the line after the label column runs down the whole table; the lines between data columns break over merged rows
+        if ( columnX.length > 2 )
+            g.drawLine( columnX[ 1 ], top, columnX[ 1 ], top + tableHeight );
+        int from = 0;
+        for ( int row = 0; row <= model.getRowCount(); row++ ) {
+            if ( row < model.getRowCount() && !model.isMergedRow( row ) )
+                continue;
+            final int to = rowTops[ row ];
+            if ( to > from )
+                for ( int i = 2; i < columnX.length - 1; i++ )
+                    g.drawLine( columnX[ i ], top + from, columnX[ i ], top + to );
+            if ( row < model.getRowCount() )
+                from = rowTops[ row + 1 ];
+        }
         for ( final int rowTop : rowTops )
             g.drawLine( left, top + rowTop, left + tableWidth, top + rowTop );
     }
@@ -142,6 +172,10 @@ final class LarvaTablePainter {
             g.setColor( TEXT_COLOR );
             if ( model.getRowLabel( row ) != null )
                 g.drawString( model.getRowLabel( row ), left + CELL_PADDING, baseline );
+            if ( model.isMergedRow( row ) ) {
+                drawMerged( g, fm, model.getMergedText( row ), model.getMergedBolds( row ), columnX[ 1 ] + CELL_PADDING, baseline );
+                continue;
+            }
             for ( int column = 0; column < columnWidths.length; column++ ) {
                 final String cell = model.getCell( row, column );
                 final LarvaTableViewModel.Bold bold = model.getBold( row, column );
@@ -167,10 +201,41 @@ final class LarvaTablePainter {
         final String boldPart = text.substring( bold.start, bold.end );
         final int boldX = x + fm.stringWidth( before );
         g.drawString( before, x, baseline );
-        g.setFont( regular.deriveFont( Font.BOLD ) );
+        g.setFont( LarvaFonts.bold( regular ) );
         g.drawString( boldPart, boldX, baseline );
         g.setFont( regular );
         g.drawString( text.substring( bold.end ), boldX + boldWidth( fm, boldPart ), baseline );
+    }
+
+    /** Draws a merged cell's text, left-aligned, its bold parts in the bold variant of the font. */
+    private static void drawMerged( final Graphics2D g, final FontMetrics fm, final String text, final LarvaTableViewModel.Bold[] parts, final int x,
+            final int baseline ) {
+        final Font regular = g.getFont();
+        int at = 0;
+        int drawX = x;
+        for ( final LarvaTableViewModel.Bold part : parts ) {
+            final String before = text.substring( at, part.start );
+            g.drawString( before, drawX, baseline );
+            drawX += fm.stringWidth( before );
+            final String boldPart = text.substring( part.start, part.end );
+            g.setFont( LarvaFonts.bold( regular ) );
+            g.drawString( boldPart, drawX, baseline );
+            g.setFont( regular );
+            drawX += boldWidth( fm, boldPart );
+            at = part.end;
+        }
+        g.drawString( text.substring( at ), drawX, baseline );
+    }
+
+    /** @return width of a merged cell's text with its bold parts */
+    private static int mergedWidth( final FontMetrics fm, final String text, final LarvaTableViewModel.Bold[] parts ) {
+        int width = 0;
+        int at = 0;
+        for ( final LarvaTableViewModel.Bold part : parts ) {
+            width += fm.stringWidth( text.substring( at, part.start ) ) + boldWidth( fm, text.substring( part.start, part.end ) );
+            at = part.end;
+        }
+        return width + fm.stringWidth( text.substring( at ) );
     }
 
     /** @return width of a cell text with its bold part (if any) */
@@ -183,7 +248,7 @@ final class LarvaTablePainter {
 
     /** @return width of the text in the bold variant of the metrics' font, measured as the metrics measure */
     private static int boldWidth( final FontMetrics fm, final String text ) {
-        final Font bold = fm.getFont().deriveFont( Font.BOLD );
+        final Font bold = LarvaFonts.bold( fm.getFont() );
         return (int) Math.ceil( bold.getStringBounds( text, fm.getFontRenderContext() ).getWidth() );
     }
 
@@ -203,10 +268,15 @@ final class LarvaTablePainter {
         return tops;
     }
 
-    private int naturalTableWidth( final int metricColumnWidth, final int[] columnWidths ) {
+    /** @return the columns' width, or the label column and a merged cell's text when that is wider */
+    private int naturalTableWidth( final FontMetrics fm, final LarvaTableViewModel model, final int metricColumnWidth, final int[] columnWidths ) {
         int tableWidth = metricColumnWidth + 1;
         for ( final int columnWidth : columnWidths )
             tableWidth += columnWidth;
+        for ( int row = 0; row < model.getRowCount(); row++ )
+            if ( model.isMergedRow( row ) )
+                tableWidth = Math.max( tableWidth, metricColumnWidth + 1
+                        + mergedWidth( fm, model.getMergedText( row ), model.getMergedBolds( row ) ) + 2 * CELL_PADDING );
         return tableWidth;
     }
 
@@ -227,7 +297,8 @@ final class LarvaTablePainter {
             if ( header != null )
                 width = Math.max( width, fm.stringWidth( header ) + 2 * CELL_PADDING );
             for ( int row = 0; row < model.getRowCount(); row++ )
-                width = Math.max( width, textWidth( fm, model.getCell( row, column ), model.getBold( row, column ) ) + 2 * CELL_PADDING );
+                if ( !model.isMergedRow( row ) )
+                    width = Math.max( width, textWidth( fm, model.getCell( row, column ), model.getBold( row, column ) ) + 2 * CELL_PADDING );
             widths[ column ] = width;
         }
         return widths;

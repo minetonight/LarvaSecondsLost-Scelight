@@ -133,7 +133,8 @@ public class ReplaySummaryService {
         if ( details == null || details.getPlayerList() == null )
             return views;
         for ( final IPlayer player : details.getPlayerList() )
-            views.add( new LarvaAutoOpenPolicy.RaceView( player != null && IRace.ZERG.equals( player.getRace() ) ) );
+            views.add( new LarvaAutoOpenPolicy.RaceView( player != null && IRace.ZERG.equals( player.getRace() ),
+                    player != null && ( IRace.TERRAN.equals( player.getRace() ) || IRace.PROTOSS.equals( player.getRace() ) ) ) );
         return views;
     }
 
@@ -174,6 +175,13 @@ public class ReplaySummaryService {
         return LarvaAggregationRecordBuilder.buildFull( replayFile, context.details,
             replay.getAttributesEvents() == null ? null : replay.getAttributesEvents().getGameMode(), context.repProc.getFormat(),
             context.larvaAnalysisReport );
+    }
+
+    /**
+     * @param value false to skip the Terran and Protoss analysis of the following analyses (E23-S22: a multi analysis of Zerg players only)
+     */
+    void setTerranProtossAnalysis( final boolean value ) {
+        larvaReplayAnalyzer.setTerranProtossAnalysis( value );
     }
 
     /**
@@ -626,7 +634,8 @@ public class ReplaySummaryService {
     }
 
     /**
-     * Builds the matchup of each Zerg player of a two-player replay (E20-S09: the single-replay milestone ranking uses its bands).
+     * Builds the matchup of each player of a two-player replay: Zerg players by the opponent's race (E20-S09: the single-replay
+     * milestone ranking uses its bands), Terran and Protoss players against Zerg as {@code TVZ} and {@code PVZ} (E23-S04).
      *
      * @param details replay details
      * @return matchup by player name; empty for other replays
@@ -636,9 +645,10 @@ public class ReplaySummaryService {
         if ( details == null || details.getPlayerList() == null )
             return matchupMap;
         for ( final IPlayer player : details.getPlayerList() ) {
-            if ( player == null || player.getName() == null || player.getName().length() == 0 || !IRace.ZERG.equals( player.getRace() ) )
+            if ( player == null || player.getName() == null || player.getName().length() == 0 )
                 continue;
-            final LarvaMatchupBucket matchup = LarvaGameKinds.matchupOf( LarvaAggregationRecordBuilder.findOneVsOneOpponentRace( details, player ) );
+            final LarvaMatchupBucket matchup = LarvaGameKinds.matchupOf( player.getRace(),
+                    LarvaAggregationRecordBuilder.findOneVsOneOpponentRace( details, player ) );
             if ( matchup != null )
                 matchupMap.put( player.getName(), matchup );
         }

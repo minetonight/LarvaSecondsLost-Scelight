@@ -54,6 +54,24 @@ public enum LarvaMilestone {
         return label;
     }
 
+    /**
+     * @param race the player's race; may be null
+     * @return the label for a player of the race (E23-S12): {@code 44 SCVs} for a Terran, {@code 44 probes} for a Protoss; supply
+     *         milestones and Zerg (or an unknown race) keep {@link #getLabel()}
+     */
+    public String getLabel( final LarvaRace race ) {
+        if ( kind != Kind.DRONES || race == null )
+            return label;
+        switch ( race ) {
+            case TERRAN :
+                return threshold + " SCVs";
+            case PROTOSS :
+                return threshold + " probes";
+            default :
+                return label;
+        }
+    }
+
     public Kind getKind() {
         return kind;
     }

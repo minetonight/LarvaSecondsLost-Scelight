@@ -96,16 +96,35 @@ public final class LarvaMilestoneDumpCli {
                 return;
             }
             final LarvaAnalysisReport report = analyzer.analyze( repProc, true );
-            final List< LarvaPlayerResourceSnapshot > snapshots = report.getResourceSnapshotsByPlayerName().get( player );
+            final String name = resolvePlayer( player, report.getRaceByPlayerName() );
+            final List< LarvaPlayerResourceSnapshot > snapshots = report.getResourceSnapshotsByPlayerName().get( name );
             if ( snapshots == null || snapshots.isEmpty() ) {
                 csv.println( "# no snapshots for " + player + " in " + replay.getFileName() );
                 return;
             }
-            csv.println( row( String.valueOf( replay.getFileName() ), cohort, matchup, role, player, result( repProc, player ), report.getReplayLengthLoops(),
+            csv.println( row( String.valueOf( replay.getFileName() ), cohort, matchup, role, name, result( repProc, name ), report.getReplayLengthLoops(),
                     snapshots ) );
         } catch ( final RuntimeException e ) {
             csv.println( "# ERROR " + replay.getFileName() + ": " + e );
         }
+    }
+
+    /**
+     * @return the player's name; {@code @Terran} or {@code @Protoss} (the pro lines of the T/P list, E23-S12) names the replay's only
+     *         player of that race, or stays as it is when there is not exactly one
+     */
+    static String resolvePlayer( final String player, final Map< String, LarvaRace > raceByPlayerName ) {
+        if ( !player.startsWith( "@" ) )
+            return player;
+        final LarvaRace race = LarvaRace.fromName( player.substring( 1 ) );
+        String found = null;
+        for ( final Map.Entry< String, LarvaRace > entry : raceByPlayerName.entrySet() )
+            if ( entry.getValue() == race ) {
+                if ( found != null )
+                    return player;
+                found = entry.getKey();
+            }
+        return found == null ? player : found;
     }
 
     /** @return loop of the last sample with workers or supply (the player was still in the game), or -1 */

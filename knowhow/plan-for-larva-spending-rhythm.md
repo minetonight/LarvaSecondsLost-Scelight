@@ -25,7 +25,7 @@ Limitation of the measured version: it works on 32-loop slices, so gaps come out
 ## What the core module already has
 
 - **Egg starts per player, exact loops:** `supply/SupplyEventCollector.java` collects `UnitTypeChange → Egg` into `supply/PlayerSupplyEvents.getEggStarts()` (`EggEvent`: loop, egg tag). This runs in every analysis (`LarvaReplayAnalyzer` line ~431 calls `SupplyAnalyzer.analyze`), but the egg list is not exposed on `LarvaAnalysisReport`. Exposing it (or computing the rhythm inside the supply/larva analysis and storing the result) is the cheapest start; no new event parsing is needed.
-- **What each egg became:** `PlayerSupplyEvents.getBirths()` (`EggEvent.birth`, unit type, creator egg tag) gives the unit an egg hatched into, e.g. to leave overlords out or to report drones separately. Killed eggs: `getEggDeaths()`.
+- **What each egg became:** `PlayerSupplyEvents.getBirths()` (`UnitEvent.birth`, unit type, creator egg tag) gives the unit an egg hatched into, e.g. to leave overlords out or to report drones separately. Killed eggs: `getEggDeaths()`.
 - **Larva birth per hatchery:** `UnitBorn Larva` with the hatchery as creator (`knowhow/replay-tracker-facts.md`). The larva tag stays the egg tag, so the exact time each larva waited before being used is available too (birth loop → egg start loop of the same tag).
 - **Phases:** `LarvaPlayerPhaseTable` / `LarvaPhaseInterval` (worker-count phases); per-phase stats are built in `LarvaReplayAnalyzer` (line ~977, `new LarvaPhaseStats(...)`).
 - **Time basis:** compute in loops, show seconds only through `LarvaGameClock` (`knowhow/time-management.md`; `LarvaTimeBasisGuardTest` fails the build otherwise).

@@ -10,13 +10,20 @@ import java.util.Properties;
 /**
  * The Supply Management rank (Epic 21, section 3.7): the share of block-ending overlords whose egg started before the block, against
  * pooled league shares per matchup ({@code larva-supply-bands.properties}, written by {@code ant SUPPLY_BANDS}). Higher is better;
- * band values are per mille.
+ * band values are per mille. Terran and Protoss (epic 23, 3.6): the same share of supply depots (and supply drops) or pylons, keys
+ * {@code PREVENTIVE_DEPOTS.TVZ} and {@code PREVENTIVE_PYLONS.PVZ}.
  */
 class LarvaSupplyBenchmarkRatingFormatter {
 
     static final String BANDS_RESOURCE = "larva-supply-bands.properties";
 
     static final String METRIC = "PREVENTIVE_OVERLORDS";
+
+    /** Terran: block-ending supply depots and supply drops started before the block (epic 23, 3.6); bucket TVZ. */
+    static final String DEPOTS_METRIC = "PREVENTIVE_DEPOTS";
+
+    /** Protoss: block-ending pylons placed before the block; bucket PVZ. */
+    static final String PYLONS_METRIC = "PREVENTIVE_PYLONS";
 
     static final String NO_BLOCKS = "no supply blocks";
 
@@ -71,8 +78,9 @@ class LarvaSupplyBenchmarkRatingFormatter {
         final Map< LarvaMatchupBucket, LarvaBenchmarkTiers > bands = new HashMap<>();
         for ( final String key : properties.stringPropertyNames() ) {
             final int dot = key.indexOf( '.' );
-            if ( dot <= 0 || !METRIC.equals( key.substring( 0, dot ) ) )
-                throw new IllegalArgumentException( "Supply band key is not " + METRIC + ".<bucket>: " + key );
+            final String metric = dot <= 0 ? "" : key.substring( 0, dot );
+            if ( !METRIC.equals( metric ) && !DEPOTS_METRIC.equals( metric ) && !PYLONS_METRIC.equals( metric ) )
+                throw new IllegalArgumentException( "Supply band key is not " + METRIC + ", " + DEPOTS_METRIC + " or " + PYLONS_METRIC + ".<bucket>: " + key );
             bands.put( LarvaMatchupBucket.valueOf( key.substring( dot + 1 ) ), LarvaBenchmarkTiers.parse( key, properties.getProperty( key ), true ) );
         }
         return Collections.unmodifiableMap( bands );

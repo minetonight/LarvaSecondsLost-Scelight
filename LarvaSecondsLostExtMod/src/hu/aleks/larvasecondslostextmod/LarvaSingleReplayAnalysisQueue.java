@@ -178,7 +178,7 @@ final class LarvaSingleReplayAnalysisQueue implements LarvaReplayAnalysisQueue {
         switch ( outcome.getKind() ) {
         case NOT_ZERG:
             autoOpenStats.recordNotZerg( file );
-            logger.debug( "[larva-auto] no Zerg player, no page: " + file );
+            logger.debug( "[larva-auto] no Zerg player and not a Terran/Protoss 1v1, no page: " + file );
             return;
         case PRECHECK_FAILED:
             autoOpenStats.recordPrecheckFailed( file );

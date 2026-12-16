@@ -4,7 +4,9 @@ import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.game;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.player;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.stats;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.summaryOf;
+import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.terranProtoss;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.tracked;
+import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.versusZerg;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.withEnd;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.withMilestone;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.withStats;
@@ -15,9 +17,13 @@ import static org.junit.Assert.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+
+import hu.aleks.larvasecondslostextmod.production.ProductionTestSums;
 
 import org.junit.Test;
 
@@ -91,8 +97,10 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
         assertEquals( "ZvZ — 2 games", a.get( 5 ).getTitle() );
         // CR-1.1: row 1 is the phase end, not the phase length
         assertEquals( "Avg phase end [m:ss]", a.get( 2 ).getRowLabel( 0 ) );
-        assertEquals( "Spending gap [s (rounds)]", a.get( 2 ).getRowLabel( 6 ) );
-        assertEquals( "Inject-missed larva [lrv / htch / min]", a.get( 2 ).getRowLabel( 9 ) );
+        assertEquals( "Inject-missed larva [lrv / htch / min]", a.get( 2 ).getRowLabel( 2 ) ); // right after the inject uptime
+        assertEquals( "Larva gap [s]", a.get( 2 ).getRowLabel( 7 ) );
+        assertEquals( "larva gap ranking", a.get( 2 ).getRowLabel( 8 ) );
+        assertEquals( "Larva wait [s]", a.get( 2 ).getRowLabel( 9 ) );
     }
 
     /** AC 3 (AC-12.3, OQ-4): a matchup without games shows n/a everywhere, phase length n/a (0/0). */
@@ -115,11 +123,12 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
         assertEquals( "6:51 (2/2)", all.getCell( 0, 0 ) );
         assertEquals( "n/a (0/2)", all.getCell( 0, 1 ) );
         assertEquals( "54.77%", all.getCell( 1, 0 ) );
-        assertEquals( "7.16", all.getCell( 2, 0 ) ); // 66 larva * 1344 / 12391 loops
-        assertEquals( "n/a", all.getCell( 3, 0 ) ); // fixture bands: no early larva gen band
-        assertEquals( "0.76", all.getCell( 4, 0 ) );
-        assertEquals( "0.65", all.getCell( 9, 0 ) ); // inject-missed larva, after the Epic 22 rows
-        assertEquals( "n/a", all.getCell( 6, 0 ) ); // no spending rhythm in these records
+        assertEquals( "0.65", all.getCell( 2, 0 ) ); // inject-missed larva, after the inject uptime
+        assertEquals( "7.16", all.getCell( 3, 0 ) ); // 66 larva * 1344 / 12391 loops
+        assertEquals( "n/a", all.getCell( 4, 0 ) ); // fixture bands: no early larva gen band
+        assertEquals( "0.76", all.getCell( 5, 0 ) );
+        assertEquals( "n/a", all.getCell( 7, 0 ) ); // no spending rhythm in these records
+        assertEquals( "n/a", all.getCell( 9, 0 ) );
         final LarvaTableViewModel milestones = tables.get( 0 );
         assertEquals( "Milestone", milestones.getCornerLabel() );
         // E20-S06: per milestone, in game order, the time row and then its ranking row; E20-S11: the ranking rows are ditto rows
@@ -230,5 +239,106 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
         assertEquals( "9:10 (5/5)", LarvaMultiAnalysisViewModelBuilder.timeWithCount( Long.valueOf( 550000L ), 5, 5 ) );
         assertEquals( "12:00 (3/5)", LarvaMultiAnalysisViewModelBuilder.timeWithCount( Long.valueOf( 720000L ), 3, 5 ) );
         assertEquals( "n/a (0/5)", LarvaMultiAnalysisViewModelBuilder.timeWithCount( null, 0, 5 ) );
+    }
+
+    // ---- Epic 23 (E23-S23): Terran and Protoss players on the page ----
+
+    private static LarvaMultiAnalysisOptions options( final LarvaRace first, final LarvaRace second ) {
+        return new LarvaMultiAnalysisOptions( EnumSet.of( first, second ), LarvaGameKindFilter.LADDER );
+    }
+
+    private static LarvaTrackedPlayer trackedRace( final String name, final int games, final LarvaRace race ) {
+        return new LarvaTrackedPlayer( name, name, games, new Date( 0L ), race );
+    }
+
+    private static LarvaAggregationPlayerRecord terranProtossRecord( final String name, final LarvaRace race ) {
+        return terranProtoss( name, race ).production( ProductionTestSums.game( 20000,
+                ProductionTestSums.window( 1500, 2000, 700, 1000, 200, 2, 0.8d, 1000.0d ) ) ).build();
+    }
+
+    /** {@code count} games of the Zerg {@code Z} against a player of {@code race} named {@code name} */
+    private static List< LarvaAggregationGameRecord > versusGames( final int count, final String name, final LarvaRace race ) {
+        final LarvaMatchupBucket zergSide = LarvaMatchupBucket.of( LarvaRace.ZERG, race );
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        for ( int i = 0; i < count; i++ )
+            games.add( versusZerg( i, record( "Z", zergSide ), terranProtossRecord( name, race ) ) );
+        return games;
+    }
+
+    private static LarvaMultiAnalysisViewModel build( final List< LarvaAggregationGameRecord > games, final LarvaMultiAnalysisOptions options,
+            final LarvaTrackedPlayer... players ) {
+        final LarvaFilterSummary.Builder summary = new LarvaFilterSummary.Builder( options );
+        for ( int i = 0; i < games.size(); i++ )
+            summary.add( LarvaEligibility.ELIGIBLE );
+        return LarvaMultiAnalysisViewModelBuilder.build( AGGREGATOR.aggregate( games, Arrays.asList( players ), summary.build() ), LOCALE, UTC );
+    }
+
+    private static List< String > titles( final LarvaMultiAnalysisViewModel.PlayerSection section ) {
+        final List< String > titles = new ArrayList<>();
+        for ( final LarvaTableViewModel table : section.getTables() )
+            titles.add( table == null ? null : table.getTitle() );
+        return titles;
+    }
+
+    /** With a Zerg tracked, a Terran's column follows the Zerg's rows: its TvZ games sit on the ZvT row, ZvP and ZvZ are empty cells. */
+    @Test
+    public void aTerranBesideAZergPutsTvzOnTheZvtRow() {
+        final LarvaMultiAnalysisViewModel model = build( versusGames( 3, "T", LarvaRace.TERRAN ), options( LarvaRace.ZERG, LarvaRace.TERRAN ),
+                trackedRace( "Z", 3, LarvaRace.ZERG ), trackedRace( "T", 3, LarvaRace.TERRAN ) );
+        assertEquals( "Z — Zerg", model.getPlayers().get( 0 ).getHeading() );
+        assertEquals( "T — Terran", model.getPlayers().get( 1 ).getHeading() );
+        final List< String > zerg = titles( model.getPlayers().get( 0 ) );
+        final List< String > terran = titles( model.getPlayers().get( 1 ) );
+        assertEquals( Arrays.asList( "All games — 3 games", "ZvP — 0 games", "ZvT — 3 games", "ZvZ — 0 games" ), zerg.subList( 2, 6 ) );
+        assertEquals( Arrays.asList( LarvaMultiTerranProtossTables.MILESTONE_TITLE, "Supply Management (preventive supply depots pooled over the games)",
+                "All games — 3 games", null, "TvZ — 3 games", null ), terran );
+        assertTrue( model.getHeader().startsWith( "Averaged Zerg and Terran stats for Z, T for 3 replays" ) );
+        assertEquals( LarvaMultiAnalysisViewModelBuilder.HELP_LINE_RACES, model.getHelpLine() );
+    }
+
+    /** A Protoss beside a Zerg: the PvZ games sit on the ZvP row. */
+    @Test
+    public void aProtossBesideAZergPutsPvzOnTheZvpRow() {
+        final LarvaMultiAnalysisViewModel model = build( versusGames( 2, "P", LarvaRace.PROTOSS ), options( LarvaRace.ZERG, LarvaRace.PROTOSS ),
+                trackedRace( "Z", 2, LarvaRace.ZERG ), trackedRace( "P", 2, LarvaRace.PROTOSS ) );
+        final List< String > protoss = titles( model.getPlayers().get( 1 ) );
+        assertEquals( Arrays.asList( "All games — 2 games", "PvZ — 2 games", null, null ), protoss.subList( 2, 6 ) );
+        assertEquals( "Supply Management (preventive pylons pooled over the games)", protoss.get( 1 ) );
+    }
+
+    /** Without a Zerg tracked, a Terran or Protoss column is milestones, supply, All, then its matchup. */
+    @Test
+    public void terranAndProtossWithoutAZergShowAllThenTheirMatchup() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>( versusGames( 3, "T", LarvaRace.TERRAN ) );
+        for ( int i = 0; i < 2; i++ )
+            games.add( versusZerg( 10 + i, null, terranProtossRecord( "P", LarvaRace.PROTOSS ) ) );
+        final LarvaMultiAnalysisViewModel model = build( games, options( LarvaRace.TERRAN, LarvaRace.PROTOSS ),
+                trackedRace( "T", 3, LarvaRace.TERRAN ), trackedRace( "P", 2, LarvaRace.PROTOSS ) );
+        assertEquals( 2, model.getPlayers().size() );
+        assertEquals( Arrays.asList( "All games — 3 games", "TvZ — 3 games" ), titles( model.getPlayers().get( 0 ) ).subList( 2, 4 ) );
+        assertEquals( 4, model.getPlayers().get( 0 ).getTables().size() );
+        assertEquals( Arrays.asList( "All games — 2 games", "PvZ — 2 games" ), titles( model.getPlayers().get( 1 ) ).subList( 2, 4 ) );
+        assertTrue( model.getHeader().startsWith( "Averaged Terran and Protoss stats for T, P for 5 replays" ) );
+    }
+
+    /** An empty cell is a null table, and the text dump reads it {@code table: (none)}. */
+    @Test
+    public void anEmptyCellIsNamedInTheTextDump() {
+        final LarvaMultiAnalysisViewModel model = build( versusGames( 3, "T", LarvaRace.TERRAN ), options( LarvaRace.ZERG, LarvaRace.TERRAN ),
+                trackedRace( "Z", 3, LarvaRace.ZERG ), trackedRace( "T", 3, LarvaRace.TERRAN ) );
+        assertTrue( model.toText().contains( LarvaMultiAnalysisViewModel.NO_TABLE + "\n" ) );
+    }
+
+    /** The empty state names the target races; the default (Zerg) keeps the former text and help line. */
+    @Test
+    public void emptyStateNamesTheTargetRaces() {
+        assertEquals( "No eligible Zerg or Terran games in the selection",
+                build( new ArrayList< LarvaAggregationGameRecord >(), options( LarvaRace.ZERG, LarvaRace.TERRAN ) ).getEmptyMessage() );
+        assertEquals( "No eligible Zerg games in the selection",
+                build( new ArrayList< LarvaAggregationGameRecord >(), LarvaMultiAnalysisOptions.DEFAULT ).getEmptyMessage() );
+        final LarvaMultiAnalysisViewModel zerg = build( games( 2, 0 ), tracked( "A", 2 ) );
+        assertEquals( LarvaMultiAnalysisViewModelBuilder.HELP_LINE, zerg.getHelpLine() );
+        assertEquals( "A", zerg.getPlayers().get( 0 ).getHeading() );
+        assertTrue( zerg.getHeader().startsWith( "Averaged larva stats for A" ) );
     }
 }

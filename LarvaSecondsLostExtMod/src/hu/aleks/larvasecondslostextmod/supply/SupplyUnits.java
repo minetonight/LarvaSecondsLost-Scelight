@@ -37,6 +37,32 @@ public final class SupplyUnits {
             "EvolutionChamber", "RoachWarren", "BanelingNest", "SpineCrawler", "SporeCrawler", "HydraliskDen", "LurkerDenMP", "LurkerDen",
             "InfestationPit", "Spire", "NydusNetwork", "UltraliskCavern" ) );
 
+    /** Terran and Protoss units that cost supply (epic 23, 3.6; their burrowed, sieged and other modes by prefix). */
+    private static final Set< String > TERRAN_PROTOSS_SUPPLY_UNITS = new HashSet<>( Arrays.asList( "SCV", "Marine", "Marauder", "Reaper",
+            "Ghost", "GhostAlternate", "GhostNova", "Hellion", "HellionTank", "WidowMine", "SiegeTank", "Cyclone", "Thor", "VikingFighter",
+            "VikingAssault", "Medivac", "Liberator", "Raven", "Banshee", "Battlecruiser", "Probe", "Zealot", "Stalker", "Sentry", "Adept",
+            "HighTemplar", "DarkTemplar", "Archon", "Immortal", "Colossus", "Disruptor", "Observer", "WarpPrism", "Phoenix", "VoidRay", "Oracle",
+            "Tempest", "Carrier", "Mothership" ) );
+
+    /** Mode suffixes of Terran and Protoss units ({@code SiegeTankSieged}, {@code WidowMineBurrowed}, {@code ThorAP}, …). */
+    private static final String[] MODE_SUFFIXES = { "Burrowed", "Sieged", "AP", "AG", "Phasing", "SiegeMode" };
+
+    /** Terran and Protoss town halls (give supply when finished; a flying command center still does). */
+    private static final Set< String > TERRAN_PROTOSS_TOWN_HALLS = new HashSet<>( Arrays.asList( "Nexus", "CommandCenter", "CommandCenterFlying",
+            "OrbitalCommand", "OrbitalCommandFlying", "PlanetaryFortress" ) );
+
+    /** Supply depot (raised or lowered) and pylon: +8 when finished (epic 23, 3.6). */
+    private static final Set< String > SUPPLY_STRUCTURES = new HashSet<>( Arrays.asList( "SupplyDepot", "SupplyDepotLowered", "Pylon" ) );
+
+    /** Supply depot build time, {@code UnitInit} to {@code UnitDone} (epic 23, F-15): the cause window of a Terran block. */
+    public static final int DEPOT_BUILD_LOOPS = 480;
+
+    /** Pylon build time (F-15): the cause window of a Protoss block. */
+    public static final int PYLON_BUILD_LOOPS = 400;
+
+    /** A supply drop raises {@code foodMade} about this long after its cast (S01, spike finding 12). */
+    public static final int SUPPLY_DROP_DELAY_LOOPS = 60;
+
     /** Town halls of every race. */
     private static final Set< String > TOWN_HALLS = new HashSet<>( Arrays.asList( "Hatchery", "Lair", "Hive", "Nexus", "CommandCenter",
             "CommandCenterFlying", "OrbitalCommand", "OrbitalCommandFlying", "PlanetaryFortress" ) );
@@ -76,6 +102,28 @@ public final class SupplyUnits {
             return false;
         final String base = type.endsWith( "Burrowed" ) ? type.substring( 0, type.length() - "Burrowed".length() ) : type;
         return SUPPLY_UNITS.contains( base );
+    }
+
+    /** @return true for a Terran or Protoss unit whose death frees supply */
+    public static boolean costsTerranProtossSupply( final String type ) {
+        if ( type == null )
+            return false;
+        if ( TERRAN_PROTOSS_SUPPLY_UNITS.contains( type ) )
+            return true;
+        for ( final String suffix : MODE_SUFFIXES )
+            if ( type.endsWith( suffix ) && TERRAN_PROTOSS_SUPPLY_UNITS.contains( type.substring( 0, type.length() - suffix.length() ) ) )
+                return true;
+        return false;
+    }
+
+    /** @return true for a supply depot (raised or lowered) or a pylon */
+    public static boolean isSupplyStructure( final String type ) {
+        return type != null && SUPPLY_STRUCTURES.contains( type );
+    }
+
+    /** @return true for a Terran or Protoss town hall */
+    public static boolean isTerranProtossTownHall( final String type ) {
+        return type != null && TERRAN_PROTOSS_TOWN_HALLS.contains( type );
     }
 
     /** @return true for a Zerg building that consumes a drone when it starts */

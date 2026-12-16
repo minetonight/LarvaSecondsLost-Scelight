@@ -29,12 +29,12 @@ public class SupplyBlockCauseClassifierTest {
     private static final SupplyBlockCauseClassifier CLASSIFIER = new SupplyBlockCauseClassifier( 1, HALLS, ONE_VS_ONE );
 
     private static SupplyZone block( final int start, final int firstLoop, final double used, final double made, final int end ) {
-        return new SupplyZone( SupplyZone.Kind.BLOCK, start, end, SupplyZone.Edge.EGG, SupplyZone.Edge.CAP_RAISE, CapChange.Provider.OVERLORD,
+        return new SupplyZone( SupplyZone.Kind.BLOCK, start, end, SupplyZone.Edge.UNIT_START, SupplyZone.Edge.CAP_RAISE, CapChange.Provider.OVERLORD,
                 new SupplySample( firstLoop, (int) ( used * S ), (int) ( made * S ) ) );
     }
 
     private static SupplyLoss overlord( final int loop, final SupplyLoss.Side side ) {
-        return new SupplyLoss( loop, SupplyLoss.Kind.OVERLORD, SupplyUnits.OVERLORD_SUPPLY, side );
+        return new SupplyLoss( loop, SupplyLoss.Kind.PROVIDER, SupplyUnits.OVERLORD_SUPPLY, side );
     }
 
     private static SupplyLoss hatchery( final int loop ) {
@@ -48,14 +48,14 @@ public class SupplyBlockCauseClassifierTest {
 
     @Test
     public void eachKindOfLossHasItsColor() {
-        assertEquals( SupplyBlockCause.SCOUT_OVERLORD_LOST,
+        assertEquals( SupplyBlockCause.PROVIDER_LOST_FAR,
                 CLASSIFIER.classify( block( 5000, 5040, 60, 60, 5300 ), Collections.singletonList( overlord( 4800, SupplyLoss.Side.ENEMY ) ) ).getCause() );
-        assertEquals( SupplyBlockCause.OVERLORD_LOST_AT_HOME,
+        assertEquals( SupplyBlockCause.PROVIDER_LOST_AT_HOME,
                 CLASSIFIER.classify( block( 5000, 5040, 60, 60, 5300 ), Collections.singletonList( overlord( 4800, SupplyLoss.Side.OWN ) ) ).getCause() );
-        assertEquals( SupplyBlockCause.HATCHERY_LOST,
+        assertEquals( SupplyBlockCause.TOWN_HALL_LOST,
                 CLASSIFIER.classify( block( 5000, 5040, 60, 60, 5300 ), Collections.singletonList( hatchery( 4990 ) ) ).getCause() );
-        final SupplyLoss egg = new SupplyLoss( 4900, SupplyLoss.Kind.OVERLORD_EGG, SupplyUnits.OVERLORD_SUPPLY, SupplyLoss.Side.OWN );
-        assertEquals( SupplyBlockCause.OVERLORD_LOST_AT_HOME,
+        final SupplyLoss egg = new SupplyLoss( 4900, SupplyLoss.Kind.PROVIDER_BUILDING, SupplyUnits.OVERLORD_SUPPLY, SupplyLoss.Side.OWN );
+        assertEquals( SupplyBlockCause.PROVIDER_LOST_AT_HOME,
                 CLASSIFIER.classify( block( 5000, 5040, 60, 60, 5300 ), Collections.singletonList( egg ) ).getCause() );
     }
 
@@ -72,12 +72,12 @@ public class SupplyBlockCauseClassifierTest {
     @Test
     public void mostSupplyWinsAndTiesGoPurpleYellowOrange() {
         // two scouting overlords (16) beat a hatchery (6)
-        assertEquals( SupplyBlockCause.SCOUT_OVERLORD_LOST, CLASSIFIER.classify( block( 5000, 5040, 60, 60, 5300 ),
+        assertEquals( SupplyBlockCause.PROVIDER_LOST_FAR, CLASSIFIER.classify( block( 5000, 5040, 60, 60, 5300 ),
                 Arrays.asList( hatchery( 4900 ), overlord( 4910, SupplyLoss.Side.ENEMY ), overlord( 4920, SupplyLoss.Side.ENEMY ) ) ).getCause() );
-        assertEquals( SupplyBlockCause.OVERLORD_LOST_AT_HOME, CLASSIFIER.classify( block( 5000, 5040, 60, 60, 5300 ),
+        assertEquals( SupplyBlockCause.PROVIDER_LOST_AT_HOME, CLASSIFIER.classify( block( 5000, 5040, 60, 60, 5300 ),
                 Arrays.asList( overlord( 4910, SupplyLoss.Side.ENEMY ), overlord( 4920, SupplyLoss.Side.OWN ) ) ).getCause() );
         final SupplyLoss eightSupplyHall = new SupplyLoss( 4900, SupplyLoss.Kind.TOWN_HALL, 8 * S, SupplyLoss.Side.ENEMY );
-        assertEquals( SupplyBlockCause.HATCHERY_LOST, SupplyBlockCauseClassifier.colorOf( Arrays.asList( eightSupplyHall, overlord( 4910,
+        assertEquals( SupplyBlockCause.TOWN_HALL_LOST, SupplyBlockCauseClassifier.colorOf( Arrays.asList( eightSupplyHall, overlord( 4910,
                 SupplyLoss.Side.OWN ) ) ) );
     }
 
@@ -86,7 +86,7 @@ public class SupplyBlockCauseClassifierTest {
         final int start = 5000;
         final SupplyBlockCauseClassifier.Classification inside = CLASSIFIER.classify( block( start, 5040, 60, 60, 5300 ),
                 Collections.singletonList( overlord( start - SupplyBlockCauseClassifier.WINDOW_LOOPS, SupplyLoss.Side.OWN ) ) );
-        assertEquals( SupplyBlockCause.OVERLORD_LOST_AT_HOME, inside.getCause() );
+        assertEquals( SupplyBlockCause.PROVIDER_LOST_AT_HOME, inside.getCause() );
         final SupplyBlockCauseClassifier.Classification outside = CLASSIFIER.classify( block( start, 5040, 60, 60, 5300 ),
                 Collections.singletonList( overlord( start - SupplyBlockCauseClassifier.WINDOW_LOOPS - 1, SupplyLoss.Side.OWN ) ) );
         assertEquals( SupplyBlockCause.FORGOT, outside.getCause() );

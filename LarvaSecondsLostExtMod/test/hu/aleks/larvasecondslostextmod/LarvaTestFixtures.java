@@ -1,5 +1,6 @@
 package hu.aleks.larvasecondslostextmod;
 
+
 import java.nio.file.Paths;
 import java.util.Date;
 import java.util.EnumMap;
@@ -68,6 +69,23 @@ final class LarvaTestFixtures {
                 .lengthLoops( 10000 ).fullParse( true );
         for ( final LarvaAggregationPlayerRecord p : players )
             b.addZergPlayer( p );
+        return b.build();
+    }
+
+    /** Epic 23: the Terran or Protoss player of a TvZ or PvZ game, identity key = name; the race is in the matchup (no IRace in tests). */
+    static LarvaAggregationPlayerRecord.Builder terranProtoss( final String name, final LarvaRace race ) {
+        return new LarvaAggregationPlayerRecord.Builder().identityKey( name ).name( name )
+                .matchup( race == LarvaRace.TERRAN ? LarvaMatchupBucket.TVZ : LarvaMatchupBucket.PVZ );
+    }
+
+    /** Epic 23: a TvZ or PvZ ladder game on the given day; {@code zerg} may be null (the Zerg player is not of interest). */
+    static LarvaAggregationGameRecord versusZerg( final long day, final LarvaAggregationPlayerRecord zerg,
+            final LarvaAggregationPlayerRecord terranProtoss ) {
+        final LarvaAggregationGameRecord.Builder b = new LarvaAggregationGameRecord.Builder()
+                .replayFile( Paths.get( "x" + day + ".SC2Replay" ) ).replayDate( new Date( day * DAY_MS ) ).oneVsOne( true ).ladder( true )
+                .lengthLoops( 10000 ).fullParse( true ).addTerranProtossPlayer( terranProtoss );
+        if ( zerg != null )
+            b.addZergPlayer( zerg );
         return b.build();
     }
 

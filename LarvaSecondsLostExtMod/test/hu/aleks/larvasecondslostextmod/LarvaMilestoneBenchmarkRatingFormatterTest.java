@@ -148,4 +148,14 @@ public class LarvaMilestoneBenchmarkRatingFormatterTest {
     public void aMalformedTierIsRejected() {
         tiers( "SUPPLY_100.ALL", "gold9000,plat:8000" );
     }
+
+    /** E23-S12: the T/P band keys; until S19 writes their bands, a T/P milestone has no ranking. */
+    @Test
+    public void terranAndProtossBandKeys() {
+        assertEquals( "DRONES_44.TVZ", LarvaMilestoneBenchmarkRatingFormatter.key( LarvaMilestone.DRONES_44, LarvaMatchupBucket.TVZ ) );
+        assertEquals( "SUPPLY_200.PVZ", LarvaMilestoneBenchmarkRatingFormatter.key( LarvaMilestone.SUPPLY_200, LarvaMatchupBucket.PVZ ) );
+        assertTrue( tiers( "DRONES_44.PVZ", "dia:10800,pro:8720" ) != null );
+        assertEquals( LarvaRanking.NOT_AVAILABLE.getText(),
+                new LarvaMilestoneBenchmarkRatingFormatter().format( LarvaMilestone.DRONES_44, LarvaMatchupBucket.TVZ, Integer.valueOf( 9000 ) ) );
+    }
 }

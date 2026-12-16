@@ -1,0 +1,35 @@
+import sys, statistics
+# Loops per collection-rate unit: integral of the rate over loops vs. the minerals (gas) the player got, per game.
+# total minerals got = current + used current + in progress + lost (army, econ, tech); start 50 minerals + 1000 econ
+def games(path):
+    g=None
+    for line in open(path):
+        p=line.rstrip('\n').split('\t')
+        if p[0]=='G':
+            if g: yield g
+            g={'name':p[1],'race':p[3] if len(p)>3 else '', 'S':[]}
+        elif p[0]=='S' and g is not None and len(p)>=27:
+            g['S'].append([int(x) for x in p[1:27]])
+    if g: yield g
+mins=[];gas=[]
+for g in games(sys.argv[1]):
+    S=g['S']
+    if len(S)<10: continue
+    def totm(s):
+        return s[6]+s[8]+s[9]+s[10]+s[14]+s[15]+s[16]+s[20]+s[21]+s[22]
+    def totg(s):
+        return s[7]+s[11]+s[12]+s[13]+s[17]+s[18]+s[19]+s[23]+s[24]+s[25]
+    # window 2:00 to 8:00 by loop
+    lo=int(sys.argv[2]); hi=int(sys.argv[3])
+    W=[s for s in S if lo<=s[0]<=hi]
+    if len(W)<10: continue
+    im=0.0; ig=0.0
+    for a,b in zip(W,W[1:]):
+        d=b[0]-a[0]
+        im+=d*(a[4]+b[4])/2; ig+=d*(a[5]+b[5])/2
+    dm=totm(W[-1])-totm(W[0]); dg=totg(W[-1])-totg(W[0])
+    if dm>0: mins.append(im/dm)
+    if dg>500: gas.append(ig/dg)
+for n,v in (('minerals',mins),('gas',gas)):
+    v.sort()
+    print(n,len(v),'loops per rate unit: p10 %.0f median %.0f p90 %.0f'%(v[len(v)//10],statistics.median(v),v[9*len(v)//10]))

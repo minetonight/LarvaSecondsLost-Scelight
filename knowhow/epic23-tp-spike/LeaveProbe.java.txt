@@ -1,0 +1,65 @@
+import hu.aleks.larvasecondslostextmod.ReflectiveScelightRepParserEngine;
+import hu.aleks.larvasecondslostextmod.StandaloneScelightBootstrap;
+import hu.scelightapi.sc2.rep.model.IEvent;
+import hu.scelightapi.sc2.rep.model.IReplay;
+import hu.scelightapi.sc2.rep.repproc.IUser;
+import hu.scelightapi.sc2.rep.model.trackerevents.IPlayerStatsEvent;
+import hu.scelightapi.sc2.rep.repproc.IRepProcessor;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+
+/** Throwaway: per player of each listed replay, the leave, the last sample with supply, the last sample and the last unit event. */
+public class LeaveProbe {
+    public static void main(String[] args) throws Exception {
+        new StandaloneScelightBootstrap().ensureInitialized(Paths.get(args[0]));
+        ReflectiveScelightRepParserEngine engine = new ReflectiveScelightRepParserEngine();
+        String repo = System.getenv("REPO");
+        Set<String> seen = new HashSet<>();
+        System.out.println("file,name,playerId,userId,leave,lastLive,lastSample,lastUnitEvent,replayEnd");
+        for (String line : Files.readAllLines(Paths.get(args[1]), StandardCharsets.UTF_8)) {
+            String[] parts = line.split("\t");
+            if (line.trim().isEmpty() || line.startsWith("#") || parts.length < 5) continue;
+            String path = parts[0].replace("${REPO}", repo);
+            if (!seen.add(path)) continue;
+            try {
+                IRepProcessor rp = engine.parseAndWrapReplay(Paths.get(path));
+                if (rp == null) continue;
+                IReplay r = rp.getReplay();
+                int end = r.getHeader().getElapsedGameLoops().intValue();
+                IEvent[] game = r.getGameEvents() == null ? new IEvent[0] : r.getGameEvents().getEvents();
+                IEvent[] tracker = r.getTrackerEvents() == null ? new IEvent[0] : r.getTrackerEvents().getEvents();
+                IUser[] byPid = rp.getUsersByPlayerId(); IUser[] byUid = rp.getUsersByUserId();
+                Map<Integer,int[]> stats = new HashMap<>(); // pid -> {live, last, unit}
+                for (IEvent e : tracker) {
+                    if (e instanceof IPlayerStatsEvent) {
+                        IPlayerStatsEvent s = (IPlayerStatsEvent) e;
+                        if (s.getPlayerId() == null) continue;
+                        int[] v = slot(stats, s.getPlayerId().intValue());
+                        v[1] = e.getLoop();
+                        if ((s.getFoodUsed() != null && s.getFoodUsed() > 0) || (s.getFoodMade() != null && s.getFoodMade() > 0)) v[0] = e.getLoop();
+                    } else if ("UnitBorn".equals(e.getName()) || "UnitInit".equals(e.getName())) {
+                        Object c = e.get("controlPlayerId");
+                        if (c instanceof Number) slot(stats, ((Number) c).intValue())[2] = e.getLoop();
+                    }
+                }
+                for (int pid = 0; pid < byPid.length; pid++) {
+                    if (byPid[pid] == null) continue;
+                    int uid = -1;
+                    for (int u = 0; u < byUid.length; u++) if (byUid[u] == byPid[pid]) uid = u;
+                    int leave = -1;
+                    for (IEvent e : game) if (e != null && e.getUserId() == uid && ("GameUserLeave".equals(e.getName()) || "UserLeave".equals(e.getName()))) { leave = e.getLoop(); break; }
+                    int[] v = slot(stats, pid);
+                    System.out.println(Paths.get(path).getFileName() + "," + byPid[pid].getName().replace(",", ";") + "," + pid + "," + uid + "," + leave + "," + v[0] + "," + v[1] + "," + v[2] + "," + end);
+                }
+            } catch (Exception ex) { System.err.println("ERR " + path + " " + ex); }
+        }
+        System.exit(0);
+    }
+
+    static int[] slot(Map<Integer,int[]> m, int pid) {
+        int[] v = m.get(pid);
+        if (v == null) { v = new int[] {-1, -1, -1}; m.put(pid, v); }
+        return v;
+    }
+}

@@ -7,12 +7,10 @@ import java.awt.FlowLayout;
 import java.nio.file.Path;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
-import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingConstants;
 
@@ -32,17 +30,20 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
     /** Behavior of the Open Replay and Analyze Latest buttons (same as on the hub). */
     private final LarvaHubActions actions;
 
-    /** Status label displayed above the replay summary. */
+    /** Header line: the replay's players, map, winners, length and date, or the busy and error states (E23-S28). */
     private final JLabel statusLabel;
 
-    /** Text area that shows replay diagnostics. */
-    private final JTextArea detailsArea;
+    /** Plain text of the header line, for the dev command {@code page-text}. */
+    private String statusText = LarvaReplayHeaderText.READY;
 
     /** Timeline preview component. */
     private final LarvaTimelinePreviewComp timelinePreviewComp;
 
-    /** Formats compact player-facing benchmark tier strings. */
-    private final LarvaPhaseBenchmarkRatingFormatter phaseBenchmarkRatingFormatter;
+    /** The timeline's title and the legend icons of the replay's races. */
+    private final JPanel titleRow = new JPanel( new FlowLayout( FlowLayout.LEFT, 6, 0 ) );
+
+    private java.util.List< LarvaRace > legendRaces = java.util.Collections.emptyList();
+
 
     /**
      * Creates the component and renders the controller's current state (the component is created lazily, so the
@@ -59,10 +60,8 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
         this.controller = controller;
         this.actions = actions;
 
-        statusLabel = new JLabel( "Larva timeline ready.", module.getLarvaIcon().get(), SwingConstants.LEADING );
-        detailsArea = new JTextArea();
+        statusLabel = new JLabel( LarvaReplayHeaderText.READY, module.getLarvaIcon().get(), SwingConstants.LEADING );
         timelinePreviewComp = new LarvaTimelinePreviewComp();
-        phaseBenchmarkRatingFormatter = new LarvaPhaseBenchmarkRatingFormatter();
 
         buildGui();
         controller.attach( this );
@@ -74,14 +73,16 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
         controller.dispose();
     }
 
-    /** @return the status line text, for the dev command {@code page-text} */
+    /** @return the header line text, for the dev command {@code page-text} */
     String getStatusText() {
-        return statusLabel.getText();
+        return statusText;
     }
 
-    /** @return the details text, for the dev command {@code page-text} */
-    String getDetailsText() {
-        return detailsArea.getText();
+    /** Sets the header line (wrapping HTML) and its tooltip. */
+    private void setStatus( final String text, final String tooltip ) {
+        statusText = text;
+        statusLabel.setText( LarvaReplayHeaderText.html( text ) );
+        statusLabel.setToolTipText( tooltip );
     }
 
     /**
@@ -104,24 +105,15 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
         northPanel.add( headerPanel, BorderLayout.NORTH );
         northPanel.add( buttonPanel, BorderLayout.SOUTH );
 
-        detailsArea.setEditable( false );
-        detailsArea.setLineWrap( true );
-        detailsArea.setWrapStyleWord( true );
-        detailsArea.setRows( 8 );
-        detailsArea.setBorder( BorderFactory.createEmptyBorder( 8, 8, 8, 8 ) );
+        // E23-S28: the title row above the painted timeline; a legend per race of the replay behind its tip icon (maintainer 2026-12-16)
+        setLegendRaces( java.util.Collections.< LarvaRace >emptyList() );
 
-        final JSplitPane splitPane = new JSplitPane( JSplitPane.VERTICAL_SPLIT, timelinePreviewComp, new JScrollPane( detailsArea ) );
-        splitPane.setBorder( BorderFactory.createEmptyBorder() );
-        splitPane.setResizeWeight( 0.95 );
-        SwingUtilities.invokeLater( new Runnable() {
-            @Override
-            public void run() {
-                splitPane.setDividerLocation( 0.95d );
-            }
-        } );
+        final JPanel timelinePanel = new JPanel( new BorderLayout( 0, 4 ) );
+        timelinePanel.add( titleRow, BorderLayout.NORTH );
+        timelinePanel.add( timelinePreviewComp, BorderLayout.CENTER );
 
         add( northPanel, BorderLayout.NORTH );
-        add( splitPane, BorderLayout.CENTER );
+        add( timelinePanel, BorderLayout.CENTER );
     }
 
     /**
@@ -185,9 +177,8 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
     public void showBusy( final Path replayFile, final String sourceDescription ) {
         if ( !requireEdt( "showBusy" ) )
             return;
-        statusLabel.setText( "Analyzing replay..." );
+        setStatus( LarvaReplayHeaderText.busy( replayFile ), null );
         timelinePreviewComp.setTimelineModel( null );
-        detailsArea.setText( "Analyzing " + ( replayFile == null ? "replay" : replayFile.getFileName() ) + "..." );
     }
 
     /**
@@ -199,10 +190,29 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
     public void showSummary( final LarvaReplayPageSummary summary ) {
         if ( !requireEdt( "showSummary" ) )
             return;
-        statusLabel.setText( "Replay ready: " + summary.getReplaySummary().getReplayFile().getFileName() );
+        setStatus( LarvaReplayHeaderText.header( summary.getReplaySummary() ), String.valueOf( summary.getReplaySummary().getReplayFile() ) );
         timelinePreviewComp.setTimelineModel( summary.getTimelineModel() );
-        detailsArea.setText( buildSummaryText( summary ) );
-        detailsArea.setCaretPosition( 0 );
+        final LarvaAnalysisReport report = summary.getTimelineModel() == null ? null : summary.getTimelineModel().getLarvaAnalysisReport();
+        setLegendRaces( LarvaTimelineLegend.racesOf( report == null ? null : report.getRaceByPlayerName().values() ) );
+    }
+
+    /** Shows the title, then a legend tip icon and the race's name for each race (Zerg, Terran, Protoss order). */
+    private void setLegendRaces( final java.util.List< LarvaRace > races ) {
+        legendRaces = races;
+        titleRow.removeAll();
+        titleRow.add( new JLabel( LarvaTimelineModelBuilder.TITLE ) );
+        for ( int i = 0; i < races.size(); i++ ) {
+            titleRow.add( Box.createHorizontalStrut( i == 0 ? 12 : 6 ) );
+            titleRow.add( module.guiFactory.newTipIcon( module.getLegendContent( races.get( i ) ) ).asLabel() );
+            titleRow.add( new JLabel( LarvaTimelineLegend.labelOf( races.get( i ) ) ) );
+        }
+        titleRow.revalidate();
+        titleRow.repaint();
+    }
+
+    /** @return the races whose legend icons the title row shows; for dev commands */
+    java.util.List< LarvaRace > getLegendRaces() {
+        return legendRaces;
     }
 
     /**
@@ -216,12 +226,9 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
     public void showError( final Path replayFile, final String sourceDescription, final String errorMessage ) {
         if ( !requireEdt( "showError" ) )
             return;
-        statusLabel.setText( "Replay could not be analyzed." );
+        // the details pane was the error's only place: the line shows the reason cut short, the tooltip all of it
+        setStatus( LarvaReplayHeaderText.error( errorMessage ), LarvaReplayHeaderText.errorTooltip( replayFile, errorMessage ) );
         timelinePreviewComp.setTimelineModel( null );
-        detailsArea.setText( "Could not analyze " + ( replayFile == null ? "the selected replay" : replayFile.getFileName() ) + ".\n\n"
-            + "Reason:\n"
-                + ( errorMessage == null ? "Unknown error" : errorMessage ) );
-        detailsArea.setCaretPosition( 0 );
     }
 
     /** Component methods must only run on the EDT (AC-9); a violation is logged and the update skipped. */
@@ -230,165 +237,6 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
             return true;
         module.logger.error( "[larva-replay] " + operation + " called off the EDT on thread '" + Thread.currentThread().getName() + "'; ignored" );
         return false;
-    }
-
-    /**
-     * Builds the multi-line summary text shown for a replay.
-     *
-     * @param summary replay summary to render
-     * @return rendered summary text
-     */
-    private String buildSummaryText( final LarvaReplayPageSummary summary ) {
-        final ReplaySummary replaySummary = summary.getReplaySummary();
-        final StringBuilder builder = new StringBuilder();
-
-        builder.append( buildReplayMetadataSection( replaySummary ) ).append( '\n' );
-        builder.append( buildPlayerTotalsSection( summary ) ).append( '\n' );
-        builder.append( buildPlayerPhaseSection( summary ) ).append( '\n' );
-        builder.append( buildHatcheryBreakdownSection( summary ) ).append( '\n' );
-        builder.append( "Legend:\n" );
-        builder.append( "- Phase table: Early, Mid, Late, End columns based on sustained worker-count thresholds.\n" );
-        builder.append( "- Ranking rows: compact percentile-inside-tier estimates using gold / plat / dia / masters / pro benchmark anchors.\n" );
-        builder.append( "- Red bars: time spent at 3+ larva.\n" );
-        builder.append( "- Green lanes: inject-active uptime inferred from replay-derived bursts where 3 larva appear within 8 loops.\n" );
-        builder.append( "- Dark red lanes: conservative missed inject potential windows backed by singleton-queen command attribution and the dedicated queen radius.\n" );
-        builder.append( "- Black ticks on the main rail: every 11 seconds of missed potential larva while a hatchery stayed at 3+ larva.\n" );
-        builder.append( "- Black ticks on the dark red lane: every 29 seconds of accumulated missed inject potential, worth 3 potential larva per hatchery.\n" );
-        builder.append( "- Hover a bar, lane, or tick for resource and supply context." );
-
-        return builder.toString();
-    }
-
-    /**
-     * Builds the replay metadata section.
-     *
-     * @param replaySummary core replay metadata summary
-     * @return rendered replay metadata section
-     */
-    private String buildReplayMetadataSection( final ReplaySummary replaySummary ) {
-        final StringBuilder builder = new StringBuilder();
-        builder.append( "Replay overview:" ).append( '\n' );
-        builder.append( "Replay: " ).append( replaySummary.getReplayFile().getFileName() ).append( '\n' );
-        builder.append( "Map: " ).append( replaySummary.getMapTitle() ).append( '\n' );
-        builder.append( "Players: " ).append( replaySummary.getPlayers() ).append( '\n' );
-        builder.append( "Winners: " ).append( replaySummary.getWinners() ).append( '\n' );
-        builder.append( "Length: " ).append( replaySummary.getLength() ).append( '\n' );
-        builder.append( "Played: " ).append( replaySummary.getReplayEndTime() ).append( '\n' );
-        return builder.toString();
-    }
-
-    /**
-     * Builds the per-player totals section.
-     *
-     * @param summary page-level replay summary
-     * @return rendered totals section
-     */
-    private String buildPlayerTotalsSection( final LarvaReplayPageSummary summary ) {
-        final StringBuilder builder = new StringBuilder();
-        builder.append( "Player totals:" ).append( '\n' );
-        if ( summary.getTimelineModel() == null || summary.getTimelineModel().getGroupOverviewLabelMap().isEmpty() ) {
-            builder.append( "- No missed larva warnings were found." ).append( '\n' );
-            return builder.toString();
-        }
-
-        for ( final java.util.Map.Entry< String, String > entry : summary.getTimelineModel().getGroupOverviewLabelMap().entrySet() )
-            builder.append( "- " ).append( entry.getKey() ).append( ": " ).append( entry.getValue() ).append( '\n' );
-        return builder.toString();
-    }
-
-    /**
-     * Builds the per-player phase summary section.
-     *
-     * @param summary page-level replay summary
-     * @return rendered phase section
-     */
-    private String buildPlayerPhaseSection( final LarvaReplayPageSummary summary ) {
-        final StringBuilder builder = new StringBuilder();
-        builder.append( "Player phase table:" ).append( '\n' );
-        if ( summary.getTimelineModel() == null || summary.getTimelineModel().getPlayerPhaseTableMap().isEmpty() ) {
-            builder.append( "- No phase table data is available." ).append( '\n' );
-            return builder.toString();
-        }
-
-        for ( final java.util.Map.Entry< String, LarvaPlayerPhaseTable > entry : summary.getTimelineModel().getPlayerPhaseTableMap().entrySet() ) {
-            builder.append( "- " ).append( entry.getKey() ).append( ": " );
-            boolean first = true;
-            for ( final LarvaGamePhase phase : LarvaGamePhase.values() ) {
-                final LarvaPhaseStats stats = entry.getValue().getPhaseStats( phase );
-                if ( !first )
-                    builder.append( " | " );
-                builder.append( phase.getDisplayLabel() )
-                        .append( ' ' )
-                        .append( LarvaStatFormat.formatRate( stats == null ? null : stats.getMissedLarvaPerHatchPerMinute() ) )
-                        .append( '/' )
-                        .append( LarvaStatFormat.formatRate( stats == null ? null : stats.getMissedInjectLarvaPerHatchPerMinute() ) )
-                        .append( '/' )
-                        .append( LarvaStatFormat.formatRate( stats == null ? null : stats.getSpawnedLarvaPerHatchPerMinute() ) )
-                        .append( '/' )
-                        .append( LarvaStatFormat.formatPercent( stats == null ? null : stats.getInjectUptimePercentage() ) );
-                first = false;
-            }
-            builder.append( '\n' );
-            builder.append( "  larva gen ranking: " );
-            appendPhaseRankingLine( builder, entry.getValue(), true );
-            builder.append( '\n' );
-            builder.append( "  larva missed ranking: " );
-            appendPhaseRankingLine( builder, entry.getValue(), false );
-            builder.append( '\n' );
-        }
-
-        builder.append( "  order = missed larva / missed inject / spawned / inject uptime" ).append( '\n' );
-        return builder.toString();
-    }
-
-    /**
-     * Appends one compact per-phase ranking line.
-     */
-    private void appendPhaseRankingLine( final StringBuilder builder, final LarvaPlayerPhaseTable playerPhaseTable, final boolean spawnedLarva ) {
-        boolean first = true;
-        for ( final LarvaGamePhase phase : LarvaGamePhase.values() ) {
-            final LarvaPhaseStats phaseStats = playerPhaseTable == null ? null : playerPhaseTable.getPhaseStats( phase );
-            if ( !first )
-                builder.append( " | " );
-            builder.append( phase.getDisplayLabel() ).append( ' ' )
-                    .append( spawnedLarva
-                            ? phaseBenchmarkRatingFormatter.formatSpawnedLarvaRanking( phase,
-                                    phaseStats == null ? null : phaseStats.getSpawnedLarvaPerHatchPerMinute() )
-                            : phaseBenchmarkRatingFormatter.formatMissedLarvaRanking( phase,
-                                    phaseStats == null ? null : phaseStats.getMissedLarvaPerHatchPerMinute() ) );
-            first = false;
-        }
-    }
-
-    /**
-     * Builds the per-hatchery breakdown section.
-     *
-     * @param summary page-level replay summary
-     * @return rendered hatchery breakdown section
-     */
-    private String buildHatcheryBreakdownSection( final LarvaReplayPageSummary summary ) {
-        final StringBuilder builder = new StringBuilder();
-        builder.append( "Hatchery breakdown:" ).append( '\n' );
-        if ( summary.getTimelineModel() == null || summary.getTimelineModel().getRowList().isEmpty() ) {
-            builder.append( "- No qualifying hatchery rows are available." ).append( '\n' );
-            return builder.toString();
-        }
-
-        for ( final LarvaTimelineRow row : summary.getTimelineModel().getRowList() ) {
-            if ( "Replay context".equals( row.getGroupLabel() ) )
-                continue;
-
-            builder.append( "- " )
-                .append( row.getGroupLabel() )
-                .append( " / " )
-                .append( row.getRowLabel() )
-                .append( ": " )
-                .append( row.getDetailLabel() );
-            if ( row.getSecondaryDetailLabel() != null && row.getSecondaryDetailLabel().length() > 0 )
-                builder.append( "; " ).append( row.getSecondaryDetailLabel() );
-            builder.append( '\n' );
-        }
-        return builder.toString();
     }
 
     /** @return the timeline component (dev snapshots, Epic 21) */

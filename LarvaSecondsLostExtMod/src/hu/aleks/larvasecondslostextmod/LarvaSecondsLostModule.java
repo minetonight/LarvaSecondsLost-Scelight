@@ -54,6 +54,9 @@ public class LarvaSecondsLostModule extends BaseExtModule {
     /** Tip content of the multi analysis button. */
     private IRHtml multiTipContent;
 
+    /** Legends of the replay page's timeline, one per race, behind the tip icons right of its title (E23-S28; 2026-12-16). */
+    private final java.util.Map< LarvaRace, IRHtml > legendContents = new java.util.EnumMap<>( LarvaRace.class );
+
     /** Hub content component; <code>null</code> until Scelight first shows the hub. */
     private volatile LarvaHubPageComp hubComp;
 
@@ -169,6 +172,9 @@ public class LarvaSecondsLostModule extends BaseExtModule {
         multiAnalysisIcon = guiFactory.newRIcon( requireResource( "icon/larva-multi-analysis-icon.png" ) );
         helpContent = guiFactory.newRHtml( "Larva Module Help", requireResource( "help/larva-module-help.html" ) );
         multiTipContent = guiFactory.newRHtml( "Multi Analysis", requireResource( "help/larva-multi-tip.html" ) );
+        for ( final LarvaRace race : LarvaTimelineLegend.racesOf( java.util.EnumSet.allOf( LarvaRace.class ) ) )
+            legendContents.put( race, guiFactory.newRHtml( LarvaTimelineLegend.labelOf( race ) + " legend",
+                    requireResource( LarvaTimelineLegend.resourceOf( race ) ) ) );
     }
 
     /**
@@ -242,9 +248,9 @@ public class LarvaSecondsLostModule extends BaseExtModule {
             public LarvaMultiAnalysisPageController.RunFactory getRunFactory() {
                 return new LarvaMultiAnalysisPageController.RunFactory() {
                     @Override
-                    public LarvaMultiAnalysisPageController.RunHandle create( final List< Path > files, final boolean ladderOnly,
+                    public LarvaMultiAnalysisPageController.RunHandle create( final List< Path > files, final LarvaMultiAnalysisOptions options,
                             final LarvaMultiAnalysisListener listener ) {
-                        final LarvaMultiAnalysisRunner runner = LarvaMultiAnalysisRunnerFactory.create( LarvaSecondsLostModule.this, files, ladderOnly,
+                        final LarvaMultiAnalysisRunner runner = LarvaMultiAnalysisRunnerFactory.create( LarvaSecondsLostModule.this, files, options,
                                 listener );
                         return new LarvaMultiAnalysisPageController.RunHandle() {
                             @Override
@@ -364,13 +370,13 @@ public class LarvaSecondsLostModule extends BaseExtModule {
     }
 
     /**
-     * Returns the state of the hub's "Ladder games only" checkbox for the multi analysis (E17-S14).
+     * Returns the hub's multi analysis choices: the target races and the game kind filter (E17-S14, E23-S21).
      *
-     * @return the checkbox state; <code>true</code> (the default, OQ-8) while the hub content was not created yet
+     * @return the hub's options; {@link LarvaMultiAnalysisOptions#DEFAULT} (Zerg, Ladder) while the hub content was not created yet
      */
-    boolean isLadderOnly() {
+    LarvaMultiAnalysisOptions getMultiOptions() {
         final LarvaHubPageComp comp = hubComp;
-        return comp == null || comp.isLadderOnly();
+        return comp == null ? LarvaMultiAnalysisOptions.DEFAULT : comp.getOptions();
     }
 
     /**
@@ -492,6 +498,11 @@ public class LarvaSecondsLostModule extends BaseExtModule {
      */
     IRHtml getHelpContent() {
         return helpContent;
+    }
+
+    /** @return the legend of the race on the replay page's timeline, or null for none */
+    IRHtml getLegendContent( final LarvaRace race ) {
+        return legendContents.get( race );
     }
 
     /**

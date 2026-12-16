@@ -86,13 +86,24 @@ final class LarvaMultiAnalysisViewModel {
         return sb.toString();
     }
 
+    /** Text line of an empty grid cell (epic 23: a Terran or Protoss player has no table on the ZvZ row). */
+    static final String NO_TABLE = "table: (none)";
+
     private static void appendTable( final StringBuilder sb, final LarvaTableViewModel table ) {
+        if ( table == null ) {
+            sb.append( NO_TABLE ).append( '\n' );
+            return;
+        }
         sb.append( "table: " ).append( table.getTitle() ).append( '\n' );
         sb.append( "  " ).append( table.getCornerLabel() );
         for ( int column = 0; column < table.getColumnCount(); column++ )
             sb.append( " | " ).append( table.getColumnHeader( column ) );
         sb.append( '\n' );
         for ( int row = 0; row < table.getRowCount(); row++ ) {
+            if ( table.isMergedRow( row ) ) {
+                sb.append( "  " ).append( table.getRowLabel( row ) ).append( " | " ).append( table.getMergedText( row ) ).append( '\n' );
+                continue;
+            }
             sb.append( "  " ).append( table.getRowLabel( row ) );
             for ( int column = 0; column < table.getColumnCount(); column++ )
                 sb.append( " | " ).append( table.getCell( row, column ) );
@@ -115,7 +126,10 @@ final class LarvaMultiAnalysisViewModel {
             return heading;
         }
 
-        /** @return the milestone table first, then All, ZvP, ZvT, ZvZ (CR-1.3) */
+        /**
+         * @return the milestone table first, then Supply Management, then All, ZvP, ZvT, ZvZ (CR-1.3); a Terran or Protoss player's All and
+         *         TvZ (or PvZ), aligned with a Zerg player's rows, where a null entry is an empty cell (epic 23)
+         */
         List< LarvaTableViewModel > getTables() {
             return tables;
         }

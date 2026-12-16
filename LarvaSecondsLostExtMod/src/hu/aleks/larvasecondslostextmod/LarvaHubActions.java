@@ -14,7 +14,7 @@ interface LarvaHubActions {
     /** "Analyze Latest Replay": open the most recent replay on its own sub-page. */
     void analyzeLatestReplay();
 
-    /** "Multi Analysis...": choose several replays and aggregate them. */
-    void startMultiAnalysis( Component parent, boolean ladderOnly );
+    /** "Multi Analyze Replays...": choose several replays and aggregate them for the target races, with the game kind filter (E23-S21). */
+    void startMultiAnalysis( Component parent, LarvaMultiAnalysisOptions options );
 
 }

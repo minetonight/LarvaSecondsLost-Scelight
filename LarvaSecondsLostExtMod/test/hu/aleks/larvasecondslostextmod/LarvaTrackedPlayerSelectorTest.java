@@ -7,11 +7,12 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.List;
 
 import org.junit.Test;
 
-/** Tracked-player selection (E17-S10, AC 5-10). Synthetic records only. */
+/** Tracked-player selection (E17-S10, AC 5-10; E23-S22 race rules, OQ-19, OQ-20). Synthetic records only. */
 public class LarvaTrackedPlayerSelectorTest {
 
     private static final long DAY = 86400000L;
@@ -159,5 +160,112 @@ public class LarvaTrackedPlayerSelectorTest {
         final List< LarvaTrackedPlayer > tracked = selector.select( games );
         assertEquals( "Dated", tracked.get( 0 ).getDisplayName() );
         assertEquals( 1, tracked.size() ); // the undated one has 1 game < 3, so it is not a second tracked player
+    }
+    // --- Epic 23: target races (3.9) ---
+
+    /** {@code n} TvZ or PvZ games of one Terran or Protoss player against one-off Zerg opponents, from {@code firstDay}. */
+    private static void addVersusZerg( final List< LarvaAggregationGameRecord > list, final int n, final long firstDay, final String name,
+            final LarvaRace race ) {
+        for ( int i = 0; i < n; i++ ) {
+            final LarvaAggregationPlayerRecord zerg = new LarvaAggregationPlayerRecord.Builder().identityKey( "z" + firstDay + i )
+                    .name( "Z" + firstDay + i ).build();
+            list.add( LarvaTestFixtures.versusZerg( firstDay + i, zerg, LarvaTestFixtures.terranProtoss( name, race ).build() ) );
+        }
+    }
+
+    private static LarvaMultiAnalysisOptions races( final LarvaRace first, final LarvaRace... more ) {
+        return new LarvaMultiAnalysisOptions( EnumSet.of( first, more ), LarvaGameKindFilter.LADDER );
+    }
+
+    @Test
+    public void zergOnlyCountsNoTerranOrProtoss() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        addVersusZerg( games, 30, 100, "Clem", LarvaRace.TERRAN );
+        addGames( games, 4, 300, "S", "Serral" );
+        final List< LarvaTrackedPlayer > tracked = selector.select( games, races( LarvaRace.ZERG ) );
+        assertEquals( "Serral", tracked.get( 0 ).getDisplayName() );
+        assertEquals( LarvaRace.ZERG, tracked.get( 0 ).getRace() );
+        // the one-off Zerg opponents of the TvZ games have 1 game each
+        assertEquals( 1, tracked.size() );
+    }
+
+    @Test
+    public void zergAndTerranWithMoreTerranGamesTracksTheTerranFirst() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        addVersusZerg( games, 30, 100, "Clem", LarvaRace.TERRAN );
+        addGames( games, 3, 300, "S", "Serral" ); // 3 of 33 games: below 20 %, but the percent rule does not apply to the other race
+        final List< LarvaTrackedPlayer > tracked = selector.select( games, races( LarvaRace.ZERG, LarvaRace.TERRAN ) );
+        assertEquals( 2, tracked.size() );
+        assertEquals( "Clem", tracked.get( 0 ).getDisplayName() );
+        assertEquals( LarvaRace.TERRAN, tracked.get( 0 ).getRace() );
+        assertEquals( 30, tracked.get( 0 ).getGameCount() );
+        assertEquals( "Serral", tracked.get( 1 ).getDisplayName() );
+        assertTrue( tracked.get( 1 ).isZerg() );
+    }
+
+    @Test
+    public void twoRacesNeedThreeGamesOfTheOtherRace() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        addVersusZerg( games, 10, 100, "Clem", LarvaRace.TERRAN );
+        addVersusZerg( games, 8, 200, "Maru", LarvaRace.TERRAN ); // same race as the first: not the second with two races checked
+        addVersusZerg( games, 2, 300, "Stats", LarvaRace.PROTOSS );
+        final List< LarvaTrackedPlayer > tracked = selector.select( games, races( LarvaRace.TERRAN, LarvaRace.PROTOSS ) );
+        assertEquals( 1, tracked.size() );
+        assertEquals( "Clem", tracked.get( 0 ).getDisplayName() );
+        addVersusZerg( games, 1, 400, "Stats", LarvaRace.PROTOSS );
+        final List< LarvaTrackedPlayer > withThird = selector.select( games, races( LarvaRace.TERRAN, LarvaRace.PROTOSS ) );
+        assertEquals( 2, withThird.size() );
+        assertEquals( "Stats", withThird.get( 1 ).getDisplayName() );
+        assertEquals( LarvaRace.PROTOSS, withThird.get( 1 ).getRace() );
+    }
+
+    @Test
+    public void oneRaceTracksASecondPlayerOfThatRace() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        addVersusZerg( games, 10, 100, "Clem", LarvaRace.TERRAN );
+        addVersusZerg( games, 5, 200, "Maru", LarvaRace.TERRAN );
+        addGames( games, 40, 300, "S", "Serral" ); // eligible, but Zerg is not a target
+        // 5 of 55 eligible games is below 20 %
+        assertEquals( 1, selector.select( games, races( LarvaRace.TERRAN ) ).size() );
+        final List< LarvaAggregationGameRecord > terranOnly = new ArrayList<>();
+        addVersusZerg( terranOnly, 10, 100, "Clem", LarvaRace.TERRAN );
+        addVersusZerg( terranOnly, 5, 200, "Maru", LarvaRace.TERRAN );
+        final List< LarvaTrackedPlayer > tracked = selector.select( terranOnly, races( LarvaRace.TERRAN ) );
+        assertEquals( 2, tracked.size() );
+        assertEquals( "Maru", tracked.get( 1 ).getDisplayName() );
+    }
+
+    @Test
+    public void terranProtossTiesGoToTheMostRecentGame() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        addVersusZerg( games, 5, 100, "Clem", LarvaRace.TERRAN );
+        addVersusZerg( games, 5, 200, "Stats", LarvaRace.PROTOSS );
+        final List< LarvaTrackedPlayer > tracked = selector.select( games, races( LarvaRace.TERRAN, LarvaRace.PROTOSS ) );
+        assertEquals( "Stats", tracked.get( 0 ).getDisplayName() );
+        assertEquals( "Clem", tracked.get( 1 ).getDisplayName() );
+    }
+
+    @Test
+    public void anOffRacerCountsOncePerRace() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        addGames( games, 6, 100, "A", "Main" );
+        addVersusZerg( games, 4, 200, "A", LarvaRace.TERRAN );
+        final List< LarvaTrackedPlayer > tracked = selector.select( games, races( LarvaRace.ZERG, LarvaRace.TERRAN ) );
+        assertEquals( 2, tracked.size() );
+        assertEquals( LarvaRace.ZERG, tracked.get( 0 ).getRace() );
+        assertEquals( 6, tracked.get( 0 ).getGameCount() );
+        assertEquals( LarvaRace.TERRAN, tracked.get( 1 ).getRace() );
+        assertEquals( 4, tracked.get( 1 ).getGameCount() );
+    }
+
+    @Test
+    public void terranPlayersWithoutAnalysisAreNotCountedButListed() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        addVersusZerg( games, 3, 100, "Clem", LarvaRace.TERRAN );
+        games.add( LarvaTestFixtures.versusZerg( 400, null, LarvaTestFixtures.terranProtoss( "Clem", LarvaRace.TERRAN ).missingPhaseTable( true )
+                .build() ) );
+        assertEquals( 3, selector.select( games, races( LarvaRace.TERRAN ) ).get( 0 ).getGameCount() );
+        assertEquals( Collections.singletonList( "x400.SC2Replay (Clem)" ), selector.listMissingPhaseTable( games, races( LarvaRace.TERRAN ) ) );
+        assertTrue( selector.listMissingPhaseTable( games, races( LarvaRace.ZERG ) ).isEmpty() );
     }
 }

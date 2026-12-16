@@ -6,9 +6,9 @@ package hu.aleks.larvasecondslostextmod;
  */
 final class LarvaAggregatedSupplyCell {
 
-    private final int preventiveOverlords;
+    private final int preventiveProviders;
 
-    private final int blockEndingOverlords;
+    private final int blockEndingProviders;
 
     private final int supplyBlocks;
 
@@ -18,22 +18,22 @@ final class LarvaAggregatedSupplyCell {
 
     private final LarvaRanking ranking;
 
-    LarvaAggregatedSupplyCell( final int preventiveOverlords, final int blockEndingOverlords, final int supplyBlocks, final int supplyGames,
+    LarvaAggregatedSupplyCell( final int preventiveProviders, final int blockEndingProviders, final int supplyBlocks, final int supplyGames,
             final Integer medianBlockedLoops, final LarvaRanking ranking ) {
-        this.preventiveOverlords = preventiveOverlords;
-        this.blockEndingOverlords = blockEndingOverlords;
+        this.preventiveProviders = preventiveProviders;
+        this.blockEndingProviders = blockEndingProviders;
         this.supplyBlocks = supplyBlocks;
         this.supplyGames = supplyGames;
         this.medianBlockedLoops = medianBlockedLoops;
         this.ranking = ranking == null ? LarvaRanking.NOT_AVAILABLE : ranking;
     }
 
-    int getPreventiveOverlords() {
-        return preventiveOverlords;
+    int getPreventiveProviders() {
+        return preventiveProviders;
     }
 
-    int getBlockEndingOverlords() {
-        return blockEndingOverlords;
+    int getBlockEndingProviders() {
+        return blockEndingProviders;
     }
 
     int getSupplyBlocks() {
@@ -56,8 +56,8 @@ final class LarvaAggregatedSupplyCell {
 
     /** @return {@code 65% (123/190)}, or {@code n/a (0/0)} */
     String getShareText() {
-        return LarvaSupplyBenchmarkRatingFormatter.formatShare( preventiveOverlords, blockEndingOverlords ) + " (" + preventiveOverlords + "/"
-                + blockEndingOverlords + ")";
+        return LarvaSupplyBenchmarkRatingFormatter.formatShare( preventiveProviders, blockEndingProviders ) + " (" + preventiveProviders + "/"
+                + blockEndingProviders + ")";
     }
 
     /** @return supply blocks per game with one decimal, or {@code n/a} */
@@ -68,7 +68,7 @@ final class LarvaAggregatedSupplyCell {
         return tenths / 10 + "." + tenths % 10;
     }
 
-    /** @return the median blocked time per game ({@code 41 s}, {@code 1:28}), or {@code n/a} */
+    /** @return the median blocked time per game ({@code 41s}, {@code 1:28}), or {@code n/a} */
     String getBlockedText() {
         return medianBlockedLoops == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaSupplyTooltipText.duration( medianBlockedLoops.intValue() );
     }

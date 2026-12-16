@@ -5,7 +5,9 @@ import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.game;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.player;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.stats;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.summaryOf;
+import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.terranProtoss;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.tracked;
+import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.versusZerg;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.withEnd;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.withMilestone;
 import static hu.aleks.larvasecondslostextmod.LarvaTestFixtures.withStats;
@@ -20,6 +22,12 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+
+import hu.aleks.larvasecondslostextmod.LarvaProductionBenchmarkRatingFormatter.Metric;
+import hu.aleks.larvasecondslostextmod.production.PlayerSkillMetrics;
+import hu.aleks.larvasecondslostextmod.production.ProductionGameSums;
+import hu.aleks.larvasecondslostextmod.production.ProductionTestSums;
+import hu.aleks.larvasecondslostextmod.production.WindowSums;
 
 import org.junit.Test;
 
@@ -291,7 +299,7 @@ public class LarvaAggregatorTest {
         final LarvaFilterSummary.Builder summary = new LarvaFilterSummary.Builder();
         final List< LarvaAggregationGameRecord > eligible = new ArrayList<>();
         for ( final LarvaAggregationGameRecord g : all ) {
-            final LarvaEligibility e = filter.evaluate( g, true );
+            final LarvaEligibility e = filter.evaluate( g, LarvaMultiAnalysisOptions.DEFAULT );
             summary.add( e );
             if ( e == LarvaEligibility.ELIGIBLE )
                 eligible.add( g );
@@ -446,5 +454,107 @@ public class LarvaAggregatorTest {
         assertEquals( "n/a (0/0)", zvt.getShareText() );
         assertEquals( LarvaSupplyBenchmarkRatingFormatter.NO_BLOCKS, zvt.getRanking().getText() );
         assertEquals( "n/a", r.getSupplyCell( LarvaMatchupBucket.ZVZ ).getBlockedText() );
+    }
+
+    // ---- Epic 23 (E23-S23): Terran and Protoss players ----
+
+    private static final int LONG_GAME = 20000;
+
+    private static LarvaTrackedPlayer trackedTerranProtoss( final String name, final int games, final LarvaRace race ) {
+        return new LarvaTrackedPlayer( name, name, games, new Date( 0L ), race );
+    }
+
+    private static LarvaAggregationGameRecord terranGame( final long day, final ProductionGameSums production ) {
+        return versusZerg( day, null, terranProtoss( "T", LarvaRace.TERRAN ).production( production ).build() );
+    }
+
+    private LarvaAggregationResult.PlayerResult runTerranProtoss( final List< LarvaAggregationGameRecord > games, final LarvaRace race ) {
+        return aggregator.aggregate( games, Arrays.asList( trackedTerranProtoss( "T", games.size(), race ) ), summaryOf( games.size() ) )
+                .getPlayers().get( 0 );
+    }
+
+    /** A Terran player's buckets are All and TvZ; the sums of the games are pooled (worker 1000 + 3000 of 2000 + 4000 = 66.7%). */
+    @Test
+    public void terranProductionIsPooledOverTheGames() {
+        final WindowSums g1 = ProductionTestSums.window( 1000, 2000, 500, 1000, 300, 2, 0.9d, 1000.0d );
+        final WindowSums g2 = ProductionTestSums.window( 3000, 4000, 100, 1000, 100, 2, 0.6d, 3000.0d );
+        final LarvaAggregationResult.PlayerResult r = runTerranProtoss(
+                Arrays.asList( terranGame( 1, ProductionTestSums.game( LONG_GAME, g1 ) ), terranGame( 2, ProductionTestSums.game( LONG_GAME, g2 ) ) ),
+                LarvaRace.TERRAN );
+        assertEquals( Arrays.asList( LarvaMatchupBucket.ALL, LarvaMatchupBucket.TVZ ), r.getBuckets() );
+        for ( final LarvaMatchupBucket bucket : r.getBuckets() ) {
+            assertEquals( 2, r.getGameCount( bucket ) );
+            final LarvaAggregatedProductionCell cell = r.getProductionCell( bucket, PlayerSkillMetrics.GAME );
+            assertEquals( 2, cell.getWindowGames() );
+            assertEquals( 2, cell.getGameCount() );
+            final WindowSums pooled = cell.getPooled();
+            assertEquals( 4000.0d / 6000.0d, pooled.getWorkerShare().doubleValue(), 1e-9 );
+            assertEquals( 600.0d / 2000.0d, pooled.getArmyShare().doubleValue(), 1e-9 );
+            assertEquals( 100.0d, pooled.getMeanWaitLoops().doubleValue(), 1e-9 ); // 400 loops over 4 waits, not the mean of 150 and 50
+            assertEquals( ( 900.0d + 1800.0d ) / 4000.0d, pooled.getCapacityRatio().doubleValue(), 1e-9 ); // weighted by the income
+        }
+        assertNull( r.getProductionCell( LarvaMatchupBucket.ZVT, PlayerSkillMetrics.GAME ) );
+    }
+
+    /** 0:00 to 6:00 pools only the games that last until 6:12 (8333 loops); the game window keeps them all. */
+    @Test
+    public void toSixMinutesPoolsOnlyGamesThatLastLongEnough() {
+        final int shortGame = LarvaProductionBenchmarkRatingFormatter.TO6MIN_RANKED_FROM_LOOP - 1;
+        final WindowSums kept = ProductionTestSums.window( 1000, 1000, 0, 0, 0, 0, 1.0d, 100.0d );
+        final WindowSums dropped = ProductionTestSums.window( 0, 1000, 0, 0, 0, 0, 1.0d, 100.0d );
+        final LarvaAggregationResult.PlayerResult r = runTerranProtoss( Arrays.asList(
+                terranGame( 1, ProductionTestSums.game( LarvaProductionBenchmarkRatingFormatter.TO6MIN_RANKED_FROM_LOOP, kept ) ),
+                terranGame( 2, ProductionTestSums.game( shortGame, dropped ) ) ), LarvaRace.TERRAN );
+        final LarvaAggregatedProductionCell to6 = r.getProductionCell( LarvaMatchupBucket.ALL, PlayerSkillMetrics.TO6MIN );
+        assertEquals( 1, to6.getWindowGames() );
+        assertEquals( 2, to6.getGameCount() );
+        assertEquals( 1.0d, to6.getPooled().getWorkerShare().doubleValue(), 1e-9 );
+        final LarvaAggregatedProductionCell game = r.getProductionCell( LarvaMatchupBucket.ALL, PlayerSkillMetrics.GAME );
+        assertEquals( 2, game.getWindowGames() );
+        assertEquals( 0.5d, game.getPooled().getWorkerShare().doubleValue(), 1e-9 );
+    }
+
+    /** A window no game has reads n/a: no pooled sums, no ranking. */
+    @Test
+    public void aWindowWithoutGamesIsNotAvailable() {
+        final java.util.Map< String, WindowSums > early = new java.util.LinkedHashMap<>();
+        early.put( "EARLY", ProductionTestSums.window( 1, 2, 0, 0, 0, 0, 1.0d, 1.0d ) );
+        final LarvaAggregationResult.PlayerResult r = runTerranProtoss(
+                Arrays.asList( terranGame( 1, ProductionTestSums.game( LONG_GAME, early ) ) ), LarvaRace.TERRAN );
+        final LarvaAggregatedProductionCell late = r.getProductionCell( LarvaMatchupBucket.TVZ, "LATE" );
+        assertNull( late.getPooled() );
+        assertEquals( 0, late.getWindowGames() );
+        assertEquals( LarvaRanking.NOT_AVAILABLE, late.getRanking( Metric.WORKER_PRODUCTION ) );
+    }
+
+    /** The All column of a Terran or Protoss player holds the matchup's games, so it is ranked against the matchup's bands. */
+    @Test
+    public void allIsRankedAgainstTheMatchup() {
+        final WindowSums sums = ProductionTestSums.window( 1500, 2000, 700, 1000, 200, 2, 0.8d, 1000.0d );
+        final LarvaAggregationResult.PlayerResult r = runTerranProtoss(
+                Arrays.asList( terranGame( 1, ProductionTestSums.game( LONG_GAME, sums ) ) ), LarvaRace.TERRAN );
+        for ( final String window : ProductionGameSums.WINDOWS )
+            for ( final Metric metric : Metric.values() )
+                assertEquals( window + " " + metric, r.getProductionCell( LarvaMatchupBucket.TVZ, window ).getRanking( metric ).getText(),
+                        r.getProductionCell( LarvaMatchupBucket.ALL, window ).getRanking( metric ).getText() );
+    }
+
+    /** A tracked Terran is not fed by a Protoss player-game of the same key: an off-racer is one player per race. */
+    @Test
+    public void aTrackedTerranTakesOnlyTerranGames() {
+        final ProductionGameSums sums = ProductionTestSums.game( LONG_GAME, ProductionTestSums.window( 1, 2, 0, 0, 0, 0, 1.0d, 1.0d ) );
+        final List< LarvaAggregationGameRecord > games = Arrays.asList( terranGame( 1, sums ),
+                versusZerg( 2, null, terranProtoss( "T", LarvaRace.PROTOSS ).production( sums ).build() ) );
+        assertEquals( 1, runTerranProtoss( games, LarvaRace.TERRAN ).getGameCount( LarvaMatchupBucket.ALL ) );
+        final LarvaAggregationResult.PlayerResult protoss = runTerranProtoss( games, LarvaRace.PROTOSS );
+        assertEquals( Arrays.asList( LarvaMatchupBucket.ALL, LarvaMatchupBucket.PVZ ), protoss.getBuckets() );
+        assertEquals( 1, protoss.getGameCount( LarvaMatchupBucket.PVZ ) );
+    }
+
+    /** A Zerg player has no production cells. */
+    @Test
+    public void aZergPlayerHasNoProductionCells() {
+        final LarvaAggregationResult.PlayerResult r = run( workedExampleGames(), "A" );
+        assertNull( r.getProductionCell( LarvaMatchupBucket.ALL, PlayerSkillMetrics.GAME ) );
     }
 }

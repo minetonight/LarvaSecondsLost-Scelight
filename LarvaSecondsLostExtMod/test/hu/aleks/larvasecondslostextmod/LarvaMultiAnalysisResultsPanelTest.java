@@ -10,8 +10,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import hu.aleks.larvasecondslostextmod.production.ProductionTestSums;
+
 import java.awt.Rectangle;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -132,5 +137,28 @@ public class LarvaMultiAnalysisResultsPanelTest {
                 assertFalse( LarvaMultiAnalysisResultsPanel.isClipped( comp ) );
                 assertEquals( tableWidth, comp.getWidth() );
             }
+    }
+
+    /** Epic 23 (3.9): a Terran's column skips the empty cells, and its TvZ table sits on the row of the Zerg's ZvT table. */
+    @Test
+    public void aTerranTableSitsOnTheRowOfTheSameGames() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        for ( int i = 0; i < 3; i++ )
+            games.add( LarvaTestFixtures.versusZerg( i, record( "Z" ), LarvaTestFixtures.terranProtoss( "T", LarvaRace.TERRAN )
+                    .production( ProductionTestSums.game( 20000, ProductionTestSums.window( 1, 2, 1, 2, 0, 0, 1.0d, 1.0d ) ) ).build() ) );
+        final LarvaMultiAnalysisOptions options = new LarvaMultiAnalysisOptions( EnumSet.of( LarvaRace.ZERG, LarvaRace.TERRAN ),
+                LarvaGameKindFilter.LADDER );
+        final LarvaFilterSummary.Builder summary = new LarvaFilterSummary.Builder( options );
+        for ( int i = 0; i < games.size(); i++ )
+            summary.add( LarvaEligibility.ELIGIBLE );
+        final LarvaAggregationResult result = new LarvaAggregator().aggregate( games, Arrays.asList(
+                new LarvaTrackedPlayer( "Z", "Z", 3, new Date( 0L ), LarvaRace.ZERG ), new LarvaTrackedPlayer( "T", "T", 3, new Date( 0L ), LarvaRace.TERRAN ) ),
+                summary.build() );
+        final LarvaMultiAnalysisResultsPanel panel = layout( LarvaMultiAnalysisViewModelBuilder.build( result, Locale.US, TimeZone.getTimeZone( "UTC" ) ),
+                WIDE );
+        assertEquals( 6, panel.getTables( 0 ).size() );
+        assertEquals( 4, panel.getTables( 1 ).size() ); // milestones, supply, All, TvZ; the ZvP and ZvZ cells are empty
+        assertEquals( panel.boundsInPanel( panel.getTables( 0 ).get( 2 ) ).y, panel.boundsInPanel( panel.getTables( 1 ).get( 2 ) ).y );
+        assertEquals( panel.boundsInPanel( panel.getTables( 0 ).get( 4 ) ).y, panel.boundsInPanel( panel.getTables( 1 ).get( 3 ) ).y );
     }
 }

@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
-/** Immutable milestones of one Zerg player in one replay, for the single-replay page (E20-S09). Loops, not ms. */
+/** Immutable milestones of one player in one replay, for the single-replay page (E20-S09; Terran and Protoss: E23-S12). Loops, not ms. */
 final class LarvaPlayerMilestones {
 
     private final LarvaMatchupBucket matchup;
@@ -12,7 +12,8 @@ final class LarvaPlayerMilestones {
     private final Map< LarvaMilestone, Integer > loops;
 
     /**
-     * @param matchup {@code ZVP}, {@code ZVT} or {@code ZVZ}; null if unknown (not a two-player replay); {@code ALL} is rejected
+     * @param matchup {@code ZVP}, {@code ZVT}, {@code ZVZ}, {@code TVZ} or {@code PVZ}; null if unknown (not a two-player replay); {@code ALL}
+     *            is rejected
      * @param loops first loop at or above each reached milestone ({@link LarvaMilestoneCalculator}); copied
      */
     LarvaPlayerMilestones( final LarvaMatchupBucket matchup, final Map< LarvaMilestone, Integer > loops ) {

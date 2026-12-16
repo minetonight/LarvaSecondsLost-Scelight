@@ -6,9 +6,9 @@ package hu.aleks.larvasecondslostextmod.supply;
  */
 public final class CapChange {
 
-    /** What gives the supply. */
+    /** What gives the supply; Terran and Protoss (epic 23, 3.6): a supply depot or pylon, and a supply drop on a depot. */
     public enum Provider {
-        OVERLORD, TOWN_HALL
+        OVERLORD, TOWN_HALL, SUPPLY_STRUCTURE, SUPPLY_DROP
     }
 
     private final int loop;

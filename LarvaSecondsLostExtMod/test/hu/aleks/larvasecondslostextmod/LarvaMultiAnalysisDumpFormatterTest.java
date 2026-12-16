@@ -4,10 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import hu.aleks.larvasecondslostextmod.production.ProductionTestSums;
+
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -34,7 +38,7 @@ public class LarvaMultiAnalysisDumpFormatterTest {
                     .oneVsOne( true ).ladder( true ).lengthLoops( 10000 ).addZergPlayer( player.build() ).build() );
         }
         files.add( Paths.get( folder, "broken.SC2Replay" ) );
-        return new LarvaMultiAnalysisPipeline( new StdErrLogger( false, false ), source, true ).run( files, true, new LarvaProgressSink() {
+        return new LarvaMultiAnalysisPipeline( new StdErrLogger( false, false ), source, true ).run( files, LarvaMultiAnalysisOptions.DEFAULT, new LarvaProgressSink() {
             @Override
             public void onProgress( final int k, final int n, final String fileName, final int failedCount ) {
             }
@@ -84,5 +88,49 @@ public class LarvaMultiAnalysisDumpFormatterTest {
         final String dump = new LarvaMultiAnalysisDumpFormatter().format( empty );
         assertTrue( dump, dump.contains( "date range (UTC): none .. none\n" ) );
         assertTrue( dump, dump.contains( "tracked players: 0\n" ) );
+    }
+
+    /** Epic 23 (E23-S23): a Terran player's block names the race, the phase ends, the pooled sums and the rows of the page. */
+    @Test
+    public void terranPlayerBlockHasPooledSumsAndPageRows() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        for ( int i = 1; i <= 2; i++ )
+            games.add( LarvaTestFixtures.versusZerg( i, null, LarvaTestFixtures.terranProtoss( "T", LarvaRace.TERRAN ).production(
+                    ProductionTestSums.game( 20000, ProductionTestSums.window( 1500, 2000, 500, 1000, 200, 2, 1.0d, 100.0d ) ) ).build() ) );
+        final LarvaMultiAnalysisOptions options = new LarvaMultiAnalysisOptions( EnumSet.of( LarvaRace.TERRAN ), LarvaGameKindFilter.LADDER );
+        final LarvaFilterSummary.Builder summary = new LarvaFilterSummary.Builder( options );
+        summary.add( LarvaEligibility.ELIGIBLE );
+        summary.add( LarvaEligibility.ELIGIBLE );
+        final String dump = new LarvaMultiAnalysisDumpFormatter().format( new LarvaAggregator().aggregate( games,
+                Arrays.asList( new LarvaTrackedPlayer( "T", "T", 2, new Date( 0L ), LarvaRace.TERRAN ) ), summary.build() ) );
+        assertTrue( dump, dump.contains( "player 1: name=T key=T games=2" ) );
+        assertTrue( dump, dump.contains( "\n  race=Terran\n  bucket ALL games=2\n    phase EARLY: end=n/a (n/a) 0/2\n" ) );
+        assertTrue( dump, dump.contains( "\n  bucket TVZ games=2\n" ) );
+        assertTrue( dump, dump.contains( "    production EARLY: worker=3000/4000 army=1000/2000 " ) );
+        assertTrue( dump, dump.contains( " wait=400/4 " ) );
+        assertTrue( dump, dump.contains( " games=2/2 | Worker production [%]=75%; worker production ranking=" ) );
+        assertTrue( dump, dump.contains( "; MULE gap [s]=4.5s (2 rounds);" ) ); // 400 loops over 4 casts, 2 casts per game
+        assertTrue( dump, dump.contains( " games=2/2 | uptime=75% (2/2); rank=" ) ); // 0:00 to 6:00: the CC uptime
+        assertTrue( dump, dump.contains( " games=2/2 | uptime=50% (2/2); rank=" ) ); // the game: the army uptime
+    }
+
+    /** The golden runs set the property: no identity key reaches a committed golden (2026-12-16). */
+    @Test
+    public void goldenRunsRedactTheIdentityKey() {
+        final String before = System.getProperty( LarvaMultiAnalysisDumpFormatter.REDACT_KEYS_PROPERTY );
+        System.setProperty( LarvaMultiAnalysisDumpFormatter.REDACT_KEYS_PROPERTY, "true" );
+        try {
+            final LarvaMultiAnalysisOptions options = new LarvaMultiAnalysisOptions( EnumSet.of( LarvaRace.TERRAN ), LarvaGameKindFilter.LADDER );
+            final LarvaFilterSummary.Builder summary = new LarvaFilterSummary.Builder( options );
+            final String dump = new LarvaMultiAnalysisDumpFormatter().format( new LarvaAggregator().aggregate( new ArrayList< LarvaAggregationGameRecord >(),
+                    Arrays.asList( new LarvaTrackedPlayer( "2-S2-1-123", "T", 1, new Date( 0L ), LarvaRace.TERRAN ) ), summary.build() ) );
+            assertTrue( dump, dump.contains( "player 1: name=T key=<redacted> games=1" ) );
+            assertFalse( dump, dump.contains( "2-S2-1-123" ) );
+        } finally {
+            if ( before == null )
+                System.clearProperty( LarvaMultiAnalysisDumpFormatter.REDACT_KEYS_PROPERTY );
+            else
+                System.setProperty( LarvaMultiAnalysisDumpFormatter.REDACT_KEYS_PROPERTY, before );
+        }
     }
 }

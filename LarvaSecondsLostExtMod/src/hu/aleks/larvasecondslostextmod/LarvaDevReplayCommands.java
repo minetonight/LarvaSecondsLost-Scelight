@@ -15,9 +15,10 @@ import java.util.List;
  * <li>{@code open-replay <path>}: opens a new page, or focuses the page of an already open replay</li>
  * <li>{@code analyze-latest}: the "Analyze Latest Replay" button; FAILs (without the info dialog) if no latest replay resolves</li>
  * <li>{@code refresh <label>}: the "Refresh Current Replay" button of that page</li>
- * <li>{@code page-text <label>}: state, status line and details text of that page</li>
+ * <li>{@code page-text <label>}: state, header line and the timeline legend's text of that page (E23-S28)</li>
  * <li>{@code page-snapshot <label> <png> [width]}: paints the whole timeline of that page (not only the visible part) into a PNG
- * (Epic 21)</li>
+ * (Epic 21), and tells how long the paint took</li>
+ * <li>{@code page-groups <label> expand|collapse}: expands or collapses every T/P production group of that page (E23-S15)</li>
  * </ul>
  */
 final class LarvaDevReplayCommands {
@@ -35,6 +36,7 @@ final class LarvaDevReplayCommands {
         registry.register( c.refresh() );
         registry.register( c.pageText() );
         registry.register( c.pageSnapshot() );
+        registry.register( c.pageGroups() );
     }
 
     private LarvaDevCommand pageSnapshot() {
@@ -53,9 +55,12 @@ final class LarvaDevReplayCommands {
                 timeline.setSize( width, height );
                 final java.awt.image.BufferedImage image = new java.awt.image.BufferedImage( width, height, java.awt.image.BufferedImage.TYPE_INT_RGB );
                 final java.awt.Graphics2D g = image.createGraphics();
+                final long paintStart = System.nanoTime();
+                long paintMs;
                 try {
                     timeline.paint( g );
                 } finally {
+                    paintMs = ( System.nanoTime() - paintStart ) / 1_000_000L;
                     g.dispose();
                     timeline.setSize( oldSize );
                 }
@@ -64,7 +69,22 @@ final class LarvaDevReplayCommands {
                 } catch ( final java.io.IOException e ) {
                     return LarvaDevCommandResult.fail( "cannot write " + args.get( 1 ) + ": " + e.getMessage() );
                 }
-                return LarvaDevCommandResult.ok( "wrote " + args.get( 1 ) + " " + width + "x" + height );
+                return LarvaDevCommandResult.ok( "wrote " + args.get( 1 ) + " " + width + "x" + height + " painted in " + paintMs + " ms" );
+            }
+        };
+    }
+
+    private LarvaDevCommand pageGroups() {
+        return new EdtCommand( "page-groups" ) {
+            @Override
+            LarvaDevCommandResult run( final List< String > args ) {
+                if ( args.size() != 2 || !"expand".equals( args.get( 1 ) ) && !"collapse".equals( args.get( 1 ) ) )
+                    return LarvaDevCommandResult.fail( "usage: page-groups <label> expand|collapse" );
+                final LarvaReplayPageController controller = controllerOf( args.get( 0 ) );
+                if ( controller == null || !( controller.getView() instanceof LarvaReplayPageComp ) )
+                    return LarvaDevCommandResult.fail( "no shown single-replay page '" + args.get( 0 ) + "'" );
+                final int groups = ( (LarvaReplayPageComp) controller.getView() ).getTimelinePreviewComp().setAllGroupsExpanded( "expand".equals( args.get( 1 ) ) );
+                return LarvaDevCommandResult.ok( ( "expand".equals( args.get( 1 ) ) ? "expanded " : "collapsed " ) + groups + " groups" );
             }
         };
     }
@@ -134,8 +154,11 @@ final class LarvaDevReplayCommands {
                     return LarvaDevCommandResult.fail( "page component not created yet (select the page first); state=" + controller.getState() );
                 final LarvaReplayPageComp comp = (LarvaReplayPageComp) view;
                 final List< String > lines = new ArrayList< String >();
-                lines.add( "status: " + comp.getStatusText() );
-                lines.addAll( Arrays.asList( comp.getDetailsText().split( "\n" ) ) );
+                lines.add( "header: " + comp.getStatusText() );
+                lines.add( "legend icons: " + comp.getLegendRaces() );
+                for ( final LarvaRace race : comp.getLegendRaces() )
+                    lines.add( "legend " + LarvaTimelineLegend.labelOf( race ).toLowerCase( java.util.Locale.ROOT ) + ": "
+                            + LarvaTimelineLegend.text( module.getLegendContent( race ) ) );
                 return LarvaDevCommandResult.ok( "state=" + controller.getState() + " replay=" + controller.getReplayFile() + " lines=" + lines.size(), lines );
             }
         };

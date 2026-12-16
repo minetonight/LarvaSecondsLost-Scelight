@@ -4,7 +4,7 @@ distinct eligible games: 1
 date range (UTC): 2026-07-03 18:55:08 .. 2026-07-03 18:55:08
 skipped: 0
 tracked players: 1
-player 1: name=ScorpionБГ key=2-S2-1-5946255 games=1 last=2026-07-03 18:55:08
+player 1: name=ScorpionБГ key=<redacted> games=1 last=2026-07-03 18:55:08
   bucket ALL games=1
     phase EARLY: missed=7 missedInject=0 spawned=66 hatchEligibleLoops=12391 injectEligibleLoops=8261 injectActiveLoops=4523 | missed/h/min=0.76 missedInject/h/min=0.00 spawned/h/min=7.16 uptime=54.75% spawnedRank=top 10% masters missedRank=top 60% dia end=6:47 (407142 ms) 1/1
     phase MID: missed=76 missedInject=60 spawned=123 hatchEligibleLoops=31723 injectEligibleLoops=31723 injectActiveLoops=14449 | missed/h/min=3.22 missedInject/h/min=2.54 spawned/h/min=5.21 uptime=45.55% spawnedRank=top 100% gold missedRank=top 90% gold end=13:55 (835714 ms) 1/1

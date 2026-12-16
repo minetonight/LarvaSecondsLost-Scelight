@@ -212,10 +212,10 @@ final class LarvaPageNavigator {
      * run ends (rename is supported, S01).
      *
      * @param files the confirmed replay selection, not empty
-     * @param ladderOnly the checkbox value captured when the button was clicked (AC-1.2)
+     * @param options the hub's races and filter captured when the button was clicked (AC-1.2, E23-S21)
      * @return the controller of the new page; <code>null</code> if not ready, off the EDT or no files
      */
-    LarvaMultiAnalysisPageController openMultiAnalysisPage( final List< Path > files, final boolean ladderOnly ) {
+    LarvaMultiAnalysisPageController openMultiAnalysisPage( final List< Path > files, final LarvaMultiAnalysisOptions options ) {
         if ( !requireEdt( "openMultiAnalysisPage" ) || !requireReady( "openMultiAnalysisPage" ) )
             return null;
         if ( files.isEmpty() ) {
@@ -223,7 +223,7 @@ final class LarvaPageNavigator {
             return null;
         }
         final PageLabelSink labelSink = new PageLabelSink();
-        final LarvaMultiAnalysisPageController controller = new LarvaMultiAnalysisPageController( files, ladderOnly,
+        final LarvaMultiAnalysisPageController controller = new LarvaMultiAnalysisPageController( files, options,
                 new LarvaMultiPageLabels( MULTI_RENAME_SUPPORTED, ++multiPageCounter ), multiHost.getRunFactory(), labelSink, logger );
         final LarvaSubPage page = new LarvaSubPage( LarvaSubPageKind.MULTI_ANALYSIS, controller.getLabel(), multiHost.getMultiIcon(),
                 new IPageCompCreator< JComponent >() {

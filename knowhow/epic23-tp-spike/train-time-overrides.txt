@@ -1,0 +1,138 @@
+# Measured differences from Scelight's balance data (Epic 23, S07). Read by LarvaTrainTimeTableCli --write / --check.
+# Line: <key> <firstBuild> <value>  # evidence. A train/warpgate/research value holds from its first build on.
+# Scelight has three balance data versions for the corpus builds: 4.0 (60321), 4.7 (71523-80188), 5.0 (81102 on). Changes within
+# 5.0.x are only visible in the replays. Evidence: births of one unit from one structure in benchmark-data/tmp/epic23-tp-probe.tsv
+# (S01 probe over the 1,079 T/P player-games), spacing of back-to-back births; Protoss without chrono on the structure. S08 adds an
+# upper bound: on a structure without a reactor a unit takes at most the loops since the previous birth there, a chrono-boosted loop
+# counted 1.5 ("pairs" below; LarvaProductionDumpCli intervals). A value holds from the first build of the patch that brought it.
+#
+# Base build -> game version (replay headers of the corpus): 60321 4.1.1 | 71523 4.8.1 | 74456 4.9.1 | 75025 4.9.3 |
+# 75800 4.10.1 | 76114 4.10.3 | 76811 4.10.4 | 77379 4.11.1 | 77535 4.11.2 | 77661 4.11.3 | 78285 4.11.4 | 79998-80188 4.12.0 |
+# 81102-81433 5.0.2 | 82893 5.0.5 | 83830 5.0.6 | 84643 5.0.7 | 86383 5.0.8 | 87702 5.0.9 | 88500-89165 5.0.10 |
+# 89634-90870 5.0.11 | 91115 5.0.12 | 92028-92440 5.0.13 | 93272-94137 5.0.14 | 95248-95841 5.0.15.
+
+# Builds measured: the corpus (60321-95841) and the two TvZ fixtures (97425, 5.0.16: SCV 271 x38, marine 399 x21, marauder,
+# banshee and siege tank as 5.0.15). Later builds keep the last values and count as not measured.
+builds.lastMeasured 0 97425
+
+# Chrono boost: 448 loops from the command (1,257 of 1,546 estimates); a boosted loop counts 1.5 (probes 181 loops apart, 780 pairs). F-14.
+chrono.loops 0 448
+chrono.factor 0 1.5
+
+# Void ray: balance data 5.0 says 831 for every 5.0.x build; pairs on one stargate: lowest 830-831 on 5.0.2-5.0.8 (81433 124,
+# 84643 110, 86383 9), 962-963 from 5.0.9 on (87702 14, 89720 32, 94137 108; p10 963). 87702 is the first 5.0.9 build.
+train.VoidRay 87702 963
+# Observer: 479 in the balance data; 479 through 5.0.12 (91115: 109 pairs, lowest 478), 399 from 5.0.13 on (92174: 24 pairs, lowest
+# 398, p10 399; 93333 63, 94137 129 the same). 92028 is the first 5.0.13 build (its 2 pairs are not tight).
+train.Observer 92028 399
+# Stalker from a gateway: 671 in the balance data; 671 through 5.0.13 (92174 26 pairs, 92440 11, lowest 670-671), 607 from 5.0.14
+# on (93272 2, 93333 9, 94137 116 pairs, lowest 606-607; spacing mode 607 x33, none at 671).
+train.Stalker 93272 607
+# Raven: 959 in the balance data; still 959 on 5.0.10 (89165: 9 pairs, lowest 966), 767 from 5.0.11 on (89720 6 pairs, 90136 1,
+# 94137 25, 95841 27, lowest 767). 89634 is the first 5.0.11 build.
+train.Raven 89634 767
+# Sentry from a gateway: 591 in the balance data and on 4.11.4 (78285: 3 pairs, lowest 591); 511 on 5.0.13+ (92440 2, 93333 2,
+# 94137 18, 95841 8 pairs, lowest 510-511). No tight pair between 5.0.10 (88500: lowest 614) and 5.0.13: the change is placed with
+# the observer's at 5.0.13 (92028), not pinned.
+train.Sentry 92028 511
+# Mothership: 2559 in the balance data; at most 1999 from 5.0.12 on (91115 4 pairs, 95299 7, 95841 11, lowest 1999; probes queued
+# right before it). No tight pair before 5.0.12 (89720: lowest 2648): placed at 91115, not pinned.
+train.Mothership 91115 1999
+
+# Warp gate cooldowns: not in Scelight's balance data. With N warp gates, N+1 warp-ins of one unit take at least one cooldown; the
+# lowest windows without chrono on a warp gate (5.0.12+): zealot 449, adept 449, stalker 512, high templar 722-746, sentry 533 (14),
+# dark templar 756 (97). Values: Normal-speed seconds x 16 (zealot and adept 28, stalker and sentry 32, templars 45), the lowest
+# measured window or just below it.
+warpgate.Zealot 60321 448
+warpgate.Adept 60321 448
+warpgate.Stalker 60321 512
+warpgate.Sentry 60321 512
+warpgate.HighTemplar 60321 720
+warpgate.DarkTemplar 60321 720
+
+# Protoss research (S26): Upgrade event loop minus the last research command of that upgrade before it, without any command on a
+# structure of the researching type in between (chrono excluded); tools/research.py.txt over benchmark-data/tmp/epic23-tp-probe2.tsv.
+# Every research matches the balance data (Normal-speed seconds x 16, no -1) except the Forge upgrades, which 5.0.11 shortened:
+# weapons 1 2880 on 5.0.9 (8 of 8) and 5.0.10 (2 of 2), 2720 from 5.0.11 on (5.0.11 6, 5.0.12 11, 5.0.14 30, 5.0.15 17);
+# level 2 3440 on 5.0.10, 3240 from 5.0.11 on (shields 2: 3 of 3 on 5.0.11; weapons 2: 11 of 16 on 5.0.14); level 3 3760 from
+# 5.0.11 on (weapons 3: 2 of 2 on 5.0.11, 2 of 3 on 5.0.14/15; shields 3 and armor 3 have no unboosted sample, same as weapons).
+# Air weapons and armor (cybernetics core) keep 2880/3440/4000 through 5.0.15 (air weapons 1: 13 of 15 on 5.0.15).
+research.ProtossGroundWeaponsLevel1 89634 2720
+research.ProtossGroundWeaponsLevel2 89634 3240
+research.ProtossGroundWeaponsLevel3 89634 3760
+research.ProtossGroundArmorsLevel1 89634 2720
+research.ProtossGroundArmorsLevel2 89634 3240
+research.ProtossGroundArmorsLevel3 89634 3760
+research.ProtossShieldsLevel1 89634 2720
+research.ProtossShieldsLevel2 89634 3240
+research.ProtossShieldsLevel3 89634 3760
+
+# Unit costs (S26, P5): minerals/gas. Not in the table's balance data reader; measured per PlayerStats sample pair in which only one
+# unit type was born: the change of the army (or economy) value, minerals current + lost, divided by the births (a second pass
+# subtracts known costs from mixed pairs); tools/costdelta.py.txt over benchmark-data/tmp/epic23-tp-probe2.tsv. A cost holds from its
+# first build on. Constant in the corpus unless two lines are given.
+cost.SCV 60321 50/0
+cost.Marine 60321 50/0
+cost.Marauder 60321 100/25
+cost.Reaper 60321 50/50
+cost.Ghost 60321 150/125
+cost.Hellion 60321 100/0
+cost.HellionTank 60321 100/0
+cost.WidowMine 60321 75/25
+cost.SiegeTank 60321 150/125
+cost.Thor 60321 300/200
+cost.Medivac 60321 100/100
+cost.Banshee 60321 150/100
+cost.Battlecruiser 60321 400/300
+cost.Probe 60321 50/0
+cost.Zealot 60321 100/0
+cost.Adept 60321 100/25
+cost.Stalker 60321 125/50
+cost.Sentry 60321 50/100
+cost.HighTemplar 60321 50/150
+cost.DarkTemplar 60321 125/125
+cost.Observer 60321 25/75
+cost.Colossus 60321 300/200
+cost.Disruptor 60321 150/150
+cost.Phoenix 60321 150/100
+cost.Oracle 60321 150/150
+cost.Tempest 60321 250/175
+cost.Carrier 60321 350/250
+# Cyclone: 150/100, 125/50 on 5.0.12-5.0.13, 150/100 again from 5.0.14 on.
+cost.Cyclone 60321 150/100
+cost.Cyclone 91115 125/50
+cost.Cyclone 93272 150/100
+# Immortal: 275/100, 250/100 from 5.0.14 on.
+cost.Immortal 60321 275/100
+cost.Immortal 93272 250/100
+# Liberator: 150/150, 150/125 from 5.0.11 on.
+cost.Liberator 60321 150/150
+cost.Liberator 89634 150/125
+# Raven: 100/200, 100/150 from 5.0.11 on.
+cost.Raven 60321 100/200
+cost.Raven 89634 100/150
+# Viking: 150/75, 125/75 from 5.0.15 on.
+cost.VikingFighter 60321 150/75
+cost.VikingFighter 95248 125/75
+# Void ray: 250/150 on 4.x, 200/150 on 5.0.2-5.0.8, 250/150 from 5.0.9 on.
+cost.VoidRay 60321 250/150
+cost.VoidRay 81102 200/150
+cost.VoidRay 87702 250/150
+# Warp prism: 200/0 on 4.1 and 4.9 (one sample each, weak), 250/0 from 4.10 on.
+cost.WarpPrism 60321 200/0
+cost.WarpPrism 75800 250/0
+# Mothership: 400/400, 300/300 on 5.0.12-5.0.13, 400/400 from 5.0.14 on.
+cost.Mothership 60321 400/400
+cost.Mothership 91115 300/300
+cost.Mothership 93272 400/400
+
+# Default unit per group (S26, P5): the cost rate of a building that produced nothing in the game. The group's most produced unit
+# in the corpus (LarvaProductionDumpCli intervals over benchmark-data/tmp/tp-replays.tsv).
+default.TOWNHALLS 0 SCV
+default.NEXUSES 0 Probe
+default.BARRACKS 0 Marine
+default.FACTORY 0 Hellion
+default.STARPORT 0 Medivac
+default.GATEWAYS 0 Zealot
+default.ROBOTICS_FACILITY 0 Immortal
+default.STARGATE 0 VoidRay

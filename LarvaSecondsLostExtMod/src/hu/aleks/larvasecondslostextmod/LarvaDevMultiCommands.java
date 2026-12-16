@@ -14,8 +14,9 @@ import java.util.Locale;
  * E17-S12 dev commands for the batch runner; they replace the S02 spike commands and are also used by S14.
  *
  * <ul>
- * <li>{@code multi-run <dir|listFile|replay> [ladderOnly=true|false] [noprefilter]}: starts a background run (a folder is
- * scanned non-recursively for {@code *.SC2Replay}, sorted by name; a list file has one path per line). Returns at once.</li>
+ * <li>{@code multi-run <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed] [noprefilter]}: starts a background
+ * run (a folder is scanned non-recursively for {@code *.SC2Replay}, sorted by name; a list file has one path per line). Returns at once.
+ * The former {@code ladderOnly=false} still means {@code filter=mixed}.</li>
  * <li>{@code multi-cancel}: cancels the current run (latency is reported by {@code multi-state}).</li>
  * <li>{@code multi-state [full]}: state, k/N, failed count, elapsed, result summary; {@code full} adds the result dump.</li>
  * <li>{@code multi-heap [gc]}: JVM heap numbers; with {@code gc} after a forced GC.</li>
@@ -52,19 +53,42 @@ final class LarvaDevMultiCommands {
         return new Cmd( "multi-run" ) {
             @Override
             LarvaDevCommandResult run( final List< String > args ) throws IOException {
-                if ( args.isEmpty() )
-                    return LarvaDevCommandResult.fail( "usage: multi-run <dir|listFile|replay> [ladderOnly=true|false] [noprefilter]" );
+                final LarvaMultiAnalysisOptions options = args.isEmpty() ? null : parseOptions( args.subList( 1, args.size() ) );
+                if ( options == null )
+                    return LarvaDevCommandResult.fail( "usage: multi-run <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed] [noprefilter]" );
                 final List< Path > files = resolveFiles( Paths.get( args.get( 0 ) ) );
                 if ( files.isEmpty() )
                     return LarvaDevCommandResult.fail( "no replay files found for " + args.get( 0 ) );
-                final boolean ladderOnly = args.size() < 2 || !"false".equalsIgnoreCase( args.get( 1 ) );
                 final boolean preFilter = !args.contains( "noprefilter" );
-                return start( files, ladderOnly, preFilter );
+                return start( files, options, preFilter );
             }
         };
     }
 
-    private synchronized LarvaDevCommandResult start( final List< Path > files, final boolean ladderOnly, final boolean preFilter ) {
+    /**
+     * Reads the run options of the dev commands: {@code races=zerg,terran}, {@code filter=ladder|customs|mixed}, and the former
+     * {@code ladderOnly=true|false} or a bare {@code true|false} (false: Mixed). Other words (such as {@code noprefilter}) are skipped.
+     *
+     * @return the options, {@link LarvaMultiAnalysisOptions#DEFAULT} for none; null for a bad value
+     */
+    static LarvaMultiAnalysisOptions parseOptions( final List< String > args ) {
+        java.util.Set< LarvaRace > races = LarvaMultiAnalysisOptions.DEFAULT.getRaces();
+        LarvaGameKindFilter filter = LarvaMultiAnalysisOptions.DEFAULT.getFilter();
+        for ( final String arg : args ) {
+            final String value = arg.substring( arg.indexOf( '=' ) + 1 );
+            if ( arg.startsWith( "races=" ) )
+                races = LarvaMultiAnalysisOptions.parseRaces( value );
+            else if ( arg.startsWith( "filter=" ) )
+                filter = LarvaGameKindFilter.parse( value );
+            else if ( arg.startsWith( "ladderOnly=" ) || "true".equalsIgnoreCase( arg ) || "false".equalsIgnoreCase( arg ) )
+                filter = "false".equalsIgnoreCase( value ) ? LarvaGameKindFilter.MIXED : LarvaGameKindFilter.LADDER;
+            if ( races == null || filter == null )
+                return null;
+        }
+        return new LarvaMultiAnalysisOptions( races, filter );
+    }
+
+    private synchronized LarvaDevCommandResult start( final List< Path > files, final LarvaMultiAnalysisOptions options, final boolean preFilter ) {
         if ( runner != null && runner.getState() == LarvaMultiAnalysisRunner.State.RUNNING )
             return LarvaDevCommandResult.fail( "a run is still in progress (multi-cancel first)" );
         progressPosts = 0;
@@ -72,11 +96,11 @@ final class LarvaDevMultiCommands {
         cancelRequestedMs = 0L;
         cancelObservedMs = 0L;
         edtOutcome = "running";
-        final LarvaMultiAnalysisRunner created = LarvaMultiAnalysisRunnerFactory.create( module, files, ladderOnly, preFilter, new DevListener() );
+        final LarvaMultiAnalysisRunner created = LarvaMultiAnalysisRunnerFactory.create( module, files, options, preFilter, new DevListener() );
         runner = created;
         monitor = new LarvaDevRunMonitor( created );
         created.start();
-        return LarvaDevCommandResult.ok( "started " + files.size() + " files ladderOnly=" + ladderOnly + " preFilter=" + preFilter );
+        return LarvaDevCommandResult.ok( "started " + files.size() + " files " + options + " preFilter=" + preFilter );
     }
 
     private LarvaDevCommand cancel() {
@@ -157,9 +181,13 @@ final class LarvaDevMultiCommands {
             files.add( argument );
             return files;
         }
-        for ( final String line : Files.readAllLines( argument, UTF8 ) )
-            if ( line.trim().length() > 0 )
-                files.add( Paths.get( line.trim() ) );
+        // a list file as the CLI's (blank lines and # comments skipped, relative paths from the list's folder); a missing replay is
+        // kept, so a run can include a file that fails to parse
+        for ( final String raw : Files.readAllLines( argument, UTF8 ) ) {
+            final String line = raw.trim();
+            if ( line.length() > 0 && !line.startsWith( "#" ) )
+                files.add( argument.toAbsolutePath().getParent().resolve( line ).normalize() );
+        }
         return files;
     }
 

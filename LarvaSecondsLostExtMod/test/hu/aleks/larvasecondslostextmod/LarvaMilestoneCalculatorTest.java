@@ -99,4 +99,14 @@ public class LarvaMilestoneCalculatorTest {
         final Map< LarvaMilestone, Integer > m = compute( Arrays.asList( snap( 1, 200 * SCALE, 80 ) ) );
         assertEquals( order, new ArrayList<>( m.keySet() ) );
     }
+
+    /** E23-S12: the same milestones for a Terran or Protoss player, with race labels. */
+    @Test
+    public void workerMilestonesNameTheRacesWorkers() {
+        assertEquals( "44 SCVs", LarvaMilestone.DRONES_44.getLabel( LarvaRace.TERRAN ) );
+        assertEquals( "44 probes", LarvaMilestone.DRONES_44.getLabel( LarvaRace.PROTOSS ) );
+        assertEquals( "44 drones", LarvaMilestone.DRONES_44.getLabel( LarvaRace.ZERG ) );
+        assertEquals( "150 supply", LarvaMilestone.SUPPLY_150.getLabel( LarvaRace.TERRAN ) );
+        assertEquals( "66 drones", LarvaMilestone.DRONES_66.getLabel( null ) );
+    }
 }

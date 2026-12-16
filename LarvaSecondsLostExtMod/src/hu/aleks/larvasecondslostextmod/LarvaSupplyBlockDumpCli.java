@@ -1,6 +1,7 @@
 package hu.aleks.larvasecondslostextmod;
 
-import hu.aleks.larvasecondslostextmod.supply.OverlordEgg;
+import hu.aleks.larvasecondslostextmod.production.TerranProtossPlayerAnalysis;
+import hu.aleks.larvasecondslostextmod.supply.ProviderLine;
 import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
 import hu.aleks.larvasecondslostextmod.supply.SupplyBlock;
 import hu.aleks.larvasecondslostextmod.supply.SupplyLoss;
@@ -18,6 +19,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,19 +30,24 @@ import java.util.Map;
  * <pre>
  * java ... hu.aleks.larvasecondslostextmod.LarvaSupplyBlockDumpCli --list &lt;tsv&gt; [--scelight-app-dir &lt;path&gt;]
  * java ... hu.aleks.larvasecondslostextmod.LarvaSupplyBlockDumpCli --replays &lt;file or folder&gt;... [--scelight-app-dir &lt;path&gt;]
+ * java ... hu.aleks.larvasecondslostextmod.LarvaSupplyBlockDumpCli --with-terran-protoss --replays ...
  * </pre>
  *
  * <p>{@code --list}: the milestone list format ({@code replay<TAB>player<TAB>cohort<TAB>matchup[<TAB>role]}), one player per line.
  * {@code --replays}: every Zerg player of every replay, sorted by file name. Output on stdout: a {@code player,...} line per player
- * and a {@code zone,...} line per zone, both described by the {@code #} header lines; file names only, loops only.</p>
+ * and a {@code zone,...} line per zone, both described by the {@code #} header lines; file names only, loops only.
+ * {@code --with-terran-protoss} adds the Terran and Protoss players of TvZ and PvZ games (epic 23, S11): their providers are depots,
+ * pylons and supply drops. Without it the output is the Zerg golden's.</p>
  */
 public final class LarvaSupplyBlockDumpCli {
 
     static final String PLAYER_HEADER = "#player,file,cohort,matchup,role,player,replayLoops,lastLiveLoop,ledgerMismatches,blocks,blockedLoops,"
-            + "openingLoops,maxedLoops,preventiveOverlords,blockEndingOverlords,zones,startsPinned";
+            + "openingLoops,maxedLoops,preventiveProviders,blockEndingProviders,zones,startsPinned";
 
     static final String ZONE_HEADER = "#zone,file,player,kind,cause,startLoop,endLoop,startEdge,endEdge,endProvider,used,cap,causeLosses,"
-            + "lossesDuring,earlierLosses,overlords,verdict";
+            + "lossesDuring,earlierLosses,providers,verdict";
+
+    static final String WITH_TERRAN_PROTOSS = "--with-terran-protoss";
 
     private LarvaSupplyBlockDumpCli() {
     }
@@ -56,6 +63,7 @@ public final class LarvaSupplyBlockDumpCli {
             final LarvaReplayAnalyzer analyzer = new LarvaReplayAnalyzer( new ReflectiveScelightFactory().createFactory() );
             out.println( PLAYER_HEADER );
             out.println( ZONE_HEADER );
+            final boolean terranProtoss = Arrays.asList( args ).contains( WITH_TERRAN_PROTOSS );
             final String list = optional( args, "--list" );
             if ( list != null ) {
                 for ( final String line : Files.readAllLines( Paths.get( list ).toAbsolutePath(), StandardCharsets.UTF_8 ) ) {
@@ -63,12 +71,13 @@ public final class LarvaSupplyBlockDumpCli {
                     if ( line.trim().length() == 0 || line.startsWith( "#" ) || parts.length < 4 )
                         continue;
                     final String role = parts.length > 4 && parts[ 4 ].trim().length() > 0 ? parts[ 4 ].trim() : LarvaMilestoneDumpCli.PRIMARY;
+                    final boolean terranProtossRow = terranProtoss && parts.length > 5 && !"Zerg".equalsIgnoreCase( parts[ 5 ].trim() );
                     dump( Paths.get( LarvaAnalysisCheckCli.expand( parts[ 0 ], System.getenv() ) ), parts[ 1 ], parts[ 2 ], parts[ 3 ], role, engine,
-                            analyzer, out );
+                            analyzer, terranProtoss, terranProtossRow, out );
                 }
             } else
                 for ( final Path replay : replays( args ) )
-                    dump( replay, null, "-", "-", "-", engine, analyzer, out );
+                    dump( replay, null, "-", "-", "-", engine, analyzer, terranProtoss, false, out );
             System.exit( 0 );
         } catch ( final Exception e ) {
             System.err.println( "ERROR: " + e );
@@ -81,7 +90,8 @@ public final class LarvaSupplyBlockDumpCli {
         boolean on = false;
         for ( final String arg : args ) {
             if ( arg.startsWith( "--" ) ) {
-                on = "--replays".equals( arg );
+                if ( !WITH_TERRAN_PROTOSS.equals( arg ) )
+                    on = "--replays".equals( arg );
                 continue;
             }
             if ( !on )
@@ -98,9 +108,15 @@ public final class LarvaSupplyBlockDumpCli {
         return replays;
     }
 
-    /** @param player one player, or null for every Zerg player */
+    /**
+     * @param player one player, or null for every player
+     * @param terranProtoss true to dump the Terran and Protoss players too
+     * @param terranProtossOnly true for a list row of the T/P corpus (its race column is Terran or Protoss): a Zerg rail of the same
+     *            name is skipped
+     */
     private static void dump( final Path replay, final String player, final String cohort, final String matchup, final String role,
-            final ReflectiveScelightRepParserEngine engine, final LarvaReplayAnalyzer analyzer, final PrintStream out ) {
+            final ReflectiveScelightRepParserEngine engine, final LarvaReplayAnalyzer analyzer, final boolean terranProtoss,
+            final boolean terranProtossOnly, final PrintStream out ) {
         final String file = String.valueOf( replay.getFileName() );
         try {
             final IRepProcessor repProc = engine.parseAndWrapReplay( replay );
@@ -110,8 +126,11 @@ public final class LarvaSupplyBlockDumpCli {
             }
             final LarvaAnalysisReport report = analyzer.analyze( repProc, true );
             boolean any = false;
-            for ( final Map.Entry< String, PlayerSupplyAnalysis > entry : report.getSupplyAnalysisByPlayerName().entrySet() ) {
-                if ( player != null && !player.equals( entry.getKey() ) )
+            for ( final Map.Entry< String, PlayerSupplyAnalysis > entry : supplyOf( report, terranProtoss ).entrySet() ) {
+                final boolean zerg = report.getSupplyAnalysisByPlayerName().containsKey( entry.getKey() );
+                if ( !matches( player, entry.getKey(), zerg ? LarvaRace.ZERG : report.getRaceByPlayerName().get( entry.getKey() ) ) )
+                    continue;
+                if ( terranProtossOnly && zerg )
                     continue;
                 any = true;
                 for ( final String line : lines( file, cohort, matchup, role, entry.getKey(), report.getReplayLengthLoops(), entry.getValue() ) )
@@ -122,6 +141,25 @@ public final class LarvaSupplyBlockDumpCli {
         } catch ( final RuntimeException e ) {
             out.println( "# ERROR " + file + ": " + e );
         }
+    }
+
+    /** @return true for every player, the named one, or with {@code @Terran} / {@code @Protoss} the player of that race */
+    static boolean matches( final String wanted, final String name, final LarvaRace race ) {
+        if ( wanted == null )
+            return true;
+        if ( wanted.startsWith( "@" ) )
+            return race != null && wanted.substring( 1 ).equalsIgnoreCase( race.name() );
+        return wanted.equals( name );
+    }
+
+    /** @return the Zerg rails, then (if asked) the Terran and Protoss ones, by player name */
+    static Map< String, PlayerSupplyAnalysis > supplyOf( final LarvaAnalysisReport report, final boolean terranProtoss ) {
+        final Map< String, PlayerSupplyAnalysis > supply = new LinkedHashMap<>( report.getSupplyAnalysisByPlayerName() );
+        if ( terranProtoss )
+            for ( final Map.Entry< String, TerranProtossPlayerAnalysis > entry : report.getTerranProtossByPlayerName().entrySet() )
+                if ( entry.getValue().getSupply() != null && !supply.containsKey( entry.getKey() ) )
+                    supply.put( entry.getKey(), entry.getValue().getSupply() );
+        return supply;
     }
 
     /** @return the player line, then one line per zone */
@@ -135,7 +173,7 @@ public final class LarvaSupplyBlockDumpCli {
                 pinned++;
         lines.add( "player," + file + ',' + cohort + ',' + matchup + ',' + role + ',' + name + ',' + replayLoops + ',' + analysis.getLastLiveLoop() + ','
                 + analysis.getLedgerMismatches() + ',' + analysis.getBlockCount() + ',' + analysis.getBlockedLoops() + ',' + analysis.getOpeningLoops()
-                + ',' + analysis.getMaxedLoops() + ',' + analysis.getPreventiveOverlords() + ',' + analysis.getBlockEndingOverlords() + ','
+                + ',' + analysis.getMaxedLoops() + ',' + analysis.getPreventiveProviders() + ',' + analysis.getBlockEndingProviders() + ','
                 + analysis.getBlocks().size() + ',' + pinned );
         for ( final SupplyBlock block : analysis.getBlocks() ) {
             final SupplyZone zone = block.getZone();
@@ -143,7 +181,7 @@ public final class LarvaSupplyBlockDumpCli {
                     + ',' + zone.getStartEdge() + ',' + zone.getEndEdge() + ',' + ( zone.getEndProvider() == null ? "" : zone.getEndProvider().name() )
                     + ',' + SupplyUnits.format( zone.getFirstSample().getUsed() ) + ',' + SupplyUnits.format( zone.getFirstSample().getCap() ) + ','
                     + losses( block.getCauseLosses() ) + ',' + losses( block.getLossesDuring() ) + ',' + losses( block.getEarlierLosses() ) + ','
-                    + overlords( block.getOverlords() ) + ',' + block.getVerdict() );
+                    + providers( block.getProviderLines() ) + ',' + block.getVerdict() );
         }
         return lines;
     }
@@ -156,11 +194,12 @@ public final class LarvaSupplyBlockDumpCli {
         return text.toString();
     }
 
-    private static String overlords( final List< OverlordEgg > eggs ) {
+    /** @return {@code start-end} per provider line, {@code P} preventive or {@code R} reactive, {@code K} killed, {@code D} a supply drop */
+    private static String providers( final List< ProviderLine > lines ) {
         final StringBuilder text = new StringBuilder();
-        for ( final OverlordEgg egg : eggs )
-            text.append( text.length() == 0 ? "" : ";" ).append( egg.getEggStartLoop() ).append( '-' ).append( egg.getEndLoop() )
-                    .append( egg.isPreventive() ? 'P' : 'R' ).append( egg.isKilled() ? "K" : "" );
+        for ( final ProviderLine line : lines )
+            text.append( text.length() == 0 ? "" : ";" ).append( line.getStartLoop() ).append( '-' ).append( line.getEndLoop() )
+                    .append( line.isPreventive() ? 'P' : 'R' ).append( line.isKilled() ? "K" : "" ).append( line.isSupplyDrop() ? "D" : "" );
         return text.toString();
     }
 

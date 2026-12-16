@@ -15,7 +15,8 @@ import javax.swing.filechooser.FileFilter;
  * by their 0-based index among the multi pages in tree order (labels are not unique while several runs are going).
  *
  * <ul>
- * <li>{@code multi-open <dir|listFile|replay> [true|false] [confirm=yes|no]}: the Multi Analysis button after the chooser;
+ * <li>{@code multi-open <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed] [confirm=yes|no]}: the Multi
+ * Analyze Replays button after the chooser (a bare {@code false} still means {@code filter=mixed});
  * the confirm dialog (above 500 files) is answered with {@code confirm} (default yes) and its text is reported</li>
  * <li>{@code multi-page-state <index> [full]}: label, state, k/N, failed, and what the component shows</li>
  * <li>{@code multi-page-snapshot <index> <png file>}: paints the whole results panel (not only the visible part) into a PNG (S15)</li>
@@ -57,20 +58,22 @@ final class LarvaDevMultiPageCommands {
                 final List< String > plain = new ArrayList< String >( args );
                 final boolean confirmAnswer = !plain.remove( "confirm=no" );
                 plain.remove( "confirm=yes" );
-                if ( plain.isEmpty() )
-                    return LarvaDevCommandResult.fail( "usage: multi-open <dir|listFile|replay> [true|false] [confirm=yes|no]" );
+                final LarvaMultiAnalysisOptions options = plain.isEmpty() ? null
+                        : LarvaDevMultiCommands.parseOptions( plain.subList( 1, plain.size() ) );
+                if ( options == null )
+                    return LarvaDevCommandResult.fail(
+                            "usage: multi-open <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed] [confirm=yes|no]" );
                 final List< Path > files = LarvaDevMultiCommands.resolveFiles( Paths.get( plain.get( 0 ) ) );
                 if ( files.isEmpty() )
                     return LarvaDevCommandResult.fail( "no replay files found for " + plain.get( 0 ) );
-                final boolean ladderOnly = plain.size() < 2 || !"false".equalsIgnoreCase( plain.get( 1 ) );
-                return openPage( files, ladderOnly, confirmAnswer );
+                return openPage( files, options, confirmAnswer );
             }
         };
     }
 
-    private LarvaDevCommandResult openPage( final List< Path > files, final boolean ladderOnly, final boolean confirmAnswer ) {
+    private LarvaDevCommandResult openPage( final List< Path > files, final LarvaMultiAnalysisOptions options, final boolean confirmAnswer ) {
         final List< String > asked = new ArrayList< String >();
-        final LarvaMultiAnalysisPageController controller = module.getHubActions().openMultiAnalysisPage( files, ladderOnly,
+        final LarvaMultiAnalysisPageController controller = module.getHubActions().openMultiAnalysisPage( files, options,
                 new LarvaModuleHubActions.Confirmer() {
                     @Override
                     public boolean confirm( final String message ) {
@@ -84,7 +87,7 @@ final class LarvaDevMultiPageCommands {
             return asked.isEmpty() ? LarvaDevCommandResult.fail( "page not opened (navigator not ready)" )
                     : LarvaDevCommandResult.ok( "declined, no page; " + confirmText + " pages=" + pages().size() );
         return LarvaDevCommandResult.ok( "opened new page '" + controller.getLabel() + "' index=" + ( pages().size() - 1 ) + " files=" + files.size()
-                + " ladderOnly=" + ladderOnly + " pages=" + pages().size() + " " + confirmText );
+                + " " + options + " pages=" + pages().size() + " " + confirmText );
     }
 
     private LarvaDevCommand pageState() {
@@ -103,7 +106,7 @@ final class LarvaDevMultiPageCommands {
         final LarvaMultiAnalysisPageController c = page.getMultiController();
         final StringBuilder sb = new StringBuilder();
         sb.append( "label='" ).append( page.getDisplayName() ).append( "' state=" ).append( c.getState() ).append( " k=" ).append( c.getCurrentK() )
-                .append( '/' ).append( c.getTotal() ).append( " failed=" ).append( c.getFailedCount() ).append( " ladderOnly=" ).append( c.isLadderOnly() );
+                .append( '/' ).append( c.getTotal() ).append( " failed=" ).append( c.getFailedCount() ).append( ' ' ).append( c.getOptions() );
         final List< String > detail = new ArrayList< String >();
         final LarvaMultiAnalysisView view = c.getView();
         if ( view instanceof LarvaMultiAnalysisPageComp ) {

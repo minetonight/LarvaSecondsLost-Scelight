@@ -33,7 +33,7 @@ final class LarvaAutoOpenStats {
 
     synchronized void recordNotZerg( final String file ) {
         notZerg++;
-        addDecision( "no Zerg player " + file );
+        addDecision( "no player block (no Zerg, not a Terran/Protoss 1v1) " + file );
     }
 
     synchronized void recordPrecheckFailed( final String file ) {

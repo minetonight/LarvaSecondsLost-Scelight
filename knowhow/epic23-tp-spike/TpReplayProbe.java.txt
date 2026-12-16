@@ -1,0 +1,319 @@
+package hu.aleks.larvasecondslostextmod;
+
+import hu.aleks.larvasecondslostextmod.queens.ReplayCommandStream;
+import hu.scelightapi.sc2.rep.model.IEvent;
+import hu.scelightapi.sc2.rep.model.trackerevents.IPlayerStatsEvent;
+import hu.scelightapi.sc2.rep.model.trackerevents.ITrackerEvents;
+import hu.scelightapi.sc2.rep.repproc.IRepProcessor;
+import hu.scelightapi.sc2.rep.repproc.IUser;
+
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Throwaway probe (Epic 23, S01): the raw replay facts of the Terran or Protoss player of a TvZ or PvZ game. Reads a list in the
+ * layout of {@code tp-replays.tsv} (replay, player, league, matchup, role, race, bucket, build); a player {@code @Terran} or
+ * {@code @Protoss} is the replay's only player of that race. Writes tab-separated lines per player-game:
+ *
+ * <pre>
+ * G file player league role race build baseBuild replayLoops lastGameEventLoop startWorkers leaveLoop opponentRace
+ * S loop workersActive foodUsed foodMade mineralRate gasRate minerals gas          (PlayerStats of the player; then army,
+ *   economy and tech values: minerals current, in progress, lost, gas current, in progress, lost)
+ * B loop tag type creatorTag creatorType creatorAbility x y                         (UnitBorn of the player)
+ * I loop tag type x y                                                               (UnitInit of the player)
+ * F loop tag type                                                                   (UnitDone of the player's units)
+ * X loop tag type killerPlayerId                                                    (UnitDied of the player's units)
+ * T loop tag oldType newType                                                        (UnitTypeChange of the player's units)
+ * U loop upgrade count                                                              (Upgrade of the player)
+ * C loop abil cmd flags targetTag targetType x y selection raw                      (commands of the player with an ability
+ *                                                                                    and a structure selected; selection =
+ *                                                                                    type:count,...; raw = abilLink:abilCmdIndex)
+ * </pre>
+ *
+ * Run with Java 8, never while Scelight runs: {@code TpReplayProbe <list tsv> <Scelight folder> [max lines]}.
+ */
+public final class TpReplayProbe {
+
+    public static void main( final String[] args ) throws Exception {
+        try {
+            run( args );
+        } catch ( final Throwable t ) {
+            t.printStackTrace();
+        }
+        System.exit( 0 );
+    }
+
+    private static void run( final String[] args ) throws Exception {
+        final PrintStream out = new PrintStream( new FileOutputStream( FileDescriptor.out ), true, "UTF-8" );
+        System.setOut( System.err );
+        new StandaloneScelightBootstrap().ensureInitialized( args.length > 1 ? Paths.get( args[ 1 ] ) : null );
+        final ReflectiveScelightRepParserEngine engine = new ReflectiveScelightRepParserEngine();
+        final int max = args.length > 2 ? Integer.parseInt( args[ 2 ] ) : Integer.MAX_VALUE;
+        int done = 0;
+        for ( final String line : Files.readAllLines( Paths.get( args[ 0 ] ), StandardCharsets.UTF_8 ) ) {
+            final String[] parts = line.split( "\t" );
+            if ( line.trim().isEmpty() || line.startsWith( "#" ) || parts.length < 6 )
+                continue;
+            if ( done++ >= max )
+                break;
+            final String path = LarvaAnalysisCheckCli.expand( parts[ 0 ], System.getenv() );
+            final String file = Paths.get( path ).getFileName().toString();
+            try {
+                final IRepProcessor repProc = engine.parseAndWrapReplay( Paths.get( path ) );
+                if ( repProc == null ) {
+                    out.println( "# no parse " + file );
+                    continue;
+                }
+                probe( out, repProc, file, parts );
+            } catch ( final RuntimeException e ) {
+                out.println( "# ERROR " + file + ": " + e );
+            }
+        }
+    }
+
+    private static void probe( final PrintStream out, final IRepProcessor repProc, final String file, final String[] parts ) {
+        final IUser[] byPlayer = repProc.getUsersByPlayerId();
+        int playerId = -1;
+        String opponentRace = "?";
+        for ( int id = 0; byPlayer != null && id < byPlayer.length; id++ ) {
+            final IUser user = byPlayer[ id ];
+            if ( user == null || user.getPlayer() == null )
+                continue;
+            final String race = user.getPlayer().getRace() == null ? "?" : user.getPlayer().getRace().name();
+            final boolean match = parts[ 1 ].startsWith( "@" ) ? race.equalsIgnoreCase( parts[ 1 ].substring( 1 ) ) : parts[ 1 ].equals( user.getName() );
+            if ( match && playerId < 0 )
+                playerId = id;
+            else
+                opponentRace = race;
+        }
+        if ( playerId < 0 ) {
+            out.println( "# no player " + file + " " + parts[ 1 ] );
+            return;
+        }
+        final IUser me = byPlayer[ playerId ];
+        int userId = -1;
+        final IUser[] byUser = repProc.getUsersByUserId();
+        for ( int u = 0; byUser != null && u < byUser.length; u++ )
+            if ( byUser[ u ] == me )
+                userId = u;
+        final IEvent[] tracker = repProc.getReplay().getTrackerEvents() == null ? new IEvent[ 0 ] : repProc.getReplay().getTrackerEvents().getEvents();
+        final IEvent[] game = repProc.getReplay().getGameEvents() == null ? new IEvent[ 0 ] : repProc.getReplay().getGameEvents().getEvents();
+        final List< String > lines = new ArrayList<>();
+        final Map< Integer, List< Object[] > > typeHistory = new HashMap<>();
+        final List< int[] > deaths = new ArrayList<>();
+        int startWorkers = 0;
+        for ( final IEvent event : tracker ) {
+            if ( event == null )
+                continue;
+            final int loop = event.getLoop();
+            switch ( event.getId() ) {
+                case ITrackerEvents.ID_PLAYER_STATS : {
+                    final IPlayerStatsEvent stats = (IPlayerStatsEvent) event;
+                    if ( stats.getPlayerId() != null && stats.getPlayerId().intValue() == playerId )
+                        lines.add( "S\t" + loop + '\t' + stats.getWorkersActiveCount() + '\t' + stats.getFoodUsed() + '\t' + stats.getFoodMade() + '\t'
+                                + stats.getMinsCollRate() + '\t' + stats.getGasCollRate() + '\t' + stats.getMineralsCurrent() + '\t' + stats.getGasCurrent()
+                                // S26 cost fit: army, economy, tech values (current, in progress, lost), minerals then gas
+                                + '\t' + stats.getMinsUsedInCurrentArmy() + '\t' + stats.getMinsUsedInProgressArmy() + '\t' + stats.getMinsLostArmy()
+                                + '\t' + stats.getGasUsedInCurrentArmy() + '\t' + stats.getGasUsedInProgressArmy() + '\t' + stats.getGasLostArmy()
+                                + '\t' + stats.getMinsUsedInCurrentEcon() + '\t' + stats.getMinsUsedInProgressEcon() + '\t' + stats.getMinsLostEcon()
+                                + '\t' + stats.getGasUsedInCurrentEcon() + '\t' + stats.getGasUsedInProgressEcon() + '\t' + stats.getGasLostEcon()
+                                + '\t' + stats.getMinsUsedInCurrentTech() + '\t' + stats.getMinsUsedInProgressTech() + '\t' + stats.getMinsLostTech()
+                                + '\t' + stats.getGasUsedInCurrentTech() + '\t' + stats.getGasUsedInProgressTech() + '\t' + stats.getGasLostTech() );
+                    break;
+                }
+                case ITrackerEvents.ID_UNIT_BORN :
+                case ITrackerEvents.ID_UNIT_INIT : {
+                    final Integer tag = tag( event, "unitTagIndex", "unitTagRecycle" );
+                    final Integer owner = playerOf( event );
+                    final String type = text( event.get( "unitTypeName" ) );
+                    if ( tag == null || type == null )
+                        break;
+                    final List< Object[] > history = new ArrayList<>();
+                    history.add( new Object[] { Integer.valueOf( loop ), type, owner } );
+                    typeHistory.put( tag, history );
+                    if ( owner == null || owner.intValue() != playerId )
+                        break;
+                    if ( event.getId() == ITrackerEvents.ID_UNIT_INIT ) {
+                        lines.add( "I\t" + loop + '\t' + tag + '\t' + type + '\t' + event.get( "x" ) + '\t' + event.get( "y" ) );
+                        break;
+                    }
+                    if ( loop == 0 && ( "SCV".equals( type ) || "Probe".equals( type ) || "Drone".equals( type ) ) )
+                        startWorkers++;
+                    final Integer creator = tag( event, "creatorUnitTagIndex", "creatorUnitTagRecycle" );
+                    lines.add( "B\t" + loop + '\t' + tag + '\t' + type + '\t' + ( creator == null ? "" : creator ) + '\t'
+                            + ( creator == null ? "" : typeAt( typeHistory, creator, loop ) ) + '\t' + nz( text( event.get( "creatorAbilityName" ) ) ) + '\t'
+                            + event.get( "x" ) + '\t' + event.get( "y" ) );
+                    break;
+                }
+                case ITrackerEvents.ID_UNIT_DONE : {
+                    final Integer tag = tag( event, "unitTagIndex", "unitTagRecycle" );
+                    final Object[] last = last( typeHistory, tag );
+                    if ( last != null && last[ 2 ] != null && ( (Integer) last[ 2 ] ).intValue() == playerId )
+                        lines.add( "F\t" + loop + '\t' + tag + '\t' + last[ 1 ] );
+                    break;
+                }
+                case ITrackerEvents.ID_UNIT_DIED : {
+                    final Integer tag = tag( event, "unitTagIndex", "unitTagRecycle" );
+                    if ( tag == null )
+                        break;
+                    deaths.add( new int[] { loop, tag.intValue() } );
+                    final Object[] last = last( typeHistory, tag );
+                    if ( last != null && last[ 2 ] != null && ( (Integer) last[ 2 ] ).intValue() == playerId )
+                        lines.add( "X\t" + loop + '\t' + tag + '\t' + last[ 1 ] + '\t' + nz( text( event.get( "killerPlayerId" ) ) ) );
+                    break;
+                }
+                case ITrackerEvents.ID_UNIT_TYPE_CHANGE : {
+                    final Integer tag = tag( event, "unitTagIndex", "unitTagRecycle" );
+                    final String type = text( event.get( "unitTypeName" ) );
+                    final Object[] last = last( typeHistory, tag );
+                    if ( last == null || type == null )
+                        break;
+                    typeHistory.get( tag ).add( new Object[] { Integer.valueOf( loop ), type, last[ 2 ] } );
+                    if ( last[ 2 ] != null && ( (Integer) last[ 2 ] ).intValue() == playerId )
+                        lines.add( "T\t" + loop + '\t' + tag + '\t' + last[ 1 ] + '\t' + type );
+                    break;
+                }
+                case ITrackerEvents.ID_UPGRADE : {
+                    final Integer owner = intOrNull( event.get( "playerId" ) );
+                    if ( owner != null && owner.intValue() == playerId )
+                        lines.add( "U\t" + loop + '\t' + text( event.get( "upgradeTypeName" ) ) + '\t' + event.get( "count" ) );
+                    break;
+                }
+                default :
+                    break;
+            }
+        }
+        int lastGameLoop = 0;
+        int leaveLoop = -1;
+        for ( final IEvent event : game )
+            if ( event != null ) {
+                if ( "GameUserLeave".equals( event.getName() ) || "UserLeave".equals( event.getName() ) ) {
+                    if ( event.getUserId() == userId && leaveLoop < 0 )
+                        leaveLoop = event.getLoop();
+                } else
+                    lastGameLoop = Math.max( lastGameLoop, event.getLoop() );
+            }
+        final int myUser = userId;
+        // Raw ability link and command index of the user's commands, in the order ReplayCommandStream reports them (a target update
+        // reuses the last Cmd's ability): Scelight's names come from older balance data and shift on recent builds (chrono).
+        final java.util.ArrayDeque< String > raws = new java.util.ArrayDeque<>();
+        String lastRaw = null;
+        for ( final IEvent event : game ) {
+            if ( event == null || event.getUserId() != myUser )
+                continue;
+            if ( event.getId() == hu.scelightapi.sc2.rep.model.gameevents.IGameEvents.ID_CMD
+                    && event instanceof hu.scelightapi.sc2.rep.model.gameevents.cmd.ICmdEvent ) {
+                final hu.scelightapi.sc2.rep.model.gameevents.cmd.ICmdEvent cmd = (hu.scelightapi.sc2.rep.model.gameevents.cmd.ICmdEvent) event;
+                lastRaw = cmd.getAbilLink() == null ? "" : cmd.getAbilLink() + ":" + cmd.getAbilCmdIndex();
+                raws.add( lastRaw );
+            } else if ( ( "CmdUpdateTargetPoint".equals( event.getName() ) || "CmdUpdateTargetUnit".equals( event.getName() ) ) && lastRaw != null
+                    && event.get( "target" ) instanceof Map )
+                raws.add( lastRaw );
+        }
+        final List< String > commands = new ArrayList<>();
+        ReplayCommandStream.read( game, deaths, new ReplayCommandStream.Listener() {
+            @Override
+            public void onCommand( final ReplayCommandStream.Command command ) {
+                if ( command.getUserId() != myUser )
+                    return;
+                final String raw = raws.isEmpty() ? "?" : raws.poll();
+                if ( command.getAbilityId() == null && command.getCommandId() == null && raw.length() == 0 )
+                    return; // a right click; an ability Scelight cannot name keeps its raw id
+                final String selection = selectionText( typeHistory, command.getSelection(), command.getLoop() );
+                if ( selection == null )
+                    return;
+                final Integer target = command.getTargetTag();
+                commands.add( "C\t" + command.getLoop() + '\t' + nz( command.getAbilityId() ) + '\t' + nz( command.getCommandId() ) + '\t'
+                        + ( command.isQueued() ? "q" : "" ) + '\t' + ( target == null ? "" : target ) + '\t'
+                        + ( target == null ? "" : typeAt( typeHistory, target, command.getLoop() ) ) + '\t'
+                        + ( command.hasTarget() ? String.format( java.util.Locale.ROOT, "%.1f\t%.1f", command.getX(), command.getY() ) : "\t" ) + '\t' + selection
+                        + '\t' + raw );
+            }
+        } );
+        final Integer base = repProc.getReplay().getHeader().getBaseBuild();
+        final Integer loops = repProc.getReplay().getHeader().getElapsedGameLoops();
+        out.println( "G\t" + file + '\t' + me.getName() + '\t' + parts[ 2 ] + '\t' + parts[ 4 ] + '\t' + parts[ 5 ] + '\t' + parts[ parts.length > 7 ? 7 : 5 ]
+                + '\t' + base + '\t' + loops + '\t' + lastGameLoop + '\t' + startWorkers + '\t' + leaveLoop + '\t' + opponentRace );
+        for ( final String line : lines )
+            out.println( line );
+        for ( final String line : commands )
+            out.println( line );
+    }
+
+    /** Structures in the selection as type:count, or for a selection without structures the casters of townhall spells. */
+    private static String selectionText( final Map< Integer, List< Object[] > > history, final int[] tags, final int loop ) {
+        final Map< String, Integer > counts = new java.util.TreeMap<>();
+        for ( final int tag : tags ) {
+            final String type = typeAt( history, Integer.valueOf( tag ), loop );
+            counts.put( type, Integer.valueOf( counts.containsKey( type ) ? counts.get( type ).intValue() + 1 : 1 ) );
+        }
+        final StringBuilder text = new StringBuilder();
+        for ( final Map.Entry< String, Integer > entry : counts.entrySet() ) {
+            if ( text.length() > 0 )
+                text.append( ',' );
+            text.append( entry.getKey() ).append( ':' ).append( entry.getValue() );
+        }
+        boolean structure = false;
+        for ( final String type : counts.keySet() )
+            if ( isStructure( type ) )
+                structure = true;
+        return structure ? text.toString() : null;
+    }
+
+    private static boolean isStructure( final String type ) {
+        return type.startsWith( "CommandCenter" ) || type.startsWith( "OrbitalCommand" ) || type.startsWith( "PlanetaryFortress" )
+                || type.startsWith( "Barracks" ) || type.startsWith( "Factory" ) || type.startsWith( "Starport" ) || type.equals( "Nexus" )
+                || type.equals( "Gateway" ) || type.equals( "WarpGate" ) || type.equals( "RoboticsFacility" ) || type.equals( "Stargate" )
+                || type.equals( "EngineeringBay" ) || type.equals( "Armory" ) || type.equals( "Forge" ) || type.equals( "TwilightCouncil" )
+                || type.equals( "CyberneticsCore" ) || type.equals( "FusionCore" ) || type.equals( "GhostAcademy" ) || type.equals( "FleetBeacon" )
+                || type.equals( "RoboticsBay" ) || type.equals( "TemplarArchive" ) || type.equals( "DarkShrine" ) || type.equals( "Reactor" )
+                || type.equals( "TechLab" ) || type.endsWith( "Reactor" ) || type.endsWith( "TechLab" );
+    }
+
+    private static String typeAt( final Map< Integer, List< Object[] > > history, final Integer tag, final int loop ) {
+        final List< Object[] > entries = history.get( tag );
+        if ( entries == null )
+            return "?";
+        String type = (String) entries.get( 0 )[ 1 ];
+        for ( final Object[] entry : entries )
+            if ( ( (Integer) entry[ 0 ] ).intValue() <= loop )
+                type = (String) entry[ 1 ];
+        return type;
+    }
+
+    private static Object[] last( final Map< Integer, List< Object[] > > history, final Integer tag ) {
+        final List< Object[] > entries = tag == null ? null : history.get( tag );
+        return entries == null ? null : entries.get( entries.size() - 1 );
+    }
+
+    private static Integer playerOf( final IEvent event ) {
+        final Integer control = intOrNull( event.get( "controlPlayerId" ) );
+        return control != null ? control : intOrNull( event.get( "upkeepPlayerId" ) );
+    }
+
+    private static Integer tag( final IEvent event, final String index, final String recycle ) {
+        final Integer i = intOrNull( event.get( index ) );
+        final Integer r = intOrNull( event.get( recycle ) );
+        return i == null || r == null ? null : Integer.valueOf( i.intValue() << 18 | r.intValue() );
+    }
+
+    private static Integer intOrNull( final Object value ) {
+        return value instanceof Number ? Integer.valueOf( ( (Number) value ).intValue() ) : null;
+    }
+
+    private static String text( final Object value ) {
+        return value == null ? null : value.toString();
+    }
+
+    private static String nz( final String value ) {
+        return value == null ? "" : value;
+    }
+}

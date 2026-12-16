@@ -28,14 +28,8 @@ public class LarvaTimelineModelBuilder {
     /** Minimum width of a placeholder interval so it remains visible on short replays. */
     private static final long MIN_PLACEHOLDER_WINDOW_MS = 10000L;
 
-    /** Timeline title. */
-    private static final String TITLE = "Larva pressure timeline";
-
-    /** Timeline subtitle. */
-    private static final String SUBTITLE = "Red bars show 3+ larva windows; a green lane shows injected status windows; a lower dark red lane shows missed inject potential windows with black 29-second threshold ticks.";
-
-    /** Timeline legend. */
-    private static final String MODE_LABEL = "Green lanes show injected status windows; lower dark red lanes show conservative missed inject potential windows; black ticks mark LARVA_PERIOD-second larva-loss thresholds on the main rail and 29-second inject-loss thresholds on the dark red lane.";
+    /** Timeline title; the replay page shows it in a Swing row with the legend tip (E23-S28), the timeline no longer paints it. */
+    static final String TITLE = "Larva pressure timeline";
 
     /** Empty message used when no rows are available yet. */
     private static final String EMPTY_MESSAGE = "No qualifying Zerg hatcheries were found in this replay.";
@@ -83,14 +77,22 @@ public class LarvaTimelineModelBuilder {
         if ( replaySummary != null && replayLengthMs > 0L && larvaAnalysisReport != null && !larvaAnalysisReport.getTimelineList().isEmpty() )
             populateReplayDerivedRows( replayLengthMs, larvaAnalysisReport, rowList );
 
-        if ( rowList.isEmpty() && replaySummary != null && replayLengthMs > 0L )
+        // a placeholder only for a replay without any player block: a game without a Zerg shows its Terran and Protoss players (2026-12-16)
+        if ( rowList.isEmpty() && replaySummary != null && replayLengthMs > 0L
+                && ( larvaAnalysisReport == null || larvaAnalysisReport.getTerranProtossByPlayerName().isEmpty() ) )
             rowList.add( createFallbackRow( replayLengthMs, fallbackPreviewStartMs, fallbackPreviewEndMs ) );
 
         final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap = buildPlayerPhaseTableMap( rowList, larvaAnalysisReport );
-        return new LarvaTimelineModel( TITLE, SUBTITLE, resolveModeLabel( integrationMode ), buildGroupOverviewLabelMap( rowList, larvaAnalysisReport ),
-            playerPhaseTableMap, buildPlayerMilestonesMap( playerPhaseTableMap, replaySummary, larvaAnalysisReport ),
+        final Map< String, LarvaPlayerMilestones > milestonesMap = buildPlayerMilestonesMap( playerPhaseTableMap, replaySummary, larvaAnalysisReport );
+        final Map< String, LarvaProductionLaneModel > productionMap = buildPlayerProductionLaneMap( larvaAnalysisReport, milestonesMap );
+        // E23-S28 (OQ-29): no painted subtitle or mode label; the legend tip has their content
+        return new LarvaTimelineModel( TITLE, "", "", buildGroupOverviewLabelMap( rowList, larvaAnalysisReport ),
+            playerPhaseTableMap, milestonesMap,
             buildPlayerSupplyRailMap( playerPhaseTableMap, replaySummary, larvaAnalysisReport ),
-            buildPlayerSpendingLaneMap( playerPhaseTableMap, larvaAnalysisReport ), buildGroupColorMap( replaySummary, rowList ), larvaAnalysisReport, replayLengthMs, replayLengthLabel, EMPTY_MESSAGE, rowList );
+            buildPlayerSpendingLaneMap( playerPhaseTableMap, larvaAnalysisReport ), productionMap,
+            buildPlayerResearchLaneMap( playerPhaseTableMap, larvaAnalysisReport ),
+            buildGroupColorMap( replaySummary, rowList, productionMap.keySet() ), larvaAnalysisReport, replayLengthMs, replayLengthLabel,
+            EMPTY_MESSAGE, rowList );
     }
 
     /**
@@ -102,8 +104,11 @@ public class LarvaTimelineModelBuilder {
      */
     private void populateReplayDerivedRows( final long replayLengthMs, final LarvaAnalysisReport larvaAnalysisReport,
             final List< LarvaTimelineRow > rowList ) {
+        final Map< Integer, Integer > hatcheryNumbers = LarvaHatcheryNumbers.of( larvaAnalysisReport.getTimelineList() );
         for ( final HatcheryLarvaTimeline timeline : larvaAnalysisReport.getTimelineList() ) {
-            final LarvaTimelineRow row = createReplayDerivedRow( replayLengthMs, timeline, larvaAnalysisReport );
+            final Integer number = hatcheryNumbers.get( Integer.valueOf( timeline.getHatcheryTag() ) );
+            final LarvaTimelineRow row = number == null ? null
+                    : createReplayDerivedRow( replayLengthMs, timeline, number.intValue(), larvaAnalysisReport );
             if ( row != null )
                 rowList.add( row );
         }
@@ -114,10 +119,11 @@ public class LarvaTimelineModelBuilder {
      *
      * @param replayLengthMs replay length in milliseconds
          * @param timeline hatchery larva timeline
-         * @param larvaAnalysisReport larva analysis report
+     * @param hatcheryNumber the hatchery's number among the player's, by completion
+     * @param larvaAnalysisReport larva analysis report
      * @return timeline row; may be <code>null</code>
      */
-        private LarvaTimelineRow createReplayDerivedRow( final long replayLengthMs, final HatcheryLarvaTimeline timeline,
+    private LarvaTimelineRow createReplayDerivedRow( final long replayLengthMs, final HatcheryLarvaTimeline timeline, final int hatcheryNumber,
             final LarvaAnalysisReport larvaAnalysisReport ) {
         if ( timeline.getCountPointList().isEmpty() || !timeline.isCompleted() || timeline.getCreatedLarvaCount() <= 0 )
             return null;
@@ -135,7 +141,6 @@ public class LarvaTimelineModelBuilder {
         final List< LarvaSaturationWindow > saturationWindowList = saturationWindowCalculator.buildWindows( timeline, larvaAnalysisReport.getReplayLengthLoops() );
         final String playerName = safeText( timeline.getPlayerName(), "Unknown player" );
         final String hatcheryType = safeText( timeline.getHatcheryType(), "Hatchery" );
-        final String hatcheryTagText = safeText( timeline.getHatcheryTagText(), String.valueOf( timeline.getHatcheryTag() ) );
 
         final HatcheryInjectTimeline injectTimeline = findInjectTimeline( larvaAnalysisReport, timeline.getHatcheryTag() );
         final HatcheryIdleInjectTimeline idleInjectTimeline = findIdleInjectTimeline( larvaAnalysisReport, timeline.getHatcheryTag() );
@@ -157,13 +162,33 @@ public class LarvaTimelineModelBuilder {
         appendInjectSegments( segmentList, injectTimeline, larvaAnalysisReport );
         appendIdleInjectSegments( segmentList, idleInjectTimeline, larvaAnalysisReport );
 
-        final String rowLabel = hatcheryType + " (tag " + hatcheryTagText + ")";
+        final String rowLabel = hatcheryType + " " + hatcheryNumber;
         final int missedLarvaCount = countMarkers( markerList, LarvaTimelineMarker.Kind.MISSED_LARVA );
         final int potentialInjectedLarvaMissedCount = countMarkers( markerList, LarvaTimelineMarker.Kind.MISSED_INJECT_LARVA ) * MISSED_INJECT_LARVA_PER_THRESHOLD;
         final String detailLabel = missedLarvaCount + POTENTIAL_LARVA_MISSED_SUFFIX;
         final String secondaryDetailLabel = potentialInjectedLarvaMissedCount + POTENTIAL_INJECTED_LARVA_MISSED_SUFFIX;
         return new LarvaTimelineRow( playerName, rowLabel, detailLabel, secondaryDetailLabel, startMs, endMs, missedLarvaCount,
-            potentialInjectedLarvaMissedCount, segmentList, markerList, decorationList );
+            potentialInjectedLarvaMissedCount, segmentList, markerList, decorationList,
+            queenTrainings( larvaAnalysisReport.getQueenBirths( timeline.getHatcheryTag() ), visibleStartLoop ) );
+    }
+
+    /**
+     * @param births the birth loops of the queens the hatchery trained, ascending
+     * @param rowStartLoop the rail's first loop: a training is not drawn before it
+     * @return one stretch per queen: from its birth back by the queen's train time to the birth (2026-12-16: the purple stripe)
+     */
+    static List< LarvaTimelineSegment > queenTrainings( final List< Integer > births, final int rowStartLoop ) {
+        final List< LarvaTimelineSegment > trainings = new ArrayList<>();
+        for ( final Integer birth : births ) {
+            final int end = birth.intValue();
+            final int start = Math.max( rowStartLoop, end - ZergQueenTrainings.QUEEN_TRAIN_LOOPS );
+            if ( end <= start )
+                continue;
+            trainings.add( new LarvaTimelineSegment( LarvaGameClock.loopToMs( start ), LarvaGameClock.loopToMs( end ), "Queen",
+                    LarvaTimelineSegment.Kind.QUEEN_TRAINING, "<html><b>Training a queen</b> " + LarvaProductionTooltipText.range( start, end )
+                            + "<br/>The queen was born at " + LarvaGameClock.format( end ) + "</html>" ) );
+        }
+        return trainings;
     }
 
     /**
@@ -989,7 +1014,73 @@ public class LarvaTimelineModelBuilder {
             final LarvaMatchupBucket matchup = replaySummary == null ? null : replaySummary.getPlayerMatchup( playerName );
             railMap.put( playerName, railBuilder.build( playerName, analysis, matchup == null ? LarvaMatchupBucket.ALL : matchup, larvaAnalysisReport ) );
         }
+        // E23-S18: the Terran or Protoss player's rail, with the race's words and the TvZ or PvZ band
+        for ( final Map.Entry< String, hu.aleks.larvasecondslostextmod.production.TerranProtossPlayerAnalysis > entry : larvaAnalysisReport
+                .getTerranProtossByPlayerName().entrySet() ) {
+            if ( railMap.containsKey( entry.getKey() ) || entry.getValue().getSupply() == null )
+                continue;
+            final LarvaRace race = entry.getValue().getRace();
+            // TvZ or PvZ bands; none for a game without (TvP, TvT, PvP: 2026-12-16)
+            final LarvaMatchupBucket matchup = LarvaTerranProtossTableViewModels.bucket( entry.getValue() );
+            railMap.put( entry.getKey(), railBuilder.build( entry.getKey(), entry.getValue().getSupply(), matchup, larvaAnalysisReport, race ) );
+        }
         return railMap;
+    }
+
+    /**
+     * The section of the Terran or Protoss player of a TvZ or PvZ game (Epic 23, S15 to S18): the production lanes, the milestones table
+     * with its two uptime columns, the bold line and the phase table.
+     */
+    static Map< String, LarvaProductionLaneModel > buildPlayerProductionLaneMap( final LarvaAnalysisReport larvaAnalysisReport,
+            final Map< String, LarvaPlayerMilestones > milestonesMap ) {
+        final Map< String, LarvaProductionLaneModel > laneMap = new LinkedHashMap<>();
+        if ( larvaAnalysisReport == null )
+            return laneMap;
+        for ( final Map.Entry< String, hu.aleks.larvasecondslostextmod.production.TerranProtossPlayerAnalysis > entry : larvaAnalysisReport
+                .getTerranProtossByPlayerName().entrySet() ) {
+            final LarvaProductionLaneModel section = new LarvaProductionLaneModelBuilder().build( entry.getKey(), entry.getValue() );
+            final LarvaPlayerMilestones milestones = milestonesMap == null ? null : milestonesMap.get( entry.getKey() );
+            if ( milestones != null )
+                section.milestoneTable = LarvaTerranProtossTableViewModels.milestoneTable( milestones, entry.getValue() );
+            section.overview = LarvaProductionLaneModelBuilder.overviewLine( entry.getValue() );
+            section.phaseTable = LarvaTerranProtossTableViewModels.phaseTable( entry.getValue() );
+            addReadouts( section, larvaAnalysisReport.getResourceSnapshotsByPlayerName().get( entry.getKey() ) );
+            laneMap.put( entry.getKey(), section );
+        }
+        return laneMap;
+    }
+
+    /** The Research group of each Zerg player with a phase table and research structures (2026-12-16), in the same order. */
+    static Map< String, LarvaProductionLaneModel > buildPlayerResearchLaneMap( final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap,
+            final LarvaAnalysisReport larvaAnalysisReport ) {
+        final Map< String, LarvaProductionLaneModel > laneMap = new LinkedHashMap<>();
+        if ( larvaAnalysisReport == null )
+            return laneMap;
+        for ( final String playerName : playerPhaseTableMap.keySet() ) {
+            final List< LarvaProductionLaneModel.Row > rows = new ArrayList<>();
+            LarvaResearchGroupBuilder.addTo( rows, larvaAnalysisReport.getZergResearchByPlayerName().get( playerName ), null,
+                    larvaAnalysisReport.getReplayLengthLoops() );
+            if ( !rows.isEmpty() )
+                laneMap.put( playerName, new LarvaProductionLaneModel( playerName, LarvaRace.ZERG, rows ) );
+        }
+        return laneMap;
+    }
+
+    /** The hover readouts: supply and bank on the group rails, workers and army supply on the townhall rails. */
+    private static void addReadouts( final LarvaProductionLaneModel section, final List< LarvaPlayerResourceSnapshot > snapshots ) {
+        final LarvaProductionLaneModel.Readout supply = LarvaProductionReadouts.supplyAndBank( snapshots );
+        final List< long[] > workerWindows = new ArrayList<>();
+        for ( final LarvaProductionLaneModel.Row row : section.getRows() )
+            if ( row.kind == LarvaProductionLaneModel.RowKind.TOWNHALL )
+                for ( final LarvaProductionLaneModel.Span window : row.rail.windows )
+                    if ( window.fill == LarvaProductionLaneModel.Fill.PRODUCING )
+                        workerWindows.add( new long[] { window.startMs, window.endMs } );
+        final LarvaProductionLaneModel.Readout workers = LarvaProductionReadouts.workersAndArmy( snapshots, workerWindows );
+        for ( final LarvaProductionLaneModel.Row row : section.getRows() )
+            if ( row.kind == LarvaProductionLaneModel.RowKind.GROUP )
+                row.readout = supply;
+            else if ( row.kind == LarvaProductionLaneModel.RowKind.TOWNHALL )
+                row.readout = workers;
     }
 
     /** The Larva spent lane of every player with a spending rhythm (Epic 22), same order as the phase tables. */
@@ -1027,10 +1118,17 @@ public class LarvaTimelineModelBuilder {
      * @param rowList visible timeline rows
      * @return group color map keyed by player name
      */
-    private Map< String, Color > buildGroupColorMap( final ReplaySummary replaySummary, final List< LarvaTimelineRow > rowList ) {
+    private Map< String, Color > buildGroupColorMap( final ReplaySummary replaySummary, final List< LarvaTimelineRow > rowList,
+            final java.util.Collection< String > terranProtossPlayers ) {
         final Map< String, Color > groupColorMap = new LinkedHashMap<>();
         if ( replaySummary == null || rowList == null || rowList.isEmpty() )
             return groupColorMap;
+        // E23-S18: the Terran or Protoss player's name in the player's color too
+        for ( final String playerName : terranProtossPlayers ) {
+            final Color playerColor = replaySummary.getPlayerColor( playerName );
+            if ( playerColor != null )
+                groupColorMap.put( playerName, adjustForReadability( playerColor ) );
+        }
 
         for ( final LarvaTimelineRow row : rowList ) {
             final String playerName = row.getGroupLabel();
@@ -1063,15 +1161,6 @@ public class LarvaTimelineModelBuilder {
         return color;
     }
 
-    /**
-     * Returns the label shown below the chart title.
-     *
-     * @param integrationMode integration-mode label passed by the page summary
-     * @return user-facing legend label
-     */
-    private String resolveModeLabel( final String integrationMode ) {
-        return integrationMode == null || integrationMode.length() == 0 ? MODE_LABEL : MODE_LABEL;
-    }
 
     /**
      * Clamps a replay time to the replay length.

@@ -78,4 +78,16 @@ public class LarvaMilestoneTableViewModelsTest {
     public void allIsNotAMatchup() {
         new LarvaPlayerMilestones( LarvaMatchupBucket.ALL, loops() );
     }
+
+    @Test
+    public void terranAndProtossHeadersNameTheirWorkers() {
+        final LarvaTableViewModel tvz = LarvaMilestoneTableViewModels.fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.TVZ, loops() ) );
+        assertEquals( "44 SCVs", tvz.getColumnHeader( 0 ) );
+        assertEquals( "100 supply", tvz.getColumnHeader( 2 ) );
+        assertEquals( "ranking (TvZ)", tvz.getRowLabel( 1 ) );
+        final LarvaTableViewModel pvz = LarvaMilestoneTableViewModels.fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.PVZ, loops() ) );
+        assertEquals( "80 probes", pvz.getColumnHeader( 5 ) );
+        final LarvaTableViewModel zvt = LarvaMilestoneTableViewModels.fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVT, loops() ) );
+        assertEquals( "44 drones", zvt.getColumnHeader( 0 ) );
+    }
 }

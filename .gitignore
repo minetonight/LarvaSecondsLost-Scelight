@@ -795,3 +795,7 @@ LarvaSecondsLostExtMod/release/deployment/*.zip
 __pycache__/
 LarvaSecondsLostExtMod/release/lint-tmp/
 maintainer-analysis/*
+
+# IDE (VS Code Java / Eclipse) build output of LarvaSecondsLostExtMod; ant builds into bin and bin-test
+LarvaSecondsLostExtMod/bin-ide/
+LarvaSecondsLostExtMod/bin-ide-test/

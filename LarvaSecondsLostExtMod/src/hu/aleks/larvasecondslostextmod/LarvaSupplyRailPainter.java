@@ -11,9 +11,9 @@ import java.util.List;
 
 /**
  * Paints one player's Supply Management rail on the replay page (Epic 21, S07, sections 3.2, 3.3, 3.5) in the style of the hatchery
- * rails ({@link LarvaRailStyle}), outlined purple: four label lines; on top the thin overlord lane (named "Overlords" like the inject
- * lane) with a bar per block-ending overlord egg (no tooltip) and a tick where an egg was killed; below it the rail with a bar per
- * zone, colored by cause (hover: tooltip).
+ * rails ({@link LarvaRailStyle}), outlined purple: four label lines; on top the thin provider lane (named "Overlords" like the inject
+ * lane, "Depots" or "Pylons" for Terran and Protoss) with a bar per block-ending provider (no tooltip) and a tick where one was
+ * killed; below it the rail with a bar per zone, colored by cause (hover: tooltip).
  */
 final class LarvaSupplyRailPainter {
 
@@ -22,12 +22,12 @@ final class LarvaSupplyRailPainter {
         void add( Rectangle bounds, String tooltip );
     }
 
-    /** Name of the overlord lane, right-aligned left of the rail as "Inject" and "Missed" on the hatchery rows. */
-    static final String LANE_LABEL = "Overlords";
+    /** Name of the Zerg lane, right-aligned left of the rail as "Inject" and "Missed" on the hatchery rows; the model names its own. */
+    static final String LANE_LABEL = LarvaSupplyVocabulary.ZERG.laneLabel;
 
     static final int LANE_HEIGHT = LarvaRailStyle.LANE_HEIGHT;
 
-    /** Top of the overlord lane below the row top (the first label baseline is at {@code y + 2}, as on a hatchery row). */
+    /** Top of the provider lane below the row top (the first label baseline is at {@code y + 2}, as on a hatchery row). */
     static final int LANE_TOP = 2;
 
     static final int RAIL_HEIGHT = LarvaRailStyle.RAIL_HEIGHT;
@@ -65,11 +65,11 @@ final class LarvaSupplyRailPainter {
 
     static Color colorOf( final SupplyBlockCause cause ) {
         switch ( cause ) {
-            case SCOUT_OVERLORD_LOST :
+            case PROVIDER_LOST_FAR :
                 return SCOUT_COLOR;
-            case OVERLORD_LOST_AT_HOME :
+            case PROVIDER_LOST_AT_HOME :
                 return HOME_COLOR;
-            case HATCHERY_LOST :
+            case TOWN_HALL_LOST :
                 return HATCHERY_COLOR;
             case MAXED :
                 return MAXED_COLOR;
@@ -99,7 +99,7 @@ final class LarvaSupplyRailPainter {
 
         LarvaRailStyle.paintTrack( g, railLeft, laneY, width, LANE_HEIGHT, LarvaRailStyle.LANE_ARC, RAIL_OUTLINE_COLOR );
         g.setColor( RAIL_OUTLINE_COLOR );
-        g.drawString( LANE_LABEL, railLeft - LarvaRailStyle.STATUS_LABEL_GAP - fm.stringWidth( LANE_LABEL ), laneY + LANE_HEIGHT );
+        g.drawString( model.laneLabel, railLeft - LarvaRailStyle.STATUS_LABEL_GAP - fm.stringWidth( model.laneLabel ), laneY + LANE_HEIGHT );
         LarvaRailStyle.paintTrack( g, railLeft, railY, width, RAIL_HEIGHT, LarvaRailStyle.RAIL_ARC, RAIL_OUTLINE_COLOR );
 
         for ( final LarvaSupplyRailModel.Zone zone : model.zones ) {
@@ -118,7 +118,7 @@ final class LarvaSupplyRailPainter {
             LarvaRailStyle.paintBar( g, startX, laneY + 1, lineWidth, LANE_HEIGHT - 2, LarvaRailStyle.LANE_ARC,
                     line.preventive ? PREVENTIVE_LINE_COLOR : REACTIVE_LINE_COLOR );
         }
-        // ticks last, so a later egg's bar does not cover them (as the missed-larva ticks on the hatchery rails)
+        // ticks last, so a later provider's bar does not cover them (as the missed-larva ticks on the hatchery rails)
         for ( final LarvaSupplyRailModel.Line line : model.lines )
             if ( line.killed ) {
                 final int startX = railLeft + scale( line.startMs, replayLengthMs, railWidth );
@@ -153,7 +153,7 @@ final class LarvaSupplyRailPainter {
         final String label = text.substring( rank.getLabelStart(), rank.getLabelEnd() );
         g.drawString( before, x, baseline );
         final Font regular = g.getFont();
-        final Font bold = regular.deriveFont( Font.BOLD );
+        final Font bold = LarvaFonts.bold( regular );
         final int labelX = x + fm.stringWidth( before );
         g.setFont( bold );
         g.drawString( label, labelX, baseline );

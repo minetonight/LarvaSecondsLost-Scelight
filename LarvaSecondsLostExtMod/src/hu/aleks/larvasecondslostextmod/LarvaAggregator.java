@@ -1,11 +1,18 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.LarvaProductionBenchmarkRatingFormatter.Metric;
+import hu.aleks.larvasecondslostextmod.production.PlayerSkillMetrics;
+import hu.aleks.larvasecondslostextmod.production.ProductionGameSums;
+import hu.aleks.larvasecondslostextmod.production.WindowSums;
+
 import hu.aleks.larvasecondslostextmod.rhythm.RhythmPhaseStats;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +39,9 @@ import java.util.Set;
  * <li>Player-games without phase table are left out and listed as {@code missing-phase-table} (OQ-15). They are not part of
  * {@code n}.</li>
  * <li>Any value without data (zero denominator, empty bucket) is <code>null</code> (OQ-4, OQ-13).</li>
+ * <li>Epic 23 (E23-S23, 3.9): a tracked Terran or Protoss player has the buckets All and TvZ (or PvZ), both ranked against the bands
+ * of the matchup. Their production cells pool the window sums of the games (Σ busy / Σ available and so on); the 0:00 to 6:00
+ * window pools only the games that last until 6:12, as the bands do.</li>
  * </ul>
  */
 public final class LarvaAggregator {
@@ -41,6 +51,8 @@ public final class LarvaAggregator {
     private static final LarvaMilestoneBenchmarkRatingFormatter MILESTONE_RATINGS = new LarvaMilestoneBenchmarkRatingFormatter();
 
     private static final LarvaSupplyBenchmarkRatingFormatter SUPPLY_RATINGS = new LarvaSupplyBenchmarkRatingFormatter();
+
+    private static final LarvaProductionBenchmarkRatingFormatter PRODUCTION_RATINGS = new LarvaProductionBenchmarkRatingFormatter();
 
     /**
      * @param eligible
@@ -89,11 +101,14 @@ public final class LarvaAggregator {
     private static LarvaAggregationResult.PlayerResult aggregatePlayer( final List< LarvaAggregationGameRecord > eligible,
             final LarvaTrackedPlayer player, final Set< LarvaAggregationGameRecord > contributing, final List< LarvaSkippedReplay > skipped ) {
         final Map< LarvaMatchupBucket, BucketAccumulator > buckets = new EnumMap<>( LarvaMatchupBucket.class );
-        for ( final LarvaMatchupBucket bucket : LarvaMatchupBucket.values() )
-            buckets.put( bucket, new BucketAccumulator( bucket ) );
+        final List< LarvaMatchupBucket > playerBuckets = LarvaAggregationResult.bucketsOf( player );
+        // a Terran or Protoss player's All is ranked against the bands of the matchup: in v4 it holds the same games (3.9)
+        final LarvaMatchupBucket ownMatchup = playerBuckets.get( playerBuckets.size() - 1 );
+        for ( final LarvaMatchupBucket bucket : playerBuckets )
+            buckets.put( bucket, new BucketAccumulator( bucket, player.isZerg() ? bucket : ownMatchup ) );
 
         for ( final LarvaAggregationGameRecord game : eligible )
-            for ( final LarvaAggregationPlayerRecord record : game.getZergPlayers() ) {
+            for ( final LarvaAggregationPlayerRecord record : recordsOf( game, player ) ) {
                 if ( !player.getIdentityKey().equals( record.getIdentityKey() ) )
                     continue;
                 if ( record.isMissingPhaseTable() ) {
@@ -114,13 +129,27 @@ public final class LarvaAggregator {
         final Map< LarvaMatchupBucket, Map< LarvaMilestone, LarvaAggregatedMilestoneCell > > milestoneCells = new EnumMap<>(
                 LarvaMatchupBucket.class );
         final Map< LarvaMatchupBucket, LarvaAggregatedSupplyCell > supplyCells = new EnumMap<>( LarvaMatchupBucket.class );
+        final Map< LarvaMatchupBucket, Map< String, LarvaAggregatedProductionCell > > productionCells = new EnumMap<>( LarvaMatchupBucket.class );
         for ( final BucketAccumulator acc : buckets.values() ) {
             counts.put( acc.bucket, acc.games );
             phaseCells.put( acc.bucket, Collections.unmodifiableMap( acc.buildPhaseCells() ) );
             milestoneCells.put( acc.bucket, Collections.unmodifiableMap( acc.buildMilestoneCells() ) );
             supplyCells.put( acc.bucket, acc.buildSupplyCell() );
+            if ( !player.isZerg() )
+                productionCells.put( acc.bucket, Collections.unmodifiableMap( acc.buildProductionCells() ) );
         }
-        return new LarvaAggregationResult.PlayerResult( player, counts, phaseCells, milestoneCells, supplyCells );
+        return new LarvaAggregationResult.PlayerResult( player, counts, phaseCells, milestoneCells, supplyCells, productionCells );
+    }
+
+    /** @return the game's player-games of the tracked player's race: its Zerg players, or its Terran or Protoss player of that race */
+    private static List< LarvaAggregationPlayerRecord > recordsOf( final LarvaAggregationGameRecord game, final LarvaTrackedPlayer player ) {
+        if ( player.isZerg() )
+            return game.getZergPlayers();
+        final List< LarvaAggregationPlayerRecord > records = new ArrayList<>();
+        for ( final LarvaAggregationPlayerRecord record : game.getTerranProtossPlayers() )
+            if ( LarvaTrackedPlayerSelector.terranProtossRace( record ) == player.getRace() )
+                records.add( record );
+        return records;
     }
 
     private static String describe( final LarvaAggregationGameRecord game, final LarvaAggregationPlayerRecord record ) {
@@ -172,7 +201,15 @@ public final class LarvaAggregator {
 
         private final LarvaMatchupBucket bucket;
 
+        /** The bands the bucket is ranked against: the bucket itself, or the matchup for a Terran or Protoss player's All. */
+        private final LarvaMatchupBucket ratingBucket;
+
         private int games;
+
+        /** Epic 23: the pooled production sums per window, and the games that have the window. */
+        private final Map< String, WindowSums > productionSums = new HashMap<>();
+
+        private final Map< String, Integer > productionGames = new HashMap<>();
 
         private final Map< LarvaGamePhase, PhaseSums > phaseSums = new EnumMap<>( LarvaGamePhase.class );
 
@@ -183,14 +220,15 @@ public final class LarvaAggregator {
 
         private int supplyBlocks;
 
-        private int preventiveOverlords;
+        private int preventiveProviders;
 
-        private int blockEndingOverlords;
+        private int blockEndingProviders;
 
         private final List< Integer > blockedLoops = new ArrayList<>();
 
-        BucketAccumulator( final LarvaMatchupBucket bucket ) {
+        BucketAccumulator( final LarvaMatchupBucket bucket, final LarvaMatchupBucket ratingBucket ) {
             this.bucket = bucket;
+            this.ratingBucket = ratingBucket;
             for ( final LarvaGamePhase phase : LarvaGamePhase.values() )
                 phaseSums.put( phase, new PhaseSums() );
             for ( final LarvaMilestone milestone : LarvaMilestone.values() )
@@ -218,20 +256,52 @@ public final class LarvaAggregator {
                 if ( loop != null )
                     milestoneLoops.get( milestone ).add( loop );
             }
+            addProduction( record.getProduction() );
             if ( record.hasSupply() ) {
                 supplyGames++;
                 supplyBlocks += record.getSupplyBlocks();
-                preventiveOverlords += record.getPreventiveOverlords();
-                blockEndingOverlords += record.getBlockEndingOverlords();
+                preventiveProviders += record.getPreventiveProviders();
+                blockEndingProviders += record.getBlockEndingProviders();
                 blockedLoops.add( Integer.valueOf( record.getBlockedLoops() ) );
             }
+        }
+
+        /** Epic 23: adds a Terran or Protoss game's windows; 0:00 to 6:00 only for a game that lasts until 6:12, as in the bands. */
+        private void addProduction( final ProductionGameSums production ) {
+            if ( production == null )
+                return;
+            for ( final String window : ProductionGameSums.WINDOWS ) {
+                final WindowSums sums = production.get( window );
+                if ( sums == null || PlayerSkillMetrics.TO6MIN.equals( window )
+                        && production.getEndLoop() < LarvaProductionBenchmarkRatingFormatter.TO6MIN_RANKED_FROM_LOOP )
+                    continue;
+                final WindowSums pooled = productionSums.get( window );
+                productionSums.put( window, pooled == null ? sums : pooled.plus( sums ) );
+                final Integer count = productionGames.get( window );
+                productionGames.put( window, Integer.valueOf( count == null ? 1 : count.intValue() + 1 ) );
+            }
+        }
+
+        /** Epic 23: the pooled windows, each ranked against the production bands of the rating bucket. */
+        Map< String, LarvaAggregatedProductionCell > buildProductionCells() {
+            final Map< String, LarvaAggregatedProductionCell > cells = new LinkedHashMap<>();
+            for ( final String window : ProductionGameSums.WINDOWS ) {
+                final WindowSums pooled = productionSums.get( window );
+                final Map< Metric, LarvaRanking > rankings = new EnumMap<>( Metric.class );
+                if ( pooled != null )
+                    for ( final Metric metric : Metric.values() )
+                        rankings.put( metric, PRODUCTION_RATINGS.rank( metric, ratingBucket, window, LarvaAggregatedProductionCell.value( metric, pooled ) ) );
+                final Integer windowGames = productionGames.get( window );
+                cells.put( window, new LarvaAggregatedProductionCell( window, pooled, windowGames == null ? 0 : windowGames.intValue(), games, rankings ) );
+            }
+            return cells;
         }
 
         /** Epic 21: the preventive share pooled over the games (as the larva rows), rated against the supply bands of the bucket. */
         LarvaAggregatedSupplyCell buildSupplyCell() {
             final LarvaRanking ranking = supplyGames == 0 ? LarvaRanking.NOT_AVAILABLE
-                    : SUPPLY_RATINGS.rank( bucket, preventiveOverlords, blockEndingOverlords, supplyBlocks );
-            return new LarvaAggregatedSupplyCell( preventiveOverlords, blockEndingOverlords, supplyBlocks, supplyGames, medianHalfUp( blockedLoops ),
+                    : SUPPLY_RATINGS.rank( ratingBucket, preventiveProviders, blockEndingProviders, supplyBlocks );
+            return new LarvaAggregatedSupplyCell( preventiveProviders, blockEndingProviders, supplyBlocks, supplyGames, medianHalfUp( blockedLoops ),
                     ranking );
         }
 
@@ -262,7 +332,7 @@ public final class LarvaAggregator {
                 final List< Integer > loops = milestoneLoops.get( milestone );
                 final Integer median = medianHalfUp( loops );
                 cells.put( milestone, new LarvaAggregatedMilestoneCell( milestone, median, loops.size(), games,
-                        MILESTONE_RATINGS.rank( milestone, bucket, median ) ) );
+                        MILESTONE_RATINGS.rank( milestone, ratingBucket, median ) ) );
             }
             return cells;
         }

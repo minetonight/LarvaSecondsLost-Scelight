@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Larva Seconds Lost</title>
-<meta name="description" content="Scelight module for StarCraft II Zerg players: larva and inject analysis of your replays.">
+<meta name="description" content="Scelight module for StarCraft II: larva and inject analysis for Zerg, production and energy analysis for Terran and Protoss.">
 <style>
   :root { --bg: #fbfaf7; --fg: #1d1d1b; --muted: #5f5e58; --line: #dedbd2; --accent: #7a3e9d; --code: #efece4; }
   @media (prefers-color-scheme: dark) {
@@ -39,7 +39,7 @@
 <body>
 <main>
   <h1>Larva Seconds Lost</h1>
-  <p class="lead">A <a href="https://sites.google.com/site/scelight/">Scelight</a> module for StarCraft II Zerg players. It shows how well you use your larva and injects, for one replay or averaged over many.</p>
+  <p class="lead">A <a href="https://sites.google.com/site/scelight/">Scelight</a> module for StarCraft II. For Zerg it shows how well you use your larva and injects; for Terran and Protoss, how busy your production was and how fast you spent your MULE and chrono energy. For one replay or averaged over many.</p>
 
   <div class="download">
     <a class="button" href="@archiveFile@">Download version @version@</a>
@@ -64,7 +64,9 @@
     <li><b>Larva timeline</b> per hatchery: when larva sat at 3 (wasted), inject uptime, and likely missed inject windows.</li>
     <li><b>Phase table</b>: Early, Mid, Late and End game columns with larva generated, larva missed, missed inject value and inject uptime.</li>
     <li><b>Benchmarks</b>: your larva rates ranked against bands from higher-level games.</li>
-    <li><b>Multi analysis</b>: pick many replays and get pooled tables for All games, ZvP, ZvT and ZvZ.</li>
+    <li><b>Terran and Protoss</b>: worker and army production uptime, reactor slots, production capacity against income, third base timing, army supply at 8:00, MULE and chrono gaps, and a rail per townhall, production building and research building. Ranked in TvZ and PvZ against league bands; shown for every 1v1.</li>
+    <li><b>Supply blocks</b>: every block, colored by its cause, with preventive and reactive overlords, depots or pylons and a league rank.</li>
+    <li><b>Multi analysis</b>: pick many replays and get pooled tables for All games and each matchup, for one or two races.</li>
     <li><b>Milestones</b>: when you reached 44, 55, 66 and 80 drones and 100, 150 and 200 supply, ranked per matchup against league bands (for example "top 30% masters"). On every replay page, and as your median over many replays.</li>
     <li><b>New replays open automatically</b> after each game.</li>
   </ul>
@@ -85,6 +87,7 @@
   <h2>Changes</h2>
   <!-- Newest first. One entry per published version. Edit release/site/index-template.html in the source repo, not the published page. -->
   <ul>
+    <li><b>4.0</b>: Terran and Protoss. Every Terran or Protoss player of a 1v1 gets a full block on the replay page: worker and army production uptime, reactor slots, production capacity against income, third base timing, army supply at 8:00 and the MULE or chrono gap, ranked against TvZ and PvZ league bands. Rails show each command center or nexus with its energy, every production building (red where it stood idle), chrono boosts and a Research group; Supply Management tracks depots and pylons. The multi analysis takes one or two target races (Zerg, Terran, Protoss) and a Ladder, Customs or Mixed filter. For Zerg: a Research group with evolution chambers and lair and hive morphs, queens in training on the hatchery rails, numbered hatcheries, upgrade names as on Liquipedia, a time axis under every phase table, and the spending gap renamed <i>larva gap</i>. Tables show their units and the rounds behind every gap (<i>21.3s (11 rounds)</i>); one legend per race.</li>
     <li><b>3.5.1</b>: maxed out now starts at 198.5 of 200 supply (was more than 199). More of a maxed late game shows black on the Supply Management rail, and its rounds no longer get leftover boxes on the Larva spent lane.</li>
     <li><b>3.5</b>: spending rhythm - how often you come back to spend larva. The phase table shows your <i>spending gap</i> (the average time between two rounds of eggs, with the number of rounds) and its league ranking, and the <i>larva wait</i> (how long a larva waited before you used it). Of all larva numbers the spending gap follows skill most closely: in the mid game pros start a round every 7 s, diamond players every 14 s, silver every 20 s. A new thin <i>Larva spent</i> lane above the hatchery rails ticks every round, so long breaks stand out, and marks the rounds that left larva while you had the money and supply for more. Both also in the multi analysis.</li>
     <li><b>3.4</b>: supply blocks tracking - ranking there is base on the ration of preventative ovies created vs reactionary ovies after the supply block alert. Different causes of supply blocks are color coded and distinguished: forgotten, lost at scouting, lost at harass, killed hatchery.</li>

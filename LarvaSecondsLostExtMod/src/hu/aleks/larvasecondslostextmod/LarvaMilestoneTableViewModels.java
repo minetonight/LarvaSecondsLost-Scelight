@@ -30,9 +30,10 @@ final class LarvaMilestoneTableViewModels {
         final String[][] cells = new String[ BODY_ROW_COUNT ][ all.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ BODY_ROW_COUNT ][ all.length ];
         final LarvaMatchupBucket bucket = milestones.getRatingBucket();
+        final LarvaRace race = bucket.getPlayerRace();
         for ( int column = 0; column < all.length; column++ ) {
             final Integer loop = milestones.getLoop( all[ column ] );
-            headers[ column ] = all[ column ].getLabel();
+            headers[ column ] = all[ column ].getLabel( race ); // E23-S12: 44 SCVs, 44 probes
             cells[ 0 ][ column ] = loop == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaGameClock.format( loop.intValue() );
             final LarvaRanking ranking = RATINGS.rank( all[ column ], bucket, loop );
             cells[ 1 ][ column ] = ranking.getText();
@@ -40,6 +41,25 @@ final class LarvaMilestoneTableViewModels {
         }
         return new LarvaTableViewModel( null, CORNER_LABEL, headers, new String[] { TIME_ROW_LABEL, rankingRowLabel( bucket ) }, cells,
                 bold );
+    }
+
+    /**
+     * A game without bands (TvP, TvT, PvP; 2026-12-16): the milestones in the race's words, every ranking {@code n/a}.
+     *
+     * @param matchupLabel {@code TvP}, for the ranking row's label
+     */
+    static LarvaTableViewModel unranked( final LarvaPlayerMilestones milestones, final LarvaRace race, final String matchupLabel ) {
+        final LarvaMilestone[] all = LarvaMilestone.values();
+        final String[] headers = new String[ all.length ];
+        final String[][] cells = new String[ BODY_ROW_COUNT ][ all.length ];
+        for ( int column = 0; column < all.length; column++ ) {
+            final Integer loop = milestones.getLoop( all[ column ] );
+            headers[ column ] = all[ column ].getLabel( race );
+            cells[ 0 ][ column ] = loop == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaGameClock.format( loop.intValue() );
+            cells[ 1 ][ column ] = LarvaStatFormat.NOT_AVAILABLE;
+        }
+        return new LarvaTableViewModel( null, CORNER_LABEL, headers, new String[] { TIME_ROW_LABEL, "ranking (" + matchupLabel + ")" }, cells,
+                new LarvaTableViewModel.Bold[ BODY_ROW_COUNT ][ all.length ] );
     }
 
     /** @return {@code ranking (ZvP)}, or {@code ranking (All)} when the matchup is unknown */

@@ -2,6 +2,7 @@ package hu.aleks.larvasecondslostextmod;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 
 /**
  * The look every rail of the replay timeline shares: the hatchery rails and their inject lanes, and the Supply Management rail and its
@@ -19,8 +20,41 @@ final class LarvaRailStyle {
     /** Outline of tracks and bars. */
     static final Color OUTLINE_COLOR = new Color( 90, 90, 90 );
 
+    /** Secondary text: lane details, text lines. */
+    static final Color SUBTLE_TEXT_COLOR = new Color( 92, 104, 117 );
+
     /** Ticks for lost larva and lost overlord eggs. */
     static final Color MARKER_COLOR = Color.BLACK;
+
+    /** The hatchery rail's 3-larva red. On the T/P lanes: idle time and energy at 200, so red means lost time across the page (OQ-31). */
+    static final Color LOST_TIME_COLOR = new Color( 220, 70, 70 );
+
+    /** T/P lanes: a unit in production, as the inject lane's green (epic 23, 3.8). */
+    static final Color PRODUCING_COLOR = new Color( 67, 160, 71 );
+
+    /** T/P lanes: a morph, transform or add-on build (busy, OQ-4). */
+    static final Color BUSY_OTHER_COLOR = new Color( 96, 125, 139 );
+
+    /** T/P lanes: the hatching of a lifted building (not available, OQ-3). */
+    static final Color FLYING_HATCH_COLOR = new Color( 120, 128, 138 );
+
+    /** T/P add-on lanes: a tech lab attached. */
+    static final Color TECH_LAB_COLOR = new Color( 154, 163, 173 );
+
+    /** T/P lanes: the chrono boost stripe on the boosted building's rail. */
+    static final Color CHRONO_COLOR = new Color( 21, 101, 192 );
+
+    /**
+     * Hatchery rails: the stripe of a queen in training (2026-12-16), as the chrono stripe of the T/P rails. A dark purple: unlike the gray
+     * track, the red 3-larva bars and the green inject lane, and darker than the T/P energy's purple-pink.
+     */
+    static final Color QUEEN_TRAINING_COLOR = new Color( 106, 27, 154 );
+
+    /** Energy lanes: 50 energy or more, below 200 (epic 23, 3.5), in the purple-pink of the game's energy bar (maintainer, 2026-12-16). */
+    static final Color ENERGY_READY_COLOR = new Color( 196, 84, 214 );
+
+    /** Energy lanes: at 200, regeneration lost. */
+    static final Color ENERGY_CAPPED_COLOR = LOST_TIME_COLOR;
 
     static final int RAIL_HEIGHT = 16;
 
@@ -53,8 +87,19 @@ final class LarvaRailStyle {
     private LarvaRailStyle() {
     }
 
+    /**
+     * True if a shape at these bounds (its outline and antialiased edge included) cannot touch the clip: a scroll step repaints a thin
+     * strip, and antialiased rounded shapes cost the same outside the clip as inside (E23-S24). No clip: never outside.
+     */
+    static boolean outsideClip( final Graphics2D g, final int x, final int y, final int width, final int height ) {
+        final Rectangle clip = g.getClipBounds();
+        return clip != null && !clip.intersects( x - 1, y - 1, Math.max( 0, width ) + 3, Math.max( 0, height ) + 3 );
+    }
+
     /** Paints an empty track: the outer and inner gray fill, and the outline in {@code outline}. */
     static void paintTrack( final Graphics2D g, final int x, final int y, final int width, final int height, final int arc, final Color outline ) {
+        if ( outsideClip( g, x, y, width, height ) )
+            return;
         g.setColor( RAIL_COLOR );
         g.fillRoundRect( x, y, width, height, arc, arc );
         g.setColor( LIFETIME_RAIL_COLOR );
@@ -65,6 +110,8 @@ final class LarvaRailStyle {
 
     /** Paints a bar in {@code fill} with the dark outline. */
     static void paintBar( final Graphics2D g, final int x, final int y, final int width, final int height, final int arc, final Color fill ) {
+        if ( outsideClip( g, x, y, width, height ) )
+            return;
         g.setColor( fill );
         g.fillRoundRect( x, y, width, height, arc, arc );
         g.setColor( OUTLINE_COLOR );
@@ -73,6 +120,8 @@ final class LarvaRailStyle {
 
     /** Paints a tick centered on {@code centerX}. */
     static void paintMarker( final Graphics2D g, final int centerX, final int y, final int height ) {
+        if ( outsideClip( g, centerX - MARKER_WIDTH / 2, y, MARKER_WIDTH, height ) )
+            return;
         g.setColor( MARKER_COLOR );
         g.fillRoundRect( centerX - MARKER_WIDTH / 2, y, MARKER_WIDTH, height, MARKER_ARC, MARKER_ARC );
     }

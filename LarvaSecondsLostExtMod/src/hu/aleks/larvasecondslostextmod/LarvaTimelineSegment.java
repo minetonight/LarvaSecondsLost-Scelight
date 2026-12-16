@@ -16,7 +16,9 @@ public class LarvaTimelineSegment {
         /** Interval-style placeholder segment derived from replay timing data. */
         PREVIEW_INTERVAL,
         /** Narrow marker-style placeholder segment derived from a single replay timing point. */
-        PREVIEW_MARKER
+        PREVIEW_MARKER,
+        /** A queen trained by the hatchery (2026-12-16): a stripe on top of the hatchery rail. */
+        QUEEN_TRAINING
     }
 
     /** Segment start in milliseconds. */

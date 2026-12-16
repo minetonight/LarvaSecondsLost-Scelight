@@ -10,14 +10,14 @@ final class LarvaPhaseTableViewModels {
     static final String[] SINGLE_REPLAY_ROW_LABELS = new String[] {
         "Phase span",
         "Inject uptime [%]",
+        "Inject-missed larva [lrv / htch / min]",
         "Larva gen [lrv / htch / min]",
         "larva gen ranking",
         "Larva missed [lrv / htch / min]",
         "larva missed ranking",
-        "Spending gap [s (rounds)]",
-        "spending gap ranking",
-        "Larva wait [s]",
-        "Inject-missed larva [lrv / htch / min]"
+        "Larva gap [s]",
+        "larva gap ranking",
+        "Larva wait [s]"
     };
 
     private static final LarvaPhaseBenchmarkRatingFormatter RATING_FORMATTER = new LarvaPhaseBenchmarkRatingFormatter();
@@ -56,36 +56,31 @@ final class LarvaPhaseTableViewModels {
             final Double missed = stats == null ? null : stats.getMissedLarvaPerHatchPerMinute();
             cells[ 0 ][ column ] = formatInterval( table.getPhaseInterval( phase ), report );
             cells[ 1 ][ column ] = LarvaStatFormat.formatPercent( stats == null ? null : stats.getInjectUptimePercentage() );
-            cells[ 2 ][ column ] = LarvaStatFormat.formatRate( spawned );
+            // maintainer 2026-12-16: the inject-missed larva follows the inject uptime
+            cells[ 2 ][ column ] = LarvaStatFormat.formatRate( stats == null ? null : stats.getMissedInjectLarvaPerHatchPerMinute() );
+            cells[ 3 ][ column ] = LarvaStatFormat.formatRate( spawned );
             final LarvaRanking spawnedRanking = RATING_FORMATTER.rankSpawnedLarva( phase, spawned );
             final LarvaRanking missedRanking = RATING_FORMATTER.rankMissedLarva( phase, missed );
-            cells[ 3 ][ column ] = spawnedRanking.getText();
-            bold[ 3 ][ column ] = LarvaTableViewModel.boldLabel( spawnedRanking ); // E20-S12: the league inside the bands is bold
-            cells[ 4 ][ column ] = LarvaStatFormat.formatRate( missed );
-            cells[ 5 ][ column ] = missedRanking.getText();
-            bold[ 5 ][ column ] = LarvaTableViewModel.boldLabel( missedRanking );
-            // Epic 22: the spending gap with its rounds, its ranking, and the larva wait (not rated: OQ-10)
+            cells[ 4 ][ column ] = spawnedRanking.getText();
+            bold[ 4 ][ column ] = LarvaTableViewModel.boldLabel( spawnedRanking ); // E20-S12: the league inside the bands is bold
+            cells[ 5 ][ column ] = LarvaStatFormat.formatRate( missed );
+            cells[ 6 ][ column ] = missedRanking.getText();
+            bold[ 6 ][ column ] = LarvaTableViewModel.boldLabel( missedRanking );
+            // Epic 22: the larva gap (named spending gap until 2026-12-16) with its rounds, its ranking, and the larva wait (not rated: OQ-10)
             final RhythmPhaseStats rhythmStats = rhythm == null ? null : rhythm.getPhaseStats( phase );
             final Double gapLoops = rhythmStats == null ? null : rhythmStats.getSpendingGapLoops();
-            cells[ 6 ][ column ] = formatSpendingGap( rhythmStats );
+            cells[ 7 ][ column ] = formatSpendingGap( rhythmStats );
             final LarvaRanking gapRanking = RATING_FORMATTER.rankSpendingGap( phase, gapLoops );
-            cells[ 7 ][ column ] = gapRanking.getText();
-            bold[ 7 ][ column ] = LarvaTableViewModel.boldLabel( gapRanking );
-            cells[ 8 ][ column ] = formatSeconds( rhythmStats == null ? null : rhythmStats.getLarvaWaitLoops() );
-            cells[ 9 ][ column ] = LarvaStatFormat.formatRate( stats == null ? null : stats.getMissedInjectLarvaPerHatchPerMinute() );
+            cells[ 8 ][ column ] = gapRanking.getText();
+            bold[ 8 ][ column ] = LarvaTableViewModel.boldLabel( gapRanking );
+            cells[ 9 ][ column ] = LarvaStatFormat.formatSeconds( rhythmStats == null ? null : rhythmStats.getLarvaWaitLoops() );
         }
         return new LarvaTableViewModel( null, LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, SINGLE_REPLAY_ROW_LABELS, cells, bold );
     }
 
-    /** @return {@code 15.7 (42)}: the mean of the kept gaps in seconds and the rounds of the phase; {@code n/a} without a kept gap */
+    /** @return {@code 15.7s (42 rounds)}: the mean of the kept gaps and the rounds of the phase; {@code n/a} without a kept gap */
     static String formatSpendingGap( final RhythmPhaseStats stats ) {
-        final Double loops = stats == null ? null : stats.getSpendingGapLoops();
-        return loops == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaGameClock.formatSecondsTenths( loops ) + " (" + stats.getRounds() + ")";
-    }
-
-    /** @return seconds with one decimal, or {@code n/a} */
-    static String formatSeconds( final Double loops ) {
-        return loops == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaGameClock.formatSecondsTenths( loops );
+        return stats == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaStatFormat.formatGap( stats.getSpendingGapLoops(), stats.getRounds() );
     }
 
     private static String formatInterval( final LarvaPhaseInterval interval, final LarvaAnalysisReport report ) {

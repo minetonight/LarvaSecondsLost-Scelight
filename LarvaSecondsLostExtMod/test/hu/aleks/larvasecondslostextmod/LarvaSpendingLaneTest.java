@@ -49,7 +49,7 @@ public class LarvaSpendingLaneTest {
         // 7:42 = 10349 loops (game clock), 7:44 = 10394, sample at 7:46 = 10439
         final String html = LarvaSpendingTooltipText.tooltip( round( 10349, 10394, 4 ), snapshot( 3, true, resources( 10439, 325, 70, 90 ) ),
                 new SpendingGap( 0, 10035, LarvaGameClock.secondsToLoops( 14 ), 0, 0, 0, SpendingGap.Reason.KEPT, LarvaGamePhase.MID ) );
-        assertEquals( "<html><b>Larva spent: 4 eggs</b><br/>Round: 7:42 - 7:44 (3 drones, 1 overlord)<br/>Gap since the last round: 14 s<br/>"
+        assertEquals( "<html><b>Larva spent: 4 eggs</b><br/>Round: 7:42 - 7:44 (3 drones, 1 overlord)<br/>Gap since the last round: 14s<br/>"
                 + "Larva left: 3 (minerals and supply allowed more)<br/>Supply: 70/90 at 7:46<br/>Resource snapshot: 7:46<br/>Minerals: 325, Gas: 120</html>",
                 html );
     }
@@ -67,7 +67,7 @@ public class LarvaSpendingLaneTest {
         assertTrue( LarvaSpendingTooltipText.tooltip( one, single, null ).contains( "Supply: unknown" ) );
         assertEquals( "Gap since the last round: 1:05 (left out: no larva for most of it)", LarvaSpendingTooltipText.gapLine(
                 new SpendingGap( 0, 0, LarvaGameClock.secondsToLoops( 65 ), 900, 0, 900, SpendingGap.Reason.NO_LARVA, LarvaGamePhase.EARLY ) ) );
-        assertEquals( "Gap since the last round: 20 s (left out: supply blocked for most of it)", LarvaSpendingTooltipText.gapLine(
+        assertEquals( "Gap since the last round: 20s (left out: supply blocked for most of it)", LarvaSpendingTooltipText.gapLine(
                 new SpendingGap( 0, 0, LarvaGameClock.secondsToLoops( 20 ), 0, 300, 300, SpendingGap.Reason.SUPPLY, LarvaGamePhase.MID ) ) );
         assertEquals( "200/200", LarvaSpendingTooltipText.supply( resources( 0, 0, 200, 214 ) ) ); // the cap counts up to 200
         assertEquals( "swarm hosts", LarvaSpendingTooltipText.unitName( "SwarmHostMP", 2 ) );

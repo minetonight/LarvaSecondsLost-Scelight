@@ -70,15 +70,30 @@ public final class SupplyBlockCauseClassifier {
 
     private final Teams teams;
 
+    private final int windowLoops;
+
     /**
      * @param playerId the player whose blocks are classified
      * @param townHalls town halls of every player
      * @param teams who is allied
      */
     public SupplyBlockCauseClassifier( final int playerId, final List< TownHall > townHalls, final Teams teams ) {
+        this( playerId, townHalls, teams, WINDOW_LOOPS );
+    }
+
+    /**
+     * @param windowLoops the cause window: an overlord egg, or the build time of a depot or pylon (epic 23, 3.6)
+     */
+    public SupplyBlockCauseClassifier( final int playerId, final List< TownHall > townHalls, final Teams teams, final int windowLoops ) {
         this.playerId = playerId;
         this.townHalls = townHalls;
         this.teams = teams;
+        this.windowLoops = windowLoops;
+    }
+
+    /** @return the cause window in loops */
+    public int getWindowLoops() {
+        return windowLoops;
     }
 
     /** @return true if an enemy killed it (no killer, the player or an ally: not a loss) */
@@ -119,11 +134,11 @@ public final class SupplyBlockCauseClassifier {
         final List< SupplyLoss > during = new ArrayList<>();
         final List< SupplyLoss > earlier = new ArrayList<>();
         for ( final SupplyLoss loss : losses ) {
-            if ( loss.getLoop() >= zone.getStartLoop() - WINDOW_LOOPS && loss.getLoop() < firstLoop )
+            if ( loss.getLoop() >= zone.getStartLoop() - windowLoops && loss.getLoop() < firstLoop )
                 window.add( loss );
             else if ( loss.getLoop() >= firstLoop && loss.getLoop() < zone.getEndLoop() )
                 during.add( loss );
-            else if ( loss.getLoop() >= zone.getStartLoop() - LOOK_BACK_LOOPS && loss.getLoop() < zone.getStartLoop() - WINDOW_LOOPS )
+            else if ( loss.getLoop() >= zone.getStartLoop() - LOOK_BACK_LOOPS && loss.getLoop() < zone.getStartLoop() - windowLoops )
                 earlier.add( loss );
         }
         if ( zone.getKind() == SupplyZone.Kind.MAXED )
@@ -160,7 +175,7 @@ public final class SupplyBlockCauseClassifier {
                 enemySide += loss.getSupply();
         }
         if ( townHalls >= home && townHalls >= enemySide )
-            return SupplyBlockCause.HATCHERY_LOST;
-        return home >= enemySide ? SupplyBlockCause.OVERLORD_LOST_AT_HOME : SupplyBlockCause.SCOUT_OVERLORD_LOST;
+            return SupplyBlockCause.TOWN_HALL_LOST;
+        return home >= enemySide ? SupplyBlockCause.PROVIDER_LOST_AT_HOME : SupplyBlockCause.PROVIDER_LOST_FAR;
     }
 }

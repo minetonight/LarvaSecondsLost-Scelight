@@ -42,9 +42,11 @@ public final class ReplayCommandStream {
         final double x;
         final double y;
         final int[] selection;
+        final int rawAbilLink;
+        final int rawCmdIndex;
 
         Command( final int loop, final int userId, final String abilityId, final String commandId, final int flags, final Integer targetTag,
-                final double x, final double y, final int[] selection ) {
+                final double x, final double y, final int[] selection, final int rawAbilLink, final int rawCmdIndex ) {
             this.loop = loop;
             this.userId = userId;
             this.abilityId = abilityId;
@@ -54,6 +56,8 @@ public final class ReplayCommandStream {
             this.x = x;
             this.y = y;
             this.selection = selection;
+            this.rawAbilLink = rawAbilLink;
+            this.rawCmdIndex = rawCmdIndex;
         }
 
         public int getLoop() {
@@ -92,6 +96,18 @@ public final class ReplayCommandStream {
 
         public boolean isQueued() {
             return ( flags & FLAG_QUEUED ) != 0;
+        }
+
+        /**
+         * @return the replay's raw ability link, or -1: stable within a build when Scelight's ability names shift (E23 F-13)
+         */
+        public int getRawAbilLink() {
+            return rawAbilLink;
+        }
+
+        /** @return the replay's raw command index within the ability, or -1 */
+        public int getRawCmdIndex() {
+            return rawCmdIndex;
         }
 
         /** @return unit tags of the active selection when the command was given */
@@ -194,7 +210,8 @@ public final class ReplayCommandStream {
             x = QueenEvidenceDecoding.toTrackerScale( event.getTargetPoint().getX() );
             y = QueenEvidenceDecoding.toTrackerScale( event.getTargetPoint().getY() );
         }
-        return new Command( event.getLoop(), event.getUserId(), abilityId, commandId, flags, targetTag, x, y, selection.activeTags() );
+        return new Command( event.getLoop(), event.getUserId(), abilityId, commandId, flags, targetTag, x, y, selection.activeTags(),
+                event.getAbilLink() == null ? -1 : event.getAbilLink().intValue(), event.getAbilCmdIndex() == null ? -1 : event.getAbilCmdIndex().intValue() );
     }
 
     @SuppressWarnings( "unchecked" )
@@ -213,7 +230,7 @@ public final class ReplayCommandStream {
         } else
             xy = new double[] { QueenEvidenceDecoding.toTrackerScale( fields.get( "x" ) ), QueenEvidenceDecoding.toTrackerScale( fields.get( "y" ) ) };
         return new Command( event.getLoop(), event.getUserId(), last.abilityId, last.commandId, last.flags, targetTag, xy[ 0 ], xy[ 1 ],
-                selection.activeTags() );
+                selection.activeTags(), last.rawAbilLink, last.rawCmdIndex );
     }
 
     /** Converts Scelight's remove mask ({@code IPair} of kind and value); unknown forms remove nothing. */

@@ -1,0 +1,38 @@
+import sys, collections
+# Research loops: Upgrade event loop minus the last research command of that upgrade before it, without any command
+# (chrono included) on a structure of the researching type in between. Lowest and mode per upgrade and build.
+RESEARCH={'Forge','CyberneticsCore','TwilightCouncil','RoboticsBay','FleetBeacon','TemplarArchive','DarkShrine'}
+def games(path):
+    g=None
+    for line in open(path):
+        p=line.rstrip('\n').split('\t')
+        if p[0]=='G':
+            if g: yield g
+            g={'build':int(p[6]) if p[6].isdigit() else 0,'C':[],'U':[]}
+        elif g is None: continue
+        elif p[0]=='C': g['C'].append(p)
+        elif p[0]=='U': g['U'].append((int(p[1]),p[2]))
+    if g: yield g
+diffs=collections.defaultdict(list)
+for g in games(sys.argv[1]):
+    for uloop,name in g['U']:
+        if uloop<=0: continue
+        cmd=None
+        for c in g['C']:
+            if int(c[1])>=uloop: break
+            if c[3]==name and c[2] in RESEARCH: cmd=c
+        if cmd is None: continue
+        kind=cmd[2]; start=int(cmd[1])
+        if any(start<=int(c[1])<uloop and c[6]==kind for c in g['C']): continue
+        diffs[(name,g['build'])].append(uloop-start)
+versions=[(60321,'4.1'),(71523,'4.8'),(74456,'4.9'),(75800,'4.10'),(77379,'4.11'),(79998,'4.12'),(81102,'5.0.2'),(82893,'5.0.5'),(83830,'5.0.6'),(84643,'5.0.7'),(86383,'5.0.8'),(87702,'5.0.9'),(88500,'5.0.10'),(89634,'5.0.11'),(91115,'5.0.12'),(92028,'5.0.13'),(93272,'5.0.14'),(95248,'5.0.15'),(97425,'5.0.16')]
+def ver(b):
+    v='?'
+    for f,n in versions:
+        if b>=f: v=n
+    return v
+by=collections.defaultdict(list)
+for (name,b),d in diffs.items(): by[(name,ver(b))]+=d
+for (name,v) in sorted(by, key=lambda k:(k[0],[f for f,n in versions if n==k[1]][0])):
+    d=sorted(by[(name,v)]); m=collections.Counter(d).most_common(1)[0]
+    print('%-30s %-7s n=%3d lowest %5d %5d mode %5d x%d'%(name,v,len(d),d[0],d[1] if len(d)>1 else -1,m[0],m[1]))

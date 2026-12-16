@@ -55,4 +55,15 @@ public class LarvaStatFormatTest {
         assertEquals( "End game [90+]", LarvaPhaseHeaderLabels.resolve( LarvaGamePhase.END ) );
         assertEquals( "n/a", LarvaPhaseHeaderLabels.resolve( null ) );
     }
+
+    /** The unit follows the number; a gap names its rounds with a correct plural (maintainer 2026-12-16). */
+    @Test
+    public void secondsAndGapsCarryTheirUnitAndRounds() {
+        assertEquals( "4.5s", LarvaStatFormat.formatSeconds( Double.valueOf( 100d ) ) );
+        assertEquals( "n/a", LarvaStatFormat.formatSeconds( null ) );
+        assertEquals( "15.0s (11 rounds)", LarvaStatFormat.formatGap( Double.valueOf( 336d ), 11L ) );
+        assertEquals( "15.0s (1 round)", LarvaStatFormat.formatGap( Double.valueOf( 336d ), 1L ) );
+        assertEquals( "15.0s (0 rounds)", LarvaStatFormat.formatGap( Double.valueOf( 336d ), 0L ) );
+        assertEquals( "n/a", LarvaStatFormat.formatGap( null, 7L ) );
+    }
 }

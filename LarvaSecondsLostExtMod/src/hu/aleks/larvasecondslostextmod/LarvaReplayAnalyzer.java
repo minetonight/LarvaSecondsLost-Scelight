@@ -1,5 +1,11 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.production.ChronoWindows;
+import hu.aleks.larvasecondslostextmod.production.ResearchEventCollector;
+import hu.aleks.larvasecondslostextmod.production.ResearchIntervals;
+import hu.aleks.larvasecondslostextmod.production.TerranProtossPlayerAnalysis;
+import hu.aleks.larvasecondslostextmod.production.TrainTimeTable;
+import hu.aleks.larvasecondslostextmod.production.TerranProtossReplayAnalyzer;
 import hu.aleks.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
 import hu.aleks.larvasecondslostextmod.supply.SupplyAnalyzer;
 import hu.aleks.larvasecondslostextmod.supply.SupplyBlock;
@@ -109,6 +115,9 @@ public class LarvaReplayAnalyzer {
     /** General Scelight factory used to create selection trackers. */
     private final IFactory factory;
 
+    /** Epic 23 (E23-S22): false skips the Terran and Protoss analysis, for a multi analysis without those target races. */
+    private volatile boolean terranProtossAnalysis = true;
+
     /**
      * Creates a new replay analyzer.
      *
@@ -185,6 +194,14 @@ public class LarvaReplayAnalyzer {
             return completed;
         }
 
+    }
+
+    /**
+     * @param value false to skip the Terran and Protoss analysis (E23-S22): a multi analysis of Zerg players only does not pay for it; the
+     *            replay page always runs it
+     */
+    void setTerranProtossAnalysis( final boolean value ) {
+        terranProtossAnalysis = value;
     }
 
     /**
@@ -423,6 +440,12 @@ public class LarvaReplayAnalyzer {
         final Map< String, PlayerSupplyAnalysis > supplyAnalysisByPlayerName = buildSupplyAnalyses( repProc, trackerEventArray, gameEventArray );
         final Map< String, PlayerRhythmAnalysis > rhythmAnalysisByPlayerName = buildRhythmAnalyses( repProc, trackerEventArray, replayEndLoop,
                 supplyAnalysisByPlayerName, playerPhaseTableByPlayerName, resourceSnapshotsByPlayerName );
+        final Map< String, LarvaRace > raceByPlayerName = buildRaces( repProc );
+        final Map< String, TerranProtossPlayerAnalysis > terranProtossByPlayerName = !terranProtossAnalysis
+                ? new LinkedHashMap< String, TerranProtossPlayerAnalysis >()
+                : analyzeTerranProtossPlayers( repProc, raceByPlayerName, trackerEventArray, gameEventArray,
+                        replay.getHeader() == null || replay.getHeader().getBaseBuild() == null ? 0 : replay.getHeader().getBaseBuild().intValue(),
+                        replayEndLoop, resourceSnapshotsByPlayerName );
         return new LarvaAnalysisReport( calibration, timelineList, injectTimelineList, INJECT_SIGNAL_CONCLUSION,
             idleInjectTimelineList, LarvaMissedInjectAnalysis.CONCLUSION, LarvaMissedInjectAnalysis.RADIUS,
             missedInjects.queens, missedInjects.queensWithPositions, missedInjects.spendsFromSelection, missedInjects.queenCommands,
@@ -431,7 +454,109 @@ public class LarvaReplayAnalyzer {
             directAssignmentCount, injectCorrelatedAssignmentCount, heuristicAssignmentCount, hatcheryMorphCount,
             trackerEventArray == null ? 0 : trackerEventArray.length, gameEventArray == null ? 0 : gameEventArray.length, fullReplayParseUsed,
             replayEndLoop, resourceSnapshotsByPlayerName, playerPhaseTableByPlayerName,
-            supplyAnalysisByPlayerName, rhythmAnalysisByPlayerName );
+            supplyAnalysisByPlayerName, rhythmAnalysisByPlayerName, raceByPlayerName, terranProtossByPlayerName,
+            !terranProtossAnalysis ? null : buildZergResearch( repProc, raceByPlayerName, trackerEventArray,
+                    replay.getHeader() == null || replay.getHeader().getBaseBuild() == null ? 0 : replay.getHeader().getBaseBuild().intValue(),
+                    replayEndLoop ),
+            ZergQueenTrainings.of( trackerEventArray ) );
+    }
+
+    /** @return the race of every named player, in player order (E23-S04) */
+    private static Map< String, LarvaRace > buildRaces( final IRepProcessor repProc ) {
+        final Map< String, LarvaRace > races = new LinkedHashMap<>();
+        final IUser[] users = repProc.getUsersByPlayerId();
+        for ( int id = 0; users != null && id < users.length; id++ ) {
+            final IUser user = users[ id ];
+            if ( user == null || user.getName() == null || user.getName().length() == 0 || races.containsKey( user.getName() ) )
+                continue;
+            races.put( user.getName(), user.getPlayer() == null ? LarvaRace.OTHER : LarvaGameKinds.raceOf( user.getPlayer().getRace() ) );
+        }
+        return races;
+    }
+
+    /**
+     * Epic 23: the analysis of the Terran or Protoss players of a 1v1 (TvZ and PvZ, ranked; since 2026-12-16 also TvP, TvT and PvP,
+     * unranked). The Zerg path above is unchanged.
+     *
+     * @return the analysis by player name; empty for any other game
+     */
+    private static Map< String, TerranProtossPlayerAnalysis > analyzeTerranProtossPlayers( final IRepProcessor repProc,
+            final Map< String, LarvaRace > raceByPlayerName, final IEvent[] trackerEventArray, final IEvent[] gameEventArray, final int baseBuild,
+            final int replayEndLoop, final Map< String, List< LarvaPlayerResourceSnapshot > > snapshotsByName ) {
+        final Map< String, TerranProtossPlayerAnalysis > byName = new LinkedHashMap<>();
+        final IUser[] usersByPlayerId = repProc.getUsersByPlayerId();
+        final IUser[] usersByUserId = repProc.getUsersByUserId();
+        // any 1v1 since 2026-12-16 (TvP, TvT and PvP pages draw too; only TvZ and PvZ are ranked)
+        if ( usersByPlayerId == null || usersByUserId == null || raceByPlayerName.size() != 2 )
+            return byName;
+        final List< TerranProtossReplayAnalyzer.Player > players = new ArrayList<>();
+        final Map< Integer, String > nameByPlayerId = new LinkedHashMap<>();
+        for ( int playerId = 0; playerId < usersByPlayerId.length; playerId++ ) {
+            final IUser user = usersByPlayerId[ playerId ];
+            final LarvaRace race = user == null ? null : raceByPlayerName.get( user.getName() );
+            if ( race == null || !race.isTerranOrProtoss() )
+                continue;
+            for ( int userId = 0; userId < usersByUserId.length; userId++ )
+                if ( usersByUserId[ userId ] == user ) {
+                    final List< LarvaPlayerResourceSnapshot > snapshots = snapshotsByName.get( user.getName() );
+                    // the analysis stops at the game's end for the player, not on the victory screen (F-22)
+                    final List< int[] > supplySamples = supplySamplesOf( snapshots );
+                    final int playerEndLoop = TerranProtossReplayAnalyzer.endLoopOf(
+                            TerranProtossReplayAnalyzer.leaveLoopOf( gameEventArray, userId, replayEndLoop ), supplySamples );
+                    players.add( new TerranProtossReplayAnalyzer.Player( playerId, userId, race,
+                            LarvaPhaseIntervalResolver.resolve( snapshots, playerEndLoop ), supplySamples, playerEndLoop,
+                            opponentRaceOf( raceByPlayerName, user.getName() ) ) );
+                    nameByPlayerId.put( Integer.valueOf( playerId ), user.getName() );
+                }
+        }
+        if ( players.isEmpty() )
+            return byName;
+        for ( final Map.Entry< Integer, TerranProtossPlayerAnalysis > entry : TerranProtossReplayAnalyzer.analyze( trackerEventArray, gameEventArray,
+                players, baseBuild, replayEndLoop ).entrySet() )
+            byName.put( nameByPlayerId.get( entry.getKey() ), entry.getValue() );
+        return byName;
+    }
+
+    /**
+     * @return the research of every Zerg player (2026-12-16: the Research group under the hatchery rails), by player name: the
+     *         {@code Upgrade} events placed on the player's research structures, as for Terran and Protoss
+     */
+    private Map< String, ResearchIntervals.Result > buildZergResearch( final IRepProcessor repProc, final Map< String, LarvaRace > raceByPlayerName,
+            final IEvent[] trackerEventArray, final int baseBuild, final int replayEndLoop ) {
+        final Map< String, ResearchIntervals.Result > byName = new LinkedHashMap<>();
+        if ( trackerEventArray == null || !raceByPlayerName.containsValue( LarvaRace.ZERG ) )
+            return byName;
+        final ResearchEventCollector collector = new ResearchEventCollector();
+        for ( final IEvent event : trackerEventArray )
+            collector.onEvent( event );
+        final IUser[] usersByPlayerId = repProc.getUsersByPlayerId();
+        final TrainTimeTable table = TrainTimeTable.packaged();
+        for ( int playerId = 0; usersByPlayerId != null && playerId < usersByPlayerId.length; playerId++ ) {
+            final IUser user = usersByPlayerId[ playerId ];
+            if ( user == null || raceByPlayerName.get( user.getName() ) != LarvaRace.ZERG || byName.containsKey( user.getName() ) )
+                continue;
+            byName.put( user.getName(), ResearchIntervals.build( collector.structuresOf( playerId, replayEndLoop ), collector.upgradesOf( playerId ),
+                    table, baseBuild, ChronoWindows.none() ) );
+        }
+        return byName;
+    }
+
+    /** @return the race of the other player of a 1v1 */
+    private static LarvaRace opponentRaceOf( final Map< String, LarvaRace > raceByPlayerName, final String name ) {
+        for ( final Map.Entry< String, LarvaRace > entry : raceByPlayerName.entrySet() )
+            if ( !entry.getKey().equals( name ) )
+                return entry.getValue();
+        return null;
+    }
+
+    /** @return {loop, foodUsed, foodMade} of the snapshots that have both, in loop order (the snapshots are sorted) */
+    private static List< int[] > supplySamplesOf( final List< LarvaPlayerResourceSnapshot > snapshots ) {
+        final List< int[] > samples = new ArrayList<>();
+        if ( snapshots != null )
+            for ( final LarvaPlayerResourceSnapshot snapshot : snapshots )
+                if ( snapshot.getFoodUsed() != null && snapshot.getFoodMade() != null )
+                    samples.add( new int[] { snapshot.getLoop(), snapshot.getFoodUsed().intValue(), snapshot.getFoodMade().intValue() } );
+        return samples;
     }
 
     /**

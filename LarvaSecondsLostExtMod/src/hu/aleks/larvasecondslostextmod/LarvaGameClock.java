@@ -70,6 +70,22 @@ public final class LarvaGameClock {
     }
 
     /**
+     * The inverse of {@link #loopToMs(int)}: a hovered time on a rail back to its loop.
+     *
+     * @param ms milliseconds on the game clock
+     * @return the last loop whose {@link #loopToMs(int)} is at or before the time, so {@code msToLoop( loopToMs( loop ) ) == loop}; 0 for
+     *         times before the start
+     */
+    public static int msToLoop( final long ms ) {
+        if ( ms <= 0L )
+            return 0;
+        int loop = (int) Math.min( Integer.MAX_VALUE - 1, ms * 14L / 625L );
+        if ( loopToMs( loop + 1 ) <= ms )
+            loop++;
+        return loop;
+    }
+
+    /**
      * @param seconds seconds on the game clock
      * @return the nearest number of game loops
      */

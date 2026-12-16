@@ -28,30 +28,49 @@ final class LarvaAutoOpenPolicy {
         SKIP_CAP
     }
 
-    /** The only fact of a replay player the trigger needs, so the policy is testable without Scelight types. */
+    /** The only facts of a replay player the trigger needs, so the policy is testable without Scelight types. */
     static final class RaceView {
         private final boolean zerg;
 
+        private final boolean terranOrProtoss;
+
+        /** A Zerg player, or a player of no known other race. */
         RaceView( final boolean zerg ) {
+            this( zerg, false );
+        }
+
+        RaceView( final boolean zerg, final boolean terranOrProtoss ) {
             this.zerg = zerg;
+            this.terranOrProtoss = terranOrProtoss;
         }
 
         boolean isZerg() {
             return zerg;
+        }
+
+        boolean isTerranOrProtoss() {
+            return terranOrProtoss;
         }
     }
 
     private LarvaAutoOpenPolicy() {
     }
 
-    /** D17-a: at least one player is Zerg (any format, any opponent). Null or empty list: no. */
+    /**
+     * D17-a: at least one player is Zerg (any format, any opponent); since 2026-12-16 also a 1v1 of Terran and Protoss players (TvP, TvT,
+     * PvP), whose page shows both players' blocks. A team game without a Zerg has no block: no. Null or empty list: no.
+     */
     static boolean qualifies( final List< RaceView > players ) {
         if ( players == null )
             return false;
-        for ( final RaceView player : players )
+        int terranOrProtoss = 0;
+        for ( final RaceView player : players ) {
             if ( player != null && player.isZerg() )
                 return true;
-        return false;
+            if ( player != null && player.isTerranOrProtoss() )
+                terranOrProtoss++;
+        }
+        return players.size() == 2 && terranOrProtoss == 2;
     }
 
     /** D17-c: select the new page only if the user is already on the hub or a Larva sub-page. */

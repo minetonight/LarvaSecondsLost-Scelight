@@ -99,7 +99,7 @@ public class LarvaMultiAnalysisRunnerTest {
     }
 
     private LarvaMultiAnalysisRunner runner( final LarvaMultiAnalysisRunner.SourceFactory factory, final String... names ) {
-        return new LarvaMultiAnalysisRunner( new StdErrLogger( false, false ), factory, directExecutor, threads, steppingClock, files( names ), true, true,
+        return new LarvaMultiAnalysisRunner( new StdErrLogger( false, false ), factory, directExecutor, threads, steppingClock, files( names ), LarvaMultiAnalysisOptions.DEFAULT, true,
                 listener );
     }
 

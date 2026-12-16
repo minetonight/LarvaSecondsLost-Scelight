@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Map;
 import java.util.Properties;
 
 import org.junit.Test;
@@ -55,6 +56,18 @@ public class LarvaSupplyBenchmarkRatingFormatterTest {
         assertEquals( LarvaStatFormat.NOT_AVAILABLE, LarvaSupplyBenchmarkRatingFormatter.formatShare( 0, 0 ) );
     }
 
+    @Test
+    public void terranAndProtossKeysAreRead() {
+        final Properties properties = new Properties();
+        properties.setProperty( "PREVENTIVE_DEPOTS.TVZ", "silver:200,pro:700" );
+        properties.setProperty( "PREVENTIVE_PYLONS.PVZ", "silver:250,pro:650" );
+        final java.util.Map< LarvaMatchupBucket, LarvaBenchmarkTiers > bands = LarvaSupplyBenchmarkRatingFormatter.parse( properties );
+        assertEquals( 2, bands.size() );
+        final LarvaRanking best = LarvaSupplyBenchmarkRatingFormatter.rankShare( bands.get( LarvaMatchupBucket.TVZ ), 1000 );
+        assertEquals( "pro", best.getText().substring( best.getLabelStart(), best.getLabelEnd() ) );
+        assertEquals( "aim for 25%", LarvaSupplyBenchmarkRatingFormatter.rankShare( bands.get( LarvaMatchupBucket.PVZ ), 100 ).getText() );
+    }
+
     @Test( expected = IllegalArgumentException.class )
     public void aKeyOfAnotherMetricIsRejected() {
         final Properties properties = new Properties();
@@ -76,6 +89,9 @@ public class LarvaSupplyBenchmarkRatingFormatterTest {
         try ( InputStream in = Files.newInputStream( Paths.get( "src/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties" ) ) ) {
             generated.load( in );
         }
-        assertEquals( 4, LarvaSupplyBenchmarkRatingFormatter.parse( generated ).size() );
+        // the four Zerg buckets, and TvZ and PvZ (epic 23, E23-S20)
+        final Map< LarvaMatchupBucket, LarvaBenchmarkTiers > bands = LarvaSupplyBenchmarkRatingFormatter.parse( generated );
+        assertEquals( 6, bands.size() );
+        assertTrue( bands.containsKey( LarvaMatchupBucket.TVZ ) && bands.containsKey( LarvaMatchupBucket.PVZ ) );
     }
 }

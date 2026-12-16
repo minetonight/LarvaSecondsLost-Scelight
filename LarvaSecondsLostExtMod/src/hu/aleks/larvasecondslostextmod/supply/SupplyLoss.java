@@ -1,11 +1,14 @@
 package hu.aleks.larvasecondslostextmod.supply;
 
-/** Supply the enemy took: an overlord, an overlord egg (the 8 supply it would have given) or a finished hatchery (Epic 21, 3.1). */
+/**
+ * Supply the enemy took (Epic 21, 3.1; epic 23, 3.6): a provider (an overlord; a depot with its supply drops; a pylon), a provider
+ * not yet finished (an overlord egg, a depot or pylon under construction: the 8 supply it would have given) or a finished town hall.
+ */
 public final class SupplyLoss {
 
     /** What was lost. */
     public enum Kind {
-        OVERLORD, OVERLORD_EGG, TOWN_HALL
+        PROVIDER, PROVIDER_BUILDING, TOWN_HALL
     }
 
     /** Where, by the nearest town hall (OQ-3). */

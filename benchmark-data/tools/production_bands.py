@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Production bands for the Terran and Protoss analysis (Epic 23).
+
+Subcommands (from the repository root):
+
+    python3 benchmark-data/tools/production_bands.py list --output benchmark-data/tmp/tp-replays.tsv
+
+`list` (E23-S02) writes one line per Terran or Protoss player-game of a TvZ or PvZ game in the corpora:
+
+    replay<TAB>player<TAB>league<TAB>matchup<TAB>role<TAB>race<TAB>bucket<TAB>build
+
+- The first five columns have the layout of milestone-replays.tsv, so the dump tools read both.
+- Ladder (role `ladder`): the Terran or Protoss opponent of every ZvT and ZvP ladder replay of the MMR corpus, in the league of their
+  own MMR (MMR-Ranges, by the region of their toon). Replays whose region is not in MMR-Ranges are listed as skipped.
+- Pro (role `pro`): every Terran or Protoss opponent in the elite corpus, and the downloads of named pros recorded in the elite
+  manifest. The elite manifest has no opponent names, so the player column holds `@Terran` or `@Protoss`: the dump tools take the
+  replay's only player of that race.
+- Builds: from the phase-metrics exports where the replay is in them, else `?`. Only builds with 12 starting workers count (OQ-18);
+  the dump tools check the starting workers themselves and skip the rest, because a `?` build cannot be filtered here.
+
+    python3 benchmark-data/tools/production_bands.py research [--dump benchmark-data/exports/production-dump.csv]
+
+`research` (E23-S14) reads the production dump (`LarvaProductionDumpCli --list tp-replays.tsv --players-only`) and writes
+`benchmark-data/exports/tp-ranking-research.md`: league medians, Spearman rho with MMR, the rated set and the comparison of the
+picks with the candidates (`production_research.py`).
+
+    python3 benchmark-data/tools/production_bands.py bands [--dump benchmark-data/exports/production-dump.csv]
+
+`bands` (E23-S19) writes `larva-production-bands.properties` and `benchmark-data/exports/production-bands.md` for the rated set
+(`production_band_writer.py`). `ant PRODUCTION_BANDS` runs list, the dump and bands.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import benchmark_bands as bb  # noqa: E402  (league code shared with the larva bands)
+import production_band_writer  # noqa: E402
+import production_research  # noqa: E402
+
+ROOT = bb.ROOT
+DEFAULT_LIST = ROOT / "benchmark-data/tmp/tp-replays.tsv"
+DEFAULT_DUMP = ROOT / "benchmark-data/exports/production-dump.csv"
+RESEARCH_FILE = ROOT / "benchmark-data/exports/tp-ranking-research.md"
+LADDER_METRICS = ROOT / "benchmark-data/exports/phase-metrics-mmr.csv"
+PRO_METRICS = ROOT / "benchmark-data/exports/phase-metrics-elite-7000-full.csv"
+RACE_BY_MATCHUP = {"ZvT": "Terran", "ZvP": "Protoss"}
+BUCKET_BY_RACE = {"Terran": "TVZ", "Protoss": "PVZ"}
+MATCHUP_BY_RACE = {"Terran": "TvZ", "Protoss": "PvZ"}
+LADDER, PRO = "ladder", "pro"
+# Leagues with fewer player-games than this are named in the counts; S19 drops them (benchmark_bands.MIN_SAMPLES).
+MIN_GAMES = bb.MIN_SAMPLES
+
+
+def builds_by_key() -> dict:
+    """Replay hash and repository-relative path -> build, from the phase-metrics exports."""
+    builds = {}
+    for path in (LADDER_METRICS, PRO_METRICS):
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                build = row.get("replayBuild")
+                if not build:
+                    continue
+                if row.get("replayHash"):
+                    builds[row["replayHash"]] = build
+                if row.get("replayFilePath"):
+                    builds[row["replayFilePath"].replace("<REPO>/", "")] = build
+    return builds
+
+
+def ladder_lines(snapshot: dict, builds: dict) -> tuple:
+    """(lines, skipped [(file, reason)]) for the T/P opponents of the ladder ZvT and ZvP replays."""
+    lines, skipped = [], []
+    for entry in bb.manifest_entries(bb.MMR_MANIFEST):
+        race = RACE_BY_MATCHUP.get(entry.get("matchup"))
+        if race is None:
+            continue
+        if entry.get("opponentRace") != race or not entry.get("opponentPlayer"):
+            skipped.append((entry["filePath"], "no %s opponent recorded" % race))
+            continue
+        region = bb.REGIONS.get(str(entry.get("opponentToon", "")).split("-")[0])
+        if region is None or entry.get("opponentMmr") is None:
+            skipped.append((entry["filePath"], "opponent region %s or MMR not in MMR-Ranges" % str(entry.get("opponentToon", "?")).split("-")[0]))
+            continue
+        league = bb.league_of(int(entry["opponentMmr"]), region, snapshot["leagues"])
+        build = builds.get(entry.get("replayHash")) or builds.get(entry["filePath"]) or "?"
+        lines.append((entry["filePath"], entry["opponentPlayer"], league, MATCHUP_BY_RACE[race], LADDER, race, build))
+    return lines, skipped
+
+
+def pro_lines(builds: dict) -> list:
+    """Every T/P opponent of the elite corpus (and recorded downloads), named by race."""
+    lines = []
+    for entry in bb.manifest_entries(bb.PRO_MANIFEST):
+        race = RACE_BY_MATCHUP.get(entry.get("matchup"))
+        if entry.get("downloadedPro"):  # E23-S02 downloads: the named pro plays T or P against a Zerg
+            race = entry.get("proRace")
+        if race not in BUCKET_BY_RACE:
+            continue
+        player = entry.get("downloadedPro") or "@" + race
+        build = builds.get(entry["filePath"]) or "?"
+        lines.append((entry["filePath"], player, "pro", MATCHUP_BY_RACE[race], PRO, race, build))
+    return lines
+
+
+def write_list(output: Path) -> int:
+    snapshot = bb.load_snapshot()
+    builds = builds_by_key()
+    ladder, skipped = ladder_lines(snapshot, builds)
+    pro = pro_lines(builds)
+    header = ["# replay<TAB>player<TAB>league<TAB>matchup<TAB>role<TAB>race<TAB>bucket<TAB>build; leagues from MMR-Ranges 1v1 season %s, "
+              "written by production_bands.py list. Player @Terran / @Protoss: the replay's only player of that race." % snapshot.get("season")]
+    header += ["# skipped %s: %s" % (path, reason) for path, reason in skipped]
+    body = ["${REPO}/%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s" % (path, player, league, matchup, role, race, BUCKET_BY_RACE[race], build)
+            for path, player, league, matchup, role, race, build in ladder + pro]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text("\n".join(header + body) + "\n", encoding="utf-8")
+    print("Wrote %s: %d ladder and %d pro player-games, %d skipped" % (bb.rel(output), len(ladder), len(pro), len(skipped)))
+    print_counts(ladder + pro)
+    return 0
+
+
+def print_counts(lines: list) -> None:
+    """Player-games per bucket and league, and per build (E23-S02 counts table)."""
+    leagues = [cohort for cohort, _ in bb.COHORTS]
+    counts = Counter((BUCKET_BY_RACE[race], league) for _, _, league, _, _, race, _ in lines)
+    print("\n| Bucket | " + " | ".join(leagues) + " | Total |")
+    print("|---|" + "---:|" * (len(leagues) + 1))
+    for bucket in ("TVZ", "PVZ"):
+        row = [counts.get((bucket, league), 0) for league in leagues]
+        print("| %s | %s | %d |" % (bucket, " | ".join(str(n) for n in row), sum(row)))
+    small = ["%s %s (%d)" % (bucket, league, counts[(bucket, league)]) for bucket in ("TVZ", "PVZ") for league in leagues
+             if 0 < counts.get((bucket, league), 0) < MIN_GAMES]
+    print("\nLeagues under %d player-games: %s" % (MIN_GAMES, ", ".join(small) or "none"))
+    by_build = Counter(build for *_, build in lines)
+    print("\nBuilds: " + ", ".join("%s: %d" % (build, n) for build, n in sorted(by_build.items(), key=lambda item: item[0])))
+
+
+def main(argv: list) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    list_command = commands.add_parser("list", help="write the T/P player-game list")
+    list_command.add_argument("--output", type=Path, default=DEFAULT_LIST)
+    research_command = commands.add_parser("research", help="write the ranking research from the production dump")
+    research_command.add_argument("--dump", type=Path, default=DEFAULT_DUMP)
+    research_command.add_argument("--output", type=Path, default=RESEARCH_FILE)
+    bands_command = commands.add_parser("bands", help="write the production band file of the rated set from the production dump")
+    bands_command.add_argument("--dump", type=Path, default=DEFAULT_DUMP)
+    bands_command.add_argument("--properties", type=Path, default=production_band_writer.BANDS_FILE)
+    bands_command.add_argument("--report", type=Path, default=production_band_writer.REPORT_FILE)
+    args = parser.parse_args(argv)
+    if args.command == "bands":
+        return production_band_writer.run(args.dump, args.properties, args.report)
+    if args.command == "list":
+        return write_list(args.output)
+    if args.command == "research":
+        return production_research.run(args.dump, args.output)
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

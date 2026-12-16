@@ -68,13 +68,13 @@ final class LarvaModuleHubActions implements LarvaHubActions {
     };
 
     @Override
-    public void startMultiAnalysis( final Component parent, final boolean ladderOnly ) {
+    public void startMultiAnalysis( final Component parent, final LarvaMultiAnalysisOptions options ) {
         final List< Path > files = fileChooser.chooseReplays( parent, module.getLastDetectedReplayPath() );
         if ( files.isEmpty() ) {
             module.logger.debug( "[larva-hub] multi analysis: nothing chosen, no page" );
             return;
         }
-        openMultiAnalysisPage( files, ladderOnly, dialogConfirmer );
+        openMultiAnalysisPage( files, options, dialogConfirmer );
     }
 
     /**
@@ -82,20 +82,21 @@ final class LarvaModuleHubActions implements LarvaHubActions {
      * {@link LarvaMultiAnalysisEstimate#CONFIRM_THRESHOLD} files (OQ-14), then always opens a new page (FR-6).
      *
      * @param files the chosen replays
-     * @param ladderOnly the checkbox value at click time
+     * @param options the hub's races and filter at click time
      * @param confirmer answers the confirm question
      * @return the new page's controller; <code>null</code> if declined, empty or the hub is not ready
      */
-    LarvaMultiAnalysisPageController openMultiAnalysisPage( final List< Path > files, final boolean ladderOnly, final Confirmer confirmer ) {
+    LarvaMultiAnalysisPageController openMultiAnalysisPage( final List< Path > files, final LarvaMultiAnalysisOptions options,
+            final Confirmer confirmer ) {
         if ( files.isEmpty() )
             return null;
         if ( LarvaMultiAnalysisEstimate.needsConfirmation( files.size() )
-                && !confirmer.confirm( LarvaMultiAnalysisEstimate.confirmMessage( files.size() ) ) ) {
+                && !confirmer.confirm( LarvaMultiAnalysisEstimate.confirmMessage( files.size(), options ) ) ) {
             module.logger.info( "[larva-hub] multi analysis of " + files.size() + " replays declined, no page" );
             return null;
         }
-        module.logger.info( "[larva-hub] multi analysis requested: " + files.size() + " replays, ladderOnly=" + ladderOnly );
-        return navigator.openMultiAnalysisPage( files, ladderOnly );
+        module.logger.info( "[larva-hub] multi analysis requested: " + files.size() + " replays, " + options );
+        return navigator.openMultiAnalysisPage( files, options );
     }
 
     /** @return the chooser factory (dev command {@code multi-chooser-config}) */

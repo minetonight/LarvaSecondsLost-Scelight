@@ -1,0 +1,33 @@
+import csv, sys, statistics as st
+from collections import defaultdict, Counter
+rows=list(csv.reader(open(sys.argv[1])))
+players=[r for r in rows if r and r[0]=='player']
+zones=[r for r in rows if r and r[0]=='zone']
+# race from tp list
+race={}
+for line in open(sys.argv[2]):
+    p=line.rstrip('\n').split('\t')
+    if len(p)>=8 and not line.startswith('#'):
+        race[p[0].split('/')[-1]]=p[5]
+ORDER=['Bronze','Silver','Gold','Platinum','Diamond','Master','GrandMaster','pro']
+mm=sum(int(r[8]) for r in players); samples=sum(int(r[7])//160+1 for r in players)
+print('players',len(players),'ledger mismatches',mm,'of ~',samples,'samples = %.2f%% equal'%(100-100*mm/samples))
+print('players with 0 mismatches', sum(1 for r in players if r[8]=='0'))
+by=defaultdict(list)
+for r in players:
+    by[(race.get(r[1],'?'),r[2])].append(r)
+print('race league n | blocks/game med | blocked s/game med | blocked s per 10min | preventive share (sum P / sum ending) | opening s med')
+for rc in ['TERRAN','PROTOSS','Terran','Protoss']:
+    for lg in ORDER:
+        ps=by.get((rc,lg))
+        if not ps: continue
+        blocks=[int(r[9]) for r in ps]; bl=[int(r[10])/22.4 for r in ps]
+        per10=[int(r[10])/max(1,int(r[7]))*13440/22.4 for r in ps]
+        P=sum(int(r[13]) for r in ps); E=sum(int(r[14]) for r in ps)
+        sh=[int(r[13])/int(r[14]) for r in ps if int(r[14])>0]
+        print('%-8s %-12s %4d | %4.1f | %6.1f | %6.1f | %.0f%% (median player %.0f%%, n=%d) | %5.1f'%(rc,lg,len(ps),st.median(blocks),st.median(bl),st.median(per10),100*P/max(1,E),100*st.median(sh) if sh else -1,len(sh),st.median([int(r[11])/22.4 for r in ps])))
+c=Counter((z[3],z[4]) for z in zones); print(c.most_common())
+print('start edges',Counter(z[7] for z in zones if z[3]=='BLOCK').most_common())
+print('end edges',Counter(z[8] for z in zones if z[3]=='BLOCK').most_common())
+print('end providers',Counter(z[9] for z in zones if z[3]=='BLOCK').most_common())
+print('loss kinds',Counter(l.split('@')[0]+'@'+l.split('@')[1] for z in zones for l in z[12].split(';') if l).most_common())
