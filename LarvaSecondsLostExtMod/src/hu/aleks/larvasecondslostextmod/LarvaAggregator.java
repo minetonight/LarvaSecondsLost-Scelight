@@ -102,10 +102,8 @@ public final class LarvaAggregator {
             final LarvaTrackedPlayer player, final Set< LarvaAggregationGameRecord > contributing, final List< LarvaSkippedReplay > skipped ) {
         final Map< LarvaMatchupBucket, BucketAccumulator > buckets = new EnumMap<>( LarvaMatchupBucket.class );
         final List< LarvaMatchupBucket > playerBuckets = LarvaAggregationResult.bucketsOf( player );
-        // a Terran or Protoss player's All is ranked against the bands of the matchup: in v4 it holds the same games (3.9)
-        final LarvaMatchupBucket ownMatchup = playerBuckets.get( playerBuckets.size() - 1 );
         for ( final LarvaMatchupBucket bucket : playerBuckets )
-            buckets.put( bucket, new BucketAccumulator( bucket, player.isZerg() ? bucket : ownMatchup ) );
+            buckets.put( bucket, new BucketAccumulator( bucket, ratingBucketOf( player, bucket ) ) );
 
         for ( final LarvaAggregationGameRecord game : eligible )
             for ( final LarvaAggregationPlayerRecord record : recordsOf( game, player ) ) {
@@ -124,6 +122,9 @@ public final class LarvaAggregator {
                 buckets.get( record.getMatchup() ).add( record );
             }
 
+        if ( !player.isZerg() )
+            buckets.get( LarvaMatchupBucket.ALL ).ratingBucket = allRatingBucket( buckets, playerBuckets );
+
         final Map< LarvaMatchupBucket, Integer > counts = new EnumMap<>( LarvaMatchupBucket.class );
         final Map< LarvaMatchupBucket, Map< LarvaGamePhase, LarvaAggregatedPhaseCell > > phaseCells = new EnumMap<>( LarvaMatchupBucket.class );
         final Map< LarvaMatchupBucket, Map< LarvaMilestone, LarvaAggregatedMilestoneCell > > milestoneCells = new EnumMap<>(
@@ -139,6 +140,34 @@ public final class LarvaAggregator {
                 productionCells.put( acc.bucket, Collections.unmodifiableMap( acc.buildProductionCells() ) );
         }
         return new LarvaAggregationResult.PlayerResult( player, counts, phaseCells, milestoneCells, supplyCells, productionCells );
+    }
+
+    /**
+     * A Zerg bucket is ranked against its own bands; so is every matchup of a Terran or Protoss player (TvZ, TvP, TvT; PvZ, PvT, PvP:
+     * the maintainer's answer to Epic 24 OQ-8, 2026-12-17; 4.1 ranked only TvZ and PvZ). A value whose band was dropped for its matchup
+     * shows n/a, as on the replay page. The All of a Terran or Protoss player is decided after the games are added.
+     *
+     * @return the bands the bucket is ranked against; null for none
+     */
+    static LarvaMatchupBucket ratingBucketOf( final LarvaTrackedPlayer player, final LarvaMatchupBucket bucket ) {
+        if ( player.isZerg() )
+            return bucket;
+        return bucket == LarvaMatchupBucket.ALL ? null : bucket;
+    }
+
+    /**
+     * @return the bands of a Terran or Protoss player's All: the one matchup that holds every game of All (then All holds the same
+     *         games); null while All has no game or pools games of two matchups (Epic 24, OQ-14: no band fits a mix)
+     */
+    private static LarvaMatchupBucket allRatingBucket( final Map< LarvaMatchupBucket, BucketAccumulator > buckets,
+            final List< LarvaMatchupBucket > playerBuckets ) {
+        final int allGames = buckets.get( LarvaMatchupBucket.ALL ).games;
+        if ( allGames == 0 )
+            return null;
+        for ( final LarvaMatchupBucket bucket : playerBuckets )
+            if ( bucket != LarvaMatchupBucket.ALL && buckets.get( bucket ).games == allGames )
+                return bucket;
+        return null;
     }
 
     /** @return the game's player-games of the tracked player's race: its Zerg players, or its Terran or Protoss player of that race */
@@ -201,8 +230,11 @@ public final class LarvaAggregator {
 
         private final LarvaMatchupBucket bucket;
 
-        /** The bands the bucket is ranked against: the bucket itself, or the matchup for a Terran or Protoss player's All. */
-        private final LarvaMatchupBucket ratingBucket;
+        /**
+         * The bands the bucket is ranked against: the bucket itself, the matchup against Zerg for a Terran or Protoss player's All, or null
+         * for none (Epic 24); set before the cells are built.
+         */
+        private LarvaMatchupBucket ratingBucket;
 
         private int games;
 

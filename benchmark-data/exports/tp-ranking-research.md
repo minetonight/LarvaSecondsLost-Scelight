@@ -2,7 +2,7 @@
 
 Written by `benchmark-data/tools/production_bands.py research` from `benchmark-data/exports/production-dump.csv`; do not edit by hand.
 
-- Player-games: 1024 kept, 53 left out (games shorter than 4:00 for the T/P player). The 0:00-6:00 window counts only when the game lasts to 6:12 (a worker in training at 6:00 has its birth); 0:00-7:00 likewise to 7:12.
+- Player-games: 1024 kept, 59 left out (games shorter than 4:00 for the T/P player). The 0:00-6:00 window counts only when the game lasts to 6:12 (a worker in training at 6:00 has its birth); 0:00-7:00 likewise to 7:12.
 - Leagues of the T/P player's own MMR; pro: the elite corpus. Leagues with fewer than 20 games are in brackets and not compared. rho: Spearman with MMR over the ladder player-games (783 with an MMR).
 - **Rated** (OQ-17): medians improve from silver to pro with at most one step that does not improve, and |rho| >= 0.30 in the metric's direction. Capacity (P5) is two-sided and is rated only through a distance.
 

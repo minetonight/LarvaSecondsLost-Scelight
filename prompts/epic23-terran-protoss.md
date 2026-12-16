@@ -218,14 +218,14 @@ Measured on 1,079 T/P player-games (the corpus of F-17) with `knowhow/epic23-tp-
 - Scelight names abilities from older balance data. **Chrono** is `ChronoBoostEnergyCost` up to 5.0.13, but `NexusMassRecall` on 77379–78285 and 5.0.14–5.0.15, and `RavenRepairDroneHeal` on 71523. **Recall** has no name on 5.0.14+.
 - Raw `abilLink` (command index 0):
 
-| Ability | 60321 | 71523 | 74456–76811 | 77379–78285 | 80188 | 81102–92440 | 93272–95841 |
-|---|---|---|---|---|---|---|---|
-| Chrono Boost | 706 | 714 | 716 | 717 | 718 | 722 | 723 |
-| Strategic Recall | | | 717 (76114+) | 718 | 719 | 723 | 724 |
-| Battery Overcharge | | | | | 695 | 698 | |
-| Energy Recharge (unit or battery target) | | | | | | | 732 |
+| Ability | 60321 | 71523 | 74456–76811 | 77379–78285 | 80188 | 81102–92440 | 93272–96883 | 97364–98310 |
+|---|---|---|---|---|---|---|---|---|
+| Chrono Boost | 706 | 714 | 716 | 717 | 718 | 722 | 723 | 724 |
+| Strategic Recall | | | 717 (76114+) | 718 | 719 | 723 | 724 | 725 |
+| Battery Overcharge | | | | | 695 | 698 | | |
+| Energy Recharge (unit or battery target) | | | | | | | 732 | 733 |
 
-S06 added build 80188 and the recall ids of 77379–80188 (the spike table had missed them). A right-click ("smart" command, raw id −1) with nexuses selected and a rally (107) are no spells.
+S06 added build 80188 and the recall ids of 77379–80188 (the spike table had missed them). **2026-12-17 (bug report, 5.0.17):** 5.0.16 (97364) moved every nexus id up by one; the open last range made 5.0.16+ chrono boosts read as recalls (0 chronos, up to 62 "recalls" per player) until the 97364 column was added. Measured on 13 Protoss players of 97364 and one of 98310 (5.0.17). Check each new base build with the production dump's `#cast` rows and `unknownSpellIds`. A right-click ("smart" command, raw id −1) with nexuses selected and a rally (107) are no spells.
 
 - Terran names are stable on every build: `CalldownMULE`, `ScannerSweep`, `SupplyDrop`. The energy model decodes Protoss spells by raw id per build range; a nexus spell on a friendly structure with an unknown id is counted, not guessed.
 - Start energy: the first MULE comes 2 loops after a morph ends at the earliest, the first chrono at loop 12: 50 at start, as F-4.

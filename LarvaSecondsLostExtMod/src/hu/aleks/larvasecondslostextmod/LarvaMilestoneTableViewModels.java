@@ -44,7 +44,8 @@ final class LarvaMilestoneTableViewModels {
     }
 
     /**
-     * A game without bands (TvP, TvT, PvP; 2026-12-16): the milestones in the race's words, every ranking {@code n/a}.
+     * A game without a bucket (an unknown opponent race; TvP, TvT and PvP have their own since Epic 24): the milestones in the race's
+     * words, every ranking {@code n/a}.
      *
      * @param matchupLabel {@code TvP}, for the ranking row's label
      */

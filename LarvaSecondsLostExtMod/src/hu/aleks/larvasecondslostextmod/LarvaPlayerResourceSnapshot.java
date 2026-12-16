@@ -29,6 +29,12 @@ public class LarvaPlayerResourceSnapshot {
     /** Workers active count at the snapshot, if known. */
     private final Integer workersActiveCount;
 
+    /** Minerals collection rate per game minute at the snapshot, if known (Epic 24: spending quotient). */
+    private final Integer mineralsCollectionRate;
+
+    /** Gas collection rate per game minute at the snapshot, if known (Epic 24). */
+    private final Integer gasCollectionRate;
+
     /**
      * Creates a new player resource snapshot.
      *
@@ -40,6 +46,20 @@ public class LarvaPlayerResourceSnapshot {
      */
     public LarvaPlayerResourceSnapshot( final String playerName, final int loop, final String timeLabel, final Integer mineralsCurrent,
             final Integer gasCurrent, final Integer foodUsed, final Integer foodMade, final Integer workersActiveCount ) {
+        this( playerName, loop, timeLabel, mineralsCurrent, gasCurrent, foodUsed, foodMade, workersActiveCount, null, null );
+    }
+
+    /**
+     * Creates a snapshot with the collection rates of the {@code PlayerStats} event (Epic 24).
+     *
+     * @param mineralsCollectionRate minerals collection rate per game minute
+     * @param gasCollectionRate gas collection rate per game minute
+     */
+    public LarvaPlayerResourceSnapshot( final String playerName, final int loop, final String timeLabel, final Integer mineralsCurrent,
+            final Integer gasCurrent, final Integer foodUsed, final Integer foodMade, final Integer workersActiveCount,
+            final Integer mineralsCollectionRate, final Integer gasCollectionRate ) {
+        this.mineralsCollectionRate = mineralsCollectionRate;
+        this.gasCollectionRate = gasCollectionRate;
         this.playerName = playerName;
         this.loop = loop;
         this.timeLabel = timeLabel;
@@ -80,6 +100,16 @@ public class LarvaPlayerResourceSnapshot {
 
     public Integer getWorkersActiveCount() {
         return workersActiveCount;
+    }
+
+    /** @return the minerals collection rate per game minute, or null */
+    public Integer getMineralsCollectionRate() {
+        return mineralsCollectionRate;
+    }
+
+    /** @return the gas collection rate per game minute, or null */
+    public Integer getGasCollectionRate() {
+        return gasCollectionRate;
     }
 
 }

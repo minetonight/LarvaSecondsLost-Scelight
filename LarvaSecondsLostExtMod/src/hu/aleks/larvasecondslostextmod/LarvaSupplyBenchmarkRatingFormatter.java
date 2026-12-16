@@ -19,10 +19,10 @@ class LarvaSupplyBenchmarkRatingFormatter {
 
     static final String METRIC = "PREVENTIVE_OVERLORDS";
 
-    /** Terran: block-ending supply depots and supply drops started before the block (epic 23, 3.6); bucket TVZ. */
+    /** Terran: block-ending supply depots and supply drops started before the block (epic 23, 3.6); buckets TVZ, TVP, TVT. */
     static final String DEPOTS_METRIC = "PREVENTIVE_DEPOTS";
 
-    /** Protoss: block-ending pylons placed before the block; bucket PVZ. */
+    /** Protoss: block-ending pylons placed before the block; buckets PVZ, PVT, PVP. */
     static final String PYLONS_METRIC = "PREVENTIVE_PYLONS";
 
     static final String NO_BLOCKS = "no supply blocks";

@@ -140,7 +140,6 @@ final class LarvaTerranProtossTableViewModels {
         }
     }
 
-    /** @return the TvZ or PvZ bucket of the player's rankings */
     /** @return {@code TvP}: the player's race first */
     static String matchupLabel( final TerranProtossPlayerAnalysis analysis ) {
         return initial( analysis.getRace() ) + "v" + initial( analysis.getOpponentRace() );
@@ -150,7 +149,7 @@ final class LarvaTerranProtossTableViewModels {
         return race == LarvaRace.TERRAN ? "T" : race == LarvaRace.PROTOSS ? "P" : race == LarvaRace.ZERG ? "Z" : "?";
     }
 
-    /** @return the bands' bucket of the player's game: TvZ or PvZ; null for a game without bands (TvP, TvT, PvP) */
+    /** @return the bands' bucket of the player's game: its matchup (Epic 24: TvP, TvT, PvT and PvP too); null against a random race */
     static LarvaMatchupBucket bucket( final TerranProtossPlayerAnalysis analysis ) {
         return LarvaMatchupBucket.of( analysis.getRace(), analysis.getOpponentRace() );
     }

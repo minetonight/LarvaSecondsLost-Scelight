@@ -1,5 +1,7 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.resources.ResourceBankLevel;
+
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -56,6 +58,18 @@ final class LarvaRailStyle {
     /** Energy lanes: at 200, regeneration lost. */
     static final Color ENERGY_CAPPED_COLOR = LOST_TIME_COLOR;
 
+    /**
+     * Epic 24 (3.6, OQ-13): the resource heat map's colors by {@link ResourceBankLevel}: up to 300 the track (no fill), then yellow,
+     * orange, red-orange, deep red, purple, blue, indigo.
+     */
+    private static final Color[] RESOURCE_LEVEL_COLORS = { RAIL_COLOR, new Color( 247, 214, 64 ), new Color( 245, 146, 35 ),
+            new Color( 214, 87, 32 ), new Color( 183, 28, 28 ), new Color( 142, 68, 173 ), new Color( 30, 110, 220 ), new Color( 63, 33, 140 ) };
+
+    /** @return the heat map's color of the level (the track's gray for the lowest) */
+    static Color resourceLevelColor( final ResourceBankLevel level ) {
+        return RESOURCE_LEVEL_COLORS[ level.ordinal() ];
+    }
+
     static final int RAIL_HEIGHT = 16;
 
     static final int RAIL_ARC = 10;
@@ -103,7 +117,7 @@ final class LarvaRailStyle {
         g.setColor( RAIL_COLOR );
         g.fillRoundRect( x, y, width, height, arc, arc );
         g.setColor( LIFETIME_RAIL_COLOR );
-        g.fillRoundRect( x + 1, y + 1, Math.max( 4, width - 2 ), Math.max( 3, height - 2 ), arc - 1, arc - 1 );
+        g.fillRoundRect( x + 1, y + 1, Math.max( 4, width - 2 ), Math.max( 3, height - 2 ), Math.max( 0, arc - 1 ), Math.max( 0, arc - 1 ) );
         g.setColor( outline );
         g.drawRoundRect( x, y, width, height, arc, arc );
     }

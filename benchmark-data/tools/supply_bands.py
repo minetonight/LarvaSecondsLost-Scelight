@@ -14,6 +14,10 @@ the ZVZ bucket also has the second Zerg of each ladder ZvZ, in the league of the
 - Epic 23 (S19): TVZ and PVZ from a second dump (`--tp-blocks`, LarvaSupplyBlockDumpCli --with-terran-protoss over
   benchmark-data/tmp/tp-replays.tsv): block-ending supply depots and supply drops (PREVENTIVE_DEPOTS.TVZ), pylons
   (PREVENTIVE_PYLONS.PVZ), judged by the same rule; games of 4:00 or more (S14, F-24).
+- Epic 24 (S04): TVT and TVP (depots and drops) and PVT and PVP (pylons) from the same dump, the players of the TvT, TvP and PvP corpus.
+  A key of these buckets is written only where the epic 23 rule holds: the pooled league shares improve from silver to pro with at
+  most one step that does not, over three leagues or more, and the Spearman rho of the per-game share with the player's MMR is 0.30 or
+  more (ladder player-games of the TvT, TvP and PvP manifest with at least one block-ending provider).
 
 Commands (from the repository root; `ant SUPPLY_BANDS` in LarvaSecondsLostExtMod runs all three):
 
@@ -35,14 +39,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import benchmark_bands as bb  # noqa: E402  (league code and rules are shared)
 import milestone_bands as mb  # noqa: E402  (the same player list)
+import production_band_writer as pbw  # noqa: E402  (Epic 24: the MMR of the new buckets' ladder players)
+import production_research as pr  # noqa: E402  (Epic 24: the rule of epic 23)
 
 ROOT = bb.ROOT
 BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties"
 REPORT_FILE = ROOT / "benchmark-data/exports/supply-bands.md"
 METRIC = "PREVENTIVE_OVERLORDS"
 # Epic 23: the metric of the T/P buckets (LarvaSupplyBenchmarkRatingFormatter.DEPOTS_METRIC, PYLONS_METRIC).
-METRICS = {"TVZ": "PREVENTIVE_DEPOTS", "PVZ": "PREVENTIVE_PYLONS"}
-PROVIDERS = {"TVZ": "depots and drops", "PVZ": "pylons"}
+METRICS = {"TVZ": "PREVENTIVE_DEPOTS", "PVZ": "PREVENTIVE_PYLONS", "TVT": "PREVENTIVE_DEPOTS", "TVP": "PREVENTIVE_DEPOTS",
+           "PVT": "PREVENTIVE_PYLONS", "PVP": "PREVENTIVE_PYLONS"}
+PROVIDERS = {"TVZ": "depots and drops", "PVZ": "pylons", "TVT": "depots and drops", "TVP": "depots and drops", "PVT": "pylons", "PVP": "pylons"}
 # Columns of the player lines of LarvaSupplyBlockDumpCli (its #player header).
 PLAYER_COLUMNS = ["kind", "file", "cohort", "matchup", "role", "player", "replayLoops", "lastLiveLoop", "ledgerMismatches", "blocks",
                   "blockedLoops", "openingLoops", "maxedLoops", "preventiveProviders", "blockEndingProviders", "zones", "startsPinned"]
@@ -91,6 +98,38 @@ def collect(rows: list) -> dict:
     return acc
 
 
+def new_bucket_pairs(rows: list) -> dict:
+    """Epic 24: new bucket -> [(player-game, preventive share)] over the games with at least one block-ending provider."""
+    pairs = defaultdict(list)
+    for row in rows:
+        if row["blockEndingProviders"] <= 0:
+            continue
+        for bucket in buckets_of(row):
+            if bucket in mb.NEW_BUCKETS:
+                pairs[bucket].append((mb.PlayerGame(row["file"], row["player"], row["cohort"], row["role"]),
+                                      row["preventiveProviders"] / float(row["blockEndingProviders"])))
+    return pairs
+
+
+def rule_of(stats: dict, pairs: list, mmr: dict) -> tuple:
+    """The epic 23 rule on a new bucket (Epic 24): (passes, steps not improving, leagues compared, rho, ladder games with an MMR).
+    The steps on the pooled league shares, the tool's own values (per-game medians tie between leagues), rho on the per-game shares."""
+    shares = [stats[cohort][0] for cohort in pr.COHORTS if cohort in stats and stats[cohort][1] >= bb.MIN_SAMPLES]
+    bad = sum(1 for a, b in zip(shares, shares[1:]) if not b > a)
+    xs, ys = [], []
+    for game, value in pairs:
+        if game.role == "ladder" and (game.file, game.player) in mmr:
+            xs.append(value)
+            ys.append(mmr[(game.file, game.player)])
+    rho = pr.spearman(xs, ys) if len(xs) >= bb.MIN_SAMPLES else None
+    return pr.is_rated(bad, len(shares), rho, True), bad, len(shares), rho, len(xs)
+
+
+def is_written(band: dict) -> bool:
+    """A band of two tiers or more is written; in a new bucket only when it passes the rule (Epic 24)."""
+    return bool(band["starts"]) and (band["rule"] is None or band["rule"][0])
+
+
 def choose_tiers(stats: dict) -> tuple:
     """stats: cohort -> (share, rated games). Returns (kept [(cohort, share, n)] weakest first, dropped [(cohort, reason)], merged)."""
     kept, dropped, merged = [], [], defaultdict(list)
@@ -110,15 +149,18 @@ def choose_tiers(stats: dict) -> tuple:
     return kept, dropped, dict(merged)
 
 
-def compute_bands(acc: dict) -> dict:
+def compute_bands(acc: dict, pairs: dict = None, mmr: dict = None) -> dict:
     result = {}
+    pairs = pairs or {}
+    mmr = mmr or {}
     for bucket in mb.BUCKETS:
         stats = {cohort: (acc[(bucket, cohort)]["preventive"] / float(acc[(bucket, cohort)]["overlords"]), acc[(bucket, cohort)]["rated"])
                  for cohort, _ in bb.COHORTS if acc.get((bucket, cohort)) and acc[(bucket, cohort)]["overlords"]}
         kept, dropped, merged = choose_tiers(stats)
         starts = bb.tier_starts([share for _, share, _ in kept]) if len(kept) >= 2 else []
         result[bucket] = {"stats": stats, "kept": kept, "dropped": dropped, "labels": mb.tier_labels(kept, merged),
-                          "starts": [int(round(1000 * start)) for start in starts]}
+                          "starts": [int(round(1000 * start)) for start in starts],
+                          "rule": rule_of(stats, pairs.get(bucket, []), mmr) if bucket in mb.NEW_BUCKETS else None}
     return result
 
 
@@ -135,9 +177,11 @@ def write_properties(bands: dict, snapshot: dict, dump_csv: Path, output: Path, 
     if tp_blocks is not None:
         lines.append("# Epic 23: %s.TVZ (depots and supply drops) and %s.PVZ (pylons) from %s, games of 4:00 or more." % (
             METRICS["TVZ"], METRICS["PVZ"], bb.rel(tp_blocks)))
+        lines.append("# Epic 24: TVT and TVP (depots and drops), PVT and PVP (pylons), from the TvT, TvP and PvP players of the same list; a key")
+        lines.append("# only where the league shares improve from silver to pro with at most one step that does not and rho with MMR is 0.30 or more.")
     for bucket in mb.BUCKETS:
         band = bands[bucket]
-        if band["starts"]:
+        if is_written(band):
             lines.append("%s.%s=%s" % (METRICS.get(bucket, METRIC), bucket, ",".join("%s:%d" % (label, start) for label, start in zip(band["labels"], band["starts"]))))
     output.write_text("\n".join(lines) + "\n", encoding="ascii")
 
@@ -168,6 +212,8 @@ def write_report(bands: dict, acc: dict, snapshot: dict, dump_csv: Path, output:
         band = bands[bucket]
         tiers = ", ".join("%s %.1f%%" % (label, start / 10.0) for label, start in zip(band["labels"], band["starts"]))
         line = "Tier starts: %s" % (tiers if tiers else "not rated (fewer than two tiers)")
+        if band["rule"] is not None:
+            line += " (rule: %s%s)" % (pbw.rule_text(band["rule"]), "" if is_written(band) else "; not written")
         if band["dropped"]:
             line += ". Dropped: " + "; ".join("%s, %s" % (bb.label(cohort), reason) for cohort, reason in band["dropped"])
         out += ["", line + ".", ""]
@@ -177,15 +223,17 @@ def write_report(bands: dict, acc: dict, snapshot: dict, dump_csv: Path, output:
 
 def write_bands(dump_csv: Path, properties: Path, report: Path, tp_blocks: Path = None) -> int:
     snapshot = bb.load_snapshot()
-    acc = collect(read_players(dump_csv) + (read_players(tp_blocks) if tp_blocks is not None else []))
-    bands = compute_bands(acc)
+    rows = read_players(dump_csv) + (read_players(tp_blocks) if tp_blocks is not None else [])
+    acc = collect(rows)
+    bands = compute_bands(acc, new_bucket_pairs(rows), pbw.matchup_mmr())
     write_properties(bands, snapshot, dump_csv, properties, tp_blocks)
     write_report(bands, acc, snapshot, dump_csv, report)
     for bucket in mb.BUCKETS:
         band = bands[bucket]
         tiers = " ".join("%s=%.1f%%" % (label, start / 10.0) for label, start in zip(band["labels"], band["starts"]))
-        print("%-4s %s%s" % (bucket, tiers or "not rated",
-                             "  (dropped: %s)" % ", ".join(bb.label(c) for c, _ in band["dropped"]) if band["dropped"] else ""))
+        rule = "" if band["rule"] is None else "  [rule: %s%s]" % (pbw.rule_text(band["rule"]), "" if is_written(band) else ", NOT WRITTEN")
+        print("%-4s %s%s%s" % (bucket, tiers or "not rated",
+                               "  (dropped: %s)" % ", ".join(bb.label(c) for c, _ in band["dropped"]) if band["dropped"] else "", rule))
     print("Wrote %s and %s" % (bb.rel(properties), bb.rel(report)))
     return 0
 

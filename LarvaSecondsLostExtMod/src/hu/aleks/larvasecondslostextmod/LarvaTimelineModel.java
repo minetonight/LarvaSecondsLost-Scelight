@@ -41,6 +41,8 @@ public class LarvaTimelineModel {
 
     /** The Research group of each Zerg player, under the hatchery rails (2026-12-16) */
     private final Map< String, LarvaProductionLaneModel > playerResearchLaneMap;
+    /** The resource lanes of each player block, between the phase table and the time axis (Epic 24) */
+    private final Map< String, LarvaResourceLanesModel > playerResourceLanesMap;
 
     /** Per-player display colors keyed by player name. */
     private final Map< String, Color > groupColorMap;
@@ -134,6 +136,20 @@ public class LarvaTimelineModel {
             final Map< String, LarvaProductionLaneModel > playerProductionLaneMap, final Map< String, LarvaProductionLaneModel > playerResearchLaneMap,
             final Map< String, Color > groupColorMap, final LarvaAnalysisReport larvaAnalysisReport, final long replayLengthMs,
             final String replayLengthLabel, final String emptyMessage, final List< LarvaTimelineRow > rowList ) {
+        this( title, subtitle, modeLabel, groupOverviewLabelMap, playerPhaseTableMap, playerMilestonesMap, playerSupplyRailMap, playerSpendingLaneMap,
+                playerProductionLaneMap, playerResearchLaneMap, Collections.< String, LarvaResourceLanesModel >emptyMap(), groupColorMap,
+                larvaAnalysisReport, replayLengthMs, replayLengthLabel, emptyMessage, rowList );
+    }
+
+    /** Creates a new timeline model with, in addition, every player block's resource lanes (Epic 24). */
+    LarvaTimelineModel( final String title, final String subtitle, final String modeLabel, final Map< String, String > groupOverviewLabelMap,
+            final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap, final Map< String, LarvaPlayerMilestones > playerMilestonesMap,
+            final Map< String, LarvaSupplyRailModel > playerSupplyRailMap, final Map< String, LarvaSpendingLaneModel > playerSpendingLaneMap,
+            final Map< String, LarvaProductionLaneModel > playerProductionLaneMap, final Map< String, LarvaProductionLaneModel > playerResearchLaneMap,
+            final Map< String, LarvaResourceLanesModel > playerResourceLanesMap, final Map< String, Color > groupColorMap,
+            final LarvaAnalysisReport larvaAnalysisReport, final long replayLengthMs, final String replayLengthLabel, final String emptyMessage,
+            final List< LarvaTimelineRow > rowList ) {
+        this.playerResourceLanesMap = Collections.unmodifiableMap( new LinkedHashMap<>( playerResourceLanesMap ) );
         this.playerProductionLaneMap = Collections.unmodifiableMap( new LinkedHashMap<>( playerProductionLaneMap ) );
         this.playerResearchLaneMap = Collections.unmodifiableMap( new LinkedHashMap<>( playerResearchLaneMap ) );
         this.playerSupplyRailMap = Collections.unmodifiableMap( new LinkedHashMap<>( playerSupplyRailMap ) );
@@ -201,6 +217,15 @@ public class LarvaTimelineModel {
 
     Map< String, LarvaSpendingLaneModel > getPlayerSpendingLaneMap() {
         return playerSpendingLaneMap;
+    }
+
+    /** @return the player's resource lanes (Epic 24), or <code>null</code> (no samples) */
+    LarvaResourceLanesModel getPlayerResourceLanes( final String playerName ) {
+        return playerName == null ? null : playerResourceLanesMap.get( playerName );
+    }
+
+    Map< String, LarvaResourceLanesModel > getPlayerResourceLanesMap() {
+        return playerResourceLanesMap;
     }
 
     /** @return the Research group of each Zerg player that has one, under the player's hatchery rails */

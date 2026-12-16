@@ -91,6 +91,7 @@ public class LarvaTimelineModelBuilder {
             buildPlayerSupplyRailMap( playerPhaseTableMap, replaySummary, larvaAnalysisReport ),
             buildPlayerSpendingLaneMap( playerPhaseTableMap, larvaAnalysisReport ), productionMap,
             buildPlayerResearchLaneMap( playerPhaseTableMap, larvaAnalysisReport ),
+            LarvaResourceLanesModelBuilder.build( larvaAnalysisReport ), // Epic 24: the resource lanes of every player block
             buildGroupColorMap( replaySummary, rowList, productionMap.keySet() ), larvaAnalysisReport, replayLengthMs, replayLengthLabel,
             EMPTY_MESSAGE, rowList );
     }

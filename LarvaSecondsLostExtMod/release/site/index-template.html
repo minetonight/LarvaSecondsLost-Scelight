@@ -49,12 +49,20 @@
   <h2>What you get</h2>
   <div class="shots">
     <figure>
-      <a href="img/single-replay.png" data-full="img/single-replay.png"><img src="img/single-replay-thumb.png" alt="Single replay: phase table and larva timeline per hatchery for both players" loading="lazy"></a>
-      <figcaption><b>One replay:</b> phase table with benchmark rankings, and a larva timeline per hatchery (pro game, Reynor vs Serral).</figcaption>
+      <a href="img/zerg-replay.png" data-full="img/zerg-replay.png"><img src="img/zerg-replay-thumb.png" alt="Zerg replay: phase table, resource lanes, supply, larva spending and a larva timeline per hatchery for both players" loading="lazy"></a>
+      <figcaption><b>Zerg:</b> larva and injects per hatchery, supply blocks and the bank, with benchmark rankings (pro game, Reynor vs Serral).</figcaption>
     </figure>
     <figure>
-      <a href="img/multi-analysis.png" data-full="img/multi-analysis.png"><img src="img/multi-analysis-thumb.png" alt="Multi analysis: milestones and pooled tables for All games, ZvP, ZvT and ZvZ, for two players" loading="lazy"></a>
-      <figcaption><b>Multi analysis:</b> milestones and pooled tables per matchup over many replays, for up to two players.</figcaption>
+      <a href="img/terran-replay.png" data-full="img/terran-replay.png"><img src="img/terran-replay-thumb.png" alt="Terran replay: phase table, resource lanes, supply depots, MULE timing per Orbital Command and production uptime per group" loading="lazy"></a>
+      <figcaption><b>Terran:</b> SCV production and MULEs per Orbital Command, production uptime per group (pro game, Kelazhur vs ratgameplay).</figcaption>
+    </figure>
+    <figure>
+      <a href="img/protoss-replay.png" data-full="img/protoss-replay.png"><img src="img/protoss-replay-thumb.png" alt="Protoss replay: phase table, resource lanes, pylons, chrono boosts per Nexus and production uptime per group" loading="lazy"></a>
+      <figcaption><b>Protoss:</b> probe production and chrono boosts per Nexus, production uptime per group (pro game, ShoWTimE vs SZsOs).</figcaption>
+    </figure>
+    <figure>
+      <a href="img/multi-analysis.png" data-full="img/multi-analysis.png"><img src="img/multi-analysis-thumb.png" alt="Multi analysis: a Zerg and a Protoss side by side, milestones, supply and pooled tables for All games and each matchup" loading="lazy"></a>
+      <figcaption><b>Multi analysis:</b> a Zerg and a Protoss side by side, averaged per matchup over many replays and ranked (Serral and ShoWTimE, 111 replays).</figcaption>
     </figure>
   </div>
   <p style="color: var(--muted); font-size: 0.92em;">Click a picture to see it full size.</p>
@@ -64,9 +72,10 @@
     <li><b>Larva timeline</b> per hatchery: when larva sat at 3 (wasted), inject uptime, and likely missed inject windows.</li>
     <li><b>Phase table</b>: Early, Mid, Late and End game columns with larva generated, larva missed, missed inject value and inject uptime.</li>
     <li><b>Benchmarks</b>: your larva rates ranked against bands from higher-level games.</li>
-    <li><b>Terran and Protoss</b>: worker and army production uptime, reactor slots, production capacity against income, third base timing, army supply at 8:00, MULE and chrono gaps, and a rail per townhall, production building and research building. Ranked in TvZ and PvZ against league bands; shown for every 1v1.</li>
+    <li><b>Terran and Protoss</b>: worker and army production uptime, reactor slots, production capacity against income, third base timing, army supply at 8:00, MULE and chrono gaps, and a rail per townhall, production building and research building. Ranked against league bands of the matchup in TvZ and PvZ, and in TvT, TvP and PvP where a value separates the leagues; shown for every 1v1.</li>
+    <li><b>Resources and spending quotient</b>: three thin lanes per player show the minerals and gas left in the bank as a heat map, from yellow (over 300) to indigo (over 10,000). Each lane gives its spending quotient (SQ) as Scelight computes it, for minerals and gas together and each alone, ranked against league bands of the race and matchup where it separates the leagues.</li>
     <li><b>Supply blocks</b>: every block, colored by its cause, with preventive and reactive overlords, depots or pylons and a league rank.</li>
-    <li><b>Multi analysis</b>: pick many replays and get pooled tables for All games and each matchup, for one or two races.</li>
+    <li><b>Multi analysis</b>: pick many replays and get pooled tables for All games and each matchup, for one or two races; games without a Zerg count too.</li>
     <li><b>Milestones</b>: when you reached 44, 55, 66 and 80 drones and 100, 150 and 200 supply, ranked per matchup against league bands (for example "top 30% masters"). On every replay page, and as your median over many replays.</li>
     <li><b>New replays open automatically</b> after each game.</li>
   </ul>
@@ -87,6 +96,7 @@
   <h2>Changes</h2>
   <!-- Newest first. One entry per published version. Edit release/site/index-template.html in the source repo, not the published page. -->
   <ul>
+    <li><b>4.1</b>: Resources and the spending quotient. Every player block on the replay page gets three thin lanes under the phase table, <i>Resources available</i>, <i>Minerals available</i> and <i>Gas available</i>: a heat map of the bank, empty up to 300, then yellow, orange, red-orange, deep red, purple, blue and indigo above 10,000; hover a rectangle for its time and range. Each label shows the spending quotient as Scelight computes it (the total matches Scelight's SQ column), and minerals and gas each on their own, ranked against league bands of the race and matchup where it separates the leagues. Terran and Protoss are now ranked in TvT, TvP and PvP too, against new ladder and pro bands, for the values that separate the leagues there. The multi analysis counts games without a Zerg: a Terran gets All, TvZ, TvP and TvT tables (Protoss: All, PvZ, PvT, PvP), each matchup ranked against its own bands. Tooltips on the Larva pages stay open while hovered, and both replay file choosers remember the List or Details view and the sort order. Fixed: since patch 5.0.16, chrono boosts were counted as Strategic Recalls, so the chrono numbers of every Protoss were wrong.</li>
     <li><b>4.0</b>: Terran and Protoss. Every Terran or Protoss player of a 1v1 gets a full block on the replay page: worker and army production uptime, reactor slots, production capacity against income, third base timing, army supply at 8:00 and the MULE or chrono gap, ranked against TvZ and PvZ league bands. Rails show each command center or nexus with its energy, every production building (red where it stood idle), chrono boosts and a Research group; Supply Management tracks depots and pylons. The multi analysis takes one or two target races (Zerg, Terran, Protoss) and a Ladder, Customs or Mixed filter. For Zerg: a Research group with evolution chambers and lair and hive morphs, queens in training on the hatchery rails, numbered hatcheries, upgrade names as on Liquipedia, a time axis under every phase table, and the spending gap renamed <i>larva gap</i>. Tables show their units and the rounds behind every gap (<i>21.3s (11 rounds)</i>); one legend per race.</li>
     <li><b>3.5.1</b>: maxed out now starts at 198.5 of 200 supply (was more than 199). More of a maxed late game shows black on the Supply Management rail, and its rounds no longer get leftover boxes on the Larva spent lane.</li>
     <li><b>3.5</b>: spending rhythm - how often you come back to spend larva. The phase table shows your <i>spending gap</i> (the average time between two rounds of eggs, with the number of rounds) and its league ranking, and the <i>larva wait</i> (how long a larva waited before you used it). Of all larva numbers the spending gap follows skill most closely: in the mid game pros start a round every 7 s, diamond players every 14 s, silver every 20 s. A new thin <i>Larva spent</i> lane above the hatchery rails ticks every round, so long breaks stand out, and marks the rounds that left larva while you had the money and supply for more. Both also in the multi analysis.</li>

@@ -62,11 +62,12 @@ public final class LarvaAggregationResult {
         return skipped;
     }
 
-    /** @return the buckets of a tracked player: the Zerg ones, or All and the player's matchup against Zerg (epic 23) */
+    /**
+     * @return the buckets of a tracked player: the Zerg ones, or All and the three matchups of a Terran or Protoss player (Epic 24, 3.5:
+     *         games without a Zerg count too)
+     */
     static List< LarvaMatchupBucket > bucketsOf( final LarvaTrackedPlayer player ) {
-        if ( player.isZerg() )
-            return LarvaMatchupBucket.ZERG_BUCKETS;
-        return Collections.unmodifiableList( Arrays.asList( LarvaMatchupBucket.ALL, LarvaMatchupBucket.of( player.getRace(), LarvaRace.ZERG ) ) );
+        return LarvaMatchupBucket.bucketsOf( player.isZerg() ? LarvaRace.ZERG : player.getRace() );
     }
 
     /** Immutable per-player section: counts, phase cells and milestone cells per bucket. */

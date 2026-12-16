@@ -4,7 +4,7 @@ package hu.aleks.larvasecondslostextmod;
  * Decides whether a replay record takes part in the aggregation (FR-10, OQ-5; epic 23, 3.9). Pure and stateless.
  *
  * <p>Checks run in a fixed order and the first failing check wins: failed to parse, not 1v1, excluded by the game kind filter, too
- * short, no player of a target race in a supported matchup (Zerg in any matchup, Terran in TvZ, Protoss in PvZ).</p>
+ * short, no player of a target race (Zerg, Terran and Protoss in any 1v1 matchup; epic 24).</p>
  */
 public final class LarvaEligibilityFilter {
 

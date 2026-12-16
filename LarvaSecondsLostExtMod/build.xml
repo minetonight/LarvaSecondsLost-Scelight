@@ -87,6 +87,8 @@
               tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties" />
         <copy file="${testFolder}/resources/larva-production-bands-fixture.properties"
               tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-production-bands.properties" />
+        <copy file="${testFolder}/resources/larva-sq-bands-fixture.properties"
+              tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-sq-bands.properties" />
     </target>
 
     <target name="TEST" depends="COMPILE_TESTS" description="Compiles and runs all *Test classes with JUnit 4; fails the build on any failure.">
@@ -191,13 +193,18 @@
         </sequential>
     </macrodef>
 
-    <target name="GOLDEN_MULTI_TP_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Runs the Terran and Protoss --multi dumps and view models of the epic 23 list files into bin-test.">
+    <target name="GOLDEN_MULTI_TP_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Runs the Terran and Protoss --multi dumps and view models of the epic 23 and 24 list files into bin-test.">
         <multi-golden-run list="${testFolder}/golden/epic23-multi-zt.list" races="zerg,terran" filter="ladder" output="${testBinFolder}/epic23-multi-zt.actual.txt" />
         <multi-golden-run list="${testFolder}/golden/epic23-multi-zt.list" races="zerg,terran" filter="ladder" output="${testBinFolder}/epic23-multi-zt.view.txt">
             <extra-args><arg value="--view-model" /></extra-args>
         </multi-golden-run>
         <multi-golden-run list="${testFolder}/golden/epic23-multi-tp.list" races="terran,protoss" filter="mixed" output="${testBinFolder}/epic23-multi-tp.actual.txt" />
         <multi-golden-run list="${testFolder}/golden/epic23-multi-tp.list" races="terran,protoss" filter="mixed" output="${testBinFolder}/epic23-multi-tp.view.txt">
+            <extra-args><arg value="--view-model" /></extra-args>
+        </multi-golden-run>
+        <!-- E24-S10: games without a Zerg (TvP, PvP), stats without ranking -->
+        <multi-golden-run list="${testFolder}/golden/epic24-multi-nozerg.list" races="terran,protoss" filter="mixed" output="${testBinFolder}/epic24-multi-nozerg.actual.txt" />
+        <multi-golden-run list="${testFolder}/golden/epic24-multi-nozerg.list" races="terran,protoss" filter="mixed" output="${testBinFolder}/epic24-multi-nozerg.view.txt">
             <extra-args><arg value="--view-model" /></extra-args>
         </multi-golden-run>
     </target>
@@ -229,11 +236,21 @@
             <arg value="${testFolder}/golden/epic23-multi-tp.txt" />
             <arg value="${testBinFolder}/epic23-multi-tp.view.txt" />
         </java>
+        <condition property="goldenMultiNoZergMatches">
+            <filesmatch file1="${testFolder}/golden/epic24-multi-nozerg.txt" file2="${testBinFolder}/epic24-multi-nozerg.actual.txt" />
+        </condition>
+        <fail message="Multi dump without a Zerg differs from the golden: diff ${testFolder}/golden/epic24-multi-nozerg.txt ${testBinFolder}/epic24-multi-nozerg.actual.txt" unless="goldenMultiNoZergMatches" />
+        <java classname="hu.aleks.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
+            <arg value="${testFolder}/golden/epic24-multi-nozerg.txt" />
+            <arg value="${testBinFolder}/epic24-multi-nozerg.view.txt" />
+        </java>
+        <echo>The multi dump without a Zerg matches its golden.</echo>
     </target>
 
-    <target name="GOLDEN_MULTI_TP_REGENERATE" depends="GOLDEN_MULTI_TP_RUN" description="Overwrites the two epic 23 multi goldens with the current dumps (review and commit manually).">
+    <target name="GOLDEN_MULTI_TP_REGENERATE" depends="GOLDEN_MULTI_TP_RUN" description="Overwrites the epic 23 multi goldens and the epic 24 one without a Zerg with the current dumps (review and commit manually).">
         <copy file="${testBinFolder}/epic23-multi-zt.actual.txt" tofile="${testFolder}/golden/epic23-multi-zt.txt" overwrite="true" />
         <copy file="${testBinFolder}/epic23-multi-tp.actual.txt" tofile="${testFolder}/golden/epic23-multi-tp.txt" overwrite="true" />
+        <copy file="${testBinFolder}/epic24-multi-nozerg.actual.txt" tofile="${testFolder}/golden/epic24-multi-nozerg.txt" overwrite="true" />
     </target>
 
     <target name="GOLDEN_MULTI_REGENERATE" depends="GOLDEN_MULTI_RUN" description="Overwrites the golden with the current dump (review and commit manually).">
@@ -497,6 +514,62 @@
     </target>
 
     <!--
+         Epic 24 (E24-S09): SQ bands of the resource lanes. Needs Scelight, Java 8 and python3. Writes the milestone list and the T/P list,
+         dumps the spending quotients of both (benchmark-data/exports/sq-dump.csv, sq-dump-tp.csv) and runs benchmark-data/tools/sq_bands.py:
+         src/hu/aleks/larvasecondslostextmod/larva-sq-bands.properties and benchmark-data/exports/sq-bands.md. Then run TEST and
+         GOLDEN_RESOURCES_REGENERATE and review the diff.
+    -->
+    <property name="sqBandsTool" location="../benchmark-data/tools/sq_bands.py" />
+    <property name="sqDump" location="../benchmark-data/exports/sq-dump.csv" />
+    <property name="sqDumpTp" location="../benchmark-data/exports/sq-dump-tp.csv" />
+
+    <target name="SQ_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES,TP_LIST"
+            description="Rebuilds the SQ bands: per-player spending quotients, league medians, the rule, tier starts between medians.">
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg value="${milestoneBandsTool}" />
+            <arg value="list" />
+            <arg value="--output" />
+            <arg value="${milestoneBandsList}" />
+        </exec>
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSqDumpCli" fork="true" failonerror="true"
+              output="${sqDump}" error="${testBinFolder}/sq-dump.stderr.txt">
+            <env key="REPO" value="${repoFolder}" />
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--list" />
+            <arg value="${milestoneBandsList}" />
+        </java>
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSqDumpCli" fork="true" failonerror="true"
+              output="${sqDumpTp}" error="${testBinFolder}/sq-dump-tp.stderr.txt">
+            <env key="REPO" value="${repoFolder}" />
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--list" />
+            <arg value="${tpList}" />
+        </java>
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg value="${sqBandsTool}" />
+            <arg value="bands" />
+            <arg value="${sqDump}" />
+            <arg value="--tp" />
+            <arg value="${sqDumpTp}" />
+        </exec>
+    </target>
+
+    <!--
          Epic 21 golden: the supply rails of benchmark-data/queensMoved and benchmark-data/queens-scenarios (needs Scelight and Java 8).
          Run: ant TEST_GOLDEN_SUPPLY. Regenerate: ant GOLDEN_SUPPLY_REGENERATE, review the diff, commit manually.
     -->
@@ -609,6 +682,47 @@
 
     <target name="GOLDEN_RHYTHM_REGENERATE" depends="GOLDEN_RHYTHM_RUN" description="Overwrites the rhythm golden with the current dump (review and commit manually).">
         <copy file="${goldenRhythmActual}" tofile="${goldenRhythmFile}" overwrite="true" />
+    </target>
+
+    <!--
+         Epic 24 golden (E24-S08): the spending quotients (checked against Scelight's own SQ), the lane labels and the heat-map segments of
+         benchmark-data/queensMoved, injectsQueued and tp-fixtures (needs Scelight and Java 8). The run fails when an SQ differs from
+         Scelight's. Run: ant TEST_GOLDEN_RESOURCES. Regenerate: ant GOLDEN_RESOURCES_REGENERATE, review the diff, commit manually.
+    -->
+    <property name="goldenResourcesFile" value="${testFolder}/golden/epic24-resources.txt" />
+    <property name="goldenResourcesActual" value="${testBinFolder}/epic24-resources.actual.txt" />
+
+    <target name="GOLDEN_RESOURCES_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the SQ and resource lanes of the fixture replays into bin-test.">
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSqDumpCli" fork="true" failonerror="true"
+              output="${goldenResourcesActual}" error="${testBinFolder}/epic24-resources.stderr.txt">
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--segments" />
+            <arg value="--check-scelight" />
+            <arg value="--replays" />
+            <arg value="${repoFolder}/benchmark-data/queensMoved" />
+            <arg value="${repoFolder}/benchmark-data/injectsQueued" />
+            <arg value="${repoFolder}/benchmark-data/tp-fixtures" />
+        </java>
+    </target>
+
+    <target name="TEST_GOLDEN_RESOURCES" depends="GOLDEN_RESOURCES_RUN" description="Diffs the SQ and resource lanes against test/golden/epic24-resources.txt (needs Scelight and Java 8).">
+        <condition property="goldenResourcesMatches">
+            <filesmatch file1="${goldenResourcesFile}" file2="${goldenResourcesActual}" />
+        </condition>
+        <fail message="SQ and resource lanes differ from the golden: diff ${goldenResourcesFile} ${goldenResourcesActual}" unless="goldenResourcesMatches" />
+        <echo>SQ and resource lanes match the golden; every SQ equals Scelight's.</echo>
+    </target>
+
+    <target name="GOLDEN_RESOURCES_REGENERATE" depends="GOLDEN_RESOURCES_RUN" description="Overwrites the resources golden with the current dump (review and commit manually).">
+        <copy file="${goldenResourcesActual}" tofile="${goldenResourcesFile}" overwrite="true" />
     </target>
 
     <target name="BUILD_RELEASE" depends="PACKAGE_RELEASE,CHECK_RELEASE" description="Creates a release and deployment of the external module, then checks it." />

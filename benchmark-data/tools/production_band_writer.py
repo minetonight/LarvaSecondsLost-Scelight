@@ -6,11 +6,17 @@ one place to change it. Per metric, bucket and window: league medians over the p
 medians (the weakest half a step below its own), a league needs MIN_SAMPLES games, and walking down from pro a league that is not
 better than the next kept league is named in that league's tier (masters/GM), as the milestone and supply bands do. Two tiers or
 more, else no band.
+
+Epic 24 (E24-S04): the TvT, TvP, PvT and PvP buckets take the windows of their race's XvZ bucket (WINDOWS_FROM); there a key is
+written only when it passes S14's rule (OQ-17: medians improve with at most one step that does not, |rho| with MMR >= 0.30 over the
+bucket's own ladder player-games). Values, medians and capacity targets are per bucket, so the TvZ and PvZ keys stay as they were.
 """
 
 from __future__ import annotations
 
 import datetime
+import json
+import os
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -37,7 +43,11 @@ RATED = [
     ("third", "third", False, "loops", {"TVZ": ["GAME"], "PVZ": ["GAME"]}),
     ("army8", "army8", True, "supply", {"TVZ": ["GAME"], "PVZ": ["GAME"]}),
 ]
-RACE_OF_BUCKET = {bucket: race for race, bucket in pd.BUCKETS.items()}
+# Epic 24: the buckets in band-file order, the race of each, and the XvZ bucket whose windows a new bucket takes.
+BUCKETS = ["TVZ", "PVZ", "TVT", "TVP", "PVT", "PVP"]
+RACE_OF_BUCKET = {"TVZ": "TERRAN", "PVZ": "PROTOSS", "TVT": "TERRAN", "TVP": "TERRAN", "PVT": "PROTOSS", "PVP": "PROTOSS"}
+WINDOWS_FROM = {"TVT": "TVZ", "TVP": "TVZ", "PVT": "PVZ", "PVP": "PVZ"}
+MATCHUP_MANIFEST = bb.ROOT / "benchmark-data/manifests/replay-corpus-tp-matchups.json"
 TARGET_KEY = "capacitytarget"
 
 
@@ -71,13 +81,54 @@ def labels_of(kept: list, merged: dict) -> list:
     return ["/".join([bb.label(c) for c, _ in reversed(merged.get(cohort, []))] + [bb.label(cohort)]) for cohort, _, _ in kept]
 
 
-def compute(values: pr.Values) -> list:
-    """[(key, metric, higher, unit, stats, kept, dropped, labels, starts)] in RATED order."""
+def windows_of(windows: dict, bucket: str) -> list:
+    """The rated windows of a bucket: its own (TvZ, PvZ), else those of its race's XvZ bucket (Epic 24)."""
+    return windows.get(bucket, windows.get(WINDOWS_FROM[bucket], []) if bucket in WINDOWS_FROM else [])
+
+
+def matchup_mmr() -> dict:
+    """(replay file name, player) -> MMR of the ladder players of the TvT, TvP and PvP corpus (names as the dump writes them)."""
+    mmr = {}
+    if not MATCHUP_MANIFEST.exists():
+        return mmr
+    for entry in json.loads(MATCHUP_MANIFEST.read_text(encoding="utf-8"))["acceptedReplayList"]:
+        if entry.get("role") != "ladder":
+            continue
+        for player in entry["players"]:
+            if player.get("mmr") is not None:
+                mmr[(os.path.basename(entry["filePath"]), player["name"].replace(",", " "))] = int(player["mmr"])
+    return mmr
+
+
+def rule_of(pairs: list, higher: bool, mmr: dict) -> tuple:
+    """S14's rule on a new bucket's player-games: (passes, steps not improving, leagues compared, rho, ladder games with an MMR)."""
+    bad, leagues = pr.steps_not_improving(pr.league_stats(pairs), higher)
+    xs, ys = [], []
+    for game, value in pairs:
+        if game.role == "ladder" and (game.file, game.player) in mmr:
+            xs.append(value)
+            ys.append(mmr[(game.file, game.player)])
+    rho = pr.spearman(xs, ys) if len(xs) >= bb.MIN_SAMPLES else None
+    return pr.is_rated(bad, leagues, rho, higher), bad, leagues, rho, len(xs)
+
+
+def is_written(band: tuple) -> bool:
+    """A band is written when it has two tiers or more and, in a new bucket, passes the rule."""
+    starts, rule = band[8], band[9]
+    return bool(starts) and (rule is None or rule[0])
+
+
+def compute(values_by_bucket: dict, mmr: dict) -> list:
+    """[(key, metric, higher, unit, stats, kept, dropped, labels, starts, rule)] in RATED order, buckets in BUCKETS order; rule is
+    None for the TvZ and PvZ keys (S14 picked them), else rule_of's result."""
     result = []
     for metric, prefix, higher, unit, windows in RATED:
-        for bucket in ("TVZ", "PVZ"):
+        for bucket in BUCKETS:
+            values = values_by_bucket.get(bucket)
+            if values is None:
+                continue
             race = RACE_OF_BUCKET[bucket]
-            for window in windows.get(bucket, []):
+            for window in windows_of(windows, bucket):
                 pairs = values.values.get((race, metric, window), [])
                 by_cohort = defaultdict(list)
                 for game, value in pairs:
@@ -85,19 +136,25 @@ def compute(values: pr.Values) -> list:
                 stats = {c: (statistics.median(v), len(v)) for c, v in by_cohort.items()}
                 kept, dropped, merged = choose_tiers(stats, higher)
                 starts = bb.tier_starts([m for _, m, _ in kept]) if len(kept) >= 2 else []
+                rule = None if bucket in pd.XVZ_BUCKETS else rule_of(pairs, higher, mmr)
                 result.append(("%s.%s.%s" % (prefix, bucket, window), metric, higher, unit, stats, kept, dropped,
-                               labels_of(kept, merged), starts))
+                               labels_of(kept, merged), starts, rule))
     return result
 
 
-def targets(values: pr.Values) -> list:
-    """(key, per mille) of the capacity targets: the pro median of the ratio per bucket and window."""
+def targets(values_by_bucket: dict, bands: list) -> list:
+    """(key, per mille) of the capacity targets: the pro median of the ratio per bucket and window; in a new bucket only where its
+    capacity band is written (the module needs the target of every capacity band)."""
+    written = {band[0] for band in bands if is_written(band)}
     lines = []
     for _, prefix, _, _, windows in RATED:
         if prefix != "capacitydist":
             continue
-        for bucket in ("TVZ", "PVZ"):
-            for window in windows.get(bucket, []):
+        for bucket in BUCKETS:
+            values = values_by_bucket.get(bucket)
+            for window in windows_of(windows, bucket):
+                if values is None or ( bucket not in pd.XVZ_BUCKETS and "%s.%s.%s" % (prefix, bucket, window) not in written ):
+                    continue
                 lines.append(("%s.%s.%s" % (TARGET_KEY, bucket, window), values.pro_median[(RACE_OF_BUCKET[bucket], "capacity", window)]))
     return lines
 
@@ -113,9 +170,11 @@ def write_properties(bands: list, target_lines: list, snapshot: dict, dump: Path
         "# workerprod, armyprod, reactor: busy share per mille, higher is better. mulewait, chronowait: mean energy wait in loops, lower",
         "# is better. capacitydist: distance of production capacity / income from capacitytarget (the pro median), per mille, lower is better.",
         "# third: loop the third townhall started, lower is better. army8: army supply at 8:00 (food used minus workers), higher is better.",
+        "# Epic 24: TVT, TVP, PVT, PVP take the windows of their race's XvZ bucket; a key is written only when it passes S14's rule there.",
     ]
-    for key, _, _, unit, _, _, _, labels, starts in bands:
-        if starts:
+    for band in bands:
+        if is_written(band):
+            key, unit, labels, starts = band[0], band[3], band[7], band[8]
             lines.append("%s=%s" % (key, ",".join("%s:%s" % (label, text(start, unit)) for label, start in zip(labels, starts))))
     for key, value in target_lines:
         lines.append("%s=%d" % (key, round(1000.0 * value)))
@@ -129,10 +188,13 @@ def write_report(bands: list, target_lines: list, snapshot: dict, dump: Path, le
            "- Values per player-game: `%s` (`LarvaProductionDumpCli --players-only`); %d games left out (shorter than 4:00, or an "
            "8-worker build). Leagues: MMR-Ranges 1v1 season %s; pro: the elite corpus." % (bb.rel(dump), left_out, snapshot.get("season")),
            "- Only the rated set of S14 (F-24, [tp-ranking-research.md](tp-ranking-research.md)), provisional until the maintainer "
-           "confirms the picks. Band file: `%s`." % bb.rel(BANDS_FILE), "",
-           "| Key | Dir | " + " | ".join(label for _, label in bb.COHORTS[1:]) + " | Tier starts |",
-           "|---|---|" + "---:|" * (len(bb.COHORTS) - 1) + "---|"]
-    for key, _, higher, unit, stats, _, dropped, labels, starts in bands:
+           "confirms the picks. Band file: `%s`." % bb.rel(BANDS_FILE),
+           "- Epic 24: TvT, TvP, PvT and PvP take the windows of their race's XvZ bucket; a key is written only when it passes S14's "
+           "rule on the bucket's own games (*Rule*: steps that do not improve / leagues compared, rho with MMR over the ladder games).", "",
+           "| Key | Dir | " + " | ".join(label for _, label in bb.COHORTS[1:]) + " | Rule | Tier starts |",
+           "|---|---|" + "---:|" * (len(bb.COHORTS) - 1) + "---|---|"]
+    for band in bands:
+        key, higher, unit, stats, labels, starts, rule = band[0], band[2], band[3], band[4], band[7], band[8], band[9]
         cells = []
         for cohort, _ in bb.COHORTS[1:]:
             if cohort not in stats:
@@ -141,7 +203,9 @@ def write_report(bands: list, target_lines: list, snapshot: dict, dump: Path, le
                 cell = "%s (%d)" % (text(stats[cohort][0], unit), stats[cohort][1])
                 cells.append(cell if stats[cohort][1] >= bb.MIN_SAMPLES else "*%s*" % cell)
         tiers = ", ".join("%s %s" % (label, text(start, unit)) for label, start in zip(labels, starts)) or "no band (fewer than two tiers)"
-        out.append("| `%s` | %s | %s | %s |" % (key, "↑" if higher else "↓", " | ".join(cells), tiers))
+        if not is_written(band) and starts:
+            tiers = "not written (fails the rule): " + tiers
+        out.append("| `%s` | %s | %s | %s | %s |" % (key, "↑" if higher else "↓", " | ".join(cells), rule_text(rule), tiers))
     out += ["", "Capacity targets (the pro median of capacity / income): " +
             ", ".join("`%s` %d‰" % (key, round(1000.0 * value)) for key, value in target_lines) + ".", "",
             "Medians in italics: fewer than %d games, not a tier." % bb.MIN_SAMPLES]
@@ -149,31 +213,50 @@ def write_report(bands: list, target_lines: list, snapshot: dict, dump: Path, le
     output.write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
-def check_rule(values: pr.Values) -> list:
-    """Rated entries that no longer pass S14's rule on this dump (a warning; the maintainer decides)."""
-    found = pr.analyze(values, pr.ladder_mmr())
+def rule_text(rule) -> str:
+    """The rule column: `–` for the XvZ keys (picked by S14), else `pass` / `fail` with the steps, leagues and rho."""
+    if rule is None:
+        return "–"
+    passes, bad, leagues, rho, n = rule
+    return "%s %d/%d, rho %s (%d)" % ("pass" if passes else "fail", bad, max(leagues - 1, 0), "–" if rho is None else "%+.2f" % rho, n)
+
+
+def check_rule(values_by_bucket: dict) -> list:
+    """Rated TvZ and PvZ entries that no longer pass S14's rule on this dump (a warning; the maintainer decides)."""
+    mmr = pr.ladder_mmr()
     failing = []
-    for metric, prefix, _, _, windows in RATED:
-        for bucket, bucket_windows in windows.items():
-            for window in bucket_windows:
+    for bucket in pd.XVZ_BUCKETS:
+        found = pr.analyze(values_by_bucket[bucket], mmr)
+        for metric, prefix, _, _, windows in RATED:
+            for window in windows.get(bucket, []):
                 cell = found.get((RACE_OF_BUCKET[bucket], metric, window))
                 if not cell or not cell["rated"]:
                     failing.append("%s.%s.%s" % (prefix, bucket, window))
     return failing
 
 
+def values_per_bucket(games: list) -> dict:
+    """Bucket -> the metric values of its player-games (the TvZ and PvZ buckets always, the others when they have games)."""
+    by_bucket = defaultdict(list)
+    for game in games:
+        by_bucket[pd.bucket_of(game)].append(game)
+    return {bucket: pr.Values(by_bucket[bucket]) for bucket in BUCKETS if bucket in pd.XVZ_BUCKETS or by_bucket.get(bucket)}
+
+
 def run(dump: Path, properties: Path, report: Path) -> int:
     games, left_out = pd.kept(pd.load(dump))
-    values = pr.Values(games)
+    values_by_bucket = values_per_bucket(games)
     snapshot = bb.load_snapshot()
-    bands = compute(values)
-    target_lines = targets(values)
+    bands = compute(values_by_bucket, matchup_mmr())
+    target_lines = targets(values_by_bucket, bands)
     write_properties(bands, target_lines, snapshot, dump, properties)
     write_report(bands, target_lines, snapshot, dump, left_out, report)
-    for key, _, _, unit, _, _, dropped, labels, starts in bands:
+    for band in bands:
+        key, unit, dropped, labels, starts, rule = band[0], band[3], band[6], band[7], band[8], band[9]
         tiers = " ".join("%s=%s" % (label, text(start, unit)) for label, start in zip(labels, starts))
-        print("%-24s %s%s" % (key, tiers or "no band", "  (dropped: %s)" % ", ".join(bb.label(c) for c, _ in dropped) if dropped else ""))
-    failing = check_rule(values)
+        print("%-24s %s%s%s" % (key, tiers or "no band", "  (dropped: %s)" % ", ".join(bb.label(c) for c, _ in dropped) if dropped else "",
+                                "" if rule is None else "  [rule: %s%s]" % (rule_text(rule), "" if is_written(band) else ", NOT WRITTEN")))
+    failing = check_rule(values_by_bucket)
     if failing:
         print("WARNING: no longer rated by S14's rule on this dump: %s" % ", ".join(failing))
     print("Wrote %s and %s" % (bb.rel(properties), bb.rel(report)))

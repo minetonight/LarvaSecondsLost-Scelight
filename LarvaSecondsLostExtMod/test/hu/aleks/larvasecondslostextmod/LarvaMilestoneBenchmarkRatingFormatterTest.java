@@ -153,6 +153,8 @@ public class LarvaMilestoneBenchmarkRatingFormatterTest {
     @Test
     public void terranAndProtossBandKeys() {
         assertEquals( "DRONES_44.TVZ", LarvaMilestoneBenchmarkRatingFormatter.key( LarvaMilestone.DRONES_44, LarvaMatchupBucket.TVZ ) );
+        assertEquals( "DRONES_44.PVT", LarvaMilestoneBenchmarkRatingFormatter.key( LarvaMilestone.DRONES_44, LarvaMatchupBucket.PVT ) ); // Epic 24
+        assertTrue( tiers( "SUPPLY_100.TVT", "dia:9000,pro:8000" ) != null );
         assertEquals( "SUPPLY_200.PVZ", LarvaMilestoneBenchmarkRatingFormatter.key( LarvaMilestone.SUPPLY_200, LarvaMatchupBucket.PVZ ) );
         assertTrue( tiers( "DRONES_44.PVZ", "dia:10800,pro:8720" ) != null );
         assertEquals( LarvaRanking.NOT_AVAILABLE.getText(),

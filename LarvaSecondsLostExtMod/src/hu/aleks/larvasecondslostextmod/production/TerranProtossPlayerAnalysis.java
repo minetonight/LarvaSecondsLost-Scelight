@@ -41,7 +41,7 @@ public final class TerranProtossPlayerAnalysis {
 
     private final ChronoWindows chrono;
 
-    /** the other player's race (a 1v1); only TvZ and PvZ are ranked */
+    /** the other player's race (a 1v1): with the player's race, the bucket of the rankings (Epic 24: every T/P matchup) */
     private final LarvaRace opponentRace;
 
     TerranProtossPlayerAnalysis( final int playerId, final LarvaRace race, final PlayerStructures structures, final PlayerEnergyAnalysis energy,

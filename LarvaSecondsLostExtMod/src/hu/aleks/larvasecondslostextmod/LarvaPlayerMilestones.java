@@ -12,7 +12,7 @@ final class LarvaPlayerMilestones {
     private final Map< LarvaMilestone, Integer > loops;
 
     /**
-     * @param matchup {@code ZVP}, {@code ZVT}, {@code ZVZ}, {@code TVZ} or {@code PVZ}; null if unknown (not a two-player replay); {@code ALL}
+     * @param matchup a matchup ({@code ZVP} … {@code PVP}); null if unknown (not a two-player replay); {@code ALL}
      *            is rejected
      * @param loops first loop at or above each reached milestone ({@link LarvaMilestoneCalculator}); copied
      */

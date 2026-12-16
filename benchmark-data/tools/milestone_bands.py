@@ -18,6 +18,10 @@ MIN_SAMPLES games per league; medians must improve with skill, else the league i
 - Buckets TVZ and PVZ (Epic 23, S19): the Terran and Protoss players of benchmark-data/tmp/tp-replays.tsv (`production_bands.py list`),
   dumped by LarvaMilestoneDumpCli into a second CSV (`--tp-times`). The milestones count SCVs and probes instead of drones. Games
   shorter than 4:00 for the T/P player are left out (S14, F-24).
+- Buckets TVT, TVP, PVT and PVP (Epic 24, S04): the same list holds the players of the TvT, TvP and PvP corpus; the matchup column (the
+  player's view) gives the bucket, the method is the one of TVZ and PVZ. A key of these buckets is written only where the epic 23 rule
+  holds (S14 there): the league medians improve from silver to pro with at most one step that does not, over three leagues or more,
+  and the Spearman rho of the time with the player's MMR is -0.30 or lower (ladder player-games of the TvT, TvP and PvP manifest).
 
 Commands (from the repository root; `ant MILESTONE_BANDS` in LarvaSecondsLostExtMod runs all three):
 
@@ -34,20 +38,22 @@ import csv
 import datetime
 import statistics
 import sys
-from collections import defaultdict
+from collections import defaultdict, namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import benchmark_bands as bb  # noqa: E402  (the league code and rules are shared)
+import production_band_writer as pbw  # noqa: E402  (Epic 24: the rule of the new buckets and the MMR of their ladder players)
 
 ROOT = bb.ROOT
 BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-milestone-bands.properties"
 REPORT_FILE = ROOT / "benchmark-data/exports/milestone-bands.md"
-BUCKETS = ["ALL", "ZVP", "ZVT", "ZVZ", "TVZ", "PVZ"]
-BUCKET_LABELS = {"ALL": "All", "ZVP": "ZvP", "ZVT": "ZvT", "ZVZ": "ZvZ", "TVZ": "TvZ", "PVZ": "PvZ"}
+BUCKETS = ["ALL", "ZVP", "ZVT", "ZVZ", "TVZ", "PVZ", "TVT", "TVP", "PVT", "PVP"]
+BUCKET_LABELS = {"ALL": "All", "ZVP": "ZvP", "ZVT": "ZvT", "ZVZ": "ZvZ", "TVZ": "TvZ", "PVZ": "PvZ", "TVT": "TvT", "TVP": "TvP", "PVT": "PvT",
+                 "PVP": "PvP"}
 MATCHUP_BUCKETS = {"ZvP": "ZVP", "ZvT": "ZVT", "ZvZ": "ZVZ"}
-# Epic 23: the T/P list's matchups and roles; a T/P player counts only in its own bucket.
-TP_BUCKETS = {"TvZ": "TVZ", "PvZ": "PVZ"}
+# Epic 23: the T/P list's matchups and roles; a T/P player counts only in its own bucket. Epic 24 adds TvT, TvP, PvT and PvP.
+TP_BUCKETS = {"TvZ": "TVZ", "PvZ": "PVZ", "TvT": "TVT", "TvP": "TVP", "PvT": "PVT", "PvP": "PVP"}
 TP_ROLES = ("ladder", "pro")
 # Epic 23 S14 (F-24): T/P games shorter than 4:00 (in loops) are left out.
 TP_MIN_LOOPS = 4 * 1344
@@ -56,6 +62,10 @@ FIXED_COLUMNS = ["file", "cohort", "matchup", "role", "player", "result", "repla
 PRIMARY, OPPONENT = "primary", "opponent"
 # One PlayerStats sample (LarvaGameClock.PLAYER_STATS_INTERVAL_LOOPS): the smallest step between two league medians that means something.
 MIN_GAP_LOOPS = 160
+# Epic 24: the buckets of the TvT, TvP and PvP corpus; their keys are written only where the epic 23 rule holds.
+NEW_BUCKETS = ("TVT", "TVP", "PVT", "PVP")
+# A player-game of a new bucket, for the rule (production_band_writer.rule_of reads these fields).
+PlayerGame = namedtuple("PlayerGame", "file player league role")
 
 
 def game_clock(loop: float) -> str:
@@ -104,13 +114,15 @@ def write_list(output: Path) -> int:
 
 
 def read_times(times_csv: Path, tp_times: Path = None) -> tuple:
-    """(milestone names, reached loops per (milestone, bucket, cohort), games per (bucket, cohort))."""
+    """(milestone names, reached loops per (milestone, bucket, cohort), games per (bucket, cohort), (player-game, loop) pairs per
+    (milestone, new bucket))."""
     reached = defaultdict(list)
     games = defaultdict(int)
-    milestones = read_csv(times_csv, reached, games)
+    pairs = defaultdict(list)
+    milestones = read_csv(times_csv, reached, games, pairs)
     if tp_times is not None:
-        read_csv(tp_times, reached, games)
-    return milestones, reached, games
+        read_csv(tp_times, reached, games, pairs)
+    return milestones, reached, games, pairs
 
 
 def buckets_of(row: dict, times_csv: Path) -> list:
@@ -124,7 +136,7 @@ def buckets_of(row: dict, times_csv: Path) -> list:
     raise SystemExit("%s: unexpected role %r for matchup %r" % (bb.rel(times_csv), row["role"], row["matchup"]))
 
 
-def read_csv(times_csv: Path, reached: dict, games: dict) -> list:
+def read_csv(times_csv: Path, reached: dict, games: dict, pairs: dict) -> list:
     with times_csv.open(encoding="utf-8") as handle:
         reader = csv.DictReader(line for line in handle if not line.startswith("#"))
         if reader.fieldnames[:len(FIXED_COLUMNS)] != FIXED_COLUMNS:
@@ -136,6 +148,9 @@ def read_csv(times_csv: Path, reached: dict, games: dict) -> list:
                 for milestone in milestones:
                     if row[milestone]:
                         reached[(milestone, target, row["cohort"])].append(int(row[milestone]))
+                        if target in NEW_BUCKETS:
+                            pairs[(milestone, target)].append(
+                                (PlayerGame(row["file"], row["player"], row["cohort"], row["role"]), int(row[milestone])))
     return milestones
 
 
@@ -177,17 +192,26 @@ def tier_starts(kept: list, merged: dict) -> list:
     return []
 
 
-def compute_bands(milestones: list, reached: dict) -> dict:
-    """(milestone, bucket) -> {stats, kept, dropped, labels, starts}; lower is better."""
+def compute_bands(milestones: list, reached: dict, pairs: dict = None, mmr: dict = None) -> dict:
+    """(milestone, bucket) -> {stats, kept, dropped, labels, starts, rule}; lower is better. The rule (Epic 24) only for the new
+    buckets, else None."""
     result = {}
+    pairs = pairs or {}
+    mmr = mmr or {}
     for milestone in milestones:
         for bucket in BUCKETS:
             stats = {cohort: (statistics.median(reached[(milestone, bucket, cohort)]), len(reached[(milestone, bucket, cohort)]))
                      for cohort, _ in bb.COHORTS if reached.get((milestone, bucket, cohort))}
             kept, dropped, merged = choose_tiers(stats)
+            rule = pbw.rule_of(pairs.get((milestone, bucket), []), False, mmr) if bucket in NEW_BUCKETS else None
             result[(milestone, bucket)] = {"stats": stats, "kept": kept, "dropped": dropped, "labels": tier_labels(kept, merged),
-                                           "starts": tier_starts(kept, merged)}
+                                           "starts": tier_starts(kept, merged), "rule": rule}
     return result
+
+
+def is_written(band: dict) -> bool:
+    """A band with a tier is written; in a new bucket only when it passes the rule (Epic 24)."""
+    return bool(band["starts"]) and (band["rule"] is None or band["rule"][0])
 
 
 def loop_text(value: float) -> str:
@@ -207,10 +231,12 @@ def write_properties(bands: dict, milestones: list, snapshot: dict, times_csv: P
     if tp_times is not None:
         lines.append("# TVZ and PVZ (Epic 23): the Terran and Protoss players of %s, SCVs and probes for drones, games of 4:00 or more." %
                      bb.rel(tp_times))
+        lines.append("# TVT, TVP, PVT, PVP (Epic 24): the same, from the players of the TvT, TvP and PvP corpus in that list; a key only where")
+        lines.append("# the league medians improve from silver to pro with at most one step that does not and rho with MMR is -0.30 or lower.")
     for milestone in milestones:
         for bucket in BUCKETS:
             band = bands[(milestone, bucket)]
-            if band["starts"]:
+            if is_written(band):
                 lines.append("%s.%s=%s" % (milestone, bucket, ",".join(
                     "%s:%s" % (label, loop_text(start)) for label, start in zip(band["labels"], band["starts"]))))
     output.write_text("\n".join(lines) + "\n", encoding="ascii")
@@ -258,6 +284,8 @@ def write_report(bands: dict, milestones: list, games: dict, snapshot: dict, tim
             if len(band["starts"]) == 1:
                 tiers = "one tier, %s pace %s (%s)" % (band["labels"][0], game_clock(band["starts"][0]), loop_text(band["starts"][0]))
             line = "- %s: %s" % (BUCKET_LABELS[bucket], tiers if tiers else "not rated (no tier)")
+            if band["rule"] is not None:
+                line += " (rule: %s%s)" % (pbw.rule_text(band["rule"]), "" if is_written(band) else "; not written")
             if band["dropped"]:
                 line += ". Dropped: " + "; ".join("%s, %s" % (bb.label(cohort), reason) for cohort, reason in band["dropped"])
             out.append(line + ".")
@@ -267,14 +295,15 @@ def write_report(bands: dict, milestones: list, games: dict, snapshot: dict, tim
 
 def write_bands(times_csv: Path, properties: Path, report: Path, tp_times: Path = None) -> int:
     snapshot = bb.load_snapshot()
-    milestones, reached, games = read_times(times_csv, tp_times)
-    bands = compute_bands(milestones, reached)
+    milestones, reached, games, pairs = read_times(times_csv, tp_times)
+    bands = compute_bands(milestones, reached, pairs, pbw.matchup_mmr())
     write_properties(bands, milestones, snapshot, times_csv, properties, tp_times)
     write_report(bands, milestones, games, snapshot, times_csv, report)
     for (milestone, bucket), band in bands.items():
         tiers = " ".join("%s=%s" % (label, game_clock(start)) for label, start in zip(band["labels"], band["starts"]))
-        print("%-11s %-4s %s%s" % (milestone, bucket, tiers or "not rated",
-                                   "  (dropped: %s)" % ", ".join(bb.label(c) for c, _ in band["dropped"]) if band["dropped"] else ""))
+        rule = "" if band["rule"] is None else "  [rule: %s%s]" % (pbw.rule_text(band["rule"]), "" if is_written(band) else ", NOT WRITTEN")
+        print("%-11s %-4s %s%s%s" % (milestone, bucket, tiers or "not rated",
+                                     "  (dropped: %s)" % ", ".join(bb.label(c) for c, _ in band["dropped"]) if band["dropped"] else "", rule))
     print("Wrote %s and %s" % (bb.rel(properties), bb.rel(report)))
     return 0
 

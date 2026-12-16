@@ -27,7 +27,19 @@ public class LarvaProductionBenchmarkRatingFormatterTest {
         properties.setProperty( "capacitytarget.PVZ.MID", "1000" );
         properties.setProperty( "third.TVZ.GAME", "silver:8400.0,masters:6070.0,pro:4380.0" );
         properties.setProperty( "army8.PVZ.GAME", "silver:14.5,plat:36.0,pro:50.0" );
+        properties.setProperty( "workerprod.TVT.EARLY", "silver:500,dia:700,pro:850" ); // Epic 24: every T/P matchup
+        properties.setProperty( "chronowait.PVP.MID", "silver:900.0,pro:300.0" );
         return LarvaProductionBenchmarkRatingFormatter.parse( properties );
+    }
+
+    /** Epic 24 (3.2): keys of the new matchups are read and rank their own bucket only. */
+    @Test
+    public void everyTerranAndProtossMatchupHasItsOwnBands() {
+        assertEquals( "top 100% dia", rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVT, "EARLY", 0.70 ) );
+        assertEquals( "n/a", rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVP, "EARLY", 0.70 ) );
+        assertTrue( rank( Metric.CHRONO_GAP, LarvaMatchupBucket.PVP, "MID", 300.0 ).endsWith( "pro" ) );
+        assertEquals( "n/a", rank( Metric.CHRONO_GAP, LarvaMatchupBucket.PVT, "MID", 300.0 ) );
+        assertEquals( "n/a", rank( Metric.CHRONO_GAP, null, "MID", 300.0 ) );
     }
 
     private static String rank( final Metric metric, final LarvaMatchupBucket bucket, final String window, final Double value ) {

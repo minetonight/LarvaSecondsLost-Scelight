@@ -61,8 +61,10 @@ public class LarvaSupplyBenchmarkRatingFormatterTest {
         final Properties properties = new Properties();
         properties.setProperty( "PREVENTIVE_DEPOTS.TVZ", "silver:200,pro:700" );
         properties.setProperty( "PREVENTIVE_PYLONS.PVZ", "silver:250,pro:650" );
+        properties.setProperty( "PREVENTIVE_PYLONS.PVT", "silver:300,pro:600" ); // Epic 24
         final java.util.Map< LarvaMatchupBucket, LarvaBenchmarkTiers > bands = LarvaSupplyBenchmarkRatingFormatter.parse( properties );
-        assertEquals( 2, bands.size() );
+        assertEquals( 3, bands.size() );
+        assertTrue( bands.containsKey( LarvaMatchupBucket.PVT ) );
         final LarvaRanking best = LarvaSupplyBenchmarkRatingFormatter.rankShare( bands.get( LarvaMatchupBucket.TVZ ), 1000 );
         assertEquals( "pro", best.getText().substring( best.getLabelStart(), best.getLabelEnd() ) );
         assertEquals( "aim for 25%", LarvaSupplyBenchmarkRatingFormatter.rankShare( bands.get( LarvaMatchupBucket.PVZ ), 100 ).getText() );
@@ -89,9 +91,10 @@ public class LarvaSupplyBenchmarkRatingFormatterTest {
         try ( InputStream in = Files.newInputStream( Paths.get( "src/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties" ) ) ) {
             generated.load( in );
         }
-        // the four Zerg buckets, and TvZ and PvZ (epic 23, E23-S20)
+        // the four Zerg buckets, TvZ and PvZ (epic 23, E23-S20), and of the new matchups only TvT, which passes the rule (Epic 24, S04)
         final Map< LarvaMatchupBucket, LarvaBenchmarkTiers > bands = LarvaSupplyBenchmarkRatingFormatter.parse( generated );
-        assertEquals( 6, bands.size() );
+        assertEquals( 7, bands.size() );
         assertTrue( bands.containsKey( LarvaMatchupBucket.TVZ ) && bands.containsKey( LarvaMatchupBucket.PVZ ) );
+        assertTrue( bands.containsKey( LarvaMatchupBucket.TVT ) );
     }
 }

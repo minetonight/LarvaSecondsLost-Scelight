@@ -17,11 +17,12 @@ import java.nio.file.StandardCopyOption;
 import java.util.Properties;
 
 /**
- * Remembers the folder of the last confirmed selection per file chooser, also across Scelight restarts (CR-1.5).
+ * Remembers the replay file choosers' state, also across Scelight restarts: per chooser the folder of the last confirmed selection
+ * (CR-1.5), and for both choosers together the view and sort order ({@link LarvaChooserLayout}, 4.1).
  *
  * <p>Persistence is a tiny UTF-8 properties file in the module's own cache folder ({@code IModEnv.getCacheFolder()}, kept by
  * Scelight across restarts). The SDK's settings beans were considered and not used: they appear automatically in Scelight's
- * Settings dialog (node, group, skill level, icon needed) and the dialog cannot be verified by an agent, while these two values
+ * Settings dialog (node, group, skill level, icon needed) and the dialog cannot be verified by an agent, while these values
  * are internal state, not user settings.</p>
  *
  * <p>Failures never reach the caller: an unreadable file means "nothing remembered", a failed write is logged and the value
@@ -29,7 +30,7 @@ import java.util.Properties;
  * of the last detected replay, then <code>null</code> (the chooser default). EDT only in production; methods are synchronized
  * anyway.</p>
  */
-final class LarvaChooserFolderMemory {
+final class LarvaChooserMemory {
 
     /** The two choosers that remember a folder each, independently of each other. */
     enum Kind {
@@ -45,7 +46,7 @@ final class LarvaChooserFolderMemory {
         }
     }
 
-    /** File name inside the module cache folder. */
+    /** File name inside the module cache folder (named before it also kept the layout; kept so remembered folders survive). */
     static final String FILE_NAME = "chooser-folders.properties";
 
     private static final Charset UTF8 = Charset.forName( "UTF-8" );
@@ -60,7 +61,7 @@ final class LarvaChooserFolderMemory {
      * @param logger
      *            module logger for read and write problems
      */
-    LarvaChooserFolderMemory( final Path file, final ILogger logger ) {
+    LarvaChooserMemory( final Path file, final ILogger logger ) {
         this.file = file;
         this.logger = logger;
         load();
@@ -72,7 +73,7 @@ final class LarvaChooserFolderMemory {
         try ( final InputStream in = Files.newInputStream( file ); final Reader reader = new InputStreamReader( in, UTF8 ) ) {
             values.load( reader );
         } catch ( final IOException | RuntimeException e ) {
-            logger.error( "[larva-hub] could not read remembered chooser folders from " + file + ", starting empty", e );
+            logger.error( "[larva-hub] could not read the remembered chooser state from " + file + ", starting empty", e );
             values.clear();
         }
     }
@@ -130,6 +131,24 @@ final class LarvaChooserFolderMemory {
         save();
     }
 
+    /** @return the view and sort order both choosers start with; {@link LarvaChooserLayout#DEFAULT} if none is remembered */
+    synchronized LarvaChooserLayout getLayout() {
+        return LarvaChooserLayout.load( values );
+    }
+
+    /**
+     * Remembers the layout a chooser had when it closed (confirmed or cancelled: the layout is how the player browses, not a choice
+     * of files) and writes it to disk if it changed.
+     *
+     * @param layout the layout; <code>null</code> (a chooser without views) is ignored
+     */
+    synchronized void rememberLayout( final LarvaChooserLayout layout ) {
+        if ( layout == null || layout.equals( getLayout() ) )
+            return;
+        layout.store( values );
+        save();
+    }
+
     /** Writes the file through a temp file and a move, so a crash never leaves a half-written file. */
     private void save() {
         if ( file == null )
@@ -139,11 +158,11 @@ final class LarvaChooserFolderMemory {
             if ( file.getParent() != null )
                 Files.createDirectories( file.getParent() );
             try ( final OutputStream out = Files.newOutputStream( temp ); final Writer writer = new OutputStreamWriter( out, UTF8 ) ) {
-                values.store( writer, "Larva Seconds Lost: last folder of the file choosers" );
+                values.store( writer, "Larva Seconds Lost: last folder, view and sort order of the file choosers" );
             }
             Files.move( temp, file, StandardCopyOption.REPLACE_EXISTING );
         } catch ( final IOException | RuntimeException e ) {
-            logger.error( "[larva-hub] could not save remembered chooser folders to " + file + " (kept for this session)", e );
+            logger.error( "[larva-hub] could not save the remembered chooser state to " + file + " (kept for this session)", e );
         }
     }
 }

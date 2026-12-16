@@ -20,12 +20,20 @@ MIN_END_LOOP = 4 * LOOPS_PER_MINUTE
 TO6MIN_END_LOOP = int(372 * 22.4 + 0.5)  # LarvaProductionBenchmarkRatingFormatter.TO6MIN_RANKED_FROM_LOOP
 TO7MIN_END_LOOP = int(432 * 22.4 + 0.5)
 # 5.0.16 (F-8) starts with 8 workers: its games stay out of the bands (OQ-18). The corpus has none; the goldens do.
-FIRST_EIGHT_WORKER_BUILD = 97425
+FIRST_EIGHT_WORKER_BUILD = 97364  # 5.0.16's first base build; 97425 until 2026-12-16 (Epic 24 found 8 workers at 97364)
 PHASES = ["EARLY", "MID", "LATE"]
 RACES = {"TERRAN": "Terran", "PROTOSS": "Protoss"}
 BUCKETS = {"TERRAN": "TVZ", "PROTOSS": "PVZ"}
+# Epic 24 (E24-S04): a player-game's bucket comes from the list's matchup column (the player's view: TvP for the Terran of a TvP); a
+# dump without one (--replays) falls back to the race's XvZ bucket.
+BUCKET_OF_MATCHUP = {"TvZ": "TVZ", "PvZ": "PVZ", "TvT": "TVT", "TvP": "TVP", "PvT": "PVT", "PvP": "PVP"}
+XVZ_BUCKETS = ("TVZ", "PVZ")
 
-Game = namedtuple("Game", "file player league role race end build stopped uptime skill game")
+Game = namedtuple("Game", "file player league role race end build stopped uptime skill game matchup", defaults=(None,))
+
+
+def bucket_of(game: Game) -> str:
+    return BUCKET_OF_MATCHUP.get(game.matchup) or BUCKETS[game.race]
 
 
 def _number(text: str):
@@ -57,7 +65,7 @@ def load(path: Path) -> list:
     for key, fields in players.items():
         games.append(Game(key[0], key[1], fields["league"], fields["role"], fields["race"], int(fields["endLoop"]),
                           fields["baseBuild"], fields["decodingStoppedEarly"] == "true", uptime.get(key, {}), skill.get(key, {}),
-                          game.get(key, {})))
+                          game.get(key, {}), fields.get("matchup")))
     return games
 
 

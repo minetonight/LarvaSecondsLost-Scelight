@@ -42,6 +42,8 @@ final class LarvaDevBuiltinCommands {
         LarvaDevMultiCommands.registerAll( registry, module ); // E17-S12
         LarvaDevMultiPageCommands.registerAll( registry, module ); // E17-S14
         LarvaDevChooserCommands.registerAll( registry, module ); // E17-S17
+        LarvaDevChooserLayoutCommands.registerAll( registry, module ); // 4.1 chooser layout
+        LarvaDevToolTipCommands.registerAll( registry, module ); // 4.1 tooltips stay open
         LarvaDevUpdateCommands.registerAll( registry, module ); // E18
     }
 

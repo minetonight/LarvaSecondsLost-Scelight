@@ -1,5 +1,7 @@
 package hu.aleks.larvasecondslostextmod;
 
+import hu.aleks.larvasecondslostextmod.resources.ResourceSample;
+import hu.aleks.larvasecondslostextmod.resources.SpendingQuotient;
 import hu.aleks.larvasecondslostextmod.energy.PlayerEnergyAnalysis;
 import hu.aleks.larvasecondslostextmod.production.PlayerProductionAnalysis;
 import hu.aleks.larvasecondslostextmod.production.ResearchIntervals;
@@ -108,7 +110,7 @@ public class LarvaAnalysisReport {
     /** Race of every named player, in player order (E23-S04). */
     private final Map< String, LarvaRace > raceByPlayerName;
 
-    /** The Terran or Protoss player of a TvZ or PvZ game (Epic 23). */
+    /** The Terran or Protoss players of a 1v1 (Epic 23; every matchup since 2026-12-16). */
     private final Map< String, TerranProtossPlayerAnalysis > terranProtossByPlayerName;
 
     /** The research of every Zerg player (2026-12-16), by player name */
@@ -116,6 +118,9 @@ public class LarvaAnalysisReport {
 
     /** The birth loops of the queens every hatchery trained (2026-12-16), by the hatchery's combined tag */
     private final Map< Integer, List< Integer > > queenBirthsByHatcheryTag;
+
+    /** Epic 24: each named player's last command loop and Scelight's SQ ({@code IUser}), by player name: {lastCmdLoop, sq} */
+    private final Map< String, int[] > commandInfoByPlayerName;
 
     /**
      * Creates a new larva analysis report.
@@ -141,6 +146,7 @@ public class LarvaAnalysisReport {
      * @param terranProtossByPlayerName the T/P player's structures and energy (Epic 23); may be null
      * @param zergResearchByPlayerName the Zerg players' research (2026-12-16); may be null
      * @param queenBirthsByHatcheryTag the queens every hatchery trained, see {@link ZergQueenTrainings}; may be null
+     * @param commandInfoByPlayerName each player's last command loop and Scelight's SQ, {@code {lastCmdLoop, sq}} (Epic 24); may be null
      */
         public LarvaAnalysisReport( final LarvaHeuristicCalibration calibration, final List< HatcheryLarvaTimeline > timelineList,
             final List< HatcheryInjectTimeline > injectTimelineList, final String injectSignalConclusion,
@@ -159,7 +165,9 @@ public class LarvaAnalysisReport {
              final Map< String, LarvaRace > raceByPlayerName,
              final Map< String, TerranProtossPlayerAnalysis > terranProtossByPlayerName,
              final Map< String, ResearchIntervals.Result > zergResearchByPlayerName,
-             final Map< Integer, List< Integer > > queenBirthsByHatcheryTag ) {
+             final Map< Integer, List< Integer > > queenBirthsByHatcheryTag, final Map< String, int[] > commandInfoByPlayerName ) {
+        this.commandInfoByPlayerName = commandInfoByPlayerName == null ? Collections.< String, int[] >emptyMap()
+                : Collections.unmodifiableMap( new LinkedHashMap<>( commandInfoByPlayerName ) );
         this.queenBirthsByHatcheryTag = queenBirthsByHatcheryTag == null ? Collections.< Integer, List< Integer > >emptyMap()
                 : Collections.unmodifiableMap( new LinkedHashMap<>( queenBirthsByHatcheryTag ) );
         this.zergResearchByPlayerName = zergResearchByPlayerName == null ? Collections.< String, ResearchIntervals.Result >emptyMap()
@@ -406,7 +414,7 @@ public class LarvaAnalysisReport {
     }
 
     /**
-     * @return the milestones of the Terran or Protoss player of a TvZ or PvZ game (E23-S12), by player name: the Zerg calculator on the
+     * @return the milestones of the Terran or Protoss players of a 1v1 (E23-S12, Epic 24), by player name: the Zerg calculator on the
      *         player's {@code PlayerStats} samples (MULEs are not in the workers count, F-16); empty otherwise
      */
     Map< String, LarvaPlayerMilestones > getTerranProtossMilestones() {
@@ -419,12 +427,32 @@ public class LarvaAnalysisReport {
         return byName;
     }
 
-    /** @return the production of the Terran or Protoss player of a TvZ or PvZ game (E23-S10), by player name; empty otherwise */
+    /** @return the production of the Terran or Protoss players of a 1v1 (E23-S10), by player name; empty otherwise */
     public Map< String, PlayerProductionAnalysis > getProductionAnalysisByPlayerName() {
         final Map< String, PlayerProductionAnalysis > byName = new LinkedHashMap<>();
         for ( final Map.Entry< String, TerranProtossPlayerAnalysis > entry : terranProtossByPlayerName.entrySet() )
             byName.put( entry.getKey(), entry.getValue().getProduction() );
         return byName;
+    }
+
+    /**
+     * @return the player's last command loop ({@code IUser.getLastCmdLoop()}, Epic 24): Scelight's SQ samples stop there; −1 for none or
+     *         an unknown player
+     */
+    public int getLastCommandLoop( final String playerName ) {
+        final int[] info = playerName == null ? null : commandInfoByPlayerName.get( playerName );
+        return info == null ? -1 : info[ 0 ];
+    }
+
+    /** @return Scelight's own SQ of the player ({@code IUser.getSq()}), or null for an unknown player: the check of the module's SQ */
+    public Integer getScelightSq( final String playerName ) {
+        final int[] info = playerName == null ? null : commandInfoByPlayerName.get( playerName );
+        return info == null ? null : Integer.valueOf( info[ 1 ] );
+    }
+
+    /** @return the player's spending quotients (Epic 24, 3.7): Scelight's samples and formula, total, minerals and gas */
+    public SpendingQuotient getSpendingQuotient( final String playerName ) {
+        return SpendingQuotient.of( ResourceSample.fromSnapshots( resourceSnapshotsByPlayerName.get( playerName ) ), getLastCommandLoop( playerName ) );
     }
 
     /** @return the spending rhythm of each player with a phase table (Epic 22), by player name */

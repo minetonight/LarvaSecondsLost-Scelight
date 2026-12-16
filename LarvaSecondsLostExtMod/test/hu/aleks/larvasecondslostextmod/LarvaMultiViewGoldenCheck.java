@@ -26,6 +26,9 @@ import java.util.regex.Pattern;
  * row against the {@code label=text} pairs of the dump's production line of that phase, the phase end against the dump's phase line,
  * the milestones and the two uptime rows against the milestone and window lines, the supply table as the Zerg one. An empty grid cell
  * ({@code table: (none)}) is skipped.</p>
+ *
+ * <p>Epic 24 (E24-S10): the rows follow the matchup pairs of every tracked player, so a Zerg beside a Terran or Protoss has empty grid
+ * cells after its four tables, and a Terran or Protoss player has a phase table for All and each matchup of the race.</p>
  */
 public final class LarvaMultiViewGoldenCheck {
 
@@ -89,8 +92,8 @@ public final class LarvaMultiViewGoldenCheck {
                 compareTerranProtoss( problems, p, terranProtoss.get( p ), tables, titles.get( p ) );
                 continue;
             }
-            if ( tables.size() != BUCKETS + 2 ) {
-                problems.add( "player " + ( p + 1 ) + ": " + tables.size() + " tables, expected " + ( BUCKETS + 2 ) );
+            if ( tables.size() < BUCKETS + 2 || !emptyFrom( titles.get( p ), BUCKETS + 2 ) ) {
+                problems.add( "player " + ( p + 1 ) + ": " + tables.size() + " tables, expected " + ( BUCKETS + 2 ) + " and then empty grid cells" );
                 continue;
             }
             // CR-1.3: the milestone table is the first table, then Supply Management (Epic 21), then All / ZvP / ZvT / ZvZ
@@ -100,6 +103,14 @@ public final class LarvaMultiViewGoldenCheck {
                 comparePhaseTable( problems, p, b, player[ b ], player[ 3 * BUCKETS + b ], tables.get( b + 2 ) );
         }
         return problems;
+    }
+
+    /** @return true if every table from {@code first} on is an empty grid cell (E24-S10: the rows of the other races' matchups) */
+    private static boolean emptyFrom( final List< String > titles, final int first ) {
+        for ( int t = first; t < titles.size(); t++ )
+            if ( !"(none)".equals( titles.get( t ) ) )
+                return false;
+        return true;
     }
 
     private static void comparePhaseTable( final List< String > problems, final int p, final int b, final String[][] golden,
@@ -311,7 +322,7 @@ public final class LarvaMultiViewGoldenCheck {
         final List< String > order = new ArrayList<>();
         final Map< String, TerranProtossBucket > buckets = parseTerranProtoss( lines, order, problems );
         final String who = "player " + ( p + 1 ) + " (T/P) ";
-        if ( tables.size() < 4 || order.size() != 2 ) {
+        if ( tables.size() < 4 || order.size() < 2 ) {
             problems.add( who + tables.size() + " tables, " + order.size() + " buckets" );
             return;
         }
@@ -355,8 +366,8 @@ public final class LarvaMultiViewGoldenCheck {
             phaseTables++;
             comparePhaseRows( problems, who + bucketName, bucket, tables.get( t ) );
         }
-        if ( phaseTables != 2 )
-            problems.add( who + phaseTables + " phase tables, expected 2" );
+        if ( phaseTables != order.size() ) // one phase table per bucket: All and every matchup of the race (E24-S10)
+            problems.add( who + phaseTables + " phase tables, expected " + order.size() );
     }
 
     private static void comparePhaseRows( final List< String > problems, final String where, final TerranProtossBucket bucket, final List< String > rows ) {

@@ -1,7 +1,9 @@
 package hu.aleks.larvasecondslostextmod;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -25,7 +27,8 @@ final class LarvaMultiAnalysisViewModelBuilder {
 
     /** The help line of a run with Terran or Protoss as a target race (E23-S23). */
     static final String HELP_LINE_RACES = "Ranking rows compare each player's averages with the per-game benchmark bands of the player's race and"
-            + " matchup (milestones: medians; all other rows: pooled over the games); they sit closer to the middle than single games.";
+            + " matchup (milestones: medians; all other rows: pooled over the games); they sit closer to the middle than single games."
+            + " All games is ranked while its games are in one matchup.";
 
     /** Epic 21: the Supply Management table, under the milestones. */
     static final String SUPPLY_TITLE = "Supply Management (preventive overlords pooled over the games)";
@@ -63,11 +66,11 @@ final class LarvaMultiAnalysisViewModelBuilder {
         if ( result.getPlayers().isEmpty() || result.getDistinctGameCount() == 0 )
             return new LarvaMultiAnalysisViewModel( null, summary, null, emptyMessage( options ),
                     new ArrayList< LarvaMultiAnalysisViewModel.PlayerSection >(), skipped );
-        final boolean zergRows = hasZergPlayer( result );
+        final List< LarvaMatchupBucket > rows = phaseRows( result.getPlayers() );
         final List< LarvaMultiAnalysisViewModel.PlayerSection > sections = new ArrayList<>();
         for ( final LarvaAggregationResult.PlayerResult player : result.getPlayers() )
             sections.add( new LarvaMultiAnalysisViewModel.PlayerSection( heading( player, options ),
-                    player.getPlayer().isZerg() ? playerTables( player ) : terranProtossTables( player, zergRows ) ) );
+                    player.getPlayer().isZerg() ? playerTables( player, rows ) : terranProtossTables( player, rows ) ) );
         return new LarvaMultiAnalysisViewModel( header( result, locale, timeZone ), summary, zergOnly( options ) ? HELP_LINE : HELP_LINE_RACES, null,
                 sections, skipped );
     }
@@ -82,11 +85,47 @@ final class LarvaMultiAnalysisViewModelBuilder {
         return zergOnly( options ) ? LarvaMultiAnalysisViewModel.EMPTY_MESSAGE : "No eligible " + options.racesText() + " games in the selection";
     }
 
-    private static boolean hasZergPlayer( final LarvaAggregationResult result ) {
-        for ( final LarvaAggregationResult.PlayerResult player : result.getPlayers() )
-            if ( player.getPlayer().isZerg() )
-                return true;
-        return false;
+    /** Epic 24 (3.5): the phase-table rows of the page, one per matchup pair, named by the pair's first bucket, in display order. */
+    static final List< LarvaMatchupBucket > PAIR_ROWS = java.util.Collections.unmodifiableList( java.util.Arrays.asList( LarvaMatchupBucket.ALL,
+            LarvaMatchupBucket.ZVP, LarvaMatchupBucket.ZVT, LarvaMatchupBucket.ZVZ, LarvaMatchupBucket.TVP, LarvaMatchupBucket.TVT,
+            LarvaMatchupBucket.PVP ) );
+
+    /** @return the row of a bucket's table: PvZ on the row of ZvP, TvZ on ZvT's, PvT on TvP's (the same games), any other its own */
+    static LarvaMatchupBucket pairRow( final LarvaMatchupBucket bucket ) {
+        switch ( bucket ) {
+            case PVZ :
+                return LarvaMatchupBucket.ZVP;
+            case TVZ :
+                return LarvaMatchupBucket.ZVT;
+            case PVT :
+                return LarvaMatchupBucket.TVP;
+            default :
+                return bucket;
+        }
+    }
+
+    /**
+     * @return the page's phase-table rows: the pairs of {@link #PAIR_ROWS} that a tracked player has a table for. A page of Zerg players
+     *         has All, ZvP, ZvT and ZvZ as before epic 24; a Terran adds TvP and TvT under them, TvZ sitting beside ZvT.
+     */
+    static List< LarvaMatchupBucket > phaseRows( final List< LarvaAggregationResult.PlayerResult > players ) {
+        final Set< LarvaMatchupBucket > used = EnumSet.noneOf( LarvaMatchupBucket.class );
+        for ( final LarvaAggregationResult.PlayerResult player : players )
+            for ( final LarvaMatchupBucket bucket : player.getBuckets() )
+                used.add( pairRow( bucket ) );
+        final List< LarvaMatchupBucket > rows = new ArrayList<>();
+        for ( final LarvaMatchupBucket row : PAIR_ROWS )
+            if ( used.contains( row ) )
+                rows.add( row );
+        return rows;
+    }
+
+    /** @return the player's bucket on the row, or null for an empty cell */
+    private static LarvaMatchupBucket bucketOnRow( final LarvaAggregationResult.PlayerResult player, final LarvaMatchupBucket row ) {
+        for ( final LarvaMatchupBucket bucket : player.getBuckets() )
+            if ( pairRow( bucket ) == row )
+                return bucket;
+        return null;
     }
 
     /** @return the player's name; with Terran or Protoss as a target, followed by the race: {@code Clem (EU) — Terran} */
@@ -95,23 +134,17 @@ final class LarvaMultiAnalysisViewModelBuilder {
     }
 
     /**
-     * @param zergRows true if a Zerg player is tracked: the rows are the Zerg's (milestones, supply, All, ZvP, ZvT, ZvZ) and the XvZ table
-     *            sits on the row of the same games from the Zerg side; false: milestones, supply, All, XvZ
-     * @return the player's column, a null entry for an empty cell
+     * @param rows the page's phase-table rows ({@link #phaseRows}): each of the player's tables sits on the row of its matchup pair
+     *            (Epic 24, 3.5; before: TvZ beside ZvT, PvZ beside ZvP)
+     * @return the player's column: milestones, supply, then a phase table or null (an empty cell) per row
      */
-    static List< LarvaTableViewModel > terranProtossTables( final LarvaAggregationResult.PlayerResult player, final boolean zergRows ) {
+    static List< LarvaTableViewModel > terranProtossTables( final LarvaAggregationResult.PlayerResult player, final List< LarvaMatchupBucket > rows ) {
         final List< LarvaTableViewModel > tables = new ArrayList<>();
         tables.add( LarvaMultiTerranProtossTables.milestoneTable( player ) );
         tables.add( LarvaMultiTerranProtossTables.supplyTable( player ) );
-        final LarvaMatchupBucket matchup = player.getBuckets().get( 1 );
-        if ( !zergRows ) {
-            for ( final LarvaMatchupBucket bucket : player.getBuckets() )
-                tables.add( LarvaMultiTerranProtossTables.phaseTable( player, bucket ) );
-            return tables;
-        }
-        for ( final LarvaMatchupBucket row : LarvaMatchupBucket.ZERG_BUCKETS ) {
-            final boolean sameGames = row == LarvaMatchupBucket.ALL || row == LarvaMatchupBucket.of( LarvaRace.ZERG, player.getPlayer().getRace() );
-            tables.add( !sameGames ? null : LarvaMultiTerranProtossTables.phaseTable( player, row == LarvaMatchupBucket.ALL ? row : matchup ) );
+        for ( final LarvaMatchupBucket row : rows ) {
+            final LarvaMatchupBucket bucket = bucketOnRow( player, row );
+            tables.add( bucket == null ? null : LarvaMultiTerranProtossTables.phaseTable( player, bucket ) );
         }
         return tables;
     }
@@ -144,13 +177,13 @@ final class LarvaMultiAnalysisViewModelBuilder {
         return LarvaRegionNames.withRegionSuffix( name, player.getPlayer().getIdentityKey() );
     }
 
-    private static List< LarvaTableViewModel > playerTables( final LarvaAggregationResult.PlayerResult player ) {
+    private static List< LarvaTableViewModel > playerTables( final LarvaAggregationResult.PlayerResult player, final List< LarvaMatchupBucket > rows ) {
         final List< LarvaTableViewModel > tables = new ArrayList<>();
-        // CR-1.3: the small milestone table comes first, then All / ZvP / ZvT / ZvZ.
+        // CR-1.3: the small milestone table comes first, then All / ZvP / ZvT / ZvZ (Epic 24: empty cells on the T/P rows below).
         tables.add( milestoneTable( player ) );
         tables.add( supplyTable( player ) ); // Epic 21
-        for ( final LarvaMatchupBucket bucket : LarvaMatchupBucket.ZERG_BUCKETS )
-            tables.add( phaseTable( player, bucket ) );
+        for ( final LarvaMatchupBucket row : rows )
+            tables.add( LarvaMatchupBucket.ZERG_BUCKETS.contains( row ) ? phaseTable( player, row ) : null );
         return tables;
     }
 

@@ -65,7 +65,7 @@ final class LarvaHubPage implements IPage< JComponent > {
 
     @Override
     public JComponent createPageComp() {
-        return contentCreator.createPageComp();
+        return LarvaStickyToolTips.markRoot( contentCreator.createPageComp() );
     }
 
     @Override

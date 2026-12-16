@@ -122,6 +122,26 @@ public class LarvaTerranProtossTableViewModelsTest {
         assertTrue( protoss, protoss.matches( "1 probe and 0 army units produced, \\d+ energy missed" ) );
     }
 
+    /** Epic 24 (S03): TvT, TvP, PvT and PvP are ranked in their own buckets, like TvZ and PvZ; only an unknown opponent race has none. */
+    @Test
+    public void everyTerranAndProtossMatchupHasItsOwnBucket() {
+        assertEquals( LarvaMatchupBucket.TVT, LarvaTerranProtossTableViewModels.bucket( TerranProtossTestPlayers.terranVs( LarvaRace.TERRAN ) ) );
+        assertEquals( LarvaMatchupBucket.TVP, LarvaTerranProtossTableViewModels.bucket( TerranProtossTestPlayers.terranVs( LarvaRace.PROTOSS ) ) );
+        assertEquals( LarvaMatchupBucket.PVT, LarvaTerranProtossTableViewModels.bucket( TerranProtossTestPlayers.protossVs( LarvaRace.TERRAN ) ) );
+        assertEquals( LarvaMatchupBucket.PVP, LarvaTerranProtossTableViewModels.bucket( TerranProtossTestPlayers.protossVs( LarvaRace.PROTOSS ) ) );
+        assertNull( LarvaTerranProtossTableViewModels.bucket( TerranProtossTestPlayers.terranVs( LarvaRace.OTHER ) ) );
+        // a TvT game's milestones are ranked against the TVT keys of the band file, as a TvZ game's against the TVZ keys
+        final Map< LarvaMilestone, Integer > loops = new EnumMap<>( LarvaMilestone.class );
+        final Integer loop = Integer.valueOf( LarvaGameClock.secondsToLoops( 300 ) );
+        loops.put( LarvaMilestone.values()[ 0 ], loop );
+        final LarvaTableViewModel table = LarvaTerranProtossTableViewModels.milestoneTable( new LarvaPlayerMilestones( LarvaMatchupBucket.TVT, loops ),
+                TerranProtossTestPlayers.terranVs( LarvaRace.TERRAN ) );
+        assertEquals( "44 SCVs", table.getColumnHeader( 0 ) );
+        assertEquals( "ranking (TvT)", table.getRowLabel( 1 ) );
+        assertEquals( new LarvaMilestoneBenchmarkRatingFormatter().rank( LarvaMilestone.values()[ 0 ], LarvaMatchupBucket.TVT, loop ).getText(),
+                table.getCell( 1, 0 ) );
+    }
+
     @Test
     public void aGameWithoutBandsShowsTheRacesWordsAndNoRanking() {
         final java.util.Map< LarvaMilestone, Integer > loops = new java.util.EnumMap<>( LarvaMilestone.class );

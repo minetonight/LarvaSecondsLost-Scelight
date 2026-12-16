@@ -44,6 +44,44 @@ player 1: name=LiquidMaNa key=<redacted> games=4 last=2025-07-27 14:19:08
     milestone 80 drones: n/a (0/4) rank=n/a
     milestone 200 supply: n/a (0/4) rank=n/a
     supply: preventive=20/28 share=71% rank=top 45% GM/pro blocks=40 games=4 blocksPerGame=10.0 blocked=3:08
+  bucket PVT games=0
+    phase EARLY: end=n/a (n/a) 0/0
+    phase MID: end=n/a (n/a) 0/0
+    phase LATE: end=n/a (n/a) 0/0
+    phase END: end=n/a (n/a) 0/0
+    production EARLY: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production MID: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production LATE: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production END: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production TO6MIN: no sums games=0/0 | uptime=n/a (0/0); rank=n/a
+    production GAME: no sums games=0/0 | uptime=n/a (0/0); rank=n/a; Third base: none  ·  Army supply at 8:00: n/a (0/0)
+    milestone 44 drones: n/a (0/0) rank=n/a
+    milestone 55 drones: n/a (0/0) rank=n/a
+    milestone 100 supply: n/a (0/0) rank=n/a
+    milestone 66 drones: n/a (0/0) rank=n/a
+    milestone 150 supply: n/a (0/0) rank=n/a
+    milestone 80 drones: n/a (0/0) rank=n/a
+    milestone 200 supply: n/a (0/0) rank=n/a
+    supply: preventive=0/0 share=n/a rank=n/a blocks=0 games=0 blocksPerGame=n/a blocked=n/a
+  bucket PVP games=0
+    phase EARLY: end=n/a (n/a) 0/0
+    phase MID: end=n/a (n/a) 0/0
+    phase LATE: end=n/a (n/a) 0/0
+    phase END: end=n/a (n/a) 0/0
+    production EARLY: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production MID: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production LATE: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production END: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; Chrono gap [s]=n/a; chrono gap ranking=n/a; Chrono efficiency [%]=n/a
+    production TO6MIN: no sums games=0/0 | uptime=n/a (0/0); rank=n/a
+    production GAME: no sums games=0/0 | uptime=n/a (0/0); rank=n/a; Third base: none  ·  Army supply at 8:00: n/a (0/0)
+    milestone 44 drones: n/a (0/0) rank=n/a
+    milestone 55 drones: n/a (0/0) rank=n/a
+    milestone 100 supply: n/a (0/0) rank=n/a
+    milestone 66 drones: n/a (0/0) rank=n/a
+    milestone 150 supply: n/a (0/0) rank=n/a
+    milestone 80 drones: n/a (0/0) rank=n/a
+    milestone 200 supply: n/a (0/0) rank=n/a
+    supply: preventive=0/0 share=n/a rank=n/a blocks=0 games=0 blocksPerGame=n/a blocked=n/a
 player 2: name=fificent key=<redacted> games=3 last=2026-07-03 18:55:08
   race=Terran
   bucket ALL games=3
@@ -84,3 +122,41 @@ player 2: name=fificent key=<redacted> games=3 last=2026-07-03 18:55:08
     milestone 80 drones: n/a (0/3) rank=n/a
     milestone 200 supply: n/a (0/3) rank=n/a
     supply: preventive=3/21 share=14% rank=aim for 15% blocks=15 games=3 blocksPerGame=5.0 blocked=3:33
+  bucket TVP games=0
+    phase EARLY: end=n/a (n/a) 0/0
+    phase MID: end=n/a (n/a) 0/0
+    phase LATE: end=n/a (n/a) 0/0
+    phase END: end=n/a (n/a) 0/0
+    production EARLY: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production MID: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production LATE: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production END: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production TO6MIN: no sums games=0/0 | uptime=n/a (0/0); rank=n/a
+    production GAME: no sums games=0/0 | uptime=n/a (0/0); rank=n/a; Third base: none  ·  Army supply at 8:00: n/a (0/0)
+    milestone 44 drones: n/a (0/0) rank=n/a
+    milestone 55 drones: n/a (0/0) rank=n/a
+    milestone 100 supply: n/a (0/0) rank=n/a
+    milestone 66 drones: n/a (0/0) rank=n/a
+    milestone 150 supply: n/a (0/0) rank=n/a
+    milestone 80 drones: n/a (0/0) rank=n/a
+    milestone 200 supply: n/a (0/0) rank=n/a
+    supply: preventive=0/0 share=n/a rank=n/a blocks=0 games=0 blocksPerGame=n/a blocked=n/a
+  bucket TVT games=0
+    phase EARLY: end=n/a (n/a) 0/0
+    phase MID: end=n/a (n/a) 0/0
+    phase LATE: end=n/a (n/a) 0/0
+    phase END: end=n/a (n/a) 0/0
+    production EARLY: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production MID: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production LATE: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production END: no sums games=0/0 | Worker production [%]=n/a; worker production ranking=n/a; Army production [%]=n/a; army production ranking=n/a; Reactor slots [%]=n/a; reactor slots ranking=n/a; Group all-idle [%]=n/a; Production capacity [%]=n/a; capacity ranking=n/a; MULE gap [s]=n/a; MULE gap ranking=n/a
+    production TO6MIN: no sums games=0/0 | uptime=n/a (0/0); rank=n/a
+    production GAME: no sums games=0/0 | uptime=n/a (0/0); rank=n/a; Third base: none  ·  Army supply at 8:00: n/a (0/0)
+    milestone 44 drones: n/a (0/0) rank=n/a
+    milestone 55 drones: n/a (0/0) rank=n/a
+    milestone 100 supply: n/a (0/0) rank=n/a
+    milestone 66 drones: n/a (0/0) rank=n/a
+    milestone 150 supply: n/a (0/0) rank=n/a
+    milestone 80 drones: n/a (0/0) rank=n/a
+    milestone 200 supply: n/a (0/0) rank=n/a
+    supply: preventive=0/0 share=n/a rank=n/a blocks=0 games=0 blocksPerGame=n/a blocked=n/a

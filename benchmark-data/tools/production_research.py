@@ -334,6 +334,8 @@ def capacity_spread(values: Values) -> list:
 
 def run(dump: Path, output: Path) -> int:
     games, left_out = pd.kept(pd.load(dump))
+    # Epic 24: the research of S14 stays on the TvZ and PvZ games; the other matchups are judged per key by production_band_writer.
+    games = [game for game in games if pd.bucket_of(game) in pd.XVZ_BUCKETS]
     values = Values(games)
     found = write(values, ladder_mmr(), left_out, dump, output)
     rated = sorted("%s %s.%s" % (pd.BUCKETS[race], name, window) for (race, name, window), cell in found.items() if cell["rated"])

@@ -80,7 +80,7 @@ public final class TerranProtossReplayAnalyzer {
             this( playerId, userId, race, phases, supplySamples, endLoop, LarvaRace.ZERG );
         }
 
-        /** @param opponentRace the other player's race: only TvZ and PvZ are ranked (any 1v1 is analyzed since 2026-12-16) */
+        /** @param opponentRace the other player's race: the matchup's bucket (Epic 24: every T/P matchup is ranked) */
         public Player( final int playerId, final int userId, final LarvaRace race, final Map< LarvaGamePhase, LarvaPhaseInterval > phases,
                 final List< int[] > supplySamples, final int endLoop, final LarvaRace opponentRace ) {
             this.opponentRace = opponentRace;

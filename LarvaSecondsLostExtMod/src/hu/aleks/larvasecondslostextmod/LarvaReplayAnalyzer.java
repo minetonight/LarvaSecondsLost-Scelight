@@ -248,7 +248,8 @@ public class LarvaReplayAnalyzer {
                         // E19-S03: the same value as Scelight's Workers Active chart (drones at work; not in eggs or in buildings)
                         addResourceSnapshot( resourceSnapshotsByPlayerName, new LarvaPlayerResourceSnapshot( playerName, event.getLoop(),
                             LarvaGameClock.format( event.getLoop() ), playerStatsEvent.getMineralsCurrent(), playerStatsEvent.getGasCurrent(),
-                            playerStatsEvent.getFoodUsed(), playerStatsEvent.getFoodMade(), playerStatsEvent.getWorkersActiveCount() ) );
+                            playerStatsEvent.getFoodUsed(), playerStatsEvent.getFoodMade(), playerStatsEvent.getWorkersActiveCount(),
+                            playerStatsEvent.getMinsCollRate(), playerStatsEvent.getGasCollRate() ) ); // Epic 24: SQ
                         break;
                     }
                     case ITrackerEvents.ID_UNIT_INIT :
@@ -458,7 +459,20 @@ public class LarvaReplayAnalyzer {
             !terranProtossAnalysis ? null : buildZergResearch( repProc, raceByPlayerName, trackerEventArray,
                     replay.getHeader() == null || replay.getHeader().getBaseBuild() == null ? 0 : replay.getHeader().getBaseBuild().intValue(),
                     replayEndLoop ),
-            ZergQueenTrainings.of( trackerEventArray ) );
+            ZergQueenTrainings.of( trackerEventArray ), buildCommandInfo( repProc ) );
+    }
+
+    /** @return each named player's last command loop and Scelight's SQ, {@code {lastCmdLoop, sq}} (Epic 24: the SQ samples and its check) */
+    private static Map< String, int[] > buildCommandInfo( final IRepProcessor repProc ) {
+        final Map< String, int[] > info = new LinkedHashMap<>();
+        final IUser[] users = repProc.getUsersByPlayerId();
+        for ( int id = 0; users != null && id < users.length; id++ ) {
+            final IUser user = users[ id ];
+            if ( user == null || user.getName() == null || user.getName().length() == 0 || info.containsKey( user.getName() ) )
+                continue;
+            info.put( user.getName(), new int[] { user.getLastCmdLoop(), user.getSq() } );
+        }
+        return info;
     }
 
     /** @return the race of every named player, in player order (E23-S04) */
@@ -486,7 +500,7 @@ public class LarvaReplayAnalyzer {
         final Map< String, TerranProtossPlayerAnalysis > byName = new LinkedHashMap<>();
         final IUser[] usersByPlayerId = repProc.getUsersByPlayerId();
         final IUser[] usersByUserId = repProc.getUsersByUserId();
-        // any 1v1 since 2026-12-16 (TvP, TvT and PvP pages draw too; only TvZ and PvZ are ranked)
+        // any 1v1 since 2026-12-16 (TvP, TvT and PvP pages draw too; Epic 24 ranks them in their own buckets)
         if ( usersByPlayerId == null || usersByUserId == null || raceByPlayerName.size() != 2 )
             return byName;
         final List< TerranProtossReplayAnalyzer.Player > players = new ArrayList<>();

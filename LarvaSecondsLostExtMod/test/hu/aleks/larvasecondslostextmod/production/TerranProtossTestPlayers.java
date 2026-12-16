@@ -56,6 +56,11 @@ public final class TerranProtossTestPlayers {
      * finished at 1,100 with a reactor built 1,200–2,000 and two marines born at 2,500; a factory finished at 2,500 that never trains.
      */
     public static TerranProtossPlayerAnalysis terran() {
+        return terranVs( LarvaRace.ZERG );
+    }
+
+    /** {@link #terran()} against another race (Epic 24: TvT and TvP have their own buckets). */
+    public static TerranProtossPlayerAnalysis terranVs( final LarvaRace opponent ) {
         final StructureEventCollector c = new StructureEventCollector();
         c.onUnitStart( 0, ORBITAL, P, "CommandCenter", 30, 30, true );
         c.onTypeChange( 3000, ORBITAL, "OrbitalCommand" );
@@ -70,7 +75,8 @@ public final class TerranProtossTestPlayers {
         final TownhallCastCollector casts = new TownhallCastCollector();
         casts.onMuleBorn( 3002, Integer.valueOf( ORBITAL ) );
         casts.onCommand( 6000, "SupplyDrop", 0, 0, Integer.valueOf( 200 ), Double.NaN, Double.NaN, new int[] { ORBITAL } );
-        return analysis( LarvaRace.TERRAN, c, births, Arrays.asList( new EnergyTownhall( ORBITAL, LarvaRace.TERRAN, 3000, END ) ), casts );
+        return analysis( LarvaRace.TERRAN, c, births, Arrays.asList( new EnergyTownhall( ORBITAL, LarvaRace.TERRAN, 3000, END ) ), casts,
+                opponent );
     }
 
     /** The tech lab of {@link #terranSwap()}'s factory. */
@@ -101,11 +107,16 @@ public final class TerranProtossTestPlayers {
         c.onTypeChange( 4701, REACTOR, "FactoryReactor" );
         final List< TrainedBirth > births = Arrays.asList( new TrainedBirth( 2500, 50, "Marine", BARRACKS, "BarracksTrain" ),
                 new TrainedBirth( 2500, 51, "Marine", BARRACKS, "BarracksTrain" ) );
-        return analysis( LarvaRace.TERRAN, c, births, Collections.< EnergyTownhall >emptyList(), new TownhallCastCollector() );
+        return analysis( LarvaRace.TERRAN, c, births, Collections.< EnergyTownhall >emptyList(), new TownhallCastCollector(), LarvaRace.ZERG );
     }
 
     /** A Protoss: a nexus from loop 0 and a gateway finished at 1,200 that becomes a warp gate at 3,000. */
     public static TerranProtossPlayerAnalysis protoss() {
+        return protossVs( LarvaRace.ZERG );
+    }
+
+    /** {@link #protoss()} against another race (Epic 24: PvT and PvP have their own buckets). */
+    public static TerranProtossPlayerAnalysis protossVs( final LarvaRace opponent ) {
         final StructureEventCollector c = new StructureEventCollector();
         c.onUnitStart( 0, NEXUS, P, "Nexus", 30, 30, true );
         c.onUnitStart( 200, WARP_GATE, P, "Gateway", 50, 60, false );
@@ -113,11 +124,11 @@ public final class TerranProtossTestPlayers {
         c.onTypeChange( 3000, WARP_GATE, "WarpGate" );
         final List< TrainedBirth > births = Arrays.asList( new TrainedBirth( 271, 60, "Probe", NEXUS, "NexusTrain" ) );
         return analysis( LarvaRace.PROTOSS, c, births, Arrays.asList( new EnergyTownhall( NEXUS, LarvaRace.PROTOSS, 0, END ) ),
-                new TownhallCastCollector() );
+                new TownhallCastCollector(), opponent );
     }
 
     private static TerranProtossPlayerAnalysis analysis( final LarvaRace race, final StructureEventCollector c, final List< TrainedBirth > births,
-            final List< EnergyTownhall > townhalls, final TownhallCastCollector casts ) {
+            final List< EnergyTownhall > townhalls, final TownhallCastCollector casts, final LarvaRace opponent ) {
         final PlayerStructures structures = c.structuresOf( P, END );
         final ProductionIntervalBuilder.Result intervals = ProductionIntervalBuilder.build( structures, births, table(), BUILD, ChronoWindows.none() );
         final WarpGateModel.Result warpGates = WarpGateModel.build( structures, Collections.< WarpIn >emptyList(),
@@ -127,6 +138,6 @@ public final class TerranProtossTestPlayers {
                 phases, END );
         final PlayerEnergyAnalysis energy = EnergyAnalyzer.analyze( P, race, townhalls, casts, BUILD, END, END );
         return new TerranProtossPlayerAnalysis( P, race, structures, energy, intervals, warpGates, production, null, null, phases, BUILD, true, END,
-                ChronoWindows.none() );
+                ChronoWindows.none(), opponent );
     }
 }

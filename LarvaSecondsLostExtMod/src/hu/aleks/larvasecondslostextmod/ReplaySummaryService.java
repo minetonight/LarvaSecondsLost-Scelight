@@ -635,7 +635,7 @@ public class ReplaySummaryService {
 
     /**
      * Builds the matchup of each player of a two-player replay: Zerg players by the opponent's race (E20-S09: the single-replay
-     * milestone ranking uses its bands), Terran and Protoss players against Zerg as {@code TVZ} and {@code PVZ} (E23-S04).
+     * milestone ranking uses its bands), Terran and Protoss players by theirs, e.g. {@code TVZ} or {@code PVT} (E23-S04, Epic 24).
      *
      * @param details replay details
      * @return matchup by player name; empty for other replays

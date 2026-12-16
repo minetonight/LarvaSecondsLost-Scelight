@@ -1,6 +1,6 @@
 # Supply bands
 
-Written by `benchmark-data/tools/supply_bands.py` (`ant SUPPLY_BANDS`) on 2026-12-15. Do not edit by hand.
+Written by `benchmark-data/tools/supply_bands.py` (`ant SUPPLY_BANDS`) on 2026-12-16. Do not edit by hand.
 
 - Players: [supply-blocks.csv](supply-blocks.csv), one `player` line per player-game of `LarvaSupplyBlockDumpCli`.
 - Leagues: [MMR-Ranges](https://burnysc2.github.io/MMR-Ranges/) 1v1, season 69 (start 2026-11-10), as the larva and milestone bands. Pro: the elite corpus.
@@ -91,4 +91,60 @@ Tier starts: silver 15.3%, gold 29.8%, plat 41.7%, dia 47.3%, masters/GM 56.6%, 
 | pro | 149 | 143 | 70.5% (322/457) | 3.3 | 29 s |
 
 Tier starts: gold 43.3%, plat 55.1%, dia/masters 64.0%, GM/pro 68.7%. Dropped: GM, its share 75.7% is not lower than pro 70.5%, named in that tier; dia, its share 72.7% is not lower than masters 66.9%, named in that tier; silver, 13 games with a block-ending overlord (fewer than 20); bronze, 1 games with a block-ending overlord (fewer than 20).
+
+## TvT
+
+| league | games | games rated | preventive depots and drops | blocks / game | blocked / game (median) |
+|---|---:|---:|---:|---:|---:|
+| silver | 46 | 34 | 30.9% (29/94) | 2.4 | 36 s |
+| gold | 45 | 31 | 47.9% (34/71) | 1.8 | 20 s |
+| plat | 40 | 31 | 30.9% (25/81) | 2.3 | 43 s |
+| dia | 40 | 31 | 46.5% (46/99) | 2.8 | 37 s |
+| masters | 22 | 15 | 62.2% (23/37) | 2.3 | 22 s |
+| GM | 37 | 33 | 74.2% (49/66) | 2.2 | 21 s |
+| pro | 60 | 52 | 75.7% (103/136) | 2.6 | 25 s |
+
+Tier starts: silver 30.8%, gold/plat 30.9%, dia 38.7%, GM 60.4%, pro 75.0% (rule: pass 1/5, rho +0.35 (175)). Dropped: masters, 15 games with a block-ending overlord (fewer than 20); gold, its share 47.9% is not lower than plat 30.9%, named in that tier.
+
+## TvP
+
+| league | games | games rated | preventive depots and drops | blocks / game | blocked / game (median) |
+|---|---:|---:|---:|---:|---:|
+| silver | 43 | 35 | 48.3% (28/58) | 1.7 | 32 s |
+| gold | 45 | 30 | 54.2% (32/59) | 1.8 | 30 s |
+| plat | 41 | 32 | 55.8% (43/77) | 2.3 | 36 s |
+| dia | 42 | 33 | 41.1% (44/107) | 2.3 | 39 s |
+| masters | 21 | 18 | 69.6% (32/46) | 2.6 | 27 s |
+| GM | 39 | 36 | 70.7% (70/99) | 2.5 | 23 s |
+| pro | 59 | 55 | 79.3% (134/169) | 3.3 | 26 s |
+
+Tier starts: silver/gold/plat/dia 26.3%, GM 55.9%, pro 75.0% (rule: fail 1/5, rho +0.24 (184); not written). Dropped: masters, 18 games with a block-ending overlord (fewer than 20); plat, its share 55.8% is not lower than dia 41.1%, named in that tier; gold, its share 54.2% is not lower than dia 41.1%, named in that tier; silver, its share 48.3% is not lower than dia 41.1%, named in that tier.
+
+## PvT
+
+| league | games | games rated | preventive pylons | blocks / game | blocked / game (median) |
+|---|---:|---:|---:|---:|---:|
+| silver | 43 | 18 | 56.5% (13/23) | 0.7 | 5 s |
+| gold | 40 | 25 | 43.9% (18/41) | 1.4 | 23 s |
+| plat | 51 | 34 | 60.9% (28/46) | 1.1 | 15 s |
+| dia | 43 | 29 | 67.3% (37/55) | 1.4 | 21 s |
+| masters | 22 | 15 | 57.1% (16/28) | 1.6 | 17 s |
+| GM | 37 | 25 | 65.1% (41/63) | 1.9 | 25 s |
+| pro | 59 | 48 | 83.2% (84/101) | 2.2 | 19 s |
+
+Tier starts: gold 35.4%, plat 52.4%, dia/GM 63.0%, pro 74.1% (rule: fail 1/4, rho +0.17 (146); not written). Dropped: masters, 15 games with a block-ending overlord (fewer than 20); dia, its share 67.3% is not lower than GM 65.1%, named in that tier; silver, 18 games with a block-ending overlord (fewer than 20).
+
+## PvP
+
+| league | games | games rated | preventive pylons | blocks / game | blocked / game (median) |
+|---|---:|---:|---:|---:|---:|
+| silver | 44 | 17 | 39.3% (11/28) | 0.9 | 0 s |
+| gold | 38 | 26 | 47.4% (18/38) | 1.4 | 14 s |
+| plat | 52 | 29 | 59.2% (29/49) | 1.2 | 12 s |
+| dia | 46 | 30 | 46.0% (23/50) | 1.2 | 14 s |
+| masters | 19 | 16 | 68.4% (26/38) | 2.4 | 28 s |
+| GM | 19 | 18 | 70.0% (21/30) | 2.2 | 26 s |
+| pro | 60 | 58 | 84.5% (120/142) | 2.8 | 27 s |
+
+Tier starts: gold/plat/dia 26.7%, pro 65.3% (rule: fail 1/3, rho +0.13 (136); not written). Dropped: GM, 18 games with a block-ending overlord (fewer than 20); masters, 16 games with a block-ending overlord (fewer than 20); plat, its share 59.2% is not lower than dia 46.0%, named in that tier; gold, its share 47.4% is not lower than dia 46.0%, named in that tier; silver, 17 games with a block-ending overlord (fewer than 20).
 

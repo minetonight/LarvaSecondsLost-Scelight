@@ -1,0 +1,31 @@
+4.1 version
+) all matchup rankings for terrans and protosses
+Games without a Zerg to appear on the multi-replay page too. no ranking for this version, just the stats.
+
+download replays for PvP, PvT, TvT for all leagues and rank the metrics there.
+
+2) resource management
+we need a heat map visualisation for resources current and unspent for the players:
+colors gradients for the following limits
+up to:
+300 empty/gray
+600 yellow
+900 orange
+2000 light red
+3000 deep red
+5000 purple
+10000 blue
+10000+ indigo
+
+both for minerals and gas, seen as thin lanes above the time lane after the metrics table. with bordered rectangles with the colors in them. 
+mouse over tells us the window time and the resource window we fall into.
+
+3) spending quotient
+calculate spending quotient just like scelight does. 
+rank sq by league per race per matchup.
+
+the three labels to the left say:
+resources available (X sq) Y% rank (rank in bold) - this is the total/combined SQ
+minerals available (X sq) - minerals only SQ, ranked
+gas available (X sq) - gas only SQ, ranked
+

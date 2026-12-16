@@ -15,6 +15,9 @@ Subcommands (from the repository root):
 - Pro (role `pro`): every Terran or Protoss opponent in the elite corpus, and the downloads of named pros recorded in the elite
   manifest. The elite manifest has no opponent names, so the player column holds `@Terran` or `@Protoss`: the dump tools take the
   replay's only player of that race.
+- Epic 24 (E24-S04): the players of the TvT, TvP and PvP corpus (`matchup_corpus_builder.py`, manifest
+  `replay-corpus-tp-matchups.json`): ladder players in the league of their own MMR, pro games as `pro`, by name; the matchup column is the
+  player's view (`TvP` for the Terran, `PvT` for the Protoss) and gives the bucket.
 - Builds: from the phase-metrics exports where the replay is in them, else `?`. Only builds with 12 starting workers count (OQ-18);
   the dump tools check the starting workers themselves and skip the rest, because a `?` build cannot be filtered here.
 
@@ -34,6 +37,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -49,9 +53,14 @@ DEFAULT_DUMP = ROOT / "benchmark-data/exports/production-dump.csv"
 RESEARCH_FILE = ROOT / "benchmark-data/exports/tp-ranking-research.md"
 LADDER_METRICS = ROOT / "benchmark-data/exports/phase-metrics-mmr.csv"
 PRO_METRICS = ROOT / "benchmark-data/exports/phase-metrics-elite-7000-full.csv"
+MATCHUP_MANIFEST = ROOT / "benchmark-data/manifests/replay-corpus-tp-matchups.json"
 RACE_BY_MATCHUP = {"ZvT": "Terran", "ZvP": "Protoss"}
 BUCKET_BY_RACE = {"Terran": "TVZ", "Protoss": "PVZ"}
 MATCHUP_BY_RACE = {"Terran": "TvZ", "Protoss": "PvZ"}
+# Epic 24: the bucket of a list line from its matchup column (the player's view), in the order of the counts table.
+BUCKET_OF_MATCHUP = {"TvZ": "TVZ", "PvZ": "PVZ", "TvT": "TVT", "TvP": "TVP", "PvT": "PVT", "PvP": "PVP"}
+BUCKETS = list(BUCKET_OF_MATCHUP.values())
+MATCHUP_OF_BUCKET = {bucket: matchup for matchup, bucket in BUCKET_OF_MATCHUP.items()}
 LADDER, PRO = "ladder", "pro"
 # Leagues with fewer player-games than this are named in the counts; S19 drops them (benchmark_bands.MIN_SAMPLES).
 MIN_GAMES = bb.MIN_SAMPLES
@@ -110,33 +119,49 @@ def pro_lines(builds: dict) -> list:
     return lines
 
 
+def matchup_lines() -> list:
+    """Epic 24: every counted player of the TvT, TvP and PvP corpus: ladder in its league, pro as pro; by name, build from the replay."""
+    if not MATCHUP_MANIFEST.exists():
+        return []
+    lines = []
+    for entry in json.loads(MATCHUP_MANIFEST.read_text(encoding="utf-8"))["acceptedReplayList"]:
+        for player in entry["players"]:
+            if not player.get("bucket") or not player.get("cohort"):
+                continue
+            lines.append((entry["filePath"], player["name"], player["cohort"], MATCHUP_OF_BUCKET[player["bucket"]], entry["role"],
+                          player["race"], entry.get("release") or "?"))
+    return lines
+
+
 def write_list(output: Path) -> int:
     snapshot = bb.load_snapshot()
     builds = builds_by_key()
     ladder, skipped = ladder_lines(snapshot, builds)
     pro = pro_lines(builds)
+    matchups = matchup_lines()
     header = ["# replay<TAB>player<TAB>league<TAB>matchup<TAB>role<TAB>race<TAB>bucket<TAB>build; leagues from MMR-Ranges 1v1 season %s, "
               "written by production_bands.py list. Player @Terran / @Protoss: the replay's only player of that race." % snapshot.get("season")]
     header += ["# skipped %s: %s" % (path, reason) for path, reason in skipped]
-    body = ["${REPO}/%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s" % (path, player, league, matchup, role, race, BUCKET_BY_RACE[race], build)
-            for path, player, league, matchup, role, race, build in ladder + pro]
+    body = ["${REPO}/%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s" % (path, player, league, matchup, role, race, BUCKET_OF_MATCHUP[matchup], build)
+            for path, player, league, matchup, role, race, build in ladder + pro + matchups]
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(header + body) + "\n", encoding="utf-8")
-    print("Wrote %s: %d ladder and %d pro player-games, %d skipped" % (bb.rel(output), len(ladder), len(pro), len(skipped)))
-    print_counts(ladder + pro)
+    print("Wrote %s: %d ladder and %d pro player-games against a Zerg, %d of the other matchups, %d skipped" % (
+        bb.rel(output), len(ladder), len(pro), len(matchups), len(skipped)))
+    print_counts(ladder + pro + matchups)
     return 0
 
 
 def print_counts(lines: list) -> None:
     """Player-games per bucket and league, and per build (E23-S02 counts table)."""
     leagues = [cohort for cohort, _ in bb.COHORTS]
-    counts = Counter((BUCKET_BY_RACE[race], league) for _, _, league, _, _, race, _ in lines)
+    counts = Counter((BUCKET_OF_MATCHUP[matchup], league) for _, _, league, matchup, _, _, _ in lines)
     print("\n| Bucket | " + " | ".join(leagues) + " | Total |")
     print("|---|" + "---:|" * (len(leagues) + 1))
-    for bucket in ("TVZ", "PVZ"):
+    for bucket in BUCKETS:
         row = [counts.get((bucket, league), 0) for league in leagues]
         print("| %s | %s | %d |" % (bucket, " | ".join(str(n) for n in row), sum(row)))
-    small = ["%s %s (%d)" % (bucket, league, counts[(bucket, league)]) for bucket in ("TVZ", "PVZ") for league in leagues
+    small = ["%s %s (%d)" % (bucket, league, counts[(bucket, league)]) for bucket in BUCKETS for league in leagues
              if 0 < counts.get((bucket, league), 0) < MIN_GAMES]
     print("\nLeagues under %d player-games: %s" % (MIN_GAMES, ", ".join(small) or "none"))
     by_build = Counter(build for *_, build in lines)

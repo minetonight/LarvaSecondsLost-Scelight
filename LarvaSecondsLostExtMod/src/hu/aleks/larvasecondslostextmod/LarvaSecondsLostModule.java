@@ -99,6 +99,9 @@ public class LarvaSecondsLostModule extends BaseExtModule {
     /** Online update (E18); <code>null</code> if it could not be created (the module works without it). */
     private volatile UpdateService updateService;
 
+    /** Keeps the Larva pages' tooltips open while hovered (4.1); <code>null</code> if it could not be installed. */
+    private volatile LarvaStickyToolTips stickyToolTips;
+
     @Override
     public void init( final IExtModManifestBean manifest, final IServices services, final IModEnv modEnv ) {
         super.init( manifest, services, modEnv );
@@ -122,6 +125,7 @@ public class LarvaSecondsLostModule extends BaseExtModule {
             installReplayMonitorListener();
             recordLifecycleUpdate( "initializing", "Replay monitor listener installed." );
             startUpdateService();
+            installStickyToolTips();
             updateInitPhase( "installing Larva page" );
             installReplayPage();
             recordLifecycleUpdate( "initializing", "Larva page installation requested on the EDT." );
@@ -148,18 +152,33 @@ public class LarvaSecondsLostModule extends BaseExtModule {
     }
 
     /**
-     * Opens the remembered chooser folders in the module cache folder (CR-1.5). A cache folder problem must not break init:
-     * the memory then lives in RAM only.
+     * Lets the Larva pages' tooltips stay open while hovered (4.1). An extra: if it cannot be installed it is logged and the
+     * tooltips close after Scelight's dismiss delay as before.
      */
-    private LarvaChooserFolderMemory createChooserFolderMemory( final IModEnv env ) {
+    private void installStickyToolTips() {
+        updateInitPhase( "installing sticky tooltips" );
+        try {
+            final LarvaStickyToolTips tips = new LarvaStickyToolTips( LarvaStickyToolTips.TOOL_TIP_MANAGER, logger );
+            tips.install();
+            stickyToolTips = tips;
+        } catch ( final RuntimeException e ) {
+            logger.error( "[larva-tooltips] could not install the tooltip listener; tooltips close after Scelight's dismiss delay", e );
+        }
+    }
+
+    /**
+     * Opens the remembered chooser folders and layout in the module cache folder (CR-1.5, 4.1). A cache folder problem must not break
+     * init: the memory then lives in RAM only.
+     */
+    private LarvaChooserMemory createChooserMemory( final IModEnv env ) {
         Path file = null;
         try {
-            file = env.getCacheFolder().resolve( LarvaChooserFolderMemory.FILE_NAME );
+            file = env.getCacheFolder().resolve( LarvaChooserMemory.FILE_NAME );
         } catch ( final RuntimeException e ) {
             logger.error( "[larva-hub] module cache folder unavailable, chooser folders are not persisted", e );
         }
         logger.debug( "[larva-hub] chooser folder memory file: " + file );
-        return new LarvaChooserFolderMemory( file, logger );
+        return new LarvaChooserMemory( file, logger );
     }
 
     /**
@@ -273,7 +292,7 @@ public class LarvaSecondsLostModule extends BaseExtModule {
             }
         } );
         hubActions = new LarvaModuleHubActions( this, pageNavigator, new LarvaReplayFileChooser( guiFactory,
-                createChooserFolderMemory( modEnv ) ) );
+                createChooserMemory( modEnv ), logger ) );
         analysisQueue.setAutoOpenHost( new LarvaAutoOpenHost() {
             @Override
             public LarvaAutoOpenPolicy.Admission admit( final Path replayFile ) {
@@ -621,6 +640,18 @@ public class LarvaSecondsLostModule extends BaseExtModule {
 
         if ( newRepListener != null )
             services.getRepFolderMonitor().removeNewRepListener( newRepListener );
+
+        final LarvaStickyToolTips tips = stickyToolTips;
+        if ( tips != null ) {
+            // Later on the EDT, never invokeAndWait: destroy may run while the EDT waits for Scelight's shutdown.
+            SwingUtilities.invokeLater( new Runnable() {
+                @Override
+                public void run() {
+                    tips.uninstall();
+                }
+            } );
+            stickyToolTips = null;
+        }
 
         if ( devDiagnosticDumpWriter != null && devDiagnosticDumpWriter.isEnabled() )
             devDiagnosticDumpWriter.recordShutdown( manifest );

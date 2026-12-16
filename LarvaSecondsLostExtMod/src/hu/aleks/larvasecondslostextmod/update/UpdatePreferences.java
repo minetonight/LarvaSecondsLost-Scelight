@@ -18,7 +18,7 @@ import hu.scelightapibase.service.log.ILogger;
 /**
  * Update settings and state, kept in a small properties file in the module cache folder (E18-S09).
  *
- * <p>Same approach as {@code LarvaChooserFolderMemory}: not an SDK settings bean, so nothing appears in Scelight's Settings
+ * <p>Same approach as {@code LarvaChooserMemory}: not an SDK settings bean, so nothing appears in Scelight's Settings
  * dialog; the one user choice (automatic checks) is a checkbox on the Larva hub. Read and write problems are logged and never
  * reach the caller.</p>
  */

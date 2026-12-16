@@ -260,7 +260,7 @@ public final class LarvaAggregationPlayerRecord {
 
         /**
          * @param matchup
-         *            {@code ZVP}, {@code ZVT}, {@code ZVZ}, {@code TVZ}, {@code PVZ} or null for unknown; {@code ALL} is rejected
+         *            a matchup ({@code ZVP} … {@code PVP}) or null for unknown; {@code ALL} is rejected
          * @return this builder
          */
         public Builder matchup( final LarvaMatchupBucket matchup ) {

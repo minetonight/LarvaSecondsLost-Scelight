@@ -2,6 +2,7 @@ package hu.aleks.larvasecondslostextmod;
 
 import hu.scelightapi.service.IGuiFactory;
 import hu.scelightapibase.gui.comp.IFileChooser;
+import hu.scelightapibase.service.log.ILogger;
 
 import java.awt.Component;
 import java.io.File;
@@ -15,18 +16,21 @@ import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
- * File choosers of the hub and the replay pages (single and multi selection). Each remembers the folder of its last confirmed selection (CR-1.5). EDT only.
+ * File choosers of the hub and the replay pages (single and multi selection). Each remembers the folder of its last confirmed selection
+ * (CR-1.5); both open with the view and sort order they had when one of them last closed (4.1). EDT only.
  */
 final class LarvaReplayFileChooser {
 
     private static final String REPLAY_SUFFIX = ".sc2replay";
 
     private final IGuiFactory guiFactory;
-    private final LarvaChooserFolderMemory folderMemory;
+    private final LarvaChooserMemory memory;
+    private final ILogger logger;
 
-    LarvaReplayFileChooser( final IGuiFactory guiFactory, final LarvaChooserFolderMemory folderMemory ) {
+    LarvaReplayFileChooser( final IGuiFactory guiFactory, final LarvaChooserMemory memory, final ILogger logger ) {
         this.guiFactory = guiFactory;
-        this.folderMemory = folderMemory;
+        this.memory = memory;
+        this.logger = logger;
     }
 
     /**
@@ -39,23 +43,23 @@ final class LarvaReplayFileChooser {
         final IFileChooser fileChooser = guiFactory.newFileChooser();
         fileChooser.asFileChooser().setFileSelectionMode( JFileChooser.FILES_ONLY );
         fileChooser.asFileChooser().setFileFilter( replayFilter() );
-        applyStartFolder( fileChooser, LarvaChooserFolderMemory.Kind.OPEN_REPLAY, lastDetectedReplayPath );
+        applyStartFolder( fileChooser, LarvaChooserMemory.Kind.OPEN_REPLAY, lastDetectedReplayPath );
         return fileChooser;
     }
 
     /**
-     * Shows the single-replay chooser and remembers the folder of a confirmed selection (CR-1.5).
+     * Shows the single-replay chooser and remembers the folder of a confirmed selection (CR-1.5) and the layout (4.1).
      *
      * @param parent dialog parent
      * @param lastDetectedReplayPath last replay reported by the monitor; may be <code>null</code>
-     * @return the chosen replay, or <code>null</code> if the user cancelled (the memory is untouched)
+     * @return the chosen replay, or <code>null</code> if the user cancelled (the folder memory is untouched)
      */
     Path chooseReplay( final Component parent, final Path lastDetectedReplayPath ) {
         final IFileChooser fileChooser = newReplayChooser( lastDetectedReplayPath );
-        if ( JFileChooser.APPROVE_OPTION != fileChooser.asFileChooser().showOpenDialog( parent ) )
+        if ( JFileChooser.APPROVE_OPTION != showWithLayout( fileChooser.asFileChooser(), parent ) )
             return null;
         final Path selected = fileChooser.getSelectedPath();
-        rememberSelection( LarvaChooserFolderMemory.Kind.OPEN_REPLAY, selected );
+        rememberSelection( LarvaChooserMemory.Kind.OPEN_REPLAY, selected );
         return selected;
     }
 
@@ -68,12 +72,12 @@ final class LarvaReplayFileChooser {
     IFileChooser newMultiChooser( final Path lastDetectedReplayPath ) {
         final IFileChooser fileChooser = guiFactory.newFileChooser();
         configureMultiChooser( fileChooser.asFileChooser() );
-        applyStartFolder( fileChooser, LarvaChooserFolderMemory.Kind.MULTI_ANALYSIS, lastDetectedReplayPath );
+        applyStartFolder( fileChooser, LarvaChooserMemory.Kind.MULTI_ANALYSIS, lastDetectedReplayPath );
         return fileChooser;
     }
 
-    private void applyStartFolder( final IFileChooser fileChooser, final LarvaChooserFolderMemory.Kind kind, final Path lastDetectedReplayPath ) {
-        final Path start = folderMemory.resolveStartFolder( kind, lastDetectedReplayPath );
+    private void applyStartFolder( final IFileChooser fileChooser, final LarvaChooserMemory.Kind kind, final Path lastDetectedReplayPath ) {
+        final Path start = memory.resolveStartFolder( kind, lastDetectedReplayPath );
         if ( start != null )
             fileChooser.setCurrentFolder( start );
     }
@@ -84,13 +88,53 @@ final class LarvaReplayFileChooser {
      * @param kind which chooser was confirmed
      * @param selectedFile a selected file (its folder is remembered); null is ignored
      */
-    void rememberSelection( final LarvaChooserFolderMemory.Kind kind, final Path selectedFile ) {
-        folderMemory.remember( kind, selectedFile );
+    void rememberSelection( final LarvaChooserMemory.Kind kind, final Path selectedFile ) {
+        memory.remember( kind, selectedFile );
     }
 
-    /** @return the folder memory (dev command {@code chooser-folder-state}) */
-    LarvaChooserFolderMemory getFolderMemory() {
-        return folderMemory;
+    /**
+     * Shows a chooser in the remembered layout and remembers its layout when it closes, confirmed or cancelled (4.1).
+     *
+     * @return the chooser's answer, as {@link JFileChooser#showOpenDialog(Component)}
+     */
+    private int showWithLayout( final JFileChooser chooser, final Component parent ) {
+        final LarvaChooserLayoutBinding layout = bindLayout( chooser );
+        final int answer = chooser.showOpenDialog( parent );
+        rememberLayout( layout );
+        return answer;
+    }
+
+    /**
+     * Puts the remembered layout on a chooser that is not shown yet. The layout is an extra: if Swing refuses it, the chooser opens
+     * as Swing makes it and the failure is logged.
+     *
+     * @return the binding; <code>null</code> if binding failed
+     */
+    LarvaChooserLayoutBinding bindLayout( final JFileChooser chooser ) {
+        try {
+            final LarvaChooserLayoutBinding binding = LarvaChooserLayoutBinding.bind( chooser, memory.getLayout() );
+            if ( !binding.isSupported() )
+                logger.debug( "[larva-hub] this file chooser has no List and Details views; its layout is not remembered" );
+            return binding;
+        } catch ( final RuntimeException e ) {
+            logger.error( "[larva-hub] could not apply the remembered file chooser layout; the chooser opens in its default layout", e );
+            return null;
+        }
+    }
+
+    /**
+     * The one place a closed chooser's layout reaches the memory; the dev command {@code chooser-dialog} uses the real dialogs.
+     *
+     * @param layout the chooser's binding; <code>null</code> (binding failed) is ignored
+     */
+    void rememberLayout( final LarvaChooserLayoutBinding layout ) {
+        if ( layout != null )
+            memory.rememberLayout( layout.current() );
+    }
+
+    /** @return the memory of folders and layout (dev commands {@code chooser-folder-state}, {@code chooser-layout-state}) */
+    LarvaChooserMemory getMemory() {
+        return memory;
     }
 
     /** Applies the multi-selection settings to a chooser. */
@@ -101,7 +145,7 @@ final class LarvaReplayFileChooser {
     }
 
     /**
-     * Shows the multi-selection chooser.
+     * Shows the multi-selection chooser and remembers the folder of a confirmed selection (CR-1.5) and the layout (4.1).
      *
      * @param parent dialog parent
      * @param lastDetectedReplayPath last replay reported by the monitor; may be <code>null</code>
@@ -109,11 +153,11 @@ final class LarvaReplayFileChooser {
      */
     List< Path > chooseReplays( final Component parent, final Path lastDetectedReplayPath ) {
         final JFileChooser chooser = newMultiChooser( lastDetectedReplayPath ).asFileChooser();
-        if ( JFileChooser.APPROVE_OPTION != chooser.showOpenDialog( parent ) )
+        if ( JFileChooser.APPROVE_OPTION != showWithLayout( chooser, parent ) )
             return new ArrayList< Path >();
         final List< Path > paths = replayPaths( chooser.getSelectedFiles() );
         if ( !paths.isEmpty() )
-            rememberSelection( LarvaChooserFolderMemory.Kind.MULTI_ANALYSIS, paths.get( 0 ) );
+            rememberSelection( LarvaChooserMemory.Kind.MULTI_ANALYSIS, paths.get( 0 ) );
         return paths;
     }
 

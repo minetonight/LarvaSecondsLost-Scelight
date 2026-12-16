@@ -157,6 +157,22 @@ public class LarvaEligibilityFilterTest {
         assertEquals( LarvaEligibility.NON_LADDER, filter.evaluate( versus( LarvaRace.PROTOSS, false ), terran ) );
     }
 
+    /** Epic 24 (3.5): a TvP or TvT game, without a Zerg, counts for Terran and Protoss targets. */
+    @Test
+    public void gamesWithoutZergCountForTerranAndProtoss() {
+        final LarvaAggregationGameRecord tvp = game( true, true, LONG )
+                .addTerranProtossPlayer( LarvaTestFixtures.terranProtoss( "T", LarvaRace.TERRAN ).matchup( LarvaMatchupBucket.TVP ).build() )
+                .addTerranProtossPlayer( LarvaTestFixtures.terranProtoss( "P", LarvaRace.PROTOSS ).matchup( LarvaMatchupBucket.PVT ).build() ).build();
+        final LarvaAggregationGameRecord tvt = game( true, true, LONG )
+                .addTerranProtossPlayer( LarvaTestFixtures.terranProtoss( "T1", LarvaRace.TERRAN ).matchup( LarvaMatchupBucket.TVT ).build() )
+                .addTerranProtossPlayer( LarvaTestFixtures.terranProtoss( "T2", LarvaRace.TERRAN ).matchup( LarvaMatchupBucket.TVT ).build() ).build();
+        assertEquals( LarvaEligibility.ELIGIBLE, filter.evaluate( tvp, options( LarvaGameKindFilter.LADDER, LarvaRace.TERRAN ) ) );
+        assertEquals( LarvaEligibility.ELIGIBLE, filter.evaluate( tvp, options( LarvaGameKindFilter.LADDER, LarvaRace.PROTOSS ) ) );
+        assertEquals( LarvaEligibility.ELIGIBLE, filter.evaluate( tvt, options( LarvaGameKindFilter.LADDER, LarvaRace.TERRAN ) ) );
+        assertEquals( LarvaEligibility.NO_TARGET_RACE, filter.evaluate( tvt, options( LarvaGameKindFilter.LADDER, LarvaRace.PROTOSS ) ) );
+        assertEquals( LarvaEligibility.NO_TARGET_RACE, filter.evaluate( tvp, ZERG_LADDER ) );
+    }
+
     @Test
     public void summaryNamesTheFilterAndTheRaces() {
         final List< LarvaAggregationGameRecord > records = new ArrayList<>();

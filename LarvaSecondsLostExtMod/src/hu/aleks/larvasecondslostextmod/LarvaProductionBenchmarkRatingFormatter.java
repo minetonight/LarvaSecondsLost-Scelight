@@ -79,7 +79,7 @@ class LarvaProductionBenchmarkRatingFormatter {
 
     /**
      * @param metric the metric
-     * @param bucket TVZ or PVZ
+     * @param bucket a Terran or Protoss matchup (TVZ … PVP); null ranks n/a
      * @param window a phase name, {@link #TO6MIN} or {@link #GAME}
      * @param value the plain value: a share 0..1, a gap or the third townhall in loops, army supply, or production capacity / income (not
      *        the distance); null for none

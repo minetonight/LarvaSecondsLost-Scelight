@@ -12,8 +12,7 @@ import java.util.Map;
  * Picks the tracked players from the eligible games (FR-11, D-5, D-6; epic 23, 3.9, OQ-19, OQ-20). Pure and stateless. Scelight's
  * favored-player setting is deliberately not used (OQ-2).
  *
- * <p>Rules: count player-games per account identity and race, for the target races only (Zerg in any matchup, Terran in TvZ, Protoss
- * in PvZ); rank by count desc, then most recent game desc, then name (case-insensitive). The first is always tracked. With one race
+ * <p>Rules: count player-games per account identity and race, for the target races only (any 1v1 matchup since epic 24); rank by count desc, then most recent game desc, then name (case-insensitive). The first is always tracked. With one race
  * checked, the second is the next player (of that race) with at least {@link #MIN_SECOND_GAMES} games and at least
  * {@link #MIN_SECOND_PERCENT} % of the eligible games. With two races checked, the second is the top player of the other race with at
  * least {@link #MIN_SECOND_GAMES} games, without the percent rule. At most {@link #MAX_TRACKED} players.</p>

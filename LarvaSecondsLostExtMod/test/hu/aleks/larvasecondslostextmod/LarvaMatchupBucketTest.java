@@ -35,10 +35,35 @@ public class LarvaMatchupBucketTest {
     @Test
     public void zvzUnchangedAndOtherPairingsHaveNoMatchup() {
         assertEquals( LarvaMatchupBucket.ZVZ, LarvaMatchupBucket.of( LarvaRace.ZERG, LarvaRace.ZERG ) );
-        assertNull( LarvaMatchupBucket.of( LarvaRace.TERRAN, LarvaRace.PROTOSS ) );
-        assertNull( LarvaMatchupBucket.of( LarvaRace.PROTOSS, LarvaRace.PROTOSS ) );
         assertNull( LarvaMatchupBucket.of( LarvaRace.ZERG, LarvaRace.OTHER ) );
+        assertNull( LarvaMatchupBucket.of( LarvaRace.TERRAN, LarvaRace.OTHER ) );
+        assertNull( LarvaMatchupBucket.of( LarvaRace.OTHER, LarvaRace.TERRAN ) );
         assertNull( LarvaMatchupBucket.of( null, LarvaRace.ZERG ) );
+        assertNull( LarvaMatchupBucket.of( LarvaRace.PROTOSS, null ) );
+    }
+
+    /** Epic 24 (3.1): Terran and Protoss have a matchup against every race. */
+    @Test
+    public void terranAndProtossInEveryMatchup() {
+        assertEquals( LarvaMatchupBucket.TVP, LarvaMatchupBucket.of( LarvaRace.TERRAN, LarvaRace.PROTOSS ) );
+        assertEquals( LarvaMatchupBucket.TVT, LarvaMatchupBucket.of( LarvaRace.TERRAN, LarvaRace.TERRAN ) );
+        assertEquals( LarvaMatchupBucket.PVT, LarvaMatchupBucket.of( LarvaRace.PROTOSS, LarvaRace.TERRAN ) );
+        assertEquals( LarvaMatchupBucket.PVP, LarvaMatchupBucket.of( LarvaRace.PROTOSS, LarvaRace.PROTOSS ) );
+        assertEquals( "PvT", LarvaMatchupBucket.PVT.getLabel() );
+        assertEquals( LarvaRace.TERRAN, LarvaMatchupBucket.TVP.getPlayerRace() );
+        assertEquals( LarvaRace.PROTOSS, LarvaMatchupBucket.PVP.getPlayerRace() );
+        assertNull( LarvaMatchupBucket.ALL.getPlayerRace() );
+    }
+
+    /** Each race's table buckets: All first, then the matchup against Zerg, then the others (3.1). */
+    @Test
+    public void bucketsPerRace() {
+        assertEquals( LarvaMatchupBucket.ZERG_BUCKETS, LarvaMatchupBucket.bucketsOf( LarvaRace.ZERG ) );
+        assertEquals( Arrays.asList( LarvaMatchupBucket.ALL, LarvaMatchupBucket.TVZ, LarvaMatchupBucket.TVP, LarvaMatchupBucket.TVT ),
+                LarvaMatchupBucket.bucketsOf( LarvaRace.TERRAN ) );
+        assertEquals( Arrays.asList( LarvaMatchupBucket.ALL, LarvaMatchupBucket.PVZ, LarvaMatchupBucket.PVT, LarvaMatchupBucket.PVP ),
+                LarvaMatchupBucket.bucketsOf( LarvaRace.PROTOSS ) );
+        assertEquals( Arrays.asList( LarvaMatchupBucket.ALL ), LarvaMatchupBucket.bucketsOf( LarvaRace.OTHER ) );
     }
 
     @Test

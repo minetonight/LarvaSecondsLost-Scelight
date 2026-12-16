@@ -25,8 +25,8 @@ public enum LarvaEligibility {
     TOO_SHORT( "< 4 min" ),
 
     /**
-     * No player of a target race in a supported matchup (epic 23, 3.9): no Zerg when Zerg is a target, no Terran of a TvZ when Terran is,
-     * no Protoss of a PvZ when Protoss is.
+     * No player of a target race in a 1v1 matchup (epic 23, 3.9; epic 24, 3.5): no Zerg when Zerg is a target, no Terran when Terran is,
+     * no Protoss when Protoss is.
      */
     NO_TARGET_RACE( "no player of the target races" );
 

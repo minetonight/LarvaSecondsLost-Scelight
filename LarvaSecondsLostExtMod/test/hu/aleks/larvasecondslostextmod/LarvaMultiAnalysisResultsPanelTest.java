@@ -139,7 +139,10 @@ public class LarvaMultiAnalysisResultsPanelTest {
             }
     }
 
-    /** Epic 23 (3.9): a Terran's column skips the empty cells, and its TvZ table sits on the row of the Zerg's ZvT table. */
+    /**
+     * Epic 23 (3.9): a Terran's column skips the empty cells, and its TvZ table sits on the row of the Zerg's ZvT table; Epic 24: its TvP
+     * and TvT tables sit on rows below the Zerg's ZvZ.
+     */
     @Test
     public void aTerranTableSitsOnTheRowOfTheSameGames() {
         final List< LarvaAggregationGameRecord > games = new ArrayList<>();
@@ -157,8 +160,11 @@ public class LarvaMultiAnalysisResultsPanelTest {
         final LarvaMultiAnalysisResultsPanel panel = layout( LarvaMultiAnalysisViewModelBuilder.build( result, Locale.US, TimeZone.getTimeZone( "UTC" ) ),
                 WIDE );
         assertEquals( 6, panel.getTables( 0 ).size() );
-        assertEquals( 4, panel.getTables( 1 ).size() ); // milestones, supply, All, TvZ; the ZvP and ZvZ cells are empty
+        // milestones, supply, All, TvZ, TvP, TvT (Epic 24); the ZvP and ZvZ cells are empty, and so are the Zerg's cells beside TvP and TvT
+        assertEquals( 6, panel.getTables( 1 ).size() );
         assertEquals( panel.boundsInPanel( panel.getTables( 0 ).get( 2 ) ).y, panel.boundsInPanel( panel.getTables( 1 ).get( 2 ) ).y );
         assertEquals( panel.boundsInPanel( panel.getTables( 0 ).get( 4 ) ).y, panel.boundsInPanel( panel.getTables( 1 ).get( 3 ) ).y );
+        final java.awt.Rectangle zvz = panel.boundsInPanel( panel.getTables( 0 ).get( 5 ) );
+        assertTrue( panel.boundsInPanel( panel.getTables( 1 ).get( 4 ) ).y >= zvz.y + zvz.height );
     }
 }

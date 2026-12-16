@@ -473,7 +473,7 @@ public class LarvaAggregatorTest {
                 .getPlayers().get( 0 );
     }
 
-    /** A Terran player's buckets are All and TvZ; the sums of the games are pooled (worker 1000 + 3000 of 2000 + 4000 = 66.7%). */
+    /** A Terran player's buckets are All, TvZ, TvP and TvT; the sums of the games are pooled (worker 1000 + 3000 of 2000 + 4000 = 66.7%). */
     @Test
     public void terranProductionIsPooledOverTheGames() {
         final WindowSums g1 = ProductionTestSums.window( 1000, 2000, 500, 1000, 300, 2, 0.9d, 1000.0d );
@@ -481,8 +481,9 @@ public class LarvaAggregatorTest {
         final LarvaAggregationResult.PlayerResult r = runTerranProtoss(
                 Arrays.asList( terranGame( 1, ProductionTestSums.game( LONG_GAME, g1 ) ), terranGame( 2, ProductionTestSums.game( LONG_GAME, g2 ) ) ),
                 LarvaRace.TERRAN );
-        assertEquals( Arrays.asList( LarvaMatchupBucket.ALL, LarvaMatchupBucket.TVZ ), r.getBuckets() );
-        for ( final LarvaMatchupBucket bucket : r.getBuckets() ) {
+        assertEquals( LarvaMatchupBucket.TERRAN_BUCKETS, r.getBuckets() );
+        assertEquals( 0, r.getGameCount( LarvaMatchupBucket.TVT ) );
+        for ( final LarvaMatchupBucket bucket : Arrays.asList( LarvaMatchupBucket.ALL, LarvaMatchupBucket.TVZ ) ) {
             assertEquals( 2, r.getGameCount( bucket ) );
             final LarvaAggregatedProductionCell cell = r.getProductionCell( bucket, PlayerSkillMetrics.GAME );
             assertEquals( 2, cell.getWindowGames() );
@@ -547,8 +548,51 @@ public class LarvaAggregatorTest {
                 versusZerg( 2, null, terranProtoss( "T", LarvaRace.PROTOSS ).production( sums ).build() ) );
         assertEquals( 1, runTerranProtoss( games, LarvaRace.TERRAN ).getGameCount( LarvaMatchupBucket.ALL ) );
         final LarvaAggregationResult.PlayerResult protoss = runTerranProtoss( games, LarvaRace.PROTOSS );
-        assertEquals( Arrays.asList( LarvaMatchupBucket.ALL, LarvaMatchupBucket.PVZ ), protoss.getBuckets() );
+        assertEquals( LarvaMatchupBucket.PROTOSS_BUCKETS, protoss.getBuckets() );
         assertEquals( 1, protoss.getGameCount( LarvaMatchupBucket.PVZ ) );
+    }
+
+    /**
+     * Epic 24 (3.5, OQ-8 answered 2026-12-17): a TvT game counts for the Terran player in TvT and All, and TvT is ranked against the TvT
+     * bands, like TvZ against the TvZ bands. All pools a TvZ and a TvT game: no band fits the mix, so All is not ranked.
+     */
+    @Test
+    public void everyMatchupIsRankedButAMixedAllIsNot() {
+        final ProductionGameSums sums = ProductionTestSums.game( LONG_GAME, ProductionTestSums.window( 1500, 2000, 700, 1000, 200, 2, 0.8d, 1000.0d ) );
+        final LarvaAggregationGameRecord tvt = versusZerg( 2, null,
+                terranProtoss( "T", LarvaRace.TERRAN ).matchup( LarvaMatchupBucket.TVT ).production( sums ).build() );
+        final LarvaAggregationResult.PlayerResult r = runTerranProtoss( Arrays.asList( terranGame( 1, sums ), tvt ), LarvaRace.TERRAN );
+        assertEquals( 2, r.getGameCount( LarvaMatchupBucket.ALL ) );
+        assertEquals( 1, r.getGameCount( LarvaMatchupBucket.TVZ ) );
+        assertEquals( 1, r.getGameCount( LarvaMatchupBucket.TVT ) );
+        assertEquals( 0, r.getGameCount( LarvaMatchupBucket.TVP ) );
+        assertNotNull( r.getProductionCell( LarvaMatchupBucket.TVT, PlayerSkillMetrics.GAME ).getPooled() );
+        final LarvaAggregationResult.PlayerResult tvtOnly = runTerranProtoss( Arrays.asList( tvt ), LarvaRace.TERRAN );
+        boolean tvzRanked = false;
+        boolean tvtRanked = false;
+        for ( final String window : ProductionGameSums.WINDOWS )
+            for ( final Metric metric : Metric.values() ) {
+                assertEquals( window + " " + metric, LarvaRanking.NOT_AVAILABLE, r.getProductionCell( LarvaMatchupBucket.ALL, window ).getRanking( metric ) );
+                assertEquals( "TvT is ranked as a TvT-only All: " + window + " " + metric,
+                        tvtOnly.getProductionCell( LarvaMatchupBucket.ALL, window ).getRanking( metric ).getText(),
+                        r.getProductionCell( LarvaMatchupBucket.TVT, window ).getRanking( metric ).getText() );
+                tvzRanked |= r.getProductionCell( LarvaMatchupBucket.TVZ, window ).getRanking( metric ) != LarvaRanking.NOT_AVAILABLE;
+                tvtRanked |= r.getProductionCell( LarvaMatchupBucket.TVT, window ).getRanking( metric ) != LarvaRanking.NOT_AVAILABLE;
+            }
+        assertTrue( "TvZ keeps its rankings", tvzRanked );
+        assertTrue( "TvT is ranked where the TvT bands have the value", tvtRanked );
+    }
+
+    /** A rating bucket per bucket: every matchup its own, Zerg or not; the All of a Terran or Protoss is decided on the games. */
+    @Test
+    public void everyMatchupHasItsOwnRatingBucket() {
+        final LarvaTrackedPlayer zerg = LarvaTestFixtures.tracked( "Z", 3 );
+        final LarvaTrackedPlayer protoss = trackedTerranProtoss( "P", 3, LarvaRace.PROTOSS );
+        assertEquals( LarvaMatchupBucket.ZVZ, LarvaAggregator.ratingBucketOf( zerg, LarvaMatchupBucket.ZVZ ) );
+        assertEquals( LarvaMatchupBucket.PVZ, LarvaAggregator.ratingBucketOf( protoss, LarvaMatchupBucket.PVZ ) );
+        assertEquals( LarvaMatchupBucket.PVT, LarvaAggregator.ratingBucketOf( protoss, LarvaMatchupBucket.PVT ) );
+        assertEquals( LarvaMatchupBucket.PVP, LarvaAggregator.ratingBucketOf( protoss, LarvaMatchupBucket.PVP ) );
+        assertNull( LarvaAggregator.ratingBucketOf( protoss, LarvaMatchupBucket.ALL ) );
     }
 
     /** A Zerg player has no production cells. */

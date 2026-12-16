@@ -9,7 +9,9 @@ A [Scelight](https://sites.google.com/site/scelight/) module for StarCraft II Ze
 - **Larva timeline** per hatchery: when larva sat at 3 (wasted), inject uptime, and likely missed inject windows.
 - **Phase table:** Early, Mid, Late and End game columns with larva generated, larva missed, missed inject value and inject uptime.
 - **Benchmarks:** your larva rates ranked against bands from higher-level games.
-- **Multi analysis:** pick many replays and get pooled tables for All games, ZvP, ZvT and ZvZ, plus milestones (100 supply, 66 and 80 drones, 200 supply).
+- **Terran and Protoss:** production, townhall energy, milestones and supply blocks for the Terran or Protoss player of any 1v1, ranked against games of the same matchup.
+- **Resources and spending quotient:** three thin lanes per player color the unspent minerals and gas over the game, with the spending quotient (Scelight's formula) ranked by league.
+- **Multi analysis:** pick many replays and get pooled tables for All games and each matchup (ZvP, ZvT, ZvZ; TvZ, TvP, TvT; PvZ, PvT, PvP), plus milestones (100 supply, 66 and 80 drones, 200 supply).
 - **New replays open automatically** after each game.
 
 ## Requirements

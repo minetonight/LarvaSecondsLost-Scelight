@@ -65,7 +65,8 @@ final class LarvaHubPageComp extends JPanel {
 
     /** FR-1 tip text; must match {@code help/larva-multi-tip.html}. */
     static final String MULTI_TIP_TEXT = "Select multiple replays to get aggregated stats for the most common players of the target races across "
-            + "them: Zerg in any matchup, Terran in TvZ, Protoss in PvZ. The filter picks ladder games, all other games, or both.";
+            + "them: Zerg, Terran and Protoss in any 1v1 matchup. The filter picks ladder games, all "
+            + "other games, or both.";
 
     /** The race checkboxes, in display order. */
     static final LarvaRace[] TARGET_RACES = { LarvaRace.ZERG, LarvaRace.TERRAN, LarvaRace.PROTOSS };

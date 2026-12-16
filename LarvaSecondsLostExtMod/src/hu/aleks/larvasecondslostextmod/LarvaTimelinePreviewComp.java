@@ -193,6 +193,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
     /** Paints the T/P production sections (Epic 23). */
     private final LarvaProductionLanePainter productionLanePainter = new LarvaProductionLanePainter();
 
+    /** Paints the resource lanes of every player block (Epic 24). */
+    private final LarvaResourceLanePainter resourceLanePainter = new LarvaResourceLanePainter();
+
     /** Which production groups are expanded; lives as long as the page (OQ-12). */
     private final LarvaGroupAccordion groupAccordion = new LarvaGroupAccordion();
 
@@ -352,6 +355,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
                     drawPhaseTable( g, fm, playerPhaseTable, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
                     y += PHASE_TABLE_HEIGHT + PHASE_TABLE_GAP;
                 }
+                y += paintResourceLanes( g, fm, groupLabel, railLeft, railWidth, y, playerPhaseTable != null );
                 y = paintBlockAxis( g, fm, railLeft, railWidth, y, playerPhaseTable != null );
                 // Epic 21: the Supply Management rail above all hatchery rails
                 final LarvaSupplyRailModel supplyRail = timelineModel.getPlayerSupplyRail( groupLabel );
@@ -386,6 +390,28 @@ public class LarvaTimelinePreviewComp extends JPanel {
         // Epic 23: the Terran or Protoss player's section after the Zerg section, in the Zerg section's order
         for ( final LarvaProductionLaneModel production : timelineModel.getPlayerProductionLaneMap().values() )
             y = paintTerranProtossSection( g, fm, production, groupColorMap, railLeft, railWidth, width, y );
+    }
+
+    /**
+     * Paints the player's resource lanes (Epic 24, 3.6) between the metrics table and the block's time axis.
+     *
+     * @param baseline the baseline after the table ({@link #PHASE_TABLE_GAP} below it)
+     * @param afterTable false when no table stands above: the lanes start below the text instead
+     * @return the height the lanes add above the axis; 0 without lanes
+     */
+    private int paintResourceLanes( final Graphics2D g, final FontMetrics fm, final String playerName, final int railLeft, final int railWidth,
+            final int baseline, final boolean afterTable ) {
+        final LarvaResourceLanesModel lanes = timelineModel.getPlayerResourceLanes( playerName );
+        if ( lanes == null )
+            return 0;
+        final int top = afterTable ? baseline - PHASE_TABLE_GAP : baseline;
+        return resourceLanePainter.paint( g, fm, lanes, LEFT_PAD, railLeft, railWidth, top, timelineModel.getReplayLengthMs(),
+                new LarvaResourceLanePainter.Hotspots() {
+                    @Override
+                    public void add( final Rectangle bounds, final String tooltip ) {
+                        tooltipHotspotList.add( new TooltipHotspot( bounds, tooltip ) );
+                    }
+                } );
     }
 
     /**
@@ -449,6 +475,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
             phaseTablePainter.paint( g, fm, production.phaseTable, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
             y += tableHeight( production.phaseTable ) + PHASE_TABLE_GAP;
         }
+        y += paintResourceLanes( g, fm, production.playerName, railLeft, railWidth, y, production.phaseTable != null );
         y = paintBlockAxis( g, fm, railLeft, railWidth, y, production.phaseTable != null );
         final LarvaSupplyRailModel supplyRail = timelineModel.getPlayerSupplyRail( production.playerName );
         if ( supplyRail != null )
@@ -918,6 +945,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
         for ( final Map.Entry< String, LarvaProductionLaneModel > research : timelineModel.getPlayerResearchLaneMap().entrySet() )
             if ( paintedGroups.contains( research.getKey() ) )
                 supplyRailHeight += zergResearchHeight( research.getValue() );
+        for ( final Map.Entry< String, LarvaResourceLanesModel > lanes : timelineModel.getPlayerResourceLanesMap().entrySet() )
+            if ( paintedGroups.contains( lanes.getKey() ) ) // a T/P player's lanes are counted in productionSectionHeight
+                supplyRailHeight += LarvaResourceLanePainter.heightOf( lanes.getValue() );
 
         final int preferredHeight = FRAME_HEIGHT + axisHeight + supplyRailHeight + timelineModel.getRowList().size() * ROW_STEP + Math.max( 0, groupCount - 1 ) * GROUP_GAP + groupCount * ( 14 + PLAYER_NAME_EXTRA )
             + groupOverviewCount * 14 + phaseTableCount * ( PHASE_TABLE_HEIGHT + PHASE_TABLE_GAP )
@@ -939,6 +969,8 @@ public class LarvaTimelinePreviewComp extends JPanel {
             height += 14;
         if ( production.phaseTable != null )
             height += PHASE_TABLE_TOP_GAP + tableHeight( production.phaseTable ) + PHASE_TABLE_GAP;
+        if ( timelineModel != null )
+            height += LarvaResourceLanePainter.heightOf( timelineModel.getPlayerResourceLanes( production.playerName ) );
         height += blockAxisHeight( production.phaseTable != null );
         final LarvaSupplyRailModel supplyRail = timelineModel == null ? null : timelineModel.getPlayerSupplyRail( production.playerName );
         if ( supplyRail != null )

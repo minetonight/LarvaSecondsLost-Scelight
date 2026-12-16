@@ -116,6 +116,18 @@ public class TownhallCastCollectorTest {
         assertNull( NexusAbilityIds.of( 59000, 706, 0 ) );
     }
 
+    /** 5.0.16 moved every nexus id up by one: before the fix its chrono boosts (724) read as recalls (bug report 2026-12-17, 5.0.17). */
+    @Test
+    public void patch5016MovedTheIdsUpByOne() {
+        assertEquals( TownhallAbility.STRATEGIC_RECALL, NexusAbilityIds.of( 96883, 724, 0 ) );
+        assertEquals( TownhallAbility.CHRONO_BOOST, NexusAbilityIds.of( 97364, 724, 0 ) );
+        assertEquals( TownhallAbility.CHRONO_BOOST, NexusAbilityIds.of( 98310, 724, 0 ) );
+        assertEquals( TownhallAbility.STRATEGIC_RECALL, NexusAbilityIds.of( 98310, 725, 0 ) );
+        assertEquals( TownhallAbility.ENERGY_RECHARGE, NexusAbilityIds.of( 98310, 733, 0 ) );
+        assertNull( NexusAbilityIds.of( 98310, 723, 0 ) );
+        assertNull( NexusAbilityIds.of( 98310, 732, 0 ) );
+    }
+
     @Test
     public void commandsWithoutASelectedTownhallAreIgnored() {
         final EnergyTownhall a = new EnergyTownhall( 1, LarvaRace.TERRAN, 0, 20_000 );

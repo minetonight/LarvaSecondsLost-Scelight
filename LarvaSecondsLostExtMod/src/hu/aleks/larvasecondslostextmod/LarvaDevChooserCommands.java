@@ -35,18 +35,18 @@ final class LarvaDevChooserCommands {
             @Override
             LarvaDevCommandResult run( final List< String > args ) {
                 final LarvaReplayFileChooser chooser = module.getHubActions().getFileChooser();
-                final LarvaChooserFolderMemory memory = chooser.getFolderMemory();
+                final LarvaChooserMemory memory = chooser.getMemory();
                 final Path lastDetected = module.getLastDetectedReplayPath();
                 final JFileChooser open = chooser.newReplayChooser( lastDetected ).asFileChooser();
                 final JFileChooser multi = chooser.newMultiChooser( lastDetected ).asFileChooser();
                 return LarvaDevCommandResult.ok( "memoryFile=" + memory.getFile() + " lastDetected=" + lastDetected,
-                        java.util.Arrays.asList( describe( "open", LarvaChooserFolderMemory.Kind.OPEN_REPLAY, memory, lastDetected, open ),
-                                describe( "multi", LarvaChooserFolderMemory.Kind.MULTI_ANALYSIS, memory, lastDetected, multi ) ) );
+                        java.util.Arrays.asList( describe( "open", LarvaChooserMemory.Kind.OPEN_REPLAY, memory, lastDetected, open ),
+                                describe( "multi", LarvaChooserMemory.Kind.MULTI_ANALYSIS, memory, lastDetected, multi ) ) );
             }
         };
     }
 
-    private static String describe( final String label, final LarvaChooserFolderMemory.Kind kind, final LarvaChooserFolderMemory memory,
+    private static String describe( final String label, final LarvaChooserMemory.Kind kind, final LarvaChooserMemory memory,
             final Path lastDetected, final JFileChooser chooser ) {
         final Path remembered = memory.getRemembered( kind );
         return label + ": remembered=" + remembered + " exists=" + ( remembered != null && java.nio.file.Files.isDirectory( remembered ) )
@@ -59,13 +59,13 @@ final class LarvaDevChooserCommands {
             LarvaDevCommandResult run( final List< String > args ) {
                 if ( args.size() != 2 )
                     return LarvaDevCommandResult.fail( "usage: chooser-folder-confirm <open|multi> <path>" );
-                final LarvaChooserFolderMemory.Kind kind = "open".equals( args.get( 0 ) ) ? LarvaChooserFolderMemory.Kind.OPEN_REPLAY
-                        : "multi".equals( args.get( 0 ) ) ? LarvaChooserFolderMemory.Kind.MULTI_ANALYSIS : null;
+                final LarvaChooserMemory.Kind kind = "open".equals( args.get( 0 ) ) ? LarvaChooserMemory.Kind.OPEN_REPLAY
+                        : "multi".equals( args.get( 0 ) ) ? LarvaChooserMemory.Kind.MULTI_ANALYSIS : null;
                 if ( kind == null )
                     return LarvaDevCommandResult.fail( "first argument must be open or multi" );
                 final LarvaReplayFileChooser chooser = module.getHubActions().getFileChooser();
                 chooser.rememberSelection( kind, Paths.get( args.get( 1 ) ) );
-                return LarvaDevCommandResult.ok( "remembered " + kind + " = " + chooser.getFolderMemory().getRemembered( kind ) );
+                return LarvaDevCommandResult.ok( "remembered " + kind + " = " + chooser.getMemory().getRemembered( kind ) );
             }
         };
     }
