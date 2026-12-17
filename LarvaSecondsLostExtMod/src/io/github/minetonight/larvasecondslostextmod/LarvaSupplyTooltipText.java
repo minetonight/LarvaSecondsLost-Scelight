@@ -48,6 +48,16 @@ final class LarvaSupplyTooltipText {
      */
     static String tooltip( final SupplyBlock block, final int townHallSupply, final LarvaPlayerResourceSnapshot snapshot,
             final LarvaSupplyVocabulary words, final int windowLoops ) {
+        return tooltip( block, townHallSupply, snapshot, words, windowLoops, null, LarvaProductionReadouts.IN_EGGS );
+    }
+
+    /**
+     * @param workerWindows {start, end} loops of the player's workers in production (drone eggs, SCVs and probes in training), for the
+     *            workers and army supply line (2026-12-17); null: none known
+     * @param inProductionWords {@link LarvaProductionReadouts#IN_EGGS} or {@link LarvaProductionReadouts#IN_PRODUCTION}
+     */
+    static String tooltip( final SupplyBlock block, final int townHallSupply, final LarvaPlayerResourceSnapshot snapshot,
+            final LarvaSupplyVocabulary words, final int windowLoops, final List< int[] > workerWindows, final String inProductionWords ) {
         final SupplyZone zone = block.getZone();
         final StringBuilder html = new StringBuilder( "<html><b>" ).append( words.title( block.getCause() ) ).append( "</b><br/>" );
         html.append( zone.getKind() == SupplyZone.Kind.MAXED ? "Maxed: " : "Block: " ).append( LarvaGameClock.format( zone.getStartLoop() ) ).append( " - " )
@@ -55,6 +65,10 @@ final class LarvaSupplyTooltipText {
         html.append( "Supply: " ).append( SupplyUnits.format( zone.getFirstSample().getUsed() ) ).append( '/' )
                 .append( SupplyUnits.format( zone.getFirstSample().getCap() ) ).append( " at " ).append( LarvaGameClock.format( zone.getFirstSample().getLoop() ) )
                 .append( "<br/>" );
+        if ( snapshot != null )
+            html.append( LarvaProductionReadouts.workersAndArmyText( snapshot, LarvaProductionReadouts.inProductionAtLoop( workerWindows, snapshot.getLoop() ),
+                    inProductionWords ) ).append( snapshot.getLoop() == zone.getFirstSample().getLoop() ? "" : " at " + LarvaGameClock.format( snapshot.getLoop() ) )
+                    .append( "<br/>" );
         if ( block.getCause() == SupplyBlockCause.OPENING )
             html.append( words.openingNote ).append( "<br/>" );
         else if ( block.getCause() != SupplyBlockCause.MAXED )

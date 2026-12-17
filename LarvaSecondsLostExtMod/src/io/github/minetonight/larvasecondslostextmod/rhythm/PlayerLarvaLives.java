@@ -29,6 +29,8 @@ public final class PlayerLarvaLives {
 
     private final int otherEnds;
 
+    private final List< int[] > droneEggs;
+
     /** Loops where the larva count changes, ascending. */
     private final int[] changeLoops;
 
@@ -41,6 +43,14 @@ public final class PlayerLarvaLives {
     public PlayerLarvaLives( final int playerId, final List< LarvaLife > lives, final List< EggStart > eggStarts,
             final Map< Integer, List< String > > hatchedTypesByEggTag, final Map< Integer, Integer > eggDeathLoopByTag,
             final int eggStartsWithoutBirth, final int otherEnds ) {
+        this( playerId, lives, eggStarts, hatchedTypesByEggTag, eggDeathLoopByTag, eggStartsWithoutBirth, otherEnds, Collections.< int[] >emptyList() );
+    }
+
+    /** @param droneEggs {egg start, drone birth} of every egg that hatched a drone: the drones in production (2026-12-17) */
+    public PlayerLarvaLives( final int playerId, final List< LarvaLife > lives, final List< EggStart > eggStarts,
+            final Map< Integer, List< String > > hatchedTypesByEggTag, final Map< Integer, Integer > eggDeathLoopByTag,
+            final int eggStartsWithoutBirth, final int otherEnds, final List< int[] > droneEggs ) {
+        this.droneEggs = Collections.unmodifiableList( new ArrayList<>( droneEggs ) );
         this.playerId = playerId;
         final List< LarvaLife > sortedLives = new ArrayList<>( lives );
         Collections.sort( sortedLives, new Comparator< LarvaLife >() {
@@ -107,6 +117,11 @@ public final class PlayerLarvaLives {
     }
 
     /** @return every egg start, sorted by loop (also the ones whose larva birth was not seen) */
+    /** @return {egg start, drone birth} loops of every egg that hatched a drone */
+    public List< int[] > getDroneEggs() {
+        return droneEggs;
+    }
+
     public List< EggStart > getEggStarts() {
         return eggStarts;
     }

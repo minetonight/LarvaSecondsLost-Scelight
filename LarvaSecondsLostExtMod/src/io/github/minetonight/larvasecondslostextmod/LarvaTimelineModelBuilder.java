@@ -658,7 +658,7 @@ public class LarvaTimelineModelBuilder {
         }
 
         if ( snapshotSelection.futureSnapshot )
-            builder.append( "<font color='#c62828'>" );
+            builder.append( "<font color='" + LarvaPalette.LIGHT.tooltipWarningHex + "'>" );
         builder.append( snapshotSelection.futureSnapshot ? "Near-future snapshot: " : "Resource snapshot: " )
                 .append( safeText( snapshot.getTimeLabel(), "n/a" ) ).append( "<br/>" );
         builder.append( snapshotSelection.futureSnapshot ? "Minerals: " : "Minerals: " ).append( formatInt( snapshot.getMineralsCurrent() ) )
@@ -686,7 +686,7 @@ public class LarvaTimelineModelBuilder {
         }
 
         if ( hoverData.isFutureSnapshot() )
-            builder.append( "<font color='#c62828'>" );
+            builder.append( "<font color='" + LarvaPalette.LIGHT.tooltipWarningHex + "'>" );
         builder.append( hoverData.isFutureSnapshot() ? "Near-future snapshot: " : "Resource snapshot: " )
                 .append( safeText( hoverData.getSnapshotTimeLabel(), "n/a" ) ).append( "<br/>" );
         builder.append( "Minerals: " ).append( formatInt( hoverData.getMineralsCurrent() ) )
@@ -1013,7 +1013,10 @@ public class LarvaTimelineModelBuilder {
             if ( analysis == null )
                 continue;
             final LarvaMatchupBucket matchup = replaySummary == null ? null : replaySummary.getPlayerMatchup( playerName );
-            railMap.put( playerName, railBuilder.build( playerName, analysis, matchup == null ? LarvaMatchupBucket.ALL : matchup, larvaAnalysisReport ) );
+            final io.github.minetonight.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis rhythm = larvaAnalysisReport.getRhythmAnalysisByPlayerName()
+                    .get( playerName );
+            railMap.put( playerName, railBuilder.build( playerName, analysis, matchup == null ? LarvaMatchupBucket.ALL : matchup, larvaAnalysisReport,
+                    LarvaRace.ZERG, rhythm == null ? null : rhythm.getDroneEggs() ) );
         }
         // E23-S18: the Terran or Protoss player's rail, with the race's words and the TvZ or PvZ band
         for ( final Map.Entry< String, io.github.minetonight.larvasecondslostextmod.production.TerranProtossPlayerAnalysis > entry : larvaAnalysisReport
@@ -1023,9 +1026,19 @@ public class LarvaTimelineModelBuilder {
             final LarvaRace race = entry.getValue().getRace();
             // TvZ or PvZ bands; none for a game without (TvP, TvT, PvP: 2026-12-16)
             final LarvaMatchupBucket matchup = LarvaTerranProtossTableViewModels.bucket( entry.getValue() );
-            railMap.put( entry.getKey(), railBuilder.build( entry.getKey(), entry.getValue().getSupply(), matchup, larvaAnalysisReport, race ) );
+            railMap.put( entry.getKey(), railBuilder.build( entry.getKey(), entry.getValue().getSupply(), matchup, larvaAnalysisReport, race,
+                    workerWindowsOf( entry.getValue() ) ) );
         }
         return railMap;
+    }
+
+    /** @return {start, end} loops of the player's SCVs or probes in training (2026-12-17: the supply tooltips' workers in production) */
+    static List< int[] > workerWindowsOf( final io.github.minetonight.larvasecondslostextmod.production.TerranProtossPlayerAnalysis analysis ) {
+        final List< int[] > windows = new ArrayList<>();
+        for ( final io.github.minetonight.larvasecondslostextmod.production.ProductionInterval interval : analysis.getIntervals().all() )
+            if ( "SCV".equals( interval.getUnitType() ) || "Probe".equals( interval.getUnitType() ) )
+                windows.add( new int[] { interval.getStart(), interval.getEnd() } );
+        return windows;
     }
 
     /**
@@ -1128,7 +1141,7 @@ public class LarvaTimelineModelBuilder {
         for ( final String playerName : terranProtossPlayers ) {
             final Color playerColor = replaySummary.getPlayerColor( playerName );
             if ( playerColor != null )
-                groupColorMap.put( playerName, adjustForReadability( playerColor ) );
+                groupColorMap.put( playerName, playerColor );
         }
 
         for ( final LarvaTimelineRow row : rowList ) {
@@ -1138,30 +1151,11 @@ public class LarvaTimelineModelBuilder {
 
             final Color playerColor = replaySummary.getPlayerColor( playerName );
             if ( playerColor != null )
-                groupColorMap.put( playerName, adjustForReadability( playerColor ) );
+                groupColorMap.put( playerName, playerColor );
         }
 
         return groupColorMap;
     }
-
-    /**
-     * Keeps very bright player colors readable on a white background.
-     *
-     * @param color player color
-     * @return adjusted color
-     */
-    private Color adjustForReadability( final Color color ) {
-        if ( color == null )
-            return null;
-
-        final int brightness = color.getRed() + color.getGreen() + color.getBlue();
-        if ( brightness > 540 )
-            return color.darker().darker();
-        if ( brightness > 440 )
-            return color.darker();
-        return color;
-    }
-
 
     /**
      * Clamps a replay time to the replay length.

@@ -1,10 +1,12 @@
 package io.github.minetonight.larvasecondslostextmod;
 
 import io.github.minetonight.larvasecondslostextmod.production.ChronoWindows;
+import io.github.minetonight.larvasecondslostextmod.production.ResearchCommandCollector;
 import io.github.minetonight.larvasecondslostextmod.production.ResearchEventCollector;
 import io.github.minetonight.larvasecondslostextmod.production.ResearchIntervals;
 import io.github.minetonight.larvasecondslostextmod.production.TerranProtossPlayerAnalysis;
 import io.github.minetonight.larvasecondslostextmod.production.TrainTimeTable;
+import io.github.minetonight.larvasecondslostextmod.queens.ReplayCommandStream;
 import io.github.minetonight.larvasecondslostextmod.production.TerranProtossReplayAnalyzer;
 import io.github.minetonight.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
 import io.github.minetonight.larvasecondslostextmod.supply.SupplyAnalyzer;
@@ -456,7 +458,7 @@ public class LarvaReplayAnalyzer {
             trackerEventArray == null ? 0 : trackerEventArray.length, gameEventArray == null ? 0 : gameEventArray.length, fullReplayParseUsed,
             replayEndLoop, resourceSnapshotsByPlayerName, playerPhaseTableByPlayerName,
             supplyAnalysisByPlayerName, rhythmAnalysisByPlayerName, raceByPlayerName, terranProtossByPlayerName,
-            !terranProtossAnalysis ? null : buildZergResearch( repProc, raceByPlayerName, trackerEventArray,
+            !terranProtossAnalysis ? null : buildZergResearch( repProc, raceByPlayerName, trackerEventArray, gameEventArray,
                     replay.getHeader() == null || replay.getHeader().getBaseBuild() == null ? 0 : replay.getHeader().getBaseBuild().intValue(),
                     replayEndLoop ),
             ZergQueenTrainings.of( trackerEventArray ), buildCommandInfo( repProc ) );
@@ -533,24 +535,52 @@ public class LarvaReplayAnalyzer {
 
     /**
      * @return the research of every Zerg player (2026-12-16: the Research group under the hatchery rails), by player name: the
-     *         {@code Upgrade} events placed on the player's research structures, as for Terran and Protoss
+     *         {@code Upgrade} events placed on the player's research structures, as for Terran and Protoss, and (2026-12-17) the research still
+     *         running at the end, from its command
      */
     private Map< String, ResearchIntervals.Result > buildZergResearch( final IRepProcessor repProc, final Map< String, LarvaRace > raceByPlayerName,
-            final IEvent[] trackerEventArray, final int baseBuild, final int replayEndLoop ) {
+            final IEvent[] trackerEventArray, final IEvent[] gameEventArray, final int baseBuild, final int replayEndLoop ) {
         final Map< String, ResearchIntervals.Result > byName = new LinkedHashMap<>();
         if ( trackerEventArray == null || !raceByPlayerName.containsValue( LarvaRace.ZERG ) )
             return byName;
         final ResearchEventCollector collector = new ResearchEventCollector();
-        for ( final IEvent event : trackerEventArray )
+        final List< int[] > deaths = new ArrayList<>();
+        for ( final IEvent event : trackerEventArray ) {
             collector.onEvent( event );
+            TerranProtossReplayAnalyzer.addDeath( event, deaths );
+        }
         final IUser[] usersByPlayerId = repProc.getUsersByPlayerId();
+        final IUser[] usersByUserId = repProc.getUsersByUserId();
         final TrainTimeTable table = TrainTimeTable.packaged();
+        final ResearchCommandCollector commands = new ResearchCommandCollector( table );
+        final Map< Integer, Integer > userIdByPlayerId = new LinkedHashMap<>();
+        final List< ReplayCommandStream.Listener > listeners = new ArrayList<>();
+        for ( int playerId = 0; usersByPlayerId != null && playerId < usersByPlayerId.length; playerId++ ) {
+            final IUser user = usersByPlayerId[ playerId ];
+            if ( user == null || raceByPlayerName.get( user.getName() ) != LarvaRace.ZERG )
+                continue;
+            for ( int userId = 0; usersByUserId != null && userId < usersByUserId.length; userId++ )
+                if ( usersByUserId[ userId ] == user ) {
+                    userIdByPlayerId.put( Integer.valueOf( playerId ), Integer.valueOf( userId ) );
+                    listeners.add( commands.commandListener( userId ) );
+                }
+        }
+        if ( !listeners.isEmpty() )
+            ReplayCommandStream.read( gameEventArray, deaths, new ReplayCommandStream.Listener() {
+                @Override
+                public void onCommand( final ReplayCommandStream.Command command ) {
+                    for ( final ReplayCommandStream.Listener listener : listeners )
+                        listener.onCommand( command );
+                }
+            } );
         for ( int playerId = 0; usersByPlayerId != null && playerId < usersByPlayerId.length; playerId++ ) {
             final IUser user = usersByPlayerId[ playerId ];
             if ( user == null || raceByPlayerName.get( user.getName() ) != LarvaRace.ZERG || byName.containsKey( user.getName() ) )
                 continue;
+            final Integer userId = userIdByPlayerId.get( Integer.valueOf( playerId ) );
             byName.put( user.getName(), ResearchIntervals.build( collector.structuresOf( playerId, replayEndLoop ), collector.upgradesOf( playerId ),
-                    table, baseBuild, ChronoWindows.none() ) );
+                    userId == null ? java.util.Collections.< ResearchCommandCollector.Order >emptyList() : commands.ordersOf( userId.intValue() ),
+                    replayEndLoop, table, baseBuild, ChronoWindows.none() ) );
         }
         return byName;
     }

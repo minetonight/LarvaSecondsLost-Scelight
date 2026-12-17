@@ -22,6 +22,7 @@ public final class LarvaLifeCollector {
     static final String LARVA = "Larva";
 
     static final String EGG = "Egg";
+    static final String DRONE = "Drone";
 
     static final String LARVA_TRAIN = "LarvaTrain";
 
@@ -42,6 +43,8 @@ public final class LarvaLifeCollector {
         final List< EggStart > eggStarts = new ArrayList<>();
         final Map< Integer, List< String > > hatched = new LinkedHashMap<>();
         final Map< Integer, Integer > eggDeaths = new HashMap<>();
+        final Map< Integer, Integer > eggStartByTag = new HashMap<>();
+        final List< int[] > droneEggs = new ArrayList<>();
         int eggStartsWithoutBirth;
         int otherEnds;
     }
@@ -112,6 +115,9 @@ public final class LarvaLifeCollector {
                 parts.hatched.put( creatorTag, types );
             }
             types.add( type );
+            final Integer eggStart = parts.eggStartByTag.get( creatorTag );
+            if ( DRONE.equals( type ) && eggStart != null )
+                parts.droneEggs.add( new int[] { eggStart.intValue(), loop } );
         }
     }
 
@@ -125,6 +131,7 @@ public final class LarvaLifeCollector {
             if ( EGG.equals( type ) ) {
                 parts.lives.add( new LarvaLife( tag, live.birthLoop, loop, LarvaLife.EndKind.EGG, live.creatorTag ) );
                 parts.eggStarts.add( new EggStart( loop, tag ) );
+                parts.eggStartByTag.put( key, Integer.valueOf( loop ) );
             } else {
                 parts.lives.add( new LarvaLife( tag, live.birthLoop, loop, LarvaLife.EndKind.OTHER, live.creatorTag ) );
                 parts.otherEnds++;
@@ -135,6 +142,7 @@ public final class LarvaLifeCollector {
         if ( EGG.equals( type ) && !EGG.equals( before ) && owner != null ) { // an egg whose larva birth was not seen
             final PlayerParts parts = parts( owner.intValue() );
             parts.eggStarts.add( new EggStart( loop, tag ) );
+            parts.eggStartByTag.put( key, Integer.valueOf( loop ) );
             parts.eggStartsWithoutBirth++;
         }
     }
@@ -163,7 +171,7 @@ public final class LarvaLifeCollector {
         for ( final Map.Entry< Integer, PlayerParts > entry : partsByPlayer.entrySet() ) {
             final PlayerParts parts = entry.getValue();
             result.put( entry.getKey(), new PlayerLarvaLives( entry.getKey().intValue(), parts.lives, parts.eggStarts, parts.hatched,
-                    parts.eggDeaths, parts.eggStartsWithoutBirth, parts.otherEnds ) );
+                    parts.eggDeaths, parts.eggStartsWithoutBirth, parts.otherEnds, parts.droneEggs ) );
         }
         return result;
     }

@@ -87,6 +87,7 @@ final class LarvaMultiAnalysisPageComp extends JPanel implements LarvaMultiAnaly
         resultsPanel = new LarvaMultiAnalysisResultsPanel( viewModel );
         resultHolder.removeAll();
         resultHolder.add( resultsPanel, BorderLayout.NORTH );
+        LarvaThemeBinding.refresh( resultHolder ); // Epic 25: the result tables in the page's theme
         resultHolder.revalidate();
         resultHolder.repaint();
         cards.show( cardPanel, CARD_RESULT );

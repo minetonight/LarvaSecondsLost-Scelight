@@ -61,7 +61,14 @@ final class LarvaResearchGroupBuilder {
             if ( !interval.isConflict() )
                 done.add( interval );
         final List< Morph > morphs = morphsOf( buildings, end );
-        header.detail = done.size() + ( done.size() == 1 ? " upgrade researched" : " upgrades researched" )
+        int unfinished = 0;
+        for ( final ResearchInterval interval : done )
+            if ( interval.getEnding() != ResearchInterval.Ending.COMPLETED )
+                unfinished++;
+        final int finished = done.size() - unfinished;
+        // "12 upgrades researched · 1 unfinished · 2 morphs" was cut in Scelight's label column: with more after it, "12 researched"
+        header.detail = finished + ( unfinished > 0 || !morphs.isEmpty() ? " researched" : finished == 1 ? " upgrade researched" : " upgrades researched" )
+                + ( unfinished == 0 ? "" : " · " + unfinished + " unfinished" )
                 + ( morphs.isEmpty() ? "" : " · " + morphs.size() + ( morphs.size() == 1 ? " morph" : " morphs" ) );
         final Map< ResearchInterval, String > notes = new IdentityHashMap<>();
         for ( final ResearchInterval interval : done )
@@ -74,9 +81,9 @@ final class LarvaResearchGroupBuilder {
             final List< Span > windows = new ArrayList<>();
             for ( final ResearchInterval interval : done )
                 if ( interval.getStructureTag() == building.getTag() )
-                    windows.add( new Span( Fill.PRODUCING, ms( interval.getStart() ), ms( interval.getEnd() ), LarvaProductionTooltipText.research(
-                            interval.getUpgrade(), notes.get( interval ), interval.getStart(), interval.getEnd(),
-                            chronoLoops( chrono, interval ) ) ) );
+                    windows.add( new Span( interval.isGivenUp() ? Fill.GIVEN_UP : Fill.PRODUCING, ms( interval.getStart() ), ms( interval.getEnd() ),
+                            LarvaProductionTooltipText.research( interval.getUpgrade(), notes.get( interval ), interval.getStart(), interval.getEnd(),
+                                    chronoLoops( chrono, interval ), interval.getEnding() ) ) );
             for ( final Morph morph : morphs )
                 if ( morph.tag == building.getTag() )
                     windows.add( new Span( Fill.BUSY_OTHER, ms( morph.start ), ms( morph.end ), "<html><b>Morphing to " + morph.toType + "</b> "
@@ -177,12 +184,22 @@ final class LarvaResearchGroupBuilder {
                     if ( morph.start <= from.intValue() && morph.end >= cut.intValue() )
                         morphing.add( morph );
                 if ( !active.isEmpty() || !morphing.isEmpty() )
-                    spans.add( new Span( active.isEmpty() ? Fill.BUSY_OTHER : Fill.PRODUCING, ms( from.intValue() ), ms( cut.intValue() ),
+                    spans.add( new Span( headerFill( active ), ms( from.intValue() ), ms( cut.intValue() ),
                             headerTooltip( from.intValue(), cut.intValue(), inStartOrder( active ), morphing, labels, notes, chrono ) ) );
             }
             from = cut;
         }
         return spans;
+    }
+
+    /** @return green with a research that went on, gray with only researches given up, slate with only morphs */
+    private static Fill headerFill( final List< ResearchInterval > active ) {
+        if ( active.isEmpty() )
+            return Fill.BUSY_OTHER;
+        for ( final ResearchInterval interval : active )
+            if ( !interval.isGivenUp() )
+                return Fill.PRODUCING;
+        return Fill.GIVEN_UP;
     }
 
     /**
@@ -204,6 +221,8 @@ final class LarvaResearchGroupBuilder {
             if ( note != null )
                 html.append( note );
             html.append( ": " ).append( LarvaProductionTooltipText.range( interval.getStart(), interval.getEnd() ) );
+            if ( interval.getEnding() != ResearchInterval.Ending.COMPLETED )
+                html.append( ", " ).append( LarvaProductionTooltipText.endingNote( interval.getEnding() ) );
             final int boosted = chronoLoops( chrono, interval );
             if ( boosted > 0 )
                 html.append( ", " ).append( LarvaSupplyTooltipText.duration( boosted ) ).append( " under chrono boost" );

@@ -34,6 +34,7 @@
                 <li><b>Supply Management:</b> every supply block on the replay page, colored by its cause, with preventive and reactive overlords (depots, pylons) and a league rank.</li>
                 <li><b>Multi analysis:</b> pooled tables for All games and each matchup, for one or two target races and up to two tracked players; games without a Zerg count too.</li>
                 <li><b>Milestones:</b> when you reached 44, 55, 66 and 80 drones and 100, 150 and 200 supply, ranked per matchup against league bands, for one replay and as your median over many.</li>
+                <li><b>Dark theme:</b> the Larva pages are dark by default; a check box on the Larva hub switches them to light, remembered after a restart.</li>
                 <li><b>Updates:</b> the module checks its home page for new versions and can install them for you (restart Scelight to use the new version).</li>
             </ul>
             <p>Home page and install guide: https://minetonight.github.io/scelight/larva-seconds-lost/<br>

@@ -13,7 +13,9 @@ import java.util.TreeMap;
  * research whose start is its research loops (S07 table, F-21) earlier, stretched by chrono. The structure is a finished, living one of
  * the researching family at the research's end (a lair researches as a hatchery, a tech lab as the building it sits on) that is free
  * over the interval; among several, a chrono-boosted one decides, then the lower tag. When every candidate is busy, the research is kept
- * as a conflict. A research still running at the end, or cancelled, has no {@code Upgrade} event and is not shown.
+ * as a conflict. A research cancelled, lost with its structure or still running at the end has no {@code Upgrade} event: since 2026-12-17
+ * it comes from its command ({@link #unfinished}), from the command (or the end of the research before it on the structure) to its cancel,
+ * its structure's death or the player's end.
  */
 public final class ResearchIntervals {
 
@@ -116,6 +118,17 @@ public final class ResearchIntervals {
      */
     public static Result build( final List< ResearchStructure > structures, final List< ResearchEventCollector.Upgrade > upgrades, final TrainTimeTable table,
             final int baseBuild, final ChronoWindows chrono ) {
+        return build( structures, upgrades, Collections.< ResearchCommandCollector.Order >emptyList(), Integer.MAX_VALUE, table, baseBuild, chrono );
+    }
+
+    /**
+     * @param orders the player's research commands and cancels, in game order (2026-12-17)
+     * @param endLoop the player's end: a research still running there is shown up to it
+     * @return the research intervals, with the research cancelled, destroyed or still running at the end
+     */
+    public static Result build( final List< ResearchStructure > structures, final List< ResearchEventCollector.Upgrade > upgrades,
+            final List< ResearchCommandCollector.Order > orders, final int endLoop, final TrainTimeTable table, final int baseBuild,
+            final ChronoWindows chrono ) {
         final List< ResearchEventCollector.Upgrade > ordered = new ArrayList<>( upgrades );
         Collections.sort( ordered, new Comparator< ResearchEventCollector.Upgrade >() {
             @Override
@@ -146,7 +159,139 @@ public final class ResearchIntervals {
                     conflicts++;
             }
         }
+        intervals.addAll( unfinished( structures, upgrades, orders, endLoop, intervals, table, baseBuild, chrono ) );
         return new Result( intervals, structures, without, conflicts, unknown );
+    }
+
+    /**
+     * The research without an {@code Upgrade} event (2026-12-17): its commands replayed as the structures' queues. A command enters the
+     * queue unless its upgrade is already in it (a repeated or failed command); its {@code Upgrade} event takes it out; a queue cancel
+     * takes back the last one on a selected structure. What a cancel took back is cancelled; what is left at the end is still running, or
+     * destroyed when its structure died first. Each starts at its command, or behind the research already on the structure, and ends at
+     * its cancel, its structure's death or the player's end. One that would have finished before that (with its chrono boosts) never
+     * started (not enough resources) and is not shown.
+     */
+    static List< ResearchInterval > unfinished( final List< ResearchStructure > structures, final List< ResearchEventCollector.Upgrade > upgrades,
+            final List< ResearchCommandCollector.Order > orders, final int endLoop, final List< ResearchInterval > placed, final TrainTimeTable table,
+            final int baseBuild, final ChronoWindows chrono ) {
+        final List< ResearchEventCollector.Upgrade > events = new ArrayList<>( upgrades );
+        Collections.sort( events, new Comparator< ResearchEventCollector.Upgrade >() {
+            @Override
+            public int compare( final ResearchEventCollector.Upgrade a, final ResearchEventCollector.Upgrade b ) {
+                return Integer.compare( a.getLoop(), b.getLoop() );
+            }
+        } );
+        final List< ResearchCommandCollector.Order > queue = new ArrayList<>();
+        final List< Stopped > stopped = new ArrayList<>();
+        int next = 0;
+        for ( final ResearchCommandCollector.Order order : orders ) {
+            if ( order.getLoop() >= endLoop )
+                break;
+            for ( ; next < events.size() && events.get( next ).getLoop() <= order.getLoop(); next++ )
+                removeUpgrade( queue, events.get( next ).getName() );
+            if ( order.isCancel() ) {
+                final int index = lastOnSelected( queue, order, structures );
+                if ( index >= 0 )
+                    stopped.add( new Stopped( queue.remove( index ), order ) );
+            } else if ( !inQueue( queue, order.getUpgrade() ) )
+                queue.add( order );
+        }
+        for ( ; next < events.size(); next++ )
+            removeUpgrade( queue, events.get( next ).getName() );
+        for ( final ResearchCommandCollector.Order order : queue )
+            stopped.add( new Stopped( order, null ) );
+        Collections.sort( stopped, new Comparator< Stopped >() {
+            @Override
+            public int compare( final Stopped a, final Stopped b ) {
+                return Integer.compare( a.order.getLoop(), b.order.getLoop() );
+            }
+        } );
+        final List< ResearchInterval > unfinished = new ArrayList<>();
+        final List< ResearchInterval > busy = new ArrayList<>( placed );
+        for ( final Stopped entry : stopped ) {
+            final ResearchInterval best = placeUnfinished( entry, structures, endLoop, busy, table, baseBuild, chrono );
+            if ( best != null ) {
+                unfinished.add( best );
+                busy.add( best );
+            }
+        }
+        return unfinished;
+    }
+
+    /** A research command without an {@code Upgrade} event, with the cancel that took it back (null for none). */
+    private static final class Stopped {
+
+        final ResearchCommandCollector.Order order;
+
+        final ResearchCommandCollector.Order cancel;
+
+        Stopped( final ResearchCommandCollector.Order order, final ResearchCommandCollector.Order cancel ) {
+            this.order = order;
+            this.cancel = cancel;
+        }
+    }
+
+    /** @return the research on the selected structure where it starts first (then the lower tag), or null when it never started */
+    private static ResearchInterval placeUnfinished( final Stopped entry, final List< ResearchStructure > structures, final int endLoop,
+            final List< ResearchInterval > busy, final TrainTimeTable table, final int baseBuild, final ChronoWindows chrono ) {
+        final ResearchCommandCollector.Order order = entry.order;
+        final String family = ResearchEventCollector.familyOf( table.researchStructureOf( order.getUpgrade() ) );
+        final Integer loops = table.researchLoops( order.getUpgrade(), baseBuild );
+        if ( family == null || loops == null )
+            return null;
+        ResearchInterval best = null;
+        for ( final ResearchStructure structure : structures ) {
+            if ( !order.selects( structure.getTag() ) || entry.cancel != null && !entry.cancel.selects( structure.getTag() )
+                    || structure.getStart() > order.getLoop() || structure.getEnd() <= order.getLoop()
+                    || !family.equals( structure.familyAt( order.getLoop() ) ) )
+                continue;
+            if ( entry.cancel != null && structure.getEnd() < entry.cancel.getLoop() )
+                continue; // gone before the cancel: not the one cancelled
+            final boolean dies = structure.getEnd() < endLoop;
+            final int stop = entry.cancel != null ? entry.cancel.getLoop() : dies ? structure.getEnd() : endLoop;
+            final int start = Math.max( order.getLoop(), busyUntil( busy, structure.getTag(), order.getLoop() ) );
+            if ( start >= stop || chrono.endForProgress( structure.getTag(), start, loops.intValue() ) <= stop )
+                continue;
+            final ResearchInterval.Ending ending = entry.cancel != null ? ResearchInterval.Ending.CANCELLED
+                    : dies ? ResearchInterval.Ending.DESTROYED : ResearchInterval.Ending.RUNNING;
+            if ( best == null || start < best.getStart() || start == best.getStart() && structure.getTag() < best.getStructureTag() )
+                best = new ResearchInterval( order.getUpgrade(), structure.getTag(), start, stop, false, ending );
+        }
+        return best;
+    }
+
+    /** @return the index of the last queued research on a structure the cancel selects (CancelLast), or -1 */
+    private static int lastOnSelected( final List< ResearchCommandCollector.Order > queue, final ResearchCommandCollector.Order cancel,
+            final List< ResearchStructure > structures ) {
+        for ( int i = queue.size() - 1; i >= 0; i-- )
+            for ( final ResearchStructure structure : structures )
+                if ( cancel.selects( structure.getTag() ) && queue.get( i ).selects( structure.getTag() ) )
+                    return i;
+        return -1;
+    }
+
+    private static void removeUpgrade( final List< ResearchCommandCollector.Order > queue, final String upgrade ) {
+        for ( int i = 0; i < queue.size(); i++ )
+            if ( queue.get( i ).getUpgrade().equals( upgrade ) ) {
+                queue.remove( i );
+                return;
+            }
+    }
+
+    private static boolean inQueue( final List< ResearchCommandCollector.Order > queue, final String upgrade ) {
+        for ( final ResearchCommandCollector.Order order : queue )
+            if ( order.getUpgrade().equals( upgrade ) )
+                return true;
+        return false;
+    }
+
+    /** @return the end of the research on the structure that runs at the loop, or the loop when it is free */
+    private static int busyUntil( final List< ResearchInterval > busy, final int tag, final int loop ) {
+        int until = loop;
+        for ( final ResearchInterval interval : busy )
+            if ( interval.getStructureTag() == tag && interval.getStart() <= until && interval.getEnd() > until )
+                until = interval.getEnd();
+        return until;
     }
 
     /** @return the research on its structure, or null without a candidate */

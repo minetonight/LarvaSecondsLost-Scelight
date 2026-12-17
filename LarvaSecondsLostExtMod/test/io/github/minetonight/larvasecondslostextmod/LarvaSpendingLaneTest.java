@@ -50,8 +50,18 @@ public class LarvaSpendingLaneTest {
         final String html = LarvaSpendingTooltipText.tooltip( round( 10349, 10394, 4 ), snapshot( 3, true, resources( 10439, 325, 70, 90 ) ),
                 new SpendingGap( 0, 10035, LarvaGameClock.secondsToLoops( 14 ), 0, 0, 0, SpendingGap.Reason.KEPT, LarvaGamePhase.MID ) );
         assertEquals( "<html><b>Larva spent: 4 eggs</b><br/>Round: 7:42 - 7:44 (3 drones, 1 overlord)<br/>Gap since the last round: 14s<br/>"
-                + "Larva left: 3 (minerals and supply allowed more)<br/>Supply: 70/90 at 7:46<br/>Resource snapshot: 7:46<br/>Minerals: 325, Gas: 120</html>",
+                + "Larva left: 3 (minerals and supply allowed more)<br/>Supply: 70/90 at 7:46<br/>40 workers · army supply 30<br/>Resource snapshot: 7:46<br/>Minerals: 325, Gas: 120</html>",
                 html );
+    }
+
+    /** 2026-12-17: the workers, the drones in eggs and the army supply under the supply, as the T/P townhall rails show them. */
+    @Test
+    public void tooltipShowsWorkersDronesInEggsAndArmySupply() {
+        final List< int[] > droneEggs = Arrays.asList( new int[] { 10_000, 10_300 }, new int[] { 10_349, 10_620 }, new int[] { 10_394, 10_665 } );
+        final String html = LarvaSpendingTooltipText.tooltip( round( 10349, 10394, 4 ), snapshot( 3, true, resources( 10439, 325, 70, 90 ) ), null,
+                droneEggs );
+        // 70 supply used - 40 workers - 2 drones in eggs = 28 army supply
+        assertTrue( html, html.contains( "Supply: 70/90 at 7:46<br/>40 workers + 2 in eggs · army supply 28<br/>" ) );
     }
 
     @Test
@@ -118,14 +128,14 @@ public class LarvaSpendingLaneTest {
         final int bandBottom = bandTop + LarvaSpendingLanePainter.BAND_HEIGHT - 1;
         final int middle = bandTop + LarvaSpendingLanePainter.BAND_HEIGHT / 2;
 
-        assertEquals( LarvaSpendingLanePainter.TICK_COLOR.getRGB(), image.getRGB( railLeft + 100, bandTop ) ); // the tick fills the band
-        assertEquals( LarvaSpendingLanePainter.TICK_COLOR.getRGB(), image.getRGB( railLeft + 100, bandBottom ) );
-        assertEquals( LarvaSpendingLanePainter.LEFTOVER_COLOR.getRGB(), image.getRGB( railLeft + 100 + 2 + boxWidth - 2, middle ) ); // box, right edge
-        assertEquals( LarvaSpendingLanePainter.RED_TICK_COLOR.getRGB(), image.getRGB( railLeft + 300, middle ) );
-        assertNotEquals( LarvaSpendingLanePainter.LEFTOVER_COLOR.getRGB(), image.getRGB( railLeft + 302 + boxWidth / 2, middle ) ); // no box there
-        assertEquals( LarvaSpendingLanePainter.TICK_COLOR.getRGB(), image.getRGB( railLeft + 305, middle ) );
-        assertEquals( LarvaSpendingLanePainter.TICK_COLOR.getRGB(), image.getRGB( railLeft + 600, middle ) );
-        assertNotEquals( LarvaSpendingLanePainter.LEFTOVER_COLOR.getRGB(), image.getRGB( railLeft + 604, middle ) );
+        assertEquals( LarvaPalette.LIGHT.spendingTick.getRGB(), image.getRGB( railLeft + 100, bandTop ) ); // the tick fills the band
+        assertEquals( LarvaPalette.LIGHT.spendingTick.getRGB(), image.getRGB( railLeft + 100, bandBottom ) );
+        assertEquals( LarvaPalette.LIGHT.spendingLeftover.getRGB(), image.getRGB( railLeft + 100 + 2 + boxWidth - 2, middle ) ); // box, right edge
+        assertEquals( LarvaPalette.LIGHT.spendingRedTick.getRGB(), image.getRGB( railLeft + 300, middle ) );
+        assertNotEquals( LarvaPalette.LIGHT.spendingLeftover.getRGB(), image.getRGB( railLeft + 302 + boxWidth / 2, middle ) ); // no box there
+        assertEquals( LarvaPalette.LIGHT.spendingTick.getRGB(), image.getRGB( railLeft + 305, middle ) );
+        assertEquals( LarvaPalette.LIGHT.spendingTick.getRGB(), image.getRGB( railLeft + 600, middle ) );
+        assertNotEquals( LarvaPalette.LIGHT.spendingLeftover.getRGB(), image.getRGB( railLeft + 604, middle ) );
         assertEquals( Color.WHITE.getRGB(), image.getRGB( railLeft + 100, bandTop - 1 ) ); // nothing above the band
         assertEquals( Color.WHITE.getRGB(), image.getRGB( railLeft + 100, bandBottom + 1 ) ); // nothing below it
 

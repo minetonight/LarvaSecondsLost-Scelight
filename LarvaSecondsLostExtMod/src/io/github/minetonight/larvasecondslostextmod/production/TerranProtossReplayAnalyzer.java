@@ -141,12 +141,14 @@ public final class TerranProtossReplayAnalyzer {
         final Map< Integer, TownhallCastCollector > castsByPlayerId = new LinkedHashMap<>();
         final List< ReplayCommandStream.Listener > listeners = new ArrayList<>();
         listeners.add( structures.landCommandListener() );
+        final ResearchCommandCollector researchCommands = new ResearchCommandCollector( TrainTimeTable.packaged() );
         for ( final Player player : players ) {
             final TownhallCastCollector casts = new TownhallCastCollector();
             casts.collectMules( trackerEvents, player.playerId );
             castsByPlayerId.put( Integer.valueOf( player.playerId ), casts );
             listeners.add( casts.commandListener( player.userId ) );
             listeners.add( warpIns.commandListener( player.userId ) );
+            listeners.add( researchCommands.commandListener( player.userId ) );
         }
         ReplayCommandStream.read( gameEvents, deaths, new ReplayCommandStream.Listener() {
             @Override
@@ -175,8 +177,9 @@ public final class TerranProtossReplayAnalyzer {
             final PlayerProductionAnalysis production = ProductionAnalyzer.analyze( own, intervals, warpGates,
                     supply != null ? maxedOf( supply, playerEnd ) : MaxedIntervals.of( player.supplySamples, playerEnd ), player.phases, playerEnd );
             // the Terran research too since 2026-12-16 (tech labs and research buildings, for the Research group)
+            // 2026-12-17: with the research still running at the player's end, from its command
             final ResearchIntervals.Result researchIntervals = ResearchIntervals.build( research.structuresOf( player.playerId, playerEnd ),
-                    research.upgradesOf( player.playerId ), table, baseBuild, chrono );
+                    research.upgradesOf( player.playerId ), researchCommands.ordersOf( player.userId ), playerEnd, table, baseBuild, chrono );
             final PlayerSkillMetrics skill = PickedMetricsCalculator.compute( new PickedMetricsCalculator.Inputs( player.race, own, production, playerEnd )
                     .energy( energy ).chrono( chrono ).research( researchIntervals ).samples( stats.samplesOf( player.playerId ) ).phases( player.phases )
                     .capacity( ProductionCapacity.build( own, intervals, warpGates, production, table, baseBuild ) ) );
@@ -308,7 +311,8 @@ public final class TerranProtossReplayAnalyzer {
         return last;
     }
 
-    private static void addDeath( final IEvent event, final List< int[] > deaths ) {
+    /** Adds {loop, tag} of a unit death to the list (dead units leave control groups in {@link ReplayCommandStream}). */
+    public static void addDeath( final IEvent event, final List< int[] > deaths ) {
         if ( event.getId() != ITrackerEvents.ID_UNIT_DIED )
             return;
         final Object index = event.get( "unitTagIndex" );

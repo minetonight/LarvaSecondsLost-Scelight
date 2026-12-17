@@ -40,6 +40,8 @@ import javax.swing.JRadioButton;
  *      Target race(s):  [x] Zerg  [ ] Terran  [ ] Protoss
  *      Filter:          (•) Ladder  ( ) Customs  ( ) Mixed
  *      (?) [ Multi Analyze Replays... ]
+ *
+ * [x] Dark theme
  * </pre>
  *
  * <p>Deliberately passive (AC-1.4): no page-selected or hierarchy listener, so showing the hub never starts an analysis. The
@@ -58,6 +60,7 @@ final class LarvaHubPageComp extends JPanel {
     static final String MULTI_SECTION_LABEL = "Multi replay analysis";
     static final String RACES_LABEL = "Target race(s):";
     static final String FILTER_LABEL = "Filter:";
+    static final String DARK_THEME_LABEL = "Dark theme";
 
     /** The section toggle's marks, as the T/P production groups' (▸ collapsed, ▾ expanded). */
     static final String COLLAPSED_MARK = "▸ ";
@@ -88,6 +91,11 @@ final class LarvaHubPageComp extends JPanel {
     private final Map< LarvaRace, JCheckBox > raceBoxes = new EnumMap<>( LarvaRace.class );
     private final Map< LarvaGameKindFilter, JRadioButton > filterRadios = new EnumMap<>( LarvaGameKindFilter.class );
 
+    /** Epic 25: the theme switch of all Larva pages; {@code null} without a theme manager (tests). */
+    private final JCheckBox themeBox;
+
+    private final LarvaThemeManager themeManager;
+
     /** Mirror of the controls so non-EDT readers (dev commands, the module) get a safe value. */
     private volatile LarvaMultiAnalysisOptions options = LarvaMultiAnalysisOptions.DEFAULT;
 
@@ -99,7 +107,7 @@ final class LarvaHubPageComp extends JPanel {
      * @param helpIcon the module help icon shown in the top-right corner; may be <code>null</code> (tests)
      */
     LarvaHubPageComp( final LarvaHubActions actions, final JComponent tipIcon, final JComponent helpIcon ) {
-        this( actions, tipIcon, helpIcon, null );
+        this( actions, tipIcon, helpIcon, null, null );
     }
 
     /**
@@ -109,9 +117,23 @@ final class LarvaHubPageComp extends JPanel {
      * @param footer the online update row (E18-S09) shown at the bottom; may be <code>null</code>
      */
     LarvaHubPageComp( final LarvaHubActions actions, final JComponent tipIcon, final JComponent helpIcon, final JComponent footer ) {
+        this( actions, tipIcon, helpIcon, footer, null );
+    }
+
+    /**
+     * @param actions the actions behind the buttons
+     * @param tipIcon the "?" tip icon shown left of the multi analysis button
+     * @param helpIcon the module help icon shown in the top-right corner; may be <code>null</code> (tests)
+     * @param footer the online update row (E18-S09) shown at the bottom; may be <code>null</code>
+     * @param themeManager the theme of the Larva pages (Epic 25); <code>null</code>: no "Dark theme" switch
+     */
+    LarvaHubPageComp( final LarvaHubActions actions, final JComponent tipIcon, final JComponent helpIcon, final JComponent footer,
+            final LarvaThemeManager themeManager ) {
         super( new BorderLayout() );
         this.actions = actions;
         this.tipIcon = tipIcon;
+        this.themeManager = themeManager;
+        this.themeBox = themeManager == null ? null : new JCheckBox( DARK_THEME_LABEL, themeManager.getTheme() == LarvaTheme.DARK );
         setBorder( BorderFactory.createEmptyBorder( PAGE_PADDING, PAGE_PADDING, PAGE_PADDING, PAGE_PADDING ) );
         createControls();
         wireListeners();
@@ -185,6 +207,29 @@ final class LarvaHubPageComp extends JPanel {
             box.addItemListener( changed );
         for ( final JRadioButton radio : filterRadios.values() )
             radio.addItemListener( changed );
+        if ( themeBox != null )
+            wireThemeBox();
+    }
+
+    /**
+     * The switch sets the theme of every Larva page; a theme set elsewhere (dev command) moves the switch. The hub lives as long as
+     * Scelight runs, so its listener is never removed.
+     */
+    private void wireThemeBox() {
+        themeBox.addItemListener( new ItemListener() {
+            @Override
+            public void itemStateChanged( final ItemEvent e ) {
+                themeManager.setTheme( themeBox.isSelected() ? LarvaTheme.DARK : LarvaTheme.LIGHT );
+            }
+        } );
+        themeManager.addListener( new LarvaThemeManager.Listener() {
+            @Override
+            public void themeChanged( final LarvaPalette palette ) {
+                final boolean dark = themeManager.getTheme() == LarvaTheme.DARK;
+                if ( themeBox.isSelected() != dark )
+                    themeBox.setSelected( dark );
+            }
+        } );
     }
 
     /**
@@ -292,6 +337,11 @@ final class LarvaHubPageComp extends JPanel {
         final GridBagConstraints body = constraints( 0, 3, new Insets( 0, 0, 0, 0 ) );
         body.anchor = GridBagConstraints.WEST;
         stack.add( section, body );
+        if ( themeBox != null ) {
+            final GridBagConstraints theme = constraints( 0, 4, new Insets( BUTTON_GAP * 2, 0, 0, 0 ) );
+            theme.anchor = GridBagConstraints.WEST;
+            stack.add( themeBox, theme );
+        }
 
         // GridBagLayout with no weights centers the whole block in the outer panel.
         final JPanel outer = new JPanel( new GridBagLayout() );
@@ -356,6 +406,11 @@ final class LarvaHubPageComp extends JPanel {
 
     JRadioButton getFilterRadio( final LarvaGameKindFilter filter ) {
         return filterRadios.get( filter );
+    }
+
+    /** @return the "Dark theme" switch; <code>null</code> without a theme manager */
+    JCheckBox getThemeBox() {
+        return themeBox;
     }
 
     JButton getSectionToggle() {

@@ -44,10 +44,35 @@ final class LarvaProductionReadouts {
             @Override
             String text( final LarvaPlayerResourceSnapshot sample ) {
                 final int inProduction = inProductionAt( workerWindowsMs, LarvaGameClock.loopToMs( sample.getLoop() ) );
-                return count( sample.getWorkersActiveCount(), "worker", "workers" ) + ( inProduction > 0 ? " + " + inProduction + " in production" : "" )
-                        + " · army supply " + armySupply( sample, inProduction );
+                return workersAndArmyText( sample, inProduction, IN_PRODUCTION );
             }
         };
+    }
+
+    /** Words of the workers in production: Terran and Protoss. */
+    static final String IN_PRODUCTION = "in production";
+
+    /** Words of the drones in production: Zerg (2026-12-17). */
+    static final String IN_EGGS = "in eggs";
+
+    /**
+     * @param inProduction the workers in production at the sample (drone eggs, workers in training)
+     * @param inProductionWords {@link #IN_PRODUCTION} or {@link #IN_EGGS}
+     * @return {@code 44 workers + 3 in eggs · army supply 13}: the line of every supply tooltip and townhall readout
+     */
+    static String workersAndArmyText( final LarvaPlayerResourceSnapshot sample, final int inProduction, final String inProductionWords ) {
+        return count( sample.getWorkersActiveCount(), "worker", "workers" ) + ( inProduction > 0 ? " + " + inProduction + " " + inProductionWords : "" )
+                + " · army supply " + armySupply( sample, inProduction );
+    }
+
+    /** @return the {start, end} loop windows that hold the loop: {@code start <= loop < end} */
+    static int inProductionAtLoop( final List< int[] > windows, final int loop ) {
+        int count = 0;
+        if ( windows != null )
+            for ( final int[] window : windows )
+                if ( window[ 0 ] <= loop && loop < window[ 1 ] )
+                    count++;
+        return count;
     }
 
     /** @return the windows that hold the time: {@code start <= ms < end} */

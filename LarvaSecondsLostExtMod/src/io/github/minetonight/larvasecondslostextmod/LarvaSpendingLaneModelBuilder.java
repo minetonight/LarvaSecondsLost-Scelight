@@ -18,7 +18,7 @@ final class LarvaSpendingLaneModelBuilder {
             final RoundSnapshot snapshot = analysis.getSnapshots().get( i );
             final SpendingGap gapBefore = i == 0 ? null : analysis.getGaps().get( i - 1 );
             ticks.add( new LarvaSpendingLaneModel.Tick( LarvaGameClock.loopToMs( round.getStartLoop() ), snapshot.getLarvaLeft(), snapshot.isCouldSpend(),
-                    LarvaSpendingTooltipText.tooltip( round, snapshot, gapBefore ) ) );
+                    LarvaSpendingTooltipText.tooltip( round, snapshot, gapBefore, analysis.getDroneEggs() ) ) );
         }
         return new LarvaSpendingLaneModel( ticks );
     }

@@ -23,6 +23,12 @@ final class LarvaTableComp extends JComponent {
         this.model = model;
     }
 
+    /** Paints with the palette from now on (EDT only, Epic 25). */
+    void setPalette( final LarvaPalette palette ) {
+        painter.setPalette( palette );
+        repaint();
+    }
+
     /** Replaces the shown model (EDT only). */
     void setModel( final LarvaTableViewModel model ) {
         this.model = model;

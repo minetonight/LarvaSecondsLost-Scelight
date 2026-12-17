@@ -67,6 +67,22 @@ public class LarvaSupplyTooltipTextTest {
         assertFalse( html.contains( "Resource snapshot" ) );
     }
 
+    /** 2026-12-17: the workers, the drones in eggs and the army supply under the supply line, as the T/P townhall rails show them. */
+    @Test
+    public void blockShowsWorkersDronesInEggsAndArmySupply() {
+        final int start = loop( 6, 12 );
+        final SupplyBlock block = block( zone( SupplyZone.Kind.BLOCK, start, loop( 6, 31 ), SupplyZone.Edge.CAP_RAISE, CapChange.Provider.OVERLORD, 76, 66 ),
+                Collections.< SupplyLoss >emptyList(), new ProviderLine( start + loop( 0, 3 ), loop( 6, 29 ), false, false ) );
+        final int at = block.getZone().getFirstSample().getLoop();
+        final LarvaPlayerResourceSnapshot snapshot = new LarvaPlayerResourceSnapshot( "Z", at, "", Integer.valueOf( 400 ), Integer.valueOf( 100 ),
+                Integer.valueOf( 66 * SupplyUnits.ONE ), Integer.valueOf( 66 * SupplyUnits.ONE ), Integer.valueOf( 38 ) );
+        final List< int[] > droneEggs = Arrays.asList( new int[] { at - 100, at + 100 }, new int[] { at - 300, at - 10 } );
+        final String html = LarvaSupplyTooltipText.tooltip( block, SIX, snapshot, LarvaSupplyVocabulary.ZERG, SupplyBlockCauseClassifier.WINDOW_LOOPS,
+                droneEggs, LarvaProductionReadouts.IN_EGGS );
+        // 66 used - 38 drones - 1 drone in an egg = 27 army supply
+        assertTrue( html, html.contains( "Supply: 76/66 at 6:13<br/>38 workers + 1 in eggs · army supply 27<br/>" ) );
+    }
+
     @Test
     public void titlesOfEveryKind() {
         assertEquals( "Supply block: overlords forgotten", LarvaSupplyTooltipText.title( SupplyBlockCause.FORGOT ) );

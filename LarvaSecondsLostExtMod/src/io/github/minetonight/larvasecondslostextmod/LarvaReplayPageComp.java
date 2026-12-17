@@ -91,7 +91,8 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
     private void buildGui() {
         setBorder( BorderFactory.createEmptyBorder( 12, 12, 12, 12 ) );
 
-        final JLabel helpLabel = module.guiFactory.newHelpIcon( module.getHelpContent() ).asLabel();
+        final JLabel helpLabel = LarvaThemedPopupIcon.label(
+                module.guiFactory.newHelpIcon( LarvaThemedHtml.of( module.getHelpContent(), module.getThemeManager() ) ), module.getThemeManager() );
         final JPanel headerPanel = new JPanel( new BorderLayout( 10, 10 ) );
         headerPanel.add( statusLabel, BorderLayout.CENTER );
         headerPanel.add( helpLabel, BorderLayout.EAST );
@@ -203,9 +204,12 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
         titleRow.add( new JLabel( LarvaTimelineModelBuilder.TITLE ) );
         for ( int i = 0; i < races.size(); i++ ) {
             titleRow.add( Box.createHorizontalStrut( i == 0 ? 12 : 6 ) );
-            titleRow.add( module.guiFactory.newTipIcon( module.getLegendContent( races.get( i ) ) ).asLabel() );
+            titleRow.add( LarvaThemedPopupIcon.label(
+                    module.guiFactory.newTipIcon( LarvaThemedHtml.of( module.getLegendContent( races.get( i ) ), module.getThemeManager() ) ),
+                    module.getThemeManager() ) );
             titleRow.add( new JLabel( LarvaTimelineLegend.labelOf( races.get( i ) ) ) );
         }
+        LarvaThemeBinding.refresh( titleRow ); // Epic 25: the new labels in the page's theme
         titleRow.revalidate();
         titleRow.repaint();
     }

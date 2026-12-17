@@ -87,7 +87,7 @@ public class LarvaResearchGroupBuilderTest {
         final ResearchStructure hive = new ResearchStructure( 10, Arrays.asList( "Hatchery", "Lair", "Hive" ), Arrays.asList( 0, 3000, 9000 ), 0, END );
         final List< LarvaProductionLaneModel.Row > rows = rows( Arrays.asList( hive ) );
         assertEquals( Arrays.asList( "Research ×1", "Hive 1" ), labels( rows ) );
-        assertEquals( "0 upgrades researched · 2 morphs", rows.get( 0 ).detail );
+        assertEquals( "0 researched · 2 morphs", rows.get( 0 ).detail );
         final List< LarvaProductionLaneModel.Span > morphs = rows.get( 1 ).rail.windows;
         assertEquals( 2, morphs.size() );
         assertEquals( LarvaProductionLaneModel.Fill.BUSY_OTHER, morphs.get( 0 ).fill );
@@ -180,5 +180,37 @@ public class LarvaResearchGroupBuilderTest {
         final List< LarvaProductionLaneModel.Row > rows = new ArrayList<>();
         LarvaResearchGroupBuilder.addTo( rows, null, null, END );
         assertTrue( rows.isEmpty() );
+    }
+
+    /** 2026-12-17: a research still running at the end has its bar to the end, a tooltip that says so, and is not counted as researched. */
+    @Test
+    public void aResearchRunningAtTheEndSaysSo() {
+        final List< ResearchStructure > labs = Arrays.asList( new ResearchStructure( 2, "BarracksTechLab", 1000, END ) );
+        final List< io.github.minetonight.larvasecondslostextmod.production.ResearchCommandCollector.Order > orders = Arrays.asList(
+                new io.github.minetonight.larvasecondslostextmod.production.ResearchCommandCollector.Order( 19_000, "Stimpack", new int[] { 2 } ) );
+        final List< LarvaProductionLaneModel.Row > rows = new ArrayList<>();
+        LarvaResearchGroupBuilder.addTo( rows, ResearchIntervals.build( labs, Collections.< ResearchEventCollector.Upgrade >emptyList(), orders, END,
+                table(), BUILD, ChronoWindows.none() ), null, END );
+        assertEquals( "0 researched · 1 unfinished", rows.get( 0 ).detail );
+        final String tooltip = rows.get( 1 ).rail.windows.get( 0 ).tooltip;
+        assertTrue( tooltip, tooltip.contains( "Researching 14:08 – 14:52" ) );
+        assertTrue( tooltip, tooltip.contains( "Still in research at the end of the game (not finished)" ) );
+    }
+
+    @Test
+    public void aCancelledResearchIsGrayAndSaysSo() {
+        final List< ResearchStructure > labs = Arrays.asList( new ResearchStructure( 2, "BarracksTechLab", 1000, END ) );
+        final List< io.github.minetonight.larvasecondslostextmod.production.ResearchCommandCollector.Order > orders = Arrays.asList(
+                new io.github.minetonight.larvasecondslostextmod.production.ResearchCommandCollector.Order( 19_000, "Stimpack", new int[] { 2 } ),
+                new io.github.minetonight.larvasecondslostextmod.production.ResearchCommandCollector.Order( 19_300, null, new int[] { 2 } ) );
+        final List< LarvaProductionLaneModel.Row > rows = new ArrayList<>();
+        LarvaResearchGroupBuilder.addTo( rows, ResearchIntervals.build( labs, Collections.< ResearchEventCollector.Upgrade >emptyList(), orders, END,
+                table(), BUILD, ChronoWindows.none() ), null, END );
+        assertEquals( "0 researched · 1 unfinished", rows.get( 0 ).detail );
+        assertEquals( LarvaProductionLaneModel.Fill.GIVEN_UP, rows.get( 0 ).rail.windows.get( 0 ).fill );
+        assertTrue( rows.get( 0 ).rail.windows.get( 0 ).tooltip, rows.get( 0 ).rail.windows.get( 0 ).tooltip.contains( ", cancelled" ) );
+        final LarvaProductionLaneModel.Span bar = rows.get( 1 ).rail.windows.get( 0 );
+        assertEquals( LarvaProductionLaneModel.Fill.GIVEN_UP, bar.fill );
+        assertTrue( bar.tooltip, bar.tooltip.contains( "<br/>Cancelled (not finished)" ) );
     }
 }

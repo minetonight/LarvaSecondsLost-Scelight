@@ -102,6 +102,9 @@ public class LarvaSecondsLostModule extends BaseExtModule {
     /** Keeps the Larva pages' tooltips open while hovered (4.1); <code>null</code> if it could not be installed. */
     private volatile LarvaStickyToolTips stickyToolTips;
 
+    /** The theme of the Larva pages (Epic 25); set before the pages are installed. */
+    private volatile LarvaThemeManager themeManager = new LarvaThemeManager( null );
+
     @Override
     public void init( final IExtModManifestBean manifest, final IServices services, final IModEnv modEnv ) {
         super.init( manifest, services, modEnv );
@@ -126,6 +129,7 @@ public class LarvaSecondsLostModule extends BaseExtModule {
             recordLifecycleUpdate( "initializing", "Replay monitor listener installed." );
             startUpdateService();
             installStickyToolTips();
+            themeManager = createThemeManager( modEnv );
             updateInitPhase( "installing Larva page" );
             installReplayPage();
             recordLifecycleUpdate( "initializing", "Larva page installation requested on the EDT." );
@@ -164,6 +168,28 @@ public class LarvaSecondsLostModule extends BaseExtModule {
         } catch ( final RuntimeException e ) {
             logger.error( "[larva-tooltips] could not install the tooltip listener; tooltips close after Scelight's dismiss delay", e );
         }
+    }
+
+    /**
+     * Opens the remembered theme in the module cache folder (Epic 25, 3.2). A cache folder problem must not break init: the theme is then
+     * dark and lives for the session only.
+     */
+    private LarvaThemeManager createThemeManager( final IModEnv env ) {
+        updateInitPhase( "loading the theme" );
+        try {
+            final LarvaThemeManager manager = new LarvaThemeManager( new LarvaThemeStore( env.getCacheFolder().resolve( LarvaThemeStore.FILE_NAME ),
+                    logger ) );
+            logger.debug( "[larva-theme] " + manager.getTheme().key + " theme" );
+            return manager;
+        } catch ( final RuntimeException e ) {
+            logger.error( "[larva-theme] module cache folder unavailable, the theme is not remembered", e );
+            return new LarvaThemeManager( null );
+        }
+    }
+
+    /** @return the theme of the Larva pages */
+    LarvaThemeManager getThemeManager() {
+        return themeManager;
     }
 
     /**
@@ -255,7 +281,7 @@ public class LarvaSecondsLostModule extends BaseExtModule {
 
             @Override
             public JComponent createReplayPageComp( final LarvaReplayPageController controller ) {
-                return new LarvaReplayPageComp( LarvaSecondsLostModule.this, controller, hubActions );
+                return LarvaThemeBinding.bind( new LarvaReplayPageComp( LarvaSecondsLostModule.this, controller, hubActions ), themeManager );
             }
         }, new LarvaMultiPageHost() {
             @Override
@@ -288,7 +314,8 @@ public class LarvaSecondsLostModule extends BaseExtModule {
 
             @Override
             public JComponent createMultiPageComp( final LarvaMultiAnalysisPageController controller ) {
-                return new LarvaMultiAnalysisPageComp( controller, guiFactory.newProgressBar().asProgressBar() );
+                return LarvaThemeBinding.bind( new LarvaMultiAnalysisPageComp( controller, guiFactory.newProgressBar().asProgressBar() ),
+                        themeManager );
             }
         } );
         hubActions = new LarvaModuleHubActions( this, pageNavigator, new LarvaReplayFileChooser( guiFactory,
@@ -319,8 +346,11 @@ public class LarvaSecondsLostModule extends BaseExtModule {
      * Creates the hub content (EDT, called once by Scelight when the hub is first shown). Starts no analysis (AC-1.4).
      */
     private JComponent createHubComp() {
-        final LarvaHubPageComp comp = new LarvaHubPageComp( hubActions, guiFactory.newTipIcon( multiTipContent ).asLabel(),
-                guiFactory.newHelpIcon( helpContent ).asLabel(), createUpdatePanel() );
+        final LarvaHubPageComp comp = new LarvaHubPageComp( hubActions,
+                LarvaThemedPopupIcon.label( guiFactory.newTipIcon( LarvaThemedHtml.of( multiTipContent, themeManager ) ), themeManager ),
+                LarvaThemedPopupIcon.label( guiFactory.newHelpIcon( LarvaThemedHtml.of( helpContent, themeManager ) ), themeManager ), createUpdatePanel(),
+                themeManager );
+        LarvaThemeBinding.bind( comp, themeManager );
         hubComp = comp;
         return comp;
     }

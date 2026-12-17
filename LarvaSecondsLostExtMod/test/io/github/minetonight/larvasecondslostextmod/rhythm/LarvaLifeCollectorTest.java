@@ -37,6 +37,10 @@ public class LarvaLifeCollectorTest {
         assertEquals( LarvaLife.EndKind.EGG, life.getEndKind() );
         assertEquals( 200, life.getWaitLoops() );
         assertEquals( HATCH, life.getCreatorTag() );
+        // 2026-12-17: the drone was in production from the egg start to its birth (the supply tooltips' drones in eggs)
+        assertEquals( 1, lives.getDroneEggs().size() );
+        assertEquals( 300, lives.getDroneEggs().get( 0 )[ 0 ] );
+        assertEquals( 572, lives.getDroneEggs().get( 0 )[ 1 ] );
         assertEquals( 1, lives.getEggStarts().size() );
         assertEquals( 300, lives.getEggStarts().get( 0 ).getLoop() );
         assertEquals( Arrays.asList( "Drone" ), lives.getHatchedTypesByEggTag().get( Integer.valueOf( 5 ) ) );

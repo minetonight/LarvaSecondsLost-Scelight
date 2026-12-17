@@ -87,18 +87,18 @@ public class LarvaProductionLaneTest {
     public void railsHaveTheHatcheryRailsHeightEachStateItsColorAndChronoAStripe() {
         final BufferedImage image = paint( building( "BARRACKS" ) );
         assertEquals( LarvaRailStyle.RAIL_HEIGHT, LarvaProductionLanePainter.RAIL );
-        assertEquals( LarvaRailStyle.PRODUCING_COLOR, at( image, x( 500 ), MIDDLE ) );
-        assertEquals( LarvaRailStyle.LOST_TIME_COLOR, at( image, x( 5000 ), MIDDLE ) );
-        assertEquals( LarvaRailStyle.BUSY_OTHER_COLOR, at( image, x( 6500 ), MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.producing, at( image, x( 500 ), MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.lostTime, at( image, x( 5000 ), MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.busyOther, at( image, x( 6500 ), MIDDLE ) );
         // maxed: the empty track
-        assertEquals( LarvaRailStyle.LIFETIME_RAIL_COLOR, at( image, x( 8500 ), MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.lifetimeRail, at( image, x( 8500 ), MIDDLE ) );
         // the bars are inset in the track, outlined
-        assertEquals( LarvaRailStyle.OUTLINE_COLOR, at( image, x( 500 ), TOP + LarvaRailStyle.BAR_INSET ) );
-        assertEquals( LarvaRailStyle.LIFETIME_RAIL_COLOR, at( image, x( 500 ), TOP + 1 ) );
+        assertEquals( LarvaPalette.LIGHT.outline, at( image, x( 500 ), TOP + LarvaRailStyle.BAR_INSET ) );
+        assertEquals( LarvaPalette.LIGHT.lifetimeRail, at( image, x( 500 ), TOP + 1 ) );
         // chrono: a stripe on the bar's top, the green below it
-        assertEquals( LarvaRailStyle.CHRONO_COLOR, at( image, x( 1500 ), TOP + LarvaRailStyle.BAR_INSET + 2 ) );
-        assertEquals( LarvaRailStyle.PRODUCING_COLOR, at( image, x( 1500 ), MIDDLE + 2 ) );
-        assertEquals( LarvaRailStyle.PRODUCING_COLOR, at( image, x( 2500 ), TOP + LarvaRailStyle.BAR_INSET + 2 ) );
+        assertEquals( LarvaPalette.LIGHT.chrono, at( image, x( 1500 ), TOP + LarvaRailStyle.BAR_INSET + 2 ) );
+        assertEquals( LarvaPalette.LIGHT.producing, at( image, x( 1500 ), MIDDLE + 2 ) );
+        assertEquals( LarvaPalette.LIGHT.producing, at( image, x( 2500 ), TOP + LarvaRailStyle.BAR_INSET + 2 ) );
         // the chrono stripe's hover area comes after the windows, so it wins over the unit under it
         assertEquals( Arrays.asList( "marine", "idle", "morph", "lifted", "maxed", "chrono" ), tooltips );
         assertEquals( 0, readouts.size() );
@@ -113,16 +113,16 @@ public class LarvaProductionLaneTest {
         row.rail.windows.add( new Span( Fill.IDLE, 4000, 4003, "gap" ) );
         row.rail.windows.add( new Span( Fill.PRODUCING, 4003, 6000, "third" ) );
         final BufferedImage image = paint( row );
-        assertEquals( LarvaRailStyle.PRODUCING_COLOR, at( image, x( 1000 ), MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.producing, at( image, x( 1000 ), MIDDLE ) );
         // the second unit's start: its outline
-        assertEquals( LarvaRailStyle.OUTLINE_COLOR, at( image, x( 2000 ), MIDDLE ) );
-        assertEquals( LarvaRailStyle.PRODUCING_COLOR, at( image, x( 2000 ) + 2, MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.outline, at( image, x( 2000 ), MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.producing, at( image, x( 2000 ) + 2, MIDDLE ) );
         // the gap: red over the second unit's tail, the third unit from its exact start
         final int third = x( 4003 );
-        assertEquals( LarvaRailStyle.LOST_TIME_COLOR, at( image, third - 2, MIDDLE ) );
-        assertEquals( LarvaRailStyle.OUTLINE_COLOR, at( image, third, MIDDLE ) );
-        assertEquals( LarvaRailStyle.PRODUCING_COLOR, at( image, third + 2, MIDDLE ) );
-        assertEquals( LarvaRailStyle.PRODUCING_COLOR, at( image, third - LarvaProductionLanePainter.MIN_IDLE_WIDTH - 2, MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.lostTime, at( image, third - 2, MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.outline, at( image, third, MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.producing, at( image, third + 2, MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.producing, at( image, third - LarvaProductionLanePainter.MIN_IDLE_WIDTH - 2, MIDDLE ) );
     }
 
     @Test
@@ -140,12 +140,12 @@ public class LarvaProductionLaneTest {
         final BufferedImage image = paint( row );
         final int laneMiddle = TOP + LarvaProductionLanePainter.LANE_TOP + LarvaProductionLanePainter.LANE / 2;
         assertEquals( TOP + LarvaRailStyle.RAIL_HEIGHT + LarvaRailStyle.LANE_GAP, TOP + LarvaProductionLanePainter.LANE_TOP );
-        assertEquals( LarvaRailStyle.PRODUCING_COLOR, at( image, x( 2500 ), laneMiddle ) );
-        assertEquals( LarvaRailStyle.LOST_TIME_COLOR, at( image, x( 3500 ), laneMiddle ) );
+        assertEquals( LarvaPalette.LIGHT.producing, at( image, x( 2500 ), laneMiddle ) );
+        assertEquals( LarvaPalette.LIGHT.lostTime, at( image, x( 3500 ), laneMiddle ) );
         assertEquals( Color.BLACK, at( image, x( 4000 ), laneMiddle ) );
         // no add-on between the two: no track
         assertEquals( Color.WHITE, at( image, x( 4500 ), laneMiddle ) );
-        assertEquals( LarvaRailStyle.TECH_LAB_COLOR, at( image, x( 7000 ), laneMiddle ) );
+        assertEquals( LarvaPalette.LIGHT.techLab, at( image, x( 7000 ), laneMiddle ) );
         // the gap between the rail and its lane
         assertEquals( Color.WHITE, at( image, x( 2500 ), TOP + LarvaRailStyle.RAIL_HEIGHT + 2 ) );
     }
@@ -162,13 +162,13 @@ public class LarvaProductionLaneTest {
         townhall.lane = energy;
         final BufferedImage image = paint( townhall );
         final int laneY = TOP + LarvaProductionLanePainter.LANE_TOP;
-        assertEquals( LarvaRailStyle.ENERGY_READY_COLOR, at( image, x( 1500 ), laneY + 3 ) );
-        assertEquals( LarvaRailStyle.ENERGY_CAPPED_COLOR, at( image, x( 4000 ), laneY + 3 ) );
-        assertEquals( LarvaEnergyLanePainter.MULE_COLOR, at( image, x( 2000 ), laneY + 3 ) );
+        assertEquals( LarvaPalette.LIGHT.energyReady, at( image, x( 1500 ), laneY + 3 ) );
+        assertEquals( LarvaPalette.LIGHT.energyCapped(), at( image, x( 4000 ), laneY + 3 ) );
+        assertEquals( LarvaPalette.LIGHT.mule, at( image, x( 2000 ), laneY + 3 ) );
         assertEquals( Color.WHITE, at( image, x( 2000 ), laneY - 2 ) );
-        assertEquals( LarvaEnergyLanePainter.SUPPLY_DROP_COLOR, at( image, x( 5000 ), laneY + 3 ) );
-        assertEquals( LarvaEnergyLanePainter.SUPPLY_DROP_COLOR, at( image, x( 5000 ), laneY - 2 ) );
-        assertEquals( LarvaEnergyLanePainter.SUPPLY_DROP_COLOR, at( image, x( 5000 ), laneY + LarvaProductionLanePainter.LANE + 1 ) );
+        assertEquals( LarvaPalette.LIGHT.supplyDrop, at( image, x( 5000 ), laneY + 3 ) );
+        assertEquals( LarvaPalette.LIGHT.supplyDrop, at( image, x( 5000 ), laneY - 2 ) );
+        assertEquals( LarvaPalette.LIGHT.supplyDrop, at( image, x( 5000 ), laneY + LarvaProductionLanePainter.LANE + 1 ) );
         assertEquals( Color.WHITE, at( image, x( 5000 ), laneY - 3 ) );
     }
 
@@ -179,8 +179,8 @@ public class LarvaProductionLaneTest {
         header.rail.windows.add( new Span( Fill.PRODUCING, 0, 5000, "busy" ) );
         header.rail.windows.add( new Span( Fill.IDLE, 5000, LENGTH_MS, "all idle" ) );
         final BufferedImage image = paint( header, building( "FACTORY" ) );
-        assertEquals( LarvaRailStyle.PRODUCING_COLOR, at( image, x( 2000 ), MIDDLE ) );
-        assertEquals( LarvaRailStyle.LOST_TIME_COLOR, at( image, x( 7000 ), MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.producing, at( image, x( 2000 ), MIDDLE ) );
+        assertEquals( LarvaPalette.LIGHT.lostTime, at( image, x( 7000 ), MIDDLE ) );
         // the factory is collapsed (only the barracks group is expanded): nothing below the header
         final int below = TOP + LarvaProductionLanePainter.heightOf( header ) + LarvaProductionLanePainter.ROW_GAP + LarvaProductionLanePainter.RAIL / 2;
         assertEquals( Color.WHITE, at( image, x( 500 ), below ) );

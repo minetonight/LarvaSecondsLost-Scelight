@@ -106,10 +106,10 @@ public class LarvaResourceLanePainterTest {
         final int laneY = TOP + LarvaResourceLanePainter.TOP_GAP + ( LarvaResourceLanePainter.ROW_STEP - LarvaResourceLanePainter.LANE_HEIGHT ) / 2;
         final int midY = laneY + LarvaResourceLanePainter.LANE_HEIGHT / 2;
         // 0-30 s up to 300 (track), 30-60 s 601 to 900 (orange), 60-90 s over 10,000 (indigo); 400 px for 120 s
-        assertEquals( rgb( LarvaRailStyle.LIFETIME_RAIL_COLOR ), image.getRGB( RAIL_LEFT + 50, midY ) & 0xFFFFFF );
-        assertEquals( rgb( LarvaRailStyle.resourceLevelColor( ResourceBankLevel.ORANGE ) ), image.getRGB( RAIL_LEFT + 150, midY ) & 0xFFFFFF );
-        assertEquals( rgb( LarvaRailStyle.resourceLevelColor( ResourceBankLevel.INDIGO ) ), image.getRGB( RAIL_LEFT + 250, midY ) & 0xFFFFFF );
-        assertEquals( rgb( LarvaRailStyle.OUTLINE_COLOR ), image.getRGB( RAIL_LEFT + 200, midY ) & 0xFFFFFF ); // the border between two levels
+        assertEquals( rgb( LarvaPalette.LIGHT.lifetimeRail ), image.getRGB( RAIL_LEFT + 50, midY ) & 0xFFFFFF );
+        assertEquals( rgb( LarvaPalette.LIGHT.resourceLevelColor( ResourceBankLevel.ORANGE ) ), image.getRGB( RAIL_LEFT + 150, midY ) & 0xFFFFFF );
+        assertEquals( rgb( LarvaPalette.LIGHT.resourceLevelColor( ResourceBankLevel.INDIGO ) ), image.getRGB( RAIL_LEFT + 250, midY ) & 0xFFFFFF );
+        assertEquals( rgb( LarvaPalette.LIGHT.outline ), image.getRGB( RAIL_LEFT + 200, midY ) & 0xFFFFFF ); // the border between two levels
         assertEquals( 0xFFFFFF, image.getRGB( RAIL_LEFT + 350, midY ) & 0xFFFFFF ); // after the last sample: nothing
 
         assertEquals( Arrays.asList( new Rectangle( RAIL_LEFT, laneY - 4, 100, 16 ), new Rectangle( RAIL_LEFT + 100, laneY - 4, 100, 16 ),

@@ -102,7 +102,7 @@ public final class RhythmAnalyzer {
                     phaseWaits == null ? Collections.< Integer >emptyList() : phaseWaits.getWaits(), phaseWaits == null ? 0 : phaseWaits.getUnused() ) );
         }
         return new PlayerRhythmAnalysis( lives.getPlayerId(), rounds, roundSnapshots, gaps, stats, lives.getEggStartsWithoutBirth(),
-                lives.getOtherEnds() );
+                lives.getOtherEnds(), lives.getDroneEggs() );
     }
 
     private static int count( final Map< LarvaGamePhase, Integer > counts, final LarvaGamePhase phase ) {

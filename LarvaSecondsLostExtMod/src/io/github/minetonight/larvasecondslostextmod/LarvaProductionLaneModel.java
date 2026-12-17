@@ -29,6 +29,8 @@ final class LarvaProductionLaneModel {
     /** How a window is filled. */
     enum Fill {
         PRODUCING, BUSY_OTHER, IDLE, FLYING, TECH_LAB, ENERGY_READY, ENERGY_CAPPED,
+        /** A research cancelled or lost with its building: gray, the building was busy (2026-12-17). */
+        GIVEN_UP,
         /** Not painted: only a hover area (maxed, casts unknown). */
         HOVER_ONLY
     }

@@ -30,7 +30,17 @@ final class LarvaSupplyRailModelBuilder {
      */
     LarvaSupplyRailModel build( final String playerName, final PlayerSupplyAnalysis analysis, final LarvaMatchupBucket bucket,
             final LarvaAnalysisReport report, final LarvaRace race ) {
+        return build( playerName, analysis, bucket, report, race, null );
+    }
+
+    /**
+     * @param workerWindows {start, end} loops of the player's workers in production (drone eggs, SCVs and probes in training), for the
+     *            workers and army supply line of the tooltips (2026-12-17); null: none known
+     */
+    LarvaSupplyRailModel build( final String playerName, final PlayerSupplyAnalysis analysis, final LarvaMatchupBucket bucket,
+            final LarvaAnalysisReport report, final LarvaRace race, final List< int[] > workerWindows ) {
         final LarvaSupplyVocabulary words = LarvaSupplyVocabulary.of( race );
+        final String inProductionWords = race == LarvaRace.ZERG ? LarvaProductionReadouts.IN_EGGS : LarvaProductionReadouts.IN_PRODUCTION;
         final List< LarvaSupplyRailModel.Zone > zones = new ArrayList<>();
         final List< LarvaSupplyRailModel.Line > lines = new ArrayList<>();
         for ( final SupplyBlock block : analysis.getBlocks() ) {
@@ -38,7 +48,8 @@ final class LarvaSupplyRailModelBuilder {
             final LarvaPlayerResourceSnapshot snapshot = report == null ? null : report.findLatestResourceSnapshot( playerName, firstLoop );
             zones.add( new LarvaSupplyRailModel.Zone( LarvaGameClock.loopToMs( block.getZone().getStartLoop() ),
                     LarvaGameClock.loopToMs( block.getZone().getEndLoop() ), block.getCause(),
-                    LarvaSupplyTooltipText.tooltip( block, analysis.getTownHallSupply(), snapshot, words, analysis.getCauseWindowLoops() ) ) );
+                    LarvaSupplyTooltipText.tooltip( block, analysis.getTownHallSupply(), snapshot, words, analysis.getCauseWindowLoops(), workerWindows,
+                            inProductionWords ) ) );
             for ( final ProviderLine line : block.getProviderLines() )
                 lines.add( new LarvaSupplyRailModel.Line( LarvaGameClock.loopToMs( line.getStartLoop() ), LarvaGameClock.loopToMs( line.getEndLoop() ),
                         line.isPreventive(), line.isKilled() ) );

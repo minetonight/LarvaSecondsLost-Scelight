@@ -33,7 +33,13 @@ final class LarvaResourceLanePainter {
     /** Extra height of a segment's tooltip area above and below the lane, so the thin lane is easy to hover. */
     private static final int HOVER_PAD = 4;
 
-    private static final Color TEXT_COLOR = new Color( 92, 104, 117 );
+    /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
+    private LarvaPalette palette = LarvaPalette.LIGHT;
+
+    /** Sets the colors of the next paint. */
+    void setPalette( final LarvaPalette palette ) {
+        this.palette = palette;
+    }
 
     /** @return the height the lanes take below the phase table: 0 without lanes */
     static int heightOf( final LarvaResourceLanesModel model ) {
@@ -59,26 +65,26 @@ final class LarvaResourceLanePainter {
         return heightOf( model );
     }
 
-    private static void paintLane( final Graphics2D g, final LarvaResourceLanesModel.Lane lane, final int railLeft, final int railWidth, final int laneY,
+    private void paintLane( final Graphics2D g, final LarvaResourceLanesModel.Lane lane, final int railLeft, final int railWidth, final int laneY,
             final long replayLengthMs, final Hotspots hotspots ) {
         if ( lane.segments.isEmpty() )
             return;
         final long endMs = lane.segments.get( lane.segments.size() - 1 ).endMs;
-        LarvaRailStyle.paintTrack( g, railLeft, laneY, Math.max( 2, x( endMs, replayLengthMs, railWidth ) ), LANE_HEIGHT, 0, LarvaRailStyle.OUTLINE_COLOR );
+        LarvaRailStyle.paintTrack( g, palette, railLeft, laneY, Math.max( 2, x( endMs, replayLengthMs, railWidth ) ), LANE_HEIGHT, 0, palette.outline );
         for ( final LarvaResourceLanesModel.Segment segment : lane.segments ) {
             final int startX = railLeft + x( segment.startMs, replayLengthMs, railWidth );
             final int width = Math.max( 1, railLeft + x( segment.endMs, replayLengthMs, railWidth ) - startX );
             if ( segment.level.isFilled() )
-                LarvaRailStyle.paintBar( g, startX, laneY, width, LANE_HEIGHT, 0, LarvaRailStyle.resourceLevelColor( segment.level ) );
+                LarvaRailStyle.paintBar( g, palette, startX, laneY, width, LANE_HEIGHT, 0, palette.resourceLevelColor( segment.level ) );
             if ( hotspots != null )
                 hotspots.add( new Rectangle( startX, laneY - HOVER_PAD, width, LANE_HEIGHT + 2 * HOVER_PAD ), segment.tooltip );
         }
     }
 
     /** Paints the longest label form that fits the width, the ranking's league bold. */
-    static void paintLabel( final Graphics2D g, final FontMetrics fm, final LarvaResourceLanesModel.Lane lane, final int x, final int width, final int baseline ) {
+    void paintLabel( final Graphics2D g, final FontMetrics fm, final LarvaResourceLanesModel.Lane lane, final int x, final int width, final int baseline ) {
         final Label label = fit( fm, g.getFontMetrics( LarvaFonts.bold( g.getFont() ) ), lane, width );
-        g.setColor( TEXT_COLOR );
+        g.setColor( palette.subtleText );
         g.drawString( label.text, x, baseline );
         if ( label.ranking == null )
             return;

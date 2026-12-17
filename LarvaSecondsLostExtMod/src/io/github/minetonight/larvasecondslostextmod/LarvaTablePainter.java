@@ -1,6 +1,5 @@
 package io.github.minetonight.larvasecondslostextmod;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -35,13 +34,13 @@ final class LarvaTablePainter {
     /** Minimum width of a data column. */
     private static final int MIN_DATA_COLUMN_WIDTH = 58;
 
-    private static final Color HEADER_BG = new Color( 235, 241, 248 );
+    /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
+    private LarvaPalette palette = LarvaPalette.LIGHT;
 
-    private static final Color ALT_ROW_BG = new Color( 248, 250, 252 );
-
-    private static final Color GRID_COLOR = new Color( 207, 214, 222 );
-
-    private static final Color TEXT_COLOR = new Color( 90, 90, 90 );
+    /** Sets the colors of the next paint. */
+    void setPalette( final LarvaPalette palette ) {
+        this.palette = palette;
+    }
 
     private static final int MIN_TABLE_WIDTH = 220;
 
@@ -88,7 +87,7 @@ final class LarvaTablePainter {
         final int tableHeight = rowTops[ model.getRowCount() ];
 
         if ( titleOffset > 0 ) {
-            g.setColor( TEXT_COLOR );
+            g.setColor( palette.tableText );
             g.drawString( model.getTitle(), left, top + TITLE_BASELINE );
         }
 
@@ -121,13 +120,13 @@ final class LarvaTablePainter {
 
     private void paintBackground( final Graphics2D g, final LarvaTableViewModel model, final int[] rowTops, final int left, final int top,
             final int tableWidth ) {
-        g.setColor( Color.WHITE );
+        g.setColor( palette.tableRow );
         g.fillRect( left, top, tableWidth, rowTops[ model.getRowCount() ] );
-        g.setColor( HEADER_BG );
+        g.setColor( palette.tableHeader );
         g.fillRect( left, top, tableWidth, rowTops[ 0 ] );
         for ( int row = 0; row < model.getRowCount(); row++ ) {
             if ( row % 2 == 1 ) {
-                g.setColor( ALT_ROW_BG );
+                g.setColor( palette.tableAltRow );
                 g.fillRect( left, top + rowTops[ row ], tableWidth, rowTops[ row + 1 ] - rowTops[ row ] );
             }
         }
@@ -137,7 +136,7 @@ final class LarvaTablePainter {
             final int tableWidth ) {
         final int left = columnX[ 0 ];
         final int tableHeight = rowTops[ rowTops.length - 1 ];
-        g.setColor( GRID_COLOR );
+        g.setColor( palette.tableGrid );
         g.drawRect( left, top, tableWidth, tableHeight );
         // the line after the label column runs down the whole table; the lines between data columns break over merged rows
         if ( columnX.length > 2 )
@@ -159,7 +158,7 @@ final class LarvaTablePainter {
 
     private void paintTexts( final Graphics2D g, final FontMetrics fm, final LarvaTableViewModel model, final int[] rowTops, final int[] columnX,
             final int[] columnWidths, final int left, final int top ) {
-        g.setColor( TEXT_COLOR );
+        g.setColor( palette.tableText );
         g.drawString( model.getCornerLabel(), left + CELL_PADDING, top + HEADER_BASELINE );
         for ( int column = 0; column < columnWidths.length; column++ ) {
             final String header = model.getColumnHeader( column );
@@ -169,7 +168,7 @@ final class LarvaTablePainter {
 
         for ( int row = 0; row < model.getRowCount(); row++ ) {
             final int baseline = top + rowTops[ row ] + ROW_BASELINE;
-            g.setColor( TEXT_COLOR );
+            g.setColor( palette.tableText );
             if ( model.getRowLabel( row ) != null )
                 g.drawString( model.getRowLabel( row ), left + CELL_PADDING, baseline );
             if ( model.isMergedRow( row ) ) {

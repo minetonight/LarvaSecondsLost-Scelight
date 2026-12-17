@@ -74,6 +74,15 @@ final class LarvaProductionLanePainter {
 
     private final LarvaEnergyLanePainter energyPainter = new LarvaEnergyLanePainter();
 
+    /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
+    private LarvaPalette palette = LarvaPalette.LIGHT;
+
+    /** Sets the colors of the next paint, for the energy ticks too. */
+    void setPalette( final LarvaPalette palette ) {
+        this.palette = palette;
+        energyPainter.setPalette( palette );
+    }
+
     /** @return the row's height, without the space after it */
     static int heightOf( final Row row ) {
         return row.hasLane() || row.detail != null ? TWO_LINE_HEIGHT : RAIL;
@@ -121,7 +130,7 @@ final class LarvaProductionLanePainter {
         return top - y;
     }
 
-    private static void paintLabels( final Graphics2D g, final FontMetrics fm, final LarvaProductionLaneModel model, final Row row,
+    private void paintLabels( final Graphics2D g, final FontMetrics fm, final LarvaProductionLaneModel model, final Row row,
             final LarvaGroupAccordion accordion, final int labelLeft, final int labelRight, final int top ) {
         final int firstBaseline = top + 12;
         final int secondBaseline = top + LANE_TOP + LANE;
@@ -133,42 +142,42 @@ final class LarvaProductionLanePainter {
                 paintToggle( g, labelLeft, top + RAIL / 2, expanded );
                 final Font font = g.getFont();
                 g.setFont( LarvaFonts.bold( font ) );
-                drawLabel( g, g.getFontMetrics(), row.label, left, labelRight, firstBaseline, LarvaRailStyle.OUTLINE_COLOR );
+                drawLabel( g, g.getFontMetrics(), row.label, left, labelRight, firstBaseline, palette.outline );
                 g.setFont( font );
                 if ( accordion != null )
                     accordion.addHeader( new Rectangle( labelLeft, top, labelRight - labelLeft, heightOf( row ) ), model.playerName, row.groupKey );
                 break;
             case BUILDING :
                 left = labelLeft + 2 * INDENT;
-                drawLabel( g, fm, row.label, left, labelRight, firstBaseline, LarvaRailStyle.OUTLINE_COLOR );
+                drawLabel( g, fm, row.label, left, labelRight, firstBaseline, palette.outline );
                 break;
             case TEXT :
                 left = labelLeft;
-                drawLabel( g, fm, row.label, left, labelRight, firstBaseline, LarvaRailStyle.SUBTLE_TEXT_COLOR );
+                drawLabel( g, fm, row.label, left, labelRight, firstBaseline, palette.subtleText );
                 break;
             case TOWNHALL :
             default :
                 left = labelLeft;
-                drawLabel( g, fm, row.label, left, labelRight, firstBaseline, LarvaRailStyle.OUTLINE_COLOR );
+                drawLabel( g, fm, row.label, left, labelRight, firstBaseline, palette.outline );
         }
         if ( row.detail != null ) {
             final String detail = fits( fm, row.detail, labelRight - left ) || row.shortDetail == null ? row.detail : row.shortDetail;
-            drawLabel( g, fm, detail, left, labelRight, secondBaseline, LarvaRailStyle.SUBTLE_TEXT_COLOR );
+            drawLabel( g, fm, detail, left, labelRight, secondBaseline, palette.subtleText );
         }
     }
 
     /** A rail: the track, the windows as outlined bars inset in it, the chrono stripes over them. */
-    private static void paintRail( final Graphics2D g, final Lane rail, final boolean chrono, final Scale scale, final int railY,
+    private void paintRail( final Graphics2D g, final Lane rail, final boolean chrono, final Scale scale, final int railY,
             final Hotspots hotspots ) {
         for ( final Span piece : rail.trackPieces() ) {
             final int x0 = scale.x( piece.startMs );
-            LarvaRailStyle.paintTrack( g, x0, railY, Math.max( 6, scale.x( piece.endMs ) - x0 ), RAIL, LarvaRailStyle.RAIL_ARC,
-                    LarvaRailStyle.OUTLINE_COLOR );
+            LarvaRailStyle.paintTrack( g, palette, x0, railY, Math.max( 6, scale.x( piece.endMs ) - x0 ), RAIL, LarvaRailStyle.RAIL_ARC,
+                    palette.outline );
         }
         paintWindows( g, rail, scale, railY + LarvaRailStyle.BAR_INSET, RAIL - 2 * LarvaRailStyle.BAR_INSET, LarvaRailStyle.BAR_ARC, hotspots );
         if ( !chrono )
             return;
-        g.setColor( LarvaRailStyle.CHRONO_COLOR );
+        g.setColor( palette.chrono );
         final int stripeY = railY + LarvaRailStyle.BAR_INSET + 1;
         for ( int i = 0; i < rail.chrono.size(); i++ ) {
             final Span window = rail.chrono.get( i );
@@ -189,8 +198,8 @@ final class LarvaProductionLanePainter {
     private void paintLane( final Graphics2D g, final Lane lane, final boolean energy, final Scale scale, final int laneY, final Hotspots hotspots ) {
         for ( final Span piece : lane.trackPieces() ) {
             final int x0 = scale.x( piece.startMs );
-            LarvaRailStyle.paintTrack( g, x0, laneY, Math.max( 4, scale.x( piece.endMs ) - x0 ), LANE, LarvaRailStyle.LANE_ARC,
-                    LarvaRailStyle.OUTLINE_COLOR );
+            LarvaRailStyle.paintTrack( g, palette, x0, laneY, Math.max( 4, scale.x( piece.endMs ) - x0 ), LANE, LarvaRailStyle.LANE_ARC,
+                    palette.outline );
         }
         if ( energy )
             paintZones( g, lane, scale, laneY, hotspots );
@@ -198,7 +207,7 @@ final class LarvaProductionLanePainter {
             paintWindows( g, lane, scale, laneY + 1, LANE - 2, LarvaRailStyle.LANE_ARC, hotspots );
         for ( final Span loss : lane.losses ) {
             final int x = scale.x( loss.startMs );
-            LarvaRailStyle.paintMarker( g, x, laneY - 1, LANE + 2 );
+            LarvaRailStyle.paintMarker( g, palette, x, laneY - 1, LANE + 2 );
             addHotspot( hotspots, new Rectangle( x - 3, laneY - 2, 6, LANE + 4 ), loss.tooltip );
         }
         if ( !lane.ticks.isEmpty() )
@@ -212,7 +221,7 @@ final class LarvaProductionLanePainter {
     }
 
     /** The energy zones: filled inside the track, no outline (a state, not a window). */
-    private static void paintZones( final Graphics2D g, final Lane lane, final Scale scale, final int laneY, final Hotspots hotspots ) {
+    private void paintZones( final Graphics2D g, final Lane lane, final Scale scale, final int laneY, final Hotspots hotspots ) {
         final Shape clip = g.getClip();
         final int x0 = scale.x( lane.trackStartMs );
         g.clipRect( x0 + 1, laneY + 1, Math.max( 1, scale.x( lane.trackEndMs ) - x0 - 1 ), LANE - 1 );
@@ -232,13 +241,13 @@ final class LarvaProductionLanePainter {
     }
 
     /** The windows in start order, each an outlined bar from its exact start; an idle one cut from the tail of the one before. */
-    private static void paintWindows( final Graphics2D g, final Lane lane, final Scale scale, final int barY, final int barHeight, final int arc,
+    private void paintWindows( final Graphics2D g, final Lane lane, final Scale scale, final int barY, final int barHeight, final int arc,
             final Hotspots hotspots ) {
         for ( final Span window : lane.windows ) {
             final Rectangle bar = barBounds( window, scale, barY, barHeight );
             final Color color = colorOf( window.fill );
             if ( color != null ) {
-                LarvaRailStyle.paintBar( g, bar.x, bar.y, bar.width, bar.height, arc, color );
+                LarvaRailStyle.paintBar( g, palette, bar.x, bar.y, bar.width, bar.height, arc, color );
                 if ( window.fill == Fill.FLYING )
                     paintHatch( g, bar );
             }
@@ -260,32 +269,34 @@ final class LarvaProductionLanePainter {
         return new Rectangle( sx, barY, Math.max( LarvaRailStyle.MIN_BAR_WIDTH, ex - sx ), barHeight );
     }
 
-    private static void paintHatch( final Graphics2D g, final Rectangle bar ) {
+    private void paintHatch( final Graphics2D g, final Rectangle bar ) {
         final Shape clip = g.getClip();
         g.clipRect( bar.x + 1, bar.y + 1, Math.max( 1, bar.width - 1 ), Math.max( 1, bar.height - 1 ) );
-        g.setColor( LarvaRailStyle.FLYING_HATCH_COLOR );
+        g.setColor( palette.flyingHatch );
         for ( int x = bar.x - bar.height; x < bar.x + bar.width; x += 4 )
             g.drawLine( x, bar.y + bar.height, x + bar.height, bar.y );
         g.setClip( clip );
     }
 
     /** @return the fill of a window; null for one that is only a hover area */
-    static Color colorOf( final Fill fill ) {
+    Color colorOf( final Fill fill ) {
         switch ( fill ) {
             case PRODUCING :
-                return LarvaRailStyle.PRODUCING_COLOR;
+                return palette.producing;
             case BUSY_OTHER :
-                return LarvaRailStyle.BUSY_OTHER_COLOR;
+                return palette.busyOther;
             case IDLE :
-                return LarvaRailStyle.LOST_TIME_COLOR;
+                return palette.lostTime;
             case FLYING :
-                return LarvaRailStyle.RAIL_COLOR;
+                return palette.rail;
             case TECH_LAB :
-                return LarvaRailStyle.TECH_LAB_COLOR;
+                return palette.techLab;
+            case GIVEN_UP :
+                return palette.givenUp;
             case ENERGY_READY :
-                return LarvaRailStyle.ENERGY_READY_COLOR;
+                return palette.energyReady;
             case ENERGY_CAPPED :
-                return LarvaRailStyle.ENERGY_CAPPED_COLOR;
+                return palette.energyCapped();
             case HOVER_ONLY :
             default :
                 return null;
@@ -313,10 +324,10 @@ final class LarvaProductionLanePainter {
     }
 
     /** A small triangle: pointing right when collapsed, down when expanded. */
-    private static void paintToggle( final Graphics2D g, final int x, final int centerY, final boolean expanded ) {
+    private void paintToggle( final Graphics2D g, final int x, final int centerY, final boolean expanded ) {
         final Polygon triangle = expanded ? new Polygon( new int[] { x, x + 8, x + 4 }, new int[] { centerY - 2, centerY - 2, centerY + 3 }, 3 )
                 : new Polygon( new int[] { x + 1, x + 6, x + 1 }, new int[] { centerY - 4, centerY, centerY + 4 }, 3 );
-        g.setColor( LarvaRailStyle.OUTLINE_COLOR );
+        g.setColor( palette.outline );
         g.fillPolygon( triangle );
     }
 

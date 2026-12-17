@@ -3,6 +3,7 @@ package io.github.minetonight.larvasecondslostextmod;
 import java.util.List;
 
 import io.github.minetonight.larvasecondslostextmod.production.ProductionGroup;
+import io.github.minetonight.larvasecondslostextmod.production.ResearchInterval.Ending;
 import io.github.minetonight.larvasecondslostextmod.production.StructureSpan;
 
 /**
@@ -72,9 +73,53 @@ final class LarvaProductionTooltipText {
      * @return a research on a research building
      */
     static String research( final String upgrade, final String note, final int start, final int end, final int chronoLoops ) {
+        return research( upgrade, note, start, end, chronoLoops, false );
+    }
+
+    /** A research still running when the player's game ended (2026-12-17): it has no completion, its bar runs to the end. */
+    static final String STILL_RESEARCHING = "still in research at the end of the game";
+
+    /** A research the player cancelled (2026-12-17). */
+    static final String CANCELLED = "cancelled";
+
+    /** A research lost with its building (2026-12-17). */
+    static final String DESTROYED = "its building was destroyed";
+
+    /** @return what a research that did not finish says about its end; null for a completed one */
+    static String endingNote( final Ending ending ) {
+        switch ( ending ) {
+            case RUNNING :
+                return STILL_RESEARCHING;
+            case CANCELLED :
+                return CANCELLED;
+            case DESTROYED :
+                return DESTROYED;
+            case COMPLETED :
+            default :
+                return null;
+        }
+    }
+
+    /**
+     * @param running still running at the end: {@code end} is the game's end for the player, not a completion
+     * @return a research on a research building
+     */
+    static String research( final String upgrade, final String note, final int start, final int end, final int chronoLoops, final boolean running ) {
+        return research( upgrade, note, start, end, chronoLoops, running ? Ending.RUNNING : Ending.COMPLETED );
+    }
+
+    /**
+     * @param ending how it ended: {@code end} is a completion only for {@link Ending#COMPLETED}, else the game's end, the cancel or the
+     *            building's death (2026-12-17)
+     * @return a research on a research building
+     */
+    static String research( final String upgrade, final String note, final int start, final int end, final int chronoLoops, final Ending ending ) {
         final StringBuilder html = new StringBuilder( "<html><b>" ).append( upgradeName( upgrade ) ).append( "</b>" )
-                .append( note == null ? "" : note ).append( "<br/>Researched " )
+                .append( note == null ? "" : note ).append( ending == Ending.COMPLETED ? "<br/>Researched " : "<br/>Researching " )
                 .append( range( start, end ) );
+        if ( ending != Ending.COMPLETED )
+            html.append( "<br/>" ).append( Character.toUpperCase( endingNote( ending ).charAt( 0 ) ) ).append( endingNote( ending ).substring( 1 ) )
+                    .append( " (not finished)" );
         if ( chronoLoops > 0 )
             html.append( "<br/>" ).append( LarvaSupplyTooltipText.duration( chronoLoops ) ).append( " of it under chrono boost" );
         return html.append( "</html>" ).toString();

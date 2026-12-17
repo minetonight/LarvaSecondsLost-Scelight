@@ -90,21 +90,21 @@ public class LarvaSupplyRailTest {
         final int laneMiddle = laneY + LarvaSupplyRailPainter.LANE_HEIGHT / 2;
 
         // the rail: zones as bars on the gray track, the track outlined purple
-        assertEquals( LarvaSupplyRailPainter.FORGOT_COLOR.getRGB(), image.getRGB( railLeft + 150, railMiddle ) );
-        assertEquals( LarvaSupplyRailPainter.SCOUT_COLOR.getRGB(), image.getRGB( railLeft + 450, railMiddle ) );
-        assertEquals( LarvaRailStyle.LIFETIME_RAIL_COLOR.getRGB(), image.getRGB( railLeft + 300, railMiddle ) );
-        assertEquals( "purple outline on the rail's top edge", LarvaSupplyRailPainter.RAIL_OUTLINE_COLOR.getRGB(), image.getRGB( railLeft + 300, railY ) );
-        assertEquals( "zone bars have the dark outline", LarvaRailStyle.OUTLINE_COLOR.getRGB(),
+        assertEquals( LarvaPalette.LIGHT.supplyForgot.getRGB(), image.getRGB( railLeft + 150, railMiddle ) );
+        assertEquals( LarvaPalette.LIGHT.supplyScout.getRGB(), image.getRGB( railLeft + 450, railMiddle ) );
+        assertEquals( LarvaPalette.LIGHT.lifetimeRail.getRGB(), image.getRGB( railLeft + 300, railMiddle ) );
+        assertEquals( "purple outline on the rail's top edge", LarvaPalette.LIGHT.supplyRailOutline.getRGB(), image.getRGB( railLeft + 300, railY ) );
+        assertEquals( "zone bars have the dark outline", LarvaPalette.LIGHT.outline.getRGB(),
                 image.getRGB( railLeft + 150, railY + LarvaRailStyle.BAR_INSET ) );
 
         // the overlord lane above it: a thin track outlined purple, green and red bars in it, a tick where an egg was killed
         assertTrue( "the lane is above the rail", laneY + LarvaSupplyRailPainter.LANE_HEIGHT < railY );
-        assertEquals( "purple outline on the lane's top edge", LarvaSupplyRailPainter.RAIL_OUTLINE_COLOR.getRGB(), image.getRGB( railLeft + 300, laneY ) );
-        assertEquals( LarvaSupplyRailPainter.PREVENTIVE_LINE_COLOR.getRGB(), image.getRGB( railLeft + 89, laneMiddle ) );
-        assertEquals( LarvaRailStyle.LIFETIME_RAIL_COLOR.getRGB(), image.getRGB( railLeft + 150, laneMiddle ) );
-        assertEquals( LarvaSupplyRailPainter.REACTIVE_LINE_COLOR.getRGB(), image.getRGB( railLeft + 604, laneMiddle ) );
-        assertEquals( "killed egg tick", LarvaRailStyle.MARKER_COLOR.getRGB(), image.getRGB( railLeft + 610, laneMiddle ) );
-        assertTrue( "lane name in purple left of the rail", hasPixel( image, LarvaSupplyRailPainter.RAIL_OUTLINE_COLOR, railLeft - 80, laneY - 10, railLeft - 1,
+        assertEquals( "purple outline on the lane's top edge", LarvaPalette.LIGHT.supplyRailOutline.getRGB(), image.getRGB( railLeft + 300, laneY ) );
+        assertEquals( LarvaPalette.LIGHT.supplyPreventiveLine.getRGB(), image.getRGB( railLeft + 89, laneMiddle ) );
+        assertEquals( LarvaPalette.LIGHT.lifetimeRail.getRGB(), image.getRGB( railLeft + 150, laneMiddle ) );
+        assertEquals( LarvaPalette.LIGHT.supplyReactiveLine.getRGB(), image.getRGB( railLeft + 604, laneMiddle ) );
+        assertEquals( "killed egg tick", LarvaPalette.LIGHT.marker.getRGB(), image.getRGB( railLeft + 610, laneMiddle ) );
+        assertTrue( "lane name in purple left of the rail", hasPixel( image, LarvaPalette.LIGHT.supplyRailOutline, railLeft - 80, laneY - 10, railLeft - 1,
                 laneY + LarvaSupplyRailPainter.LANE_HEIGHT ) );
 
         // hotspots: the zone bars only, nothing below the rail

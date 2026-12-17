@@ -45,6 +45,7 @@ final class LarvaDevBuiltinCommands {
         LarvaDevChooserLayoutCommands.registerAll( registry, module ); // 4.1 chooser layout
         LarvaDevToolTipCommands.registerAll( registry, module ); // 4.1 tooltips stay open
         LarvaDevUpdateCommands.registerAll( registry, module ); // E18
+        LarvaDevThemeCommands.registerAll( registry, module ); // Epic 25
     }
 
     private IMultiPageComp multiPageComp() {

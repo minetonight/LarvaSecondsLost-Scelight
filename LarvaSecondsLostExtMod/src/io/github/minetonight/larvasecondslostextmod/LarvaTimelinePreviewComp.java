@@ -32,35 +32,8 @@ import javax.swing.SwingUtilities;
 @SuppressWarnings("serial")
 public class LarvaTimelinePreviewComp extends JPanel {
 
-    /** Preview window color. */
-    private static final Color WINDOW_COLOR = new Color( 220, 70, 70 );
-
-    /** Inject-uptime lane color. */
-    private static final Color INJECT_WINDOW_COLOR = new Color( 67, 160, 71 );
-
-    /** Idle-inject lane color. */
-    private static final Color IDLE_INJECT_WINDOW_COLOR = new Color( 196, 40, 40 );
-
-    /** Placeholder interval color. */
-    private static final Color PREVIEW_INTERVAL_COLOR = new Color( 239, 170, 170 );
-
-    /** Outline color (rails, bars, row labels). */
-    private static final Color OUTLINE_COLOR = LarvaRailStyle.OUTLINE_COLOR;
-
-    /** Secondary text color. */
-    private static final Color SUBTLE_TEXT_COLOR = new Color( 92, 104, 117 );
-
-    /** Player group text color. */
-    private static final Color GROUP_TEXT_COLOR = new Color( 54, 72, 92 );
-
-    /** Overview text color. */
-    private static final Color OVERVIEW_TEXT_COLOR = new Color( 36, 48, 64 );
-
-    /** Marker color. */
-    private static final Color MARKER_COLOR = new Color( 246, 156, 63 );
-
-    /** Subtle gray used for larva count dots and accumulation labels. */
-    private static final Color RHYTHM_HINT_COLOR = new Color( 132, 140, 148 );
+    /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
+    private LarvaPalette palette = LarvaPalette.LIGHT;
 
     /** Left padding. */
     private static final int LEFT_PAD = 12;
@@ -210,9 +183,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
      */
     public LarvaTimelinePreviewComp() {
         setOpaque( true );
-        setBackground( Color.WHITE );
-        setBorder( BorderFactory.createCompoundBorder( BorderFactory.createLineBorder( new Color( 212, 212, 212 ) ),
-                BorderFactory.createEmptyBorder( 8, 8, 8, 8 ) ) );
+        applyPaletteColors();
         setPreferredSize( new Dimension( 220, 150 ) );
         setToolTipText( "" );
         final MouseAdapter groupToggle = new MouseAdapter() {
@@ -305,7 +276,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
 
         // E23-S28: the title is a Swing row above this component (with the legend tip); no painted title, subtitle or mode label
         final int firstBaselineY = TOP_PAD + FIRST_BASELINE_OFFSET;
-        g.setColor( SUBTLE_TEXT_COLOR );
+        g.setColor( palette.subtleText );
         if ( timelineModel == null || timelineModel.getReplayLengthMs() <= 0L ) {
             g.drawString( "Choose a replay to fill the timeline.", LEFT_PAD, firstBaselineY );
             return;
@@ -343,7 +314,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
                 final String groupOverviewLabel = groupOverviewLabelMap.get( groupLabel );
                 if ( groupOverviewLabel != null && groupOverviewLabel.length() > 0 ) {
                     final Font font = g.getFont();
-                    g.setColor( OVERVIEW_TEXT_COLOR );
+                    g.setColor( palette.overviewText );
                     g.setFont( LarvaFonts.bold( font ) );
                     g.drawString( groupOverviewLabel, LEFT_PAD, y );
                     g.setFont( font );
@@ -464,7 +435,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         }
         if ( production.overview != null ) {
             final Font font = g.getFont();
-            g.setColor( OVERVIEW_TEXT_COLOR );
+            g.setColor( palette.overviewText );
             g.setFont( LarvaFonts.bold( font ) );
             g.drawString( production.overview, LEFT_PAD, y );
             g.setFont( font );
@@ -558,9 +529,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
      * @param railWidth rail width
      */
     private void drawRow( final Graphics2D g, final FontMetrics fm, final LarvaTimelineRow row, final int railLeft, final int y, final int railWidth ) {
-        g.setColor( OUTLINE_COLOR );
+        g.setColor( palette.outline );
         g.drawString( row.getRowLabel(), LEFT_PAD, y + 2 );
-        g.setColor( SUBTLE_TEXT_COLOR );
+        g.setColor( palette.subtleText );
         g.drawString( row.getDetailLabel(), LEFT_PAD, y + 16 );
         if ( row.getSecondaryDetailLabel() != null && row.getSecondaryDetailLabel().length() > 0 )
             g.drawString( row.getSecondaryDetailLabel(), LEFT_PAD, y + 30 );
@@ -573,14 +544,14 @@ public class LarvaTimelinePreviewComp extends JPanel {
         final int idleInjectLaneY = injectLaneY + INJECT_LANE_HEIGHT + IDLE_INJECT_LANE_GAP;
         final int statusLabelRightX = railLeft - STATUS_LABEL_GAP;
 
-        LarvaRailStyle.paintTrack( g, rowStartX, railY, lifetimeWidth, RAIL_HEIGHT, LarvaRailStyle.RAIL_ARC, OUTLINE_COLOR );
+        LarvaRailStyle.paintTrack( g, palette, rowStartX, railY, lifetimeWidth, RAIL_HEIGHT, LarvaRailStyle.RAIL_ARC, palette.outline );
 
-        LarvaRailStyle.paintTrack( g, rowStartX, injectLaneY, lifetimeWidth, INJECT_LANE_HEIGHT, LarvaRailStyle.LANE_ARC, OUTLINE_COLOR );
-        g.setColor( INJECT_WINDOW_COLOR );
+        LarvaRailStyle.paintTrack( g, palette, rowStartX, injectLaneY, lifetimeWidth, INJECT_LANE_HEIGHT, LarvaRailStyle.LANE_ARC, palette.outline );
+        g.setColor( palette.injectWindow() );
         drawRightAlignedString( g, fm, "Inject", statusLabelRightX, injectLaneY + INJECT_LANE_HEIGHT );
 
-        LarvaRailStyle.paintTrack( g, rowStartX, idleInjectLaneY, lifetimeWidth, IDLE_INJECT_LANE_HEIGHT, LarvaRailStyle.LANE_ARC, OUTLINE_COLOR );
-        g.setColor( IDLE_INJECT_WINDOW_COLOR );
+        LarvaRailStyle.paintTrack( g, palette, rowStartX, idleInjectLaneY, lifetimeWidth, IDLE_INJECT_LANE_HEIGHT, LarvaRailStyle.LANE_ARC, palette.outline );
+        g.setColor( palette.idleInjectWindow );
         drawRightAlignedString( g, fm, "Missed", statusLabelRightX, idleInjectLaneY + IDLE_INJECT_LANE_HEIGHT );
 
         for ( final LarvaTimelineSegment segment : row.getSegmentList() )
@@ -601,7 +572,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
     private void drawQueenTrainings( final Graphics2D g, final LarvaTimelineRow row, final int railLeft, final int railY, final int railWidth ) {
         final List< LarvaTimelineSegment > trainings = row.getQueenTrainingList();
         final int stripeY = railY + LarvaRailStyle.BAR_INSET + 1;
-        g.setColor( LarvaRailStyle.QUEEN_TRAINING_COLOR );
+        g.setColor( palette.queenTraining );
         for ( int i = 0; i < trainings.size(); i++ ) {
             final LarvaTimelineSegment training = trainings.get( i );
             final int startX = railLeft + scaleToWidth( training.getStartMs(), timelineModel.getReplayLengthMs(), railWidth );
@@ -633,7 +604,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         final int segmentWidth = Math.max( marker ? 4 : LarvaRailStyle.MIN_BAR_WIDTH, endX - startX );
         final SegmentVisual segmentVisual = resolveSegmentVisual( segment, railY, injectLaneY, idleInjectLaneY, marker );
 
-        LarvaRailStyle.paintBar( g, startX, segmentVisual.y, segmentWidth, segmentVisual.height, segmentVisual.arc, segmentVisual.color );
+        LarvaRailStyle.paintBar( g, palette, startX, segmentVisual.y, segmentWidth, segmentVisual.height, segmentVisual.arc, segmentVisual.color );
 
         if ( segment.getTooltipText() != null && segment.getTooltipText().length() > 0 )
             tooltipHotspotList.add( new TooltipHotspot( new Rectangle( startX, segmentVisual.y, segmentWidth, segmentVisual.height ), segment.getTooltipText() ) );
@@ -652,18 +623,18 @@ public class LarvaTimelinePreviewComp extends JPanel {
     private SegmentVisual resolveSegmentVisual( final LarvaTimelineSegment segment, final int railY, final int injectLaneY,
             final int idleInjectLaneY, final boolean marker ) {
         if ( segment != null && segment.getKind() == LarvaTimelineSegment.Kind.INJECT_WINDOW )
-            return new SegmentVisual( injectLaneY + 1, Math.max( 3, INJECT_LANE_HEIGHT - 2 ), LarvaRailStyle.LANE_ARC, INJECT_WINDOW_COLOR );
+            return new SegmentVisual( injectLaneY + 1, Math.max( 3, INJECT_LANE_HEIGHT - 2 ), LarvaRailStyle.LANE_ARC, palette.injectWindow() );
 
         if ( segment != null && segment.getKind() == LarvaTimelineSegment.Kind.IDLE_INJECT_WINDOW )
-            return new SegmentVisual( idleInjectLaneY + 1, Math.max( 3, IDLE_INJECT_LANE_HEIGHT - 2 ), LarvaRailStyle.LANE_ARC, IDLE_INJECT_WINDOW_COLOR );
+            return new SegmentVisual( idleInjectLaneY + 1, Math.max( 3, IDLE_INJECT_LANE_HEIGHT - 2 ), LarvaRailStyle.LANE_ARC, palette.idleInjectWindow );
 
         if ( marker )
-            return new SegmentVisual( railY + BAR_INSET, RAIL_HEIGHT - 2 * BAR_INSET, BAR_ARC, MARKER_COLOR );
+            return new SegmentVisual( railY + BAR_INSET, RAIL_HEIGHT - 2 * BAR_INSET, BAR_ARC, palette.timelineMarker );
 
         if ( segment != null && segment.getKind() == LarvaTimelineSegment.Kind.SATURATION_WINDOW )
-            return new SegmentVisual( railY + BAR_INSET, RAIL_HEIGHT - 2 * BAR_INSET, BAR_ARC, WINDOW_COLOR );
+            return new SegmentVisual( railY + BAR_INSET, RAIL_HEIGHT - 2 * BAR_INSET, BAR_ARC, palette.larvaWindow() );
 
-        return new SegmentVisual( railY + BAR_INSET, RAIL_HEIGHT - 2 * BAR_INSET, BAR_ARC, PREVIEW_INTERVAL_COLOR );
+        return new SegmentVisual( railY + BAR_INSET, RAIL_HEIGHT - 2 * BAR_INSET, BAR_ARC, palette.previewInterval );
     }
 
     /**
@@ -683,7 +654,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         final int markerY = injectLossMarker ? idleInjectLaneY - 1 : railY - 1;
         final int markerHeight = injectLossMarker ? IDLE_INJECT_LANE_HEIGHT + 2 : RAIL_HEIGHT + 2;
 
-        LarvaRailStyle.paintMarker( g, centerX, markerY, markerHeight );
+        LarvaRailStyle.paintMarker( g, palette, centerX, markerY, markerHeight );
 
         if ( marker.getTooltipText() != null && marker.getTooltipText().length() > 0 )
             tooltipHotspotList.add( new TooltipHotspot( new Rectangle( markerX - 2, markerY - 1, MARKER_WIDTH + 4, markerHeight + 2 ), marker.getTooltipText() ) );
@@ -724,7 +695,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         // the rail's row, not the dot: a label is wider than a dot
         if ( LarvaRailStyle.outsideClip( g, 0, railY, getWidth(), RAIL_HEIGHT ) )
             return;
-        g.setColor( RHYTHM_HINT_COLOR );
+        g.setColor( palette.hintText );
 
         if ( decoration.getKind() == LarvaTimelineDecoration.Kind.LARVA_DOT_COLUMN ) {
             final int dotCount = Math.max( 1, Math.min( 2, decoration.getLarvaCount() ) );
@@ -780,13 +751,88 @@ public class LarvaTimelinePreviewComp extends JPanel {
         }
     }
 
+    /**
+     * Paints in the palette from now on and repaints (EDT only, Epic 25).
+     *
+     * @param palette the theme's colors
+     */
+    void setPalette( final LarvaPalette palette ) {
+        if ( palette == this.palette )
+            return;
+        this.palette = palette;
+        applyPaletteColors();
+        repaint();
+    }
+
+    /** @return the palette the component paints with */
+    LarvaPalette getPalette() {
+        return palette;
+    }
+
+    /** Background, border and the painters' colors from the palette. */
+    private void applyPaletteColors() {
+        setBackground( palette.contentBackground );
+        setBorder( BorderFactory.createCompoundBorder( BorderFactory.createLineBorder( palette.contentBorder ),
+                BorderFactory.createEmptyBorder( 8, 8, 8, 8 ) ) );
+        phaseTablePainter.setPalette( palette );
+        supplyRailPainter.setPalette( palette );
+        spendingLanePainter.setPalette( palette );
+        productionLanePainter.setPalette( palette );
+        resourceLanePainter.setPalette( palette );
+    }
+
+    /** The tooltip in the palette's colors; the look and feel's in the light theme. */
+    @Override
+    public JToolTip createToolTip() {
+        if ( palette.tooltipBackground == null )
+            return super.createToolTip();
+        final JToolTip tip = new OwnBackgroundToolTip();
+        tip.setComponent( this );
+        tip.setOpaque( true );
+        tip.setBackground( palette.tooltipBackground );
+        tip.setForeground( palette.tooltipText );
+        tip.setBorder( BorderFactory.createCompoundBorder( BorderFactory.createLineBorder( palette.contentBorder ),
+                BorderFactory.createEmptyBorder( 2, 4, 2, 4 ) ) );
+        return tip;
+    }
+
+    /**
+     * A tooltip that paints its own background (maintainer 2026-12-17: the dark tooltips were yellow with light text): Nimbus paints a
+     * tooltip's background with its painter and ignores {@code setBackground}, so this one fills its background and lets the look and
+     * feel draw the text only.
+     */
+    @SuppressWarnings( "serial" )
+    static final class OwnBackgroundToolTip extends JToolTip {
+
+        @Override
+        protected void paintComponent( final Graphics g ) {
+            g.setColor( getBackground() );
+            g.fillRect( 0, 0, getWidth(), getHeight() );
+            if ( ui != null ) {
+                final Graphics text = g.create();
+                try {
+                    ui.paint( text, this );
+                } finally {
+                    text.dispose();
+                }
+            }
+        }
+    }
+
+    /** @return the tooltip HTML with the warning red of the palette */
+    String themed( final String tooltip ) {
+        if ( tooltip == null || palette.tooltipWarningHex.equals( LarvaPalette.LIGHT.tooltipWarningHex ) )
+            return tooltip;
+        return tooltip.replace( LarvaPalette.LIGHT.tooltipWarningHex, palette.tooltipWarningHex );
+    }
+
     @Override
     public String getToolTipText( final MouseEvent event ) {
         if ( event == null )
             return null;
         final TooltipHotspot hotspot = hotspotAt( event.getPoint() );
         final ReadoutArea area = readoutAreaAt( event.getPoint() );
-        return withReadout( hotspot == null ? null : hotspot.tooltipText, area == null ? null : area.readout.at( event.getX() ) );
+        return themed( withReadout( hotspot == null ? null : hotspot.tooltipText, area == null ? null : area.readout.at( event.getX() ) ) );
     }
 
     /**
@@ -868,7 +914,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
      * @param axisY y coordinate of the axis baseline
      */
     private void drawAxis( final Graphics2D g, final FontMetrics fm, final int railLeft, final int railWidth, final int axisY ) {
-        g.setColor( OUTLINE_COLOR );
+        g.setColor( palette.outline );
         g.setStroke( new BasicStroke( 1f ) );
         g.drawLine( railLeft, axisY, railLeft + railWidth, axisY );
         g.drawLine( railLeft, axisY - 4, railLeft, axisY + 4 );
@@ -889,10 +935,10 @@ public class LarvaTimelinePreviewComp extends JPanel {
      */
     private Color resolveGroupColor( final String groupLabel, final Map< String, Color > groupColorMap ) {
         if ( groupColorMap == null || groupLabel == null )
-            return GROUP_TEXT_COLOR;
+            return palette.groupText;
 
         final Color groupColor = groupColorMap.get( groupLabel );
-        return groupColor == null ? GROUP_TEXT_COLOR : groupColor;
+        return groupColor == null ? palette.groupText : palette.playerNameColor( groupColor );
     }
 
     /**

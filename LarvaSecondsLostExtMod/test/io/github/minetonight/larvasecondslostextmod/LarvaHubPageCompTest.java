@@ -21,7 +21,7 @@ import org.junit.Test;
 /** The hub content (E17-S05, E23-S21): the buttons, the collapsible multi section, the race checkbox rules, the filter radios. */
 public class LarvaHubPageCompTest {
 
-    private static final class FakeActions implements LarvaHubActions {
+    static final class FakeActions implements LarvaHubActions {
         final List< String > calls = new ArrayList< String >();
 
         @Override

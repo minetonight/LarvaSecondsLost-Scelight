@@ -25,9 +25,24 @@ public final class PlayerRhythmAnalysis {
 
     private final int otherEnds;
 
+    private final List< int[] > droneEggs;
+
+    /** @return {egg start, drone birth} loops of the drone eggs */
+    public List< int[] > getDroneEggs() {
+        return droneEggs;
+    }
+
     public PlayerRhythmAnalysis( final int playerId, final List< SpendingRound > rounds, final List< RoundSnapshot > snapshots,
             final List< SpendingGap > gaps, final Map< LarvaGamePhase, RhythmPhaseStats > statsByPhase, final int eggStartsWithoutBirth,
             final int otherEnds ) {
+        this( playerId, rounds, snapshots, gaps, statsByPhase, eggStartsWithoutBirth, otherEnds, Collections.< int[] >emptyList() );
+    }
+
+    /** @param droneEggs {egg start, drone birth} loops of the drone eggs: the drones in production (2026-12-17) */
+    public PlayerRhythmAnalysis( final int playerId, final List< SpendingRound > rounds, final List< RoundSnapshot > snapshots,
+            final List< SpendingGap > gaps, final Map< LarvaGamePhase, RhythmPhaseStats > statsByPhase, final int eggStartsWithoutBirth,
+            final int otherEnds, final List< int[] > droneEggs ) {
+        this.droneEggs = Collections.unmodifiableList( new ArrayList<>( droneEggs ) );
         if ( rounds.size() != snapshots.size() )
             throw new IllegalArgumentException( "one snapshot per round: " + rounds.size() + " rounds, " + snapshots.size() + " snapshots" );
         this.playerId = playerId;

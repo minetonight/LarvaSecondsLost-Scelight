@@ -48,10 +48,10 @@ public class LarvaRailStyleTest {
         final BufferedImage image = white();
         final Graphics2D g = image.createGraphics();
         g.setClip( 0, 0, 100, 20 );
-        LarvaRailStyle.paintBar( g, 10, 50, 40, 16, LarvaRailStyle.BAR_ARC, Color.RED );
+        LarvaRailStyle.paintBar( g, LarvaPalette.LIGHT, 10, 50, 40, 16, LarvaRailStyle.BAR_ARC, Color.RED );
         g.setClip( null );
         assertEquals( WHITE, image.getRGB( 30, 58 ) & WHITE );
-        LarvaRailStyle.paintBar( g, 10, 50, 40, 16, LarvaRailStyle.BAR_ARC, Color.RED );
+        LarvaRailStyle.paintBar( g, LarvaPalette.LIGHT, 10, 50, 40, 16, LarvaRailStyle.BAR_ARC, Color.RED );
         assertNotEquals( WHITE, image.getRGB( 30, 58 ) & WHITE );
         g.dispose();
     }

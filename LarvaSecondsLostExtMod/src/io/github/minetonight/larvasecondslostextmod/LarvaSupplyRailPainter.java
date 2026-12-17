@@ -40,44 +40,30 @@ final class LarvaSupplyRailPainter {
     /** Space from the last label baseline to the next row's first baseline, as between hatchery rows. */
     static final int GAP_BELOW_TEXT = 24;
 
-    /** Outline of the rail and the lane, so they stand apart from the hatchery rails. */
-    static final Color RAIL_OUTLINE_COLOR = new Color( 106, 76, 147 );
+    /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
+    private LarvaPalette palette = LarvaPalette.LIGHT;
 
-    static final Color FORGOT_COLOR = new Color( 216, 67, 67 );
+    /** Sets the colors of the next paint. */
+    void setPalette( final LarvaPalette palette ) {
+        this.palette = palette;
+    }
 
-    static final Color SCOUT_COLOR = new Color( 240, 140, 46 );
-
-    static final Color HOME_COLOR = new Color( 232, 194, 26 );
-
-    static final Color HATCHERY_COLOR = new Color( 142, 68, 173 );
-
-    static final Color MAXED_COLOR = new Color( 32, 32, 32 );
-
-    static final Color OPENING_COLOR = new Color( 154, 163, 173 );
-
-    static final Color PREVENTIVE_LINE_COLOR = new Color( 67, 160, 71 );
-
-    static final Color REACTIVE_LINE_COLOR = new Color( 198, 40, 40 );
-
-    private static final Color TITLE_COLOR = LarvaRailStyle.OUTLINE_COLOR;
-
-    private static final Color TEXT_COLOR = new Color( 92, 104, 117 );
-
-    static Color colorOf( final SupplyBlockCause cause ) {
+    /** @return the bar color of a zone's cause */
+    Color colorOf( final SupplyBlockCause cause ) {
         switch ( cause ) {
             case PROVIDER_LOST_FAR :
-                return SCOUT_COLOR;
+                return palette.supplyScout;
             case PROVIDER_LOST_AT_HOME :
-                return HOME_COLOR;
+                return palette.supplyHome;
             case TOWN_HALL_LOST :
-                return HATCHERY_COLOR;
+                return palette.supplyHatchery;
             case MAXED :
-                return MAXED_COLOR;
+                return palette.supplyMaxed;
             case OPENING :
-                return OPENING_COLOR;
+                return palette.supplyOpening;
             case FORGOT :
             default :
-                return FORGOT_COLOR;
+                return palette.supplyForgot;
         }
     }
 
@@ -97,17 +83,17 @@ final class LarvaSupplyRailPainter {
         final int laneY = y + LANE_TOP;
         final int railY = y + RAIL_TOP;
 
-        LarvaRailStyle.paintTrack( g, railLeft, laneY, width, LANE_HEIGHT, LarvaRailStyle.LANE_ARC, RAIL_OUTLINE_COLOR );
-        g.setColor( RAIL_OUTLINE_COLOR );
+        LarvaRailStyle.paintTrack( g, palette, railLeft, laneY, width, LANE_HEIGHT, LarvaRailStyle.LANE_ARC, palette.supplyRailOutline );
+        g.setColor( palette.supplyRailOutline );
         g.drawString( model.laneLabel, railLeft - LarvaRailStyle.STATUS_LABEL_GAP - fm.stringWidth( model.laneLabel ), laneY + LANE_HEIGHT );
-        LarvaRailStyle.paintTrack( g, railLeft, railY, width, RAIL_HEIGHT, LarvaRailStyle.RAIL_ARC, RAIL_OUTLINE_COLOR );
+        LarvaRailStyle.paintTrack( g, palette, railLeft, railY, width, RAIL_HEIGHT, LarvaRailStyle.RAIL_ARC, palette.supplyRailOutline );
 
         for ( final LarvaSupplyRailModel.Zone zone : model.zones ) {
             final int startX = railLeft + scale( zone.startMs, replayLengthMs, railWidth );
             final int zoneWidth = barWidth( startX, railLeft + scale( zone.endMs, replayLengthMs, railWidth ) );
             final int barY = railY + LarvaRailStyle.BAR_INSET;
             final int barHeight = RAIL_HEIGHT - 2 * LarvaRailStyle.BAR_INSET;
-            LarvaRailStyle.paintBar( g, startX, barY, zoneWidth, barHeight, LarvaRailStyle.BAR_ARC, colorOf( zone.cause ) );
+            LarvaRailStyle.paintBar( g, palette, startX, barY, zoneWidth, barHeight, LarvaRailStyle.BAR_ARC, colorOf( zone.cause ) );
             if ( hotspots != null && zone.tooltip != null )
                 hotspots.add( new Rectangle( startX, barY, zoneWidth, barHeight ), zone.tooltip );
         }
@@ -115,14 +101,14 @@ final class LarvaSupplyRailPainter {
         for ( final LarvaSupplyRailModel.Line line : model.lines ) {
             final int startX = railLeft + scale( line.startMs, replayLengthMs, railWidth );
             final int lineWidth = barWidth( startX, railLeft + scale( line.endMs, replayLengthMs, railWidth ) );
-            LarvaRailStyle.paintBar( g, startX, laneY + 1, lineWidth, LANE_HEIGHT - 2, LarvaRailStyle.LANE_ARC,
-                    line.preventive ? PREVENTIVE_LINE_COLOR : REACTIVE_LINE_COLOR );
+            LarvaRailStyle.paintBar( g, palette, startX, laneY + 1, lineWidth, LANE_HEIGHT - 2, LarvaRailStyle.LANE_ARC,
+                    line.preventive ? palette.supplyPreventiveLine : palette.supplyReactiveLine );
         }
         // ticks last, so a later provider's bar does not cover them (as the missed-larva ticks on the hatchery rails)
         for ( final LarvaSupplyRailModel.Line line : model.lines )
             if ( line.killed ) {
                 final int startX = railLeft + scale( line.startMs, replayLengthMs, railWidth );
-                LarvaRailStyle.paintMarker( g, startX + barWidth( startX, railLeft + scale( line.endMs, replayLengthMs, railWidth ) ), laneY - 1,
+                LarvaRailStyle.paintMarker( g, palette, startX + barWidth( startX, railLeft + scale( line.endMs, replayLengthMs, railWidth ) ), laneY - 1,
                         LANE_HEIGHT + 2 );
             }
         return heightOf( model );
@@ -132,11 +118,11 @@ final class LarvaSupplyRailPainter {
         return Math.max( LarvaRailStyle.MIN_BAR_WIDTH, endX - startX );
     }
 
-    private static void paintLabels( final Graphics2D g, final FontMetrics fm, final LarvaSupplyRailModel model, final int x, final int y ) {
+    private void paintLabels( final Graphics2D g, final FontMetrics fm, final LarvaSupplyRailModel model, final int x, final int y ) {
         final List< String > texts = model.getTextLines();
-        g.setColor( TITLE_COLOR );
+        g.setColor( palette.outline );
         g.drawString( texts.get( 0 ), x, y + 2 );
-        g.setColor( TEXT_COLOR );
+        g.setColor( palette.subtleText );
         paintRank( g, fm, model.rank, x, y + 2 + LINE_STEP );
         for ( int i = 2; i < texts.size(); i++ )
             g.drawString( texts.get( i ), x, y + 2 + LINE_STEP * i );

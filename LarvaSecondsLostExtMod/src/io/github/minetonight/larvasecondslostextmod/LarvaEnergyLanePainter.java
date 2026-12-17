@@ -20,49 +20,44 @@ final class LarvaEnergyLanePainter {
     /** How far the supply drop's tick stands out above and below the lane. */
     static final int DROP_OVERHANG = 2;
 
-    /**
-     * MULE: dark navy, as chrono on a nexus (both a townhall's main ability). Measured against the purple-pink zone (CIEDE2000 37, 29
-     * under protanopia), the red zone and the gray track (maintainer, 2026-12-16: the energy in the game's purple-pink).
+    /*
+     * The tick colors come from the palette (Epic 25). MULE: dark navy, as chrono on a nexus (both a townhall's main ability), measured
+     * against the purple-pink zone (CIEDE2000 37, 29 under protanopia), the red zone and the gray track; lighter on the dark track. Scan:
+     * light yellow, the lightest tick (ΔE 74 and 55 on the purple-pink and the red zone); recall as scan. Supply drop: dark red-orange
+     * (epic 3.5), red-orange on the dark track. Battery overcharge and energy recharge: dark teal, lighter on the dark track.
      */
-    static final Color MULE_COLOR = new Color( 16, 36, 94 );
 
-    /** Scan: light yellow, the lightest tick, so it stands out on the purple-pink and the red zone (ΔE 74 and 55). */
-    static final Color SCAN_COLOR = new Color( 250, 235, 120 );
+    /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
+    private LarvaPalette palette = LarvaPalette.LIGHT;
 
-    /** The supply drop: dark red-orange, measured against the lane's colors (epic 3.5). */
-    static final Color SUPPLY_DROP_COLOR = new Color( 160, 40, 10 );
-
-    static final Color CHRONO_COLOR = MULE_COLOR;
-
-    static final Color RECALL_COLOR = SCAN_COLOR;
-
-    /** The other nexus casts: dark teal. */
-    static final Color BATTERY_OVERCHARGE_COLOR = new Color( 0, 96, 88 );
-
-    static final Color ENERGY_RECHARGE_COLOR = BATTERY_OVERCHARGE_COLOR;
+    /** Sets the colors of the next paint. */
+    void setPalette( final LarvaPalette palette ) {
+        this.palette = palette;
+    }
 
     /** Receives a tick's hover area. */
     interface Hotspots {
         void add( Rectangle bounds, String tooltip );
     }
 
-    static Color colorOf( final TownhallAbility ability ) {
+    /** @return the tick color of the ability */
+    Color colorOf( final TownhallAbility ability ) {
         switch ( ability ) {
             case MULE :
-                return MULE_COLOR;
+                return palette.mule;
             case SCAN :
-                return SCAN_COLOR;
+                return palette.scan;
             case SUPPLY_DROP :
-                return SUPPLY_DROP_COLOR;
+                return palette.supplyDrop;
             case CHRONO_BOOST :
-                return CHRONO_COLOR;
+                return palette.mule;
             case STRATEGIC_RECALL :
-                return RECALL_COLOR;
+                return palette.scan;
             case BATTERY_OVERCHARGE :
-                return BATTERY_OVERCHARGE_COLOR;
+                return palette.batteryOvercharge;
             case ENERGY_RECHARGE :
             default :
-                return ENERGY_RECHARGE_COLOR;
+                return palette.batteryOvercharge;
         }
     }
 

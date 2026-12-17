@@ -22,6 +22,11 @@ final class LarvaSpendingTooltipText {
      * @param gapBefore the gap that ends at this round, or null for the first round
      */
     static String tooltip( final SpendingRound round, final RoundSnapshot snapshot, final SpendingGap gapBefore ) {
+        return tooltip( round, snapshot, gapBefore, null );
+    }
+
+    /** @param droneEggs {egg start, drone birth} loops of the player's drone eggs, for the drones in production; null: none known */
+    static String tooltip( final SpendingRound round, final RoundSnapshot snapshot, final SpendingGap gapBefore, final List< int[] > droneEggs ) {
         final StringBuilder html = new StringBuilder( "<html><b>" ).append( title( round ) ).append( "</b><br/>" );
         html.append( roundLine( round, snapshot ) ).append( "<br/>" );
         if ( gapBefore != null )
@@ -33,6 +38,8 @@ final class LarvaSpendingTooltipText {
         else {
             final String at = LarvaGameClock.format( resources.getLoop() );
             html.append( "Supply: " ).append( supply( resources ) ).append( " at " ).append( at ).append( "<br/>" );
+            html.append( LarvaProductionReadouts.workersAndArmyText( resources, LarvaProductionReadouts.inProductionAtLoop( droneEggs, resources.getLoop() ),
+                    LarvaProductionReadouts.IN_EGGS ) ).append( "<br/>" );
             html.append( "Resource snapshot: " ).append( at ).append( "<br/>Minerals: " ).append( intText( resources.getMineralsCurrent() ) )
                     .append( ", Gas: " ).append( intText( resources.getGasCurrent() ) );
         }
