@@ -132,6 +132,7 @@ final class LarvaProductionLaneModelBuilder {
         final EnergyTownhall energyTownhall = energy == null ? null : energy.getTownhall( life.getTag() );
         if ( energyTownhall != null )
             addEnergyLane( row, energy, energyTownhall );
+        nameTooltips( row, structureName( life ) + " " + number );
         rows.add( row );
     }
 
@@ -263,7 +264,41 @@ final class LarvaProductionLaneModelBuilder {
         addWarpIns( row.rail, life.getTag() );
         addChrono( row.rail, life.getTag(), structureName( life ) + " " + number );
         addAddonLane( row, life );
+        nameTooltips( row, structureName( life ) + " " + number );
         rows.add( row );
+    }
+
+    /**
+     * Every tooltip of a building's or townhall's own row starts with the building's name and number on a line of its own (maintainer
+     * 2026-12-17: a late robotics facility sits far right of its label, so the tooltip must say which one it is): {@code Robotics Facility 2},
+     * then {@code Idle} or the unit. The chrono stripes name their building already. Call it when the row is complete.
+     */
+    static void nameTooltips( final Row row, final String name ) {
+        nameTooltips( row.rail, name );
+        if ( row.lane != null )
+            nameTooltips( row.lane, name );
+    }
+
+    private static void nameTooltips( final Lane lane, final String name ) {
+        for ( final List< Span > spans : java.util.Arrays.asList( lane.windows, lane.tracks, lane.losses ) )
+            for ( int i = 0; i < spans.size(); i++ ) {
+                final Span span = spans.get( i );
+                if ( span.tooltip != null )
+                    spans.set( i, new Span( span.fill, span.startMs, span.endMs, named( name, span.tooltip ) ) );
+            }
+        for ( int i = 0; i < lane.ticks.size(); i++ ) {
+            final Tick tick = lane.ticks.get( i );
+            if ( tick.tooltip != null )
+                lane.ticks.set( i, new Tick( tick.ability, tick.ms, named( name, tick.tooltip ) ) );
+        }
+    }
+
+    /** @return the tooltip with {@code <b>name</b>} on its first line */
+    static String named( final String name, final String tooltip ) {
+        final String head = "<html><b>" + name + "</b><br/>";
+        if ( tooltip.startsWith( head ) )
+            return tooltip;
+        return tooltip.startsWith( "<html>" ) ? head + tooltip.substring( "<html>".length() ) : head + tooltip + "</html>";
     }
 
     /**

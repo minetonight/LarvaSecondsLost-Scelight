@@ -1,6 +1,7 @@
 package io.github.minetonight.larvasecondslostextmod;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import io.github.minetonight.larvasecondslostextmod.LarvaProductionLaneModel.Fill;
 import io.github.minetonight.larvasecondslostextmod.LarvaProductionLaneModel.Row;
@@ -204,5 +205,18 @@ public class LarvaProductionLaneTest {
         // clamped to the replay
         assertEquals( "at 0", readouts.get( 0 ).at( RAIL_LEFT - 50 ) );
         assertEquals( "at " + LENGTH_MS, readouts.get( 0 ).at( RAIL_LEFT + RAIL_WIDTH + 50 ) );
+    }
+
+    @Test
+    public void everyTooltipOfABuildingRowStartsWithItsNameAndNumber() {
+        final LarvaProductionLaneModel.Row row = new LarvaProductionLaneModel.Row( LarvaProductionLaneModel.RowKind.BUILDING,
+                "Robotics Facility 2 · 43%", "ROBOTICS_FACILITY", 0, 10_000 );
+        row.rail.windows.add( new LarvaProductionLaneModel.Span( LarvaProductionLaneModel.Fill.IDLE, 0, 1000, LarvaProductionTooltipText.idle( 0, 22, false ) ) );
+        row.rail.windows.add( new LarvaProductionLaneModel.Span( LarvaProductionLaneModel.Fill.PRODUCING, 1000, 2000, "<html><b>Observer</b> 0:01</html>" ) );
+        LarvaProductionLaneModelBuilder.nameTooltips( row, "Robotics Facility 2" );
+        assertTrue( row.rail.windows.get( 0 ).tooltip, row.rail.windows.get( 0 ).tooltip.startsWith( "<html><b>Robotics Facility 2</b><br/><b>Idle</b>" ) );
+        assertEquals( "<html><b>Robotics Facility 2</b><br/><b>Observer</b> 0:01</html>", row.rail.windows.get( 1 ).tooltip );
+        LarvaProductionLaneModelBuilder.nameTooltips( row, "Robotics Facility 2" );
+        assertEquals( "named once", "<html><b>Robotics Facility 2</b><br/><b>Observer</b> 0:01</html>", row.rail.windows.get( 1 ).tooltip );
     }
 }

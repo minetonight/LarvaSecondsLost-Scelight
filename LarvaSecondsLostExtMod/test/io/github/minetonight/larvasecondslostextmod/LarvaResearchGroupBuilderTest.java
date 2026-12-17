@@ -93,7 +93,7 @@ public class LarvaResearchGroupBuilderTest {
         assertEquals( LarvaProductionLaneModel.Fill.BUSY_OTHER, morphs.get( 0 ).fill );
         assertEquals( LarvaGameClock.loopToMs( 3000 - ProductionStructureType.LAIR_MORPH_LOOPS ), morphs.get( 0 ).startMs );
         assertEquals( LarvaGameClock.loopToMs( 3000 ), morphs.get( 0 ).endMs );
-        assertEquals( "<html><b>Morphing to Lair</b> " + LarvaProductionTooltipText.range( 3000 - ProductionStructureType.LAIR_MORPH_LOOPS, 3000 )
+        assertEquals( "<html><b>Hive 1</b><br/><b>Morphing to Lair</b> " + LarvaProductionTooltipText.range( 3000 - ProductionStructureType.LAIR_MORPH_LOOPS, 3000 )
                 + "</html>", morphs.get( 0 ).tooltip );
         assertEquals( LarvaGameClock.loopToMs( 9000 - ProductionStructureType.HIVE_MORPH_LOOPS ), morphs.get( 1 ).startMs );
         final LarvaProductionLaneModel.Span header = rows.get( 0 ).rail.windows.get( 1 );
@@ -171,7 +171,8 @@ public class LarvaResearchGroupBuilderTest {
         assertTrue( cloak, cloak.contains( "<b>Cloaking Field</b> on Barracks Tech Lab 1 (a Starport Tech Lab then): " ) );
         final String stim = rows.get( 0 ).rail.windows.get( 1 ).tooltip;
         assertTrue( stim, stim.contains( "<b>Stimpack</b> on Barracks Tech Lab 1: " ) );
-        assertTrue( rows.get( 1 ).rail.windows.get( 0 ).tooltip.startsWith( "<html><b>Cloaking Field</b> (a Starport Tech Lab then)<br/>" ) );
+        assertTrue( rows.get( 1 ).rail.windows.get( 0 ).tooltip.startsWith(
+                "<html><b>Barracks Tech Lab 1</b><br/><b>Cloaking Field</b> (a Starport Tech Lab then)<br/>" ) );
     }
 
     @Test

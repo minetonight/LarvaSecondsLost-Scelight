@@ -90,6 +90,7 @@ final class LarvaResearchGroupBuilder {
                             + LarvaProductionTooltipText.range( morph.start, morph.end ) + "</html>" ) );
             row.rail.windows.addAll( LarvaProductionLaneModelBuilder.inStartOrder( windows ) );
             LarvaProductionLaneModelBuilder.addChrono( row.rail, chrono, building.getTag(), label );
+            LarvaProductionLaneModelBuilder.nameTooltips( row, label );
             rows.add( row );
         }
         LarvaProductionLaneModelBuilder.addGroupChrono( rows, header );
