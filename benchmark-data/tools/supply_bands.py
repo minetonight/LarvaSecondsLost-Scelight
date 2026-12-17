@@ -43,7 +43,7 @@ import production_band_writer as pbw  # noqa: E402  (Epic 24: the MMR of the new
 import production_research as pr  # noqa: E402  (Epic 24: the rule of epic 23)
 
 ROOT = bb.ROOT
-BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties"
+BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-supply-bands.properties"
 REPORT_FILE = ROOT / "benchmark-data/exports/supply-bands.md"
 METRIC = "PREVENTIVE_OVERLORDS"
 # Epic 23: the metric of the T/P buckets (LarvaSupplyBenchmarkRatingFormatter.DEPOTS_METRIC, PYLONS_METRIC).

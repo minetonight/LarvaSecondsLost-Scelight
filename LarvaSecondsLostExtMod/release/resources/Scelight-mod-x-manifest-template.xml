@@ -40,5 +40,5 @@
             Report problems: https://github.com/minetonight/LarvaSecondsLost-Scelight/issues (or Discord: scorpion_rbp)</p>
         </body></html>
     ]]></description>
-    <mainClass>hu.aleks.larvasecondslostextmod.LarvaSecondsLostModule</mainClass>
+    <mainClass>io.github.minetonight.larvasecondslostextmod.LarvaSecondsLostModule</mainClass>
 </extModManifestBean>

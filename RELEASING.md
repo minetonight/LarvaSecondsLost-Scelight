@@ -21,7 +21,7 @@ https://minetonight.github.io/scelight/larva-seconds-lost/
    LarvaSecondsLost-<ver>.zip     one per version, never changed
         │  once a day, or "Check now"
         ▼
-the module inside each Scelight (package hu.aleks.larvasecondslostextmod.update)
+the module inside each Scelight (package io.github.minetonight.larvasecondslostextmod.update)
    reads module.xml → "Version X is available" → Install → downloads zip, checks size, SHA-256 and every file hash
    → extracts into Scelight/mod-x/larva-seconds-lost/<X>/ → user restarts → Scelight loads the highest version folder
    → the new version deletes lower version folders
@@ -84,5 +84,5 @@ Screenshots must not show private data. Crop away Scelight's title bar (it shows
 ## Testing the updater without publishing
 
 - Start Scelight with `-Dlarva.update.moduleXmlUrl=<url>` to point the module at another `module.xml`, for example a local `python3 -m http.server` folder with a copy of `release/deployment/`. Edit `<urlList>` in that copy to the local zip URL.
-- Unit tests: `LarvaSecondsLostExtMod/test/hu/aleks/larvasecondslostextmod/update/`.
+- Unit tests: `LarvaSecondsLostExtMod/test/io/github/minetonight/larvasecondslostextmod/update/`.
 - The update settings are in `update.properties` in the module cache folder (Scelight workspace `mod-x-cache/larva-seconds-lost/`). Delete `lastCheckMillis` to force an automatic check on the next start.

@@ -16,7 +16,7 @@ Per week the median gap moved between 13 and 20 s, and the weeks with the shorte
 
 | Part | Location | What it does |
 |---|---|---|
-| Larva→egg events | `LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/forget/ForgetContextCollector.java`, `onTypeChange` → field `eggStarts` | tracker `UnitTypeChange` to `Egg` from `Larva`, same tag, for the analysed player |
+| Larva→egg events | `LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/forget/ForgetContextCollector.java`, `onTypeChange` → field `eggStarts` | tracker `UnitTypeChange` to `Egg` from `Larva`, same tag, for the analysed player |
 | Eggs per time slice | `forget/ForgetTimelineBinner.java`, columns `eggs` and `loopsSinceEgg` | counts the eggs per 32-loop slice (dev CSV of `LarvaForgetContextDumpCli`) |
 | Rounds, gaps, weekly medians, quarter comparison | `benchmark-data/tools/forget/extras.py`, function `flush` (constant `SESSION_MERGE` = 3 s) | merges eggs into rounds, gap = start of round n+1 − start of round n, mid and late game only; median per week; games split into quarters by their median gap |
 

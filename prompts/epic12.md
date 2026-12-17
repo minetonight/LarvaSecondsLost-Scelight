@@ -161,12 +161,12 @@ Do **not** reverse-calculate loops from displayed milliseconds.
 
 Relevant existing components:
 
-- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java) already owns replay-derived analysis, larva assignment, inject inference, idle-inject detection, and resource snapshots
-- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaAnalysisReport.java) is the immutable analysis payload carried to the UI
-- [LarvaTimelineModelBuilder.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineModelBuilder.java) converts analysis results into immutable presentation data
-- [LarvaTimelineModel.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineModel.java) currently carries per-player overview labels and row models
-- [LarvaTimelinePreviewComp.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelinePreviewComp.java) paints the player header, current overview line, and hatchery rows
-- [LarvaReplayPageComp.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayPageComp.java) owns the page surface and summary text
+- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java) already owns replay-derived analysis, larva assignment, inject inference, idle-inject detection, and resource snapshots
+- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaAnalysisReport.java) is the immutable analysis payload carried to the UI
+- [LarvaTimelineModelBuilder.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineModelBuilder.java) converts analysis results into immutable presentation data
+- [LarvaTimelineModel.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineModel.java) currently carries per-player overview labels and row models
+- [LarvaTimelinePreviewComp.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelinePreviewComp.java) paints the player header, current overview line, and hatchery rows
+- [LarvaReplayPageComp.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayPageComp.java) owns the page surface and summary text
 
 There is already one important enabling fact in the analyzer:
 
@@ -194,14 +194,14 @@ Recommended responsibilities:
 
 Also add a worker-count snapshot model if extending the existing resource snapshot becomes too awkward:
 
-- either extend [LarvaPlayerResourceSnapshot.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaPlayerResourceSnapshot.java)
+- either extend [LarvaPlayerResourceSnapshot.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaPlayerResourceSnapshot.java)
 - or introduce a dedicated `LarvaPlayerPhaseSnapshot`
 
 Recommendation: keep phase logic separate from tooltip resource snapshots unless a combined model stays clean.
 
 ### Phase B — extend analyzer input collection
 
-In [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java):
+In [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java):
 
 1. record per-player worker-count snapshots from `IPlayerStatsEvent.getWorkersActiveCount()`
 2. record Spawning Pool completion loops per player
@@ -258,19 +258,19 @@ Recommended aggregation strategy:
 
 ### Phase E — carry a structured table into the presentation model
 
-The current per-player summary is only a string built from `groupOverviewLabelMap` in [LarvaTimelineModelBuilder.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineModelBuilder.java).
+The current per-player summary is only a string built from `groupOverviewLabelMap` in [LarvaTimelineModelBuilder.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineModelBuilder.java).
 
 That is too weak for a 4x4 table.
 
 Recommended change:
 
-- extend [LarvaTimelineModel.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineModel.java) with a structured map such as `Map<String, LarvaPlayerPhaseTable>`
+- extend [LarvaTimelineModel.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineModel.java) with a structured map such as `Map<String, LarvaPlayerPhaseTable>`
 - keep the old `groupOverviewLabelMap` only as a temporary fallback or summary line if desired
-- let [LarvaTimelineModelBuilder.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineModelBuilder.java) translate raw phase stats into render-ready cell strings
+- let [LarvaTimelineModelBuilder.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineModelBuilder.java) translate raw phase stats into render-ready cell strings
 
 ### Phase F — render the table under each player header
 
-In [LarvaTimelinePreviewComp.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelinePreviewComp.java):
+In [LarvaTimelinePreviewComp.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelinePreviewComp.java):
 
 - keep the player name where it currently renders
 - replace the single overview label line with a full-width table block
@@ -297,8 +297,8 @@ Recommended rendering behavior:
 
 Add deterministic phase output to:
 
-- [LarvaTimelineGoldenFormatter.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java)
-- [LarvaVerificationReportFormatter.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaVerificationReportFormatter.java)
+- [LarvaTimelineGoldenFormatter.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java)
+- [LarvaVerificationReportFormatter.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaVerificationReportFormatter.java)
 
 Recommended additions:
 
@@ -317,24 +317,24 @@ Also refresh documentation in:
 
 ### Analysis layer
 
-- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java)
-- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaAnalysisReport.java)
-- [LarvaPlayerResourceSnapshot.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaPlayerResourceSnapshot.java) or a new dedicated phase-snapshot class
-- possibly [HatcheryLarvaTimeline.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/HatcheryLarvaTimeline.java) if assigned larva birth loops need to be exposed more explicitly
-- [HatcheryInjectTimeline.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/HatcheryInjectTimeline.java)
-- [HatcheryIdleInjectTimeline.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/HatcheryIdleInjectTimeline.java)
+- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java)
+- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaAnalysisReport.java)
+- [LarvaPlayerResourceSnapshot.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaPlayerResourceSnapshot.java) or a new dedicated phase-snapshot class
+- possibly [HatcheryLarvaTimeline.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/HatcheryLarvaTimeline.java) if assigned larva birth loops need to be exposed more explicitly
+- [HatcheryInjectTimeline.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/HatcheryInjectTimeline.java)
+- [HatcheryIdleInjectTimeline.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/HatcheryIdleInjectTimeline.java)
 
 ### Presentation layer
 
-- [LarvaTimelineModelBuilder.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineModelBuilder.java)
-- [LarvaTimelineModel.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineModel.java)
-- [LarvaTimelinePreviewComp.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelinePreviewComp.java)
-- [LarvaReplayPageComp.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayPageComp.java)
+- [LarvaTimelineModelBuilder.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineModelBuilder.java)
+- [LarvaTimelineModel.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineModel.java)
+- [LarvaTimelinePreviewComp.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelinePreviewComp.java)
+- [LarvaReplayPageComp.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayPageComp.java)
 
 ### Validation and docs
 
-- [LarvaTimelineGoldenFormatter.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java)
-- [LarvaVerificationReportFormatter.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaVerificationReportFormatter.java)
+- [LarvaTimelineGoldenFormatter.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java)
+- [LarvaVerificationReportFormatter.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaVerificationReportFormatter.java)
 - [LarvaSecondsLostExtMod/docs/validation-checklist.md](../LarvaSecondsLostExtMod/docs/validation-checklist.md)
 - [LarvaSecondsLostExtMod/README.md](../LarvaSecondsLostExtMod/README.md)
 

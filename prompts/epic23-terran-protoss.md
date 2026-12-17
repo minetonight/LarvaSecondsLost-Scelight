@@ -783,7 +783,7 @@ New packages, as `supply/` and `rhythm/`. The big classes only call into them.
 | Hub | The collapsible section in `LarvaHubPageComp`; `LarvaHubActions.startMultiAnalysis( owner, races, filter )`. |
 
 - Java 7 source, loops only. Shown times and rates go through `LarvaGameClock`, and new constants through `LarvaGameClock.secondsToLoops`. Balance-data times convert through `LarvaGameClock.LOOPS_PER_GAME_DATA_SECOND`. `LarvaTimeBasisGuardTest` stays green.
-- Tests on synthetic events in `test/hu/aleks/larvasecondslostextmod/production/` and `energy/`.
+- Tests on synthetic events in `test/io/github/minetonight/larvasecondslostextmod/production/` and `energy/`.
 
 ### 3.13 Dev tools, fixtures, goldens
 

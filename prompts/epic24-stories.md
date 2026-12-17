@@ -32,7 +32,7 @@ Written for the agents that implement Epic 24 and for the maintainer who reviews
 - Java 7 source level: no lambdas, no streams, no Java 8 API.
 - Compute in loops; show times and rates only through `LarvaGameClock` (`knowhow/time-management.md`). `LarvaTimeBasisGuardTest` stays green.
 - Supply values stay fixed point (×4096); display through `supply/SupplyUnits`.
-- New logic in the new package `hu.aleks.larvasecondslostextmod.resources`; `LarvaReplayAnalyzer`, `LarvaAnalysisReport`, `LarvaTimelineModelBuilder` and `LarvaTimelinePreviewComp` only call into it.
+- New logic in the new package `io.github.minetonight.larvasecondslostextmod.resources`; `LarvaReplayAnalyzer`, `LarvaAnalysisReport`, `LarvaTimelineModelBuilder` and `LarvaTimelinePreviewComp` only call into it.
 - JUnit tests on synthetic data (`ant TEST`); replays only in goldens and CLIs.
 - **Zerg stays equal:** `TEST_GOLDEN_MULTI` (Zerg part), `TEST_GOLDEN_SCENARIO`, `TEST_GOLDEN_SUPPLY` and `TEST_GOLDEN_RHYTHM` keep every line. The pixel references do not change.
 - Goldens change only with a diff the agent has reviewed line by line; the review is noted in the story's **Done** line.

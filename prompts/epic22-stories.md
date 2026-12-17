@@ -37,8 +37,8 @@ Written for the agents that implement Epic 22 and for the maintainer who reviews
 - Java 7 source level: no lambdas, no streams, no Java 8 API (the compiler does not catch API calls).
 - Compute in loops; show times only through `LarvaGameClock` (`knowhow/time-management.md`). `LarvaTimeBasisGuardTest` must stay green. New constants through `LarvaGameClock.secondsToLoops` (`ROUND_MERGE_LOOPS`, the 5/10/15 s wait thresholds). A seconds-with-one-decimal display (`15.7`) needs a new `LarvaGameClock` method (S07); do not divide by 22.4 anywhere else.
 - Supply values stay fixed point (×4096) in the model; display through `supply/SupplyUnits.format`.
-- New logic in `hu.aleks.larvasecondslostextmod.rhythm`; the big classes (`LarvaReplayAnalyzer`, `LarvaTimelineModelBuilder`, `LarvaTimelinePreviewComp`) only call into it.
-- JUnit tests on synthetic events and values in `test/hu/aleks/larvasecondslostextmod/rhythm/` (`ant TEST`). Replays only in goldens and CLIs.
+- New logic in `io.github.minetonight.larvasecondslostextmod.rhythm`; the big classes (`LarvaReplayAnalyzer`, `LarvaTimelineModelBuilder`, `LarvaTimelinePreviewComp`) only call into it.
+- JUnit tests on synthetic events and values in `test/io/github/minetonight/larvasecondslostextmod/rhythm/` (`ant TEST`). Replays only in goldens and CLIs.
 - Never run a headless tool while Scelight is running; one headless JVM at a time (`knowhow/running-scelight.md`).
 - Goldens and pixel references change only with a reviewed diff; the maintainer accepts them.
 - Never write a player's identity keys (region-S2-realm-id) or the maintainer's private replay paths into a committed file (`knowhow/forget-analysis.md`).

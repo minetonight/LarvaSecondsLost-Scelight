@@ -45,7 +45,7 @@ The build uses the shared Scelight external module API jar from `../ScelightExtM
 
 ## Publish a new version online
 
-Players install once from https://minetonight.github.io/scelight/larva-seconds-lost/, and the module updates itself after that (package `hu.aleks.larvasecondslostextmod.update`). The whole release process, its Ant targets (`BUILD_RELEASE` with `CHECK_RELEASE`, `PUBLISH_RELEASE`, `SMOKE_CHECK_RELEASE`) and its rules are in [RELEASING.md](../RELEASING.md). Copying a zip to another computer by hand is described in [docs/publishing-and-release.md](docs/publishing-and-release.md).
+Players install once from https://minetonight.github.io/scelight/larva-seconds-lost/, and the module updates itself after that (package `io.github.minetonight.larvasecondslostextmod.update`). The whole release process, its Ant targets (`BUILD_RELEASE` with `CHECK_RELEASE`, `PUBLISH_RELEASE`, `SMOKE_CHECK_RELEASE`) and its rules are in [RELEASING.md](../RELEASING.md). Copying a zip to another computer by hand is described in [docs/publishing-and-release.md](docs/publishing-and-release.md).
 
 ## Story 01.07 zero-click diagnostic dump
 

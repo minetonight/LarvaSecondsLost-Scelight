@@ -1,4 +1,4 @@
-package hu.aleks.larvasecondslostextmod;
+package io.github.minetonight.larvasecondslostextmod;
 
 import hu.scelightapi.sc2.rep.model.details.IDetails;
 import hu.scelightapi.sc2.rep.model.details.IPlayer;

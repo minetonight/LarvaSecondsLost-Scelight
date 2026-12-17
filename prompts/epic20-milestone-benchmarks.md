@@ -122,7 +122,7 @@ The pro ZvZ opponents are not in the manifest, so the pro tier does not grow.
 
 **Band method.** As the larva bands (`docs/benchmarking/statistical-analysis.md`, "League bands"), per milestone and bucket, lower is better. A cell with one tier is a pace, a cell without a tier is not rated (`n/a`) (E20-S10).
 
-**Band file.** `LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-milestone-bands.properties`, generated, never edited by hand:
+**Band file.** `LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-milestone-bands.properties`, generated, never edited by hand:
 
 ```
 # <LarvaMilestone>.<LarvaMatchupBucket>=<label>:<tier start loop>,... weakest tier first; lower is better.

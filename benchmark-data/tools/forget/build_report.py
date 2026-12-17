@@ -12,7 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-DEFAULT_BANDS = os.path.join(REPO, 'LarvaSecondsLostExtMod', 'src', 'hu', 'aleks', 'larvasecondslostextmod', 'larva-supply-bands.properties')
+DEFAULT_BANDS = os.path.join(REPO, 'LarvaSecondsLostExtMod', 'src', 'io', 'github', 'minetonight', 'larvasecondslostextmod', 'larva-supply-bands.properties')
 
 
 def supply_bands(path):

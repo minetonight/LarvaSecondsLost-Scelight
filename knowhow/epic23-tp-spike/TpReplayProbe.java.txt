@@ -1,6 +1,6 @@
-package hu.aleks.larvasecondslostextmod;
+package io.github.minetonight.larvasecondslostextmod;
 
-import hu.aleks.larvasecondslostextmod.queens.ReplayCommandStream;
+import io.github.minetonight.larvasecondslostextmod.queens.ReplayCommandStream;
 import hu.scelightapi.sc2.rep.model.IEvent;
 import hu.scelightapi.sc2.rep.model.trackerevents.IPlayerStatsEvent;
 import hu.scelightapi.sc2.rep.model.trackerevents.ITrackerEvents;

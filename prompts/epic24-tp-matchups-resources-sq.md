@@ -242,7 +242,7 @@ each wherever the band file has the key. A key the rule dropped (3.4) reads `n/a
 
 ### 3.6 Resource heat map
 
-**Model** (new package `hu.aleks.larvasecondslostextmod.resources`):
+**Model** (new package `io.github.minetonight.larvasecondslostextmod.resources`):
 
 - `ResourceBankLevel`: the eight levels. Each has an upper limit (inclusive), a color and a range text. ≤ 300 `up to 300`, gray, no fill. ≤ 600 `301 to 600`, yellow (247, 214, 64). ≤ 900 `601 to 900`, orange (245, 146, 35). ≤ 2,000 `901 to 2,000`, light red (240, 120, 110). ≤ 3,000 `2,001 to 3,000`, deep red (183, 28, 28). ≤ 5,000 `3,001 to 5,000`, purple (142, 68, 173). ≤ 10,000 `5,001 to 10,000`, blue (30, 110, 220). Above `over 10,000`, indigo (63, 33, 140). Exact RGB values: OQ-13.
 - `ResourceSample`: loop, minerals and gas in the bank, minerals and gas collection rates (per game minute).

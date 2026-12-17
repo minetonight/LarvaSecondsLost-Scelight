@@ -5,7 +5,7 @@ Written by `benchmark-data/tools/supply_bands.py` (`ant SUPPLY_BANDS`) on 2026-1
 - Players: [supply-blocks.csv](supply-blocks.csv), one `player` line per player-game of `LarvaSupplyBlockDumpCli`.
 - Leagues: [MMR-Ranges](https://burnysc2.github.io/MMR-Ranges/) 1v1, season 69 (start 2026-11-10), as the larva and milestone bands. Pro: the elite corpus.
 - Value: the pooled share of block-ending overlords (born inside a supply block or the opening block) whose egg started before the block. A league needs 20 games with at least one such overlord; walking down from pro, a league whose share is not lower than the next kept league is named in that league's tier. Higher is better.
-- Band file used by the module: `LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties`.
+- Band file used by the module: `LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-supply-bands.properties`.
 
 ## All
 

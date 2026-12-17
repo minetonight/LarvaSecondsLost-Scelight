@@ -35,7 +35,7 @@ import production_band_writer as pbw  # noqa: E402  (the tier choice and the MMR
 import production_research as pr  # noqa: E402  (the rule of epic 23)
 
 ROOT = bb.ROOT
-BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-sq-bands.properties"
+BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-sq-bands.properties"
 REPORT_FILE = ROOT / "benchmark-data/exports/sq-bands.md"
 # Band key prefix (LarvaSqBenchmarkRatingFormatter.keyPrefix), dump column, label.
 KINDS = [("sq", "sqTotal", "Resources"), ("sqminerals", "sqMinerals", "Minerals"), ("sqgas", "sqGas", "Gas")]

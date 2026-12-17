@@ -25,7 +25,7 @@ import benchmark_bands as bb
 import production_dump as pd
 import production_research as pr
 
-BANDS_FILE = bb.ROOT / "LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-production-bands.properties"
+BANDS_FILE = bb.ROOT / "LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-production-bands.properties"
 REPORT_FILE = bb.ROOT / "benchmark-data/exports/production-bands.md"
 
 # Dump metric -> (band key, higher is better, unit, windows per bucket). Provisional (S14, F-24; the maintainer confirms OQ-26).

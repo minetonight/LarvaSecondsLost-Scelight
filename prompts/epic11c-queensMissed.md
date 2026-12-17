@@ -15,7 +15,7 @@ That pattern means the hatcheries are present, but queen evidence never gets adm
 
 ## Root-cause hypothesis
 
-The current queen tracker gate in [LarvaReplayAnalyzer.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java) is too strict:
+The current queen tracker gate in [LarvaReplayAnalyzer.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java) is too strict:
 
 - tracker events only create or update `QueenState` when `unitTypeName == "Queen"`
 - command evidence is also dropped if the selected queen tag is not already present in `queenByTag`

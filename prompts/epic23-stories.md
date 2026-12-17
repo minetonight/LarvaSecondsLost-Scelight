@@ -49,8 +49,8 @@ Written for the agents that implement Epic 23 and for the maintainer who reviews
 - Java 7 source level: no lambdas, no streams, no Java 8 API (the compiler does not catch API calls).
 - Compute in loops; show times and rates only through `LarvaGameClock` (`knowhow/time-management.md`). New constants through `LarvaGameClock.secondsToLoops`; balance-data seconds through `LarvaGameClock.LOOPS_PER_GAME_DATA_SECOND`. `LarvaTimeBasisGuardTest` stays green; do not divide by 22.4 or 16 anywhere else.
 - Supply values stay fixed point (×4096) in the model; display through `supply/SupplyUnits.format`.
-- New logic in new packages `hu.aleks.larvasecondslostextmod.production` and `.energy` (and `supply/` for providers). `LarvaReplayAnalyzer`, `LarvaAnalysisReport`, `LarvaTimelineModelBuilder` and `LarvaTimelinePreviewComp` only call into them.
-- JUnit tests on synthetic events in `test/hu/aleks/larvasecondslostextmod/production/`, `energy/` and `supply/` (`ant TEST`). Replays only in goldens and CLIs.
+- New logic in new packages `io.github.minetonight.larvasecondslostextmod.production` and `.energy` (and `supply/` for providers). `LarvaReplayAnalyzer`, `LarvaAnalysisReport`, `LarvaTimelineModelBuilder` and `LarvaTimelinePreviewComp` only call into them.
+- JUnit tests on synthetic events in `test/io/github/minetonight/larvasecondslostextmod/production/`, `energy/` and `supply/` (`ant TEST`). Replays only in goldens and CLIs.
 - **Zerg stays equal:** `ant TEST_GOLDEN_MULTI`, `TEST_GOLDEN_SCENARIO`, `TEST_GOLDEN_SUPPLY` and `TEST_GOLDEN_RHYTHM` keep their Zerg lines byte-equal in every story; the supply and multi goldens may only gain T/P lines (S11, S23). The pixel references change only in S28 (frame) and S18 (new T/P references), each with a diff the maintainer has seen.
 - Every story names the goldens and pixel references it may change; goldens and pixel references change only with a reviewed diff.
 - Module texts (labels, tooltips, help) are impersonal ("the player", never "you"), with correct plurals (`1 MULE`, `2 MULEs`).
@@ -260,7 +260,7 @@ Order: S01 + S02 + S04 (S03 by the maintainer before S13) → S28 → S05 → S0
 
 ### E23-S07 — Train-time table
 
-**Files:** `production/TrainTimeTable.java`, `src/hu/aleks/larvasecondslostextmod/larva-train-times.properties` (unit × build range → train loops, minerals, gas; warp gate cooldown loops; Protoss research loops per upgrade; chrono duration and factor; morph, transform and add-on loops), `LarvaTrainTimeTableCli.java` (dev only: writes the table from Scelight's balance data with S01's measured overrides, and `--check` compares the packaged table against the balance data; needs the Scelight folder, as `REQUIRE_SCELIGHT_FOLDER`), `knowhow/epic23-tp-spike/train-time-overrides.txt` (S01's measured differences, with evidence); test `TrainTimeTableTest`.
+**Files:** `production/TrainTimeTable.java`, `src/io/github/minetonight/larvasecondslostextmod/larva-train-times.properties` (unit × build range → train loops, minerals, gas; warp gate cooldown loops; Protoss research loops per upgrade; chrono duration and factor; morph, transform and add-on loops), `LarvaTrainTimeTableCli.java` (dev only: writes the table from Scelight's balance data with S01's measured overrides, and `--check` compares the packaged table against the balance data; needs the Scelight folder, as `REQUIRE_SCELIGHT_FOLDER`), `knowhow/epic23-tp-spike/train-time-overrides.txt` (S01's measured differences, with evidence); test `TrainTimeTableTest`.
 
 **Do:**
 

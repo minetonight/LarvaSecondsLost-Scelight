@@ -6,7 +6,7 @@ Written by `benchmark-data/tools/milestone_bands.py` (`ant MILESTONE_BANDS`) on 
 - Leagues: [MMR-Ranges](https://burnysc2.github.io/MMR-Ranges/) 1v1, season 69 (start 2026-11-10), as the larva bands (`benchmark-bands.md`). Pro: the elite corpus.
 - Players: the primary Zerg of each replay in All, ZvP, ZvT and ZvZ; the ZvZ bucket also has the second Zerg of each ladder ZvZ, in the league of their own MMR. TvZ and PvZ: the Terran and Protoss players of the T/P list (Epic 23), in the league of their own MMR, games of 4:00 or more; their milestones count SCVs and probes.
 - Method: median per league over the games that reached the milestone (`k/n` below); a tier starts halfway between its median and the median of the league below; the weakest tier half a step below its own median. A league needs 20 games that reached it, and its median must be at least one `PlayerStats` sample (160 loops, 7.1 s) later than the next kept league above it, else the league is dropped and named in that league's tier (`plat/dia`). One tier left: a pace, the slowest median of the leagues it names (`GM/pro pace 6:47`). No tier left: not rated (n/a).
-- Band file used by the module: `LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-milestone-bands.properties`.
+- Band file used by the module: `LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-milestone-bands.properties`.
 
 ## Player-games per league
 

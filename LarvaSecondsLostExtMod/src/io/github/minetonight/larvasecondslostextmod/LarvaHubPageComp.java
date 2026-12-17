@@ -1,0 +1,392 @@
+package io.github.minetonight.larvasecondslostextmod;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JToggleButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+
+/**
+ * Content of the "Larva" hub (epic 23, 3.9; E23-S21): "Open Replay..." and "Analyze Latest Replay", then the collapsible
+ * "Multi replay analysis" section with the target race checkboxes, the game kind filter, the tip icon and the button.
+ *
+ * <pre>
+ * [ Open Replay... ]
+ * [ Analyze Latest Replay ]
+ * ▸ Multi replay analysis
+ *      Target race(s):  [x] Zerg  [ ] Terran  [ ] Protoss
+ *      Filter:          (•) Ladder  ( ) Customs  ( ) Mixed
+ *      (?) [ Multi Analyze Replays... ]
+ * </pre>
+ *
+ * <p>Deliberately passive (AC-1.4): no page-selected or hierarchy listener, so showing the hub never starts an analysis. The
+ * controls and the section state are not persisted (OQ-21, OQ-22); they live in this instance, which Scelight caches, so they survive
+ * navigation and reset on restart. At most two races can be checked (the third box is disabled while two are) and the last checked
+ * box cannot be unchecked (it is disabled while it is the only one).</p>
+ *
+ * <p>Must be created and used on the EDT. Icons are passed in as components so the class is testable without Scelight.</p>
+ */
+@SuppressWarnings( "serial" )
+final class LarvaHubPageComp extends JPanel {
+
+    static final String OPEN_REPLAY_LABEL = "Open Replay...";
+    static final String ANALYZE_LATEST_LABEL = "Analyze Latest Replay";
+    static final String MULTI_ANALYSIS_LABEL = "Multi Analyze Replays...";
+    static final String MULTI_SECTION_LABEL = "Multi replay analysis";
+    static final String RACES_LABEL = "Target race(s):";
+    static final String FILTER_LABEL = "Filter:";
+
+    /** The section toggle's marks, as the T/P production groups' (▸ collapsed, ▾ expanded). */
+    static final String COLLAPSED_MARK = "▸ ";
+    static final String EXPANDED_MARK = "▾ ";
+
+    /** FR-1 tip text; must match {@code help/larva-multi-tip.html}. */
+    static final String MULTI_TIP_TEXT = "Select multiple replays to get aggregated stats for the most common players of the target races across "
+            + "them: Zerg, Terran and Protoss in any 1v1 matchup. The filter picks ladder games, all "
+            + "other games, or both.";
+
+    /** The race checkboxes, in display order. */
+    static final LarvaRace[] TARGET_RACES = { LarvaRace.ZERG, LarvaRace.TERRAN, LarvaRace.PROTOSS };
+
+    private static final int BUTTON_GAP = 10;
+    private static final int SECTION_INDENT = 18;
+
+    /** Space between two race boxes or two filter radios. */
+    private static final int OPTION_GAP = 14;
+    private static final int PAGE_PADDING = 12;
+
+    private final LarvaHubActions actions;
+    private final JComponent tipIcon;
+    private final JButton openButton = new JButton( OPEN_REPLAY_LABEL );
+    private final JButton latestButton = new JButton( ANALYZE_LATEST_LABEL );
+    private final JButton multiButton = new JButton( MULTI_ANALYSIS_LABEL );
+    private final JButton sectionToggle = new JButton( COLLAPSED_MARK + MULTI_SECTION_LABEL );
+    private final JPanel section = new JPanel( new GridBagLayout() );
+    private final Map< LarvaRace, JCheckBox > raceBoxes = new EnumMap<>( LarvaRace.class );
+    private final Map< LarvaGameKindFilter, JRadioButton > filterRadios = new EnumMap<>( LarvaGameKindFilter.class );
+
+    /** Mirror of the controls so non-EDT readers (dev commands, the module) get a safe value. */
+    private volatile LarvaMultiAnalysisOptions options = LarvaMultiAnalysisOptions.DEFAULT;
+
+    private boolean expanded;
+
+    /**
+     * @param actions the actions behind the buttons
+     * @param tipIcon the "?" tip icon shown left of the multi analysis button
+     * @param helpIcon the module help icon shown in the top-right corner; may be <code>null</code> (tests)
+     */
+    LarvaHubPageComp( final LarvaHubActions actions, final JComponent tipIcon, final JComponent helpIcon ) {
+        this( actions, tipIcon, helpIcon, null );
+    }
+
+    /**
+     * @param actions the actions behind the buttons
+     * @param tipIcon the "?" tip icon shown left of the multi analysis button
+     * @param helpIcon the module help icon shown in the top-right corner; may be <code>null</code> (tests)
+     * @param footer the online update row (E18-S09) shown at the bottom; may be <code>null</code>
+     */
+    LarvaHubPageComp( final LarvaHubActions actions, final JComponent tipIcon, final JComponent helpIcon, final JComponent footer ) {
+        super( new BorderLayout() );
+        this.actions = actions;
+        this.tipIcon = tipIcon;
+        setBorder( BorderFactory.createEmptyBorder( PAGE_PADDING, PAGE_PADDING, PAGE_PADDING, PAGE_PADDING ) );
+        createControls();
+        wireListeners();
+        equalizeButtonWidths();
+        buildSection();
+        if ( helpIcon != null ) {
+            final JPanel header = new JPanel( new BorderLayout() );
+            header.add( helpIcon, BorderLayout.EAST );
+            add( header, BorderLayout.NORTH );
+        }
+        add( buildCenteredStack(), BorderLayout.CENTER );
+        if ( footer != null )
+            add( footer, BorderLayout.SOUTH );
+        setExpanded( false );
+        updateRaceBoxes();
+    }
+
+    private void createControls() {
+        for ( final LarvaRace race : TARGET_RACES ) {
+            final JCheckBox box = new JCheckBox( race.getDisplayName() );
+            box.setModel( new KeepOneCheckedModel() );
+            box.setSelected( race == LarvaRace.ZERG );
+            raceBoxes.put( race, box );
+        }
+        final ButtonGroup group = new ButtonGroup();
+        for ( final LarvaGameKindFilter filter : LarvaGameKindFilter.values() ) {
+            final JRadioButton radio = new JRadioButton( filter.getLabel(), filter == LarvaGameKindFilter.LADDER );
+            group.add( radio );
+            filterRadios.put( filter, radio );
+        }
+        sectionToggle.setBorderPainted( false );
+        sectionToggle.setContentAreaFilled( false );
+        sectionToggle.setFocusPainted( false );
+        sectionToggle.setMargin( new Insets( 0, 0, 0, 0 ) );
+        sectionToggle.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+        sectionToggle.setFont( LarvaFonts.bold( sectionToggle.getFont() ) );
+    }
+
+    private void wireListeners() {
+        openButton.addActionListener( new ActionListener() {
+            @Override
+            public void actionPerformed( final ActionEvent e ) {
+                actions.openReplay( LarvaHubPageComp.this );
+            }
+        } );
+        latestButton.addActionListener( new ActionListener() {
+            @Override
+            public void actionPerformed( final ActionEvent e ) {
+                actions.analyzeLatestReplay();
+            }
+        } );
+        multiButton.addActionListener( new ActionListener() {
+            @Override
+            public void actionPerformed( final ActionEvent e ) {
+                actions.startMultiAnalysis( LarvaHubPageComp.this, options );
+            }
+        } );
+        sectionToggle.addActionListener( new ActionListener() {
+            @Override
+            public void actionPerformed( final ActionEvent e ) {
+                setExpanded( !expanded );
+            }
+        } );
+        final ItemListener changed = new ItemListener() {
+            @Override
+            public void itemStateChanged( final ItemEvent e ) {
+                updateRaceBoxes();
+            }
+        };
+        for ( final JCheckBox box : raceBoxes.values() )
+            box.addItemListener( changed );
+        for ( final JRadioButton radio : filterRadios.values() )
+            radio.addItemListener( changed );
+    }
+
+    /**
+     * A race box's model that refuses to uncheck the last checked race (maintainer 2026-12-16: a disabled last box read as forbidden). The
+     * click on it is ignored, so the box stays checked and enabled; the analysis needs one race.
+     */
+    private final class KeepOneCheckedModel extends JToggleButton.ToggleButtonModel {
+
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void setSelected( final boolean selected ) {
+            if ( !selected && isSelected() && checkedCount() == 1 )
+                return;
+            super.setSelected( selected );
+        }
+
+    }
+
+    private int checkedCount() {
+        int count = 0;
+        for ( final JCheckBox box : raceBoxes.values() )
+            if ( box.isSelected() )
+                count++;
+        return count;
+    }
+
+    /**
+     * The checkbox rules and the options mirror: the third box (with two checked) is disabled; the last checked box stays enabled, and
+     * unchecking it is refused ({@link KeepOneCheckedModel}).
+     */
+    private void updateRaceBoxes() {
+        final Set< LarvaRace > checked = EnumSet.noneOf( LarvaRace.class );
+        for ( final Map.Entry< LarvaRace, JCheckBox > entry : raceBoxes.entrySet() )
+            if ( entry.getValue().isSelected() )
+                checked.add( entry.getKey() );
+        for ( final JCheckBox box : raceBoxes.values() )
+            box.setEnabled( box.isSelected() || checked.size() < LarvaMultiAnalysisOptions.MAX_RACES );
+        if ( !checked.isEmpty() && checked.size() <= LarvaMultiAnalysisOptions.MAX_RACES )
+            options = new LarvaMultiAnalysisOptions( checked, selectedFilter() );
+    }
+
+    private LarvaGameKindFilter selectedFilter() {
+        for ( final Map.Entry< LarvaGameKindFilter, JRadioButton > entry : filterRadios.entrySet() )
+            if ( entry.getValue().isSelected() )
+                return entry.getKey();
+        return LarvaGameKindFilter.LADDER;
+    }
+
+    /** One preferred width (the widest label) for all three buttons. */
+    private void equalizeButtonWidths() {
+        int width = 0;
+        for ( final JButton b : new JButton[] { openButton, latestButton, multiButton } )
+            width = Math.max( width, b.getPreferredSize().width );
+        for ( final JButton b : new JButton[] { openButton, latestButton, multiButton } )
+            b.setPreferredSize( new Dimension( width, b.getPreferredSize().height ) );
+    }
+
+    /**
+     * The section body: the races row and the filter row, their options in columns (Zerg over Ladder, Terran over Customs, Protoss over
+     * Mixed), then the tip icon and the button.
+     */
+    private void buildSection() {
+        section.setOpaque( false );
+        final List< JComponent > races = new ArrayList<>();
+        for ( final LarvaRace race : TARGET_RACES )
+            races.add( raceBoxes.get( race ) );
+        final List< JComponent > filters = new ArrayList<>();
+        for ( final LarvaGameKindFilter filter : LarvaGameKindFilter.values() )
+            filters.add( filterRadios.get( filter ) );
+        final JPanel button = new JPanel( new FlowLayout( FlowLayout.LEFT, 0, 0 ) );
+        button.setOpaque( false );
+        button.add( tipIcon );
+        button.add( javax.swing.Box.createHorizontalStrut( BUTTON_GAP ) );
+        button.add( multiButton );
+        addSectionRow( 0, new JLabel( RACES_LABEL ), races );
+        addSectionRow( 1, new JLabel( FILTER_LABEL ), filters );
+        final GridBagConstraints c = constraints( 0, 2, new Insets( BUTTON_GAP / 2, SECTION_INDENT, 0, 0 ) );
+        c.gridwidth = GridBagConstraints.REMAINDER;
+        c.anchor = GridBagConstraints.WEST;
+        section.add( button, c );
+    }
+
+    /** A label in the first column, then one option per column, {@link #OPTION_GAP} apart. */
+    private void addSectionRow( final int row, final JLabel label, final List< JComponent > options ) {
+        final GridBagConstraints left = constraints( 0, row, new Insets( 2, SECTION_INDENT, 2, BUTTON_GAP ) );
+        left.anchor = GridBagConstraints.WEST;
+        section.add( label, left );
+        for ( int i = 0; i < options.size(); i++ ) {
+            final GridBagConstraints c = constraints( 1 + i, row, new Insets( 2, 0, 2, i + 1 < options.size() ? OPTION_GAP : 0 ) );
+            c.anchor = GridBagConstraints.WEST;
+            section.add( options.get( i ), c );
+        }
+    }
+
+    /** The two buttons centered, the section toggle and body below them, left-aligned with the buttons. */
+    private JComponent buildCenteredStack() {
+        final JPanel stack = new JPanel( new GridBagLayout() );
+        final Insets rowInsets = new Insets( BUTTON_GAP / 2, 0, BUTTON_GAP / 2, 0 );
+        stack.add( openButton, constraints( 0, 0, rowInsets ) );
+        stack.add( latestButton, constraints( 0, 1, rowInsets ) );
+        final GridBagConstraints toggle = constraints( 0, 2, new Insets( BUTTON_GAP, 0, 0, 0 ) );
+        toggle.anchor = GridBagConstraints.WEST;
+        stack.add( sectionToggle, toggle );
+        final GridBagConstraints body = constraints( 0, 3, new Insets( 0, 0, 0, 0 ) );
+        body.anchor = GridBagConstraints.WEST;
+        stack.add( section, body );
+
+        // GridBagLayout with no weights centers the whole block in the outer panel.
+        final JPanel outer = new JPanel( new GridBagLayout() );
+        outer.add( stack );
+        return outer;
+    }
+
+    private static GridBagConstraints constraints( final int column, final int row, final Insets insets ) {
+        final GridBagConstraints c = new GridBagConstraints();
+        c.gridx = column;
+        c.gridy = row;
+        c.insets = insets;
+        c.fill = GridBagConstraints.NONE;
+        return c;
+    }
+
+    /** Collapses or expands the multi analysis section, as a click on its toggle (EDT). */
+    void setExpanded( final boolean value ) {
+        expanded = value;
+        section.setVisible( value );
+        sectionToggle.setText( ( value ? EXPANDED_MARK : COLLAPSED_MARK ) + MULTI_SECTION_LABEL );
+        revalidate();
+        repaint();
+    }
+
+    boolean isExpanded() {
+        return expanded;
+    }
+
+    /** @return the options the button passes now (any thread) */
+    LarvaMultiAnalysisOptions getOptions() {
+        return options;
+    }
+
+    /**
+     * Sets the race checkboxes as user clicks would (EDT), checking the new races first so the "never none" rule holds.
+     *
+     * @param races one or two target races
+     */
+    void setRaces( final Set< LarvaRace > races ) {
+        if ( races == null || races.isEmpty() || races.size() > LarvaMultiAnalysisOptions.MAX_RACES )
+            throw new IllegalArgumentException( "One or two target races are required." );
+        // check first: the model refuses to uncheck the last checked box
+        for ( final LarvaRace race : races )
+            raceBoxes.get( race ).setSelected( true );
+        for ( final LarvaRace race : TARGET_RACES )
+            if ( !races.contains( race ) )
+                raceBoxes.get( race ).setSelected( false );
+        updateRaceBoxes();
+    }
+
+    /** Selects a filter radio as a user click would (EDT). */
+    void setFilter( final LarvaGameKindFilter filter ) {
+        filterRadios.get( filter ).setSelected( true );
+        updateRaceBoxes();
+    }
+
+    /** @return the race checkbox (tests and dev commands) */
+    JCheckBox getRaceBox( final LarvaRace race ) {
+        return raceBoxes.get( race );
+    }
+
+    JRadioButton getFilterRadio( final LarvaGameKindFilter filter ) {
+        return filterRadios.get( filter );
+    }
+
+    JButton getSectionToggle() {
+        return sectionToggle;
+    }
+
+    /** @return the labels of the three action buttons, top to bottom */
+    String[] getButtonLabels() {
+        return new String[] { openButton.getText(), latestButton.getText(), multiButton.getText() };
+    }
+
+    JButton getOpenButton() {
+        return openButton;
+    }
+
+    JButton getLatestButton() {
+        return latestButton;
+    }
+
+    JButton getMultiButton() {
+        return multiButton;
+    }
+
+    /** @return the tip icon component */
+    Component getTipIcon() {
+        return tipIcon;
+    }
+
+    /** @return the tooltip of the tip icon (may be <code>null</code>) */
+    String getTipToolTip() {
+        return tipIcon.getToolTipText();
+    }
+
+}

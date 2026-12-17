@@ -8,15 +8,15 @@ Scelight must not be running (single-instance socket). Classpath as in [epic17-b
 
 ```bash
 # compile the module source and the probe into a scratch folder (leaves bin/ alone)
-mkdir -p "$SP/src/hu/aleks/larvasecondslostextmod" "$SP/classes"
-cp knowhow/epic20-milestone-spike/MilestoneDumpProbe.java.txt "$SP/src/hu/aleks/larvasecondslostextmod/MilestoneDumpProbe.java"
+mkdir -p "$SP/src/io/github/minetonight/larvasecondslostextmod" "$SP/classes"
+cp knowhow/epic20-milestone-spike/MilestoneDumpProbe.java.txt "$SP/src/io/github/minetonight/larvasecondslostextmod/MilestoneDumpProbe.java"
 find "$M/src" "$SP/src" -name "*.java" > "$SP/sources.txt"
 "$J8/javac" -nowarn -encoding UTF-8 -d "$SP/classes" -cp "$CPLIBS" @"$SP/sources.txt"
 
 # replay list (league per replay, as the larva bands), then the dump: 38 s for 1,625 replays
 python3 benchmark-data/tools/benchmark_bands.py list --output benchmark-data/tmp/bands-replays.tsv
 export REPO="$R"
-"$J8/java" -Xmx3g -cp "$SP/classes:$M/src:$CPLIBS" hu.aleks.larvasecondslostextmod.MilestoneDumpProbe \
+"$J8/java" -Xmx3g -cp "$SP/classes:$M/src:$CPLIBS" io.github.minetonight.larvasecondslostextmod.MilestoneDumpProbe \
     benchmark-data/tmp/bands-replays.tsv "$S" > knowhow/epic20-milestone-spike/milestone-times-probe.csv
 
 # tables below

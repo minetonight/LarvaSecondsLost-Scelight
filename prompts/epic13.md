@@ -92,11 +92,11 @@ With benchmarks, the module can later say whether that number is weak, average, 
 
 Relevant current components:
 
-- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java) already produces replay-derived larva, inject, hatchery, and per-phase metrics
-- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaAnalysisReport.java) is the immutable analysis payload
-- [LarvaPhaseStats.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaPhaseStats.java) already defines phase-level metric blocks
-- [LarvaPlayerPhaseTable.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaPlayerPhaseTable.java) already groups phase metrics per player
-- [LarvaTimelineGoldenFormatter.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java) demonstrates the existing deterministic, diff-friendly validation style
+- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java) already produces replay-derived larva, inject, hatchery, and per-phase metrics
+- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaAnalysisReport.java) is the immutable analysis payload
+- [LarvaPhaseStats.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaPhaseStats.java) already defines phase-level metric blocks
+- [LarvaPlayerPhaseTable.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaPlayerPhaseTable.java) already groups phase metrics per player
+- [LarvaTimelineGoldenFormatter.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java) demonstrates the existing deterministic, diff-friendly validation style
 - [README.md](../LarvaSecondsLostExtMod/README.md) documents the supported module scope, packaging flow, and current analysis caveats
 
 These are important because the benchmark system should reuse them instead of creating a disconnected research-only metric definition.
@@ -281,9 +281,9 @@ Recommended export payload fields per analyzed Zerg player:
 
 Possible files to touch:
 
-- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java)
-- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaAnalysisReport.java)
-- [ReplaySummaryService.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/ReplaySummaryService.java)
+- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java)
+- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaAnalysisReport.java)
+- [ReplaySummaryService.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/ReplaySummaryService.java)
 - a new batch-friendly DTO such as `LarvaBenchmarkReplayRecord`
 - a new headless service such as `LarvaBenchmarkExtractionService`
 
@@ -652,8 +652,8 @@ This epic is complete when all of the following are true:
 
 ### Code candidates
 
-- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java)
-- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaAnalysisReport.java)
+- [LarvaReplayAnalyzer.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java)
+- [LarvaAnalysisReport.java](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaAnalysisReport.java)
 - a new `LarvaBenchmarkExtractionService`
 - a new `LarvaBenchmarkReplayRecord`
 - a new offline batch runner outside the shipped module path

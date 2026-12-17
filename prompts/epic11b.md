@@ -29,14 +29,14 @@ Keep these intact:
 
 The current green inject lane is command-based:
 
-- [inject timeline reconstruction](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java#L1091-L1247)
-- [inject window model](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/HatcheryInjectWindow.java)
-- [inject timeline model](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/HatcheryInjectTimeline.java)
-- [timeline segment assembly](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineModelBuilder.java#L347-L358)
-- [page copy and legend](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayPageComp.java#L229-L235)
-- [inject diagnostics text](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaAnalysisReport.java#L484-L497)
+- [inject timeline reconstruction](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java#L1091-L1247)
+- [inject window model](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/HatcheryInjectWindow.java)
+- [inject timeline model](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/HatcheryInjectTimeline.java)
+- [timeline segment assembly](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineModelBuilder.java#L347-L358)
+- [page copy and legend](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayPageComp.java#L229-L235)
+- [inject diagnostics text](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaAnalysisReport.java#L484-L497)
 
-The command collector in [SpawnLarvaCorrelator.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/SpawnLarvaCorrelator.java) should no longer be the source of truth for green inject windows.
+The command collector in [SpawnLarvaCorrelator.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/SpawnLarvaCorrelator.java) should no longer be the source of truth for green inject windows.
 
 ## Target behavior
 
@@ -77,7 +77,7 @@ This allows the UI and diagnostics to survive the behavior change cleanly.
 
 ### Phase B — preserve assigned larva birth evidence per hatchery
 
-The analyzer already assigns larva births during replay analysis in [LarvaReplayAnalyzer.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java#L221-L293).
+The analyzer already assigns larva births during replay analysis in [LarvaReplayAnalyzer.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java#L221-L293).
 
 Extend hatchery analysis state so each hatchery retains a deterministic list of assigned larva birth loops.
 
@@ -124,7 +124,7 @@ Normalization rule:
 
 ### Phase D — replace command-based inject reconstruction
 
-Replace the current `buildInjectTimelines()` flow in [LarvaReplayAnalyzer.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayAnalyzer.java#L1091-L1247).
+Replace the current `buildInjectTimelines()` flow in [LarvaReplayAnalyzer.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayAnalyzer.java#L1091-L1247).
 
 The new source for green windows should be inferred burst evidence, not `SpawnLarva` command targets.
 
@@ -135,7 +135,7 @@ The old command-based builder should either:
 
 ### Phase E — keep `SpawnLarva` only where still useful
 
-The correlator in [SpawnLarvaCorrelator.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/SpawnLarvaCorrelator.java) is still useful for larva-to-hatchery assignment.
+The correlator in [SpawnLarvaCorrelator.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/SpawnLarvaCorrelator.java) is still useful for larva-to-hatchery assignment.
 
 Recommended default:
 
@@ -148,19 +148,19 @@ Update all wording that still claims green windows come from `SpawnLarva` comman
 
 Required updates:
 
-- [LarvaReplayPageComp.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayPageComp.java#L229-L235)
-- [LarvaReplayPageComp.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaReplayPageComp.java#L299-L302)
-- [LarvaAnalysisReport.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaAnalysisReport.java#L484-L497)
-- [ReplaySummaryService.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/ReplaySummaryService.java#L88-L96)
-- tooltip text in [LarvaTimelineModelBuilder.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineModelBuilder.java#L347-L358)
-- deterministic fixture output in [LarvaTimelineGoldenFormatter.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java)
+- [LarvaReplayPageComp.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayPageComp.java#L229-L235)
+- [LarvaReplayPageComp.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaReplayPageComp.java#L299-L302)
+- [LarvaAnalysisReport.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaAnalysisReport.java#L484-L497)
+- [ReplaySummaryService.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/ReplaySummaryService.java#L88-L96)
+- tooltip text in [LarvaTimelineModelBuilder.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineModelBuilder.java#L347-L358)
+- deterministic fixture output in [LarvaTimelineGoldenFormatter.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java)
 
 ### Phase G — validation and golden refresh
 
 Use the existing deterministic validation path:
 
-- [DevDiagnosticDumpWriter.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/DevDiagnosticDumpWriter.java)
-- [LarvaTimelineGoldenFormatter.java](LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java)
+- [DevDiagnosticDumpWriter.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/DevDiagnosticDumpWriter.java)
+- [LarvaTimelineGoldenFormatter.java](LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaTimelineGoldenFormatter.java)
 - fixture references under [LarvaSecondsLostExtMod/docs/epic08-fixtures](LarvaSecondsLostExtMod/docs/epic08-fixtures)
 
 Refresh or add scenarios for:

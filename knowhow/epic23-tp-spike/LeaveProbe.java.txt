@@ -1,5 +1,5 @@
-import hu.aleks.larvasecondslostextmod.ReflectiveScelightRepParserEngine;
-import hu.aleks.larvasecondslostextmod.StandaloneScelightBootstrap;
+import io.github.minetonight.larvasecondslostextmod.ReflectiveScelightRepParserEngine;
+import io.github.minetonight.larvasecondslostextmod.StandaloneScelightBootstrap;
 import hu.scelightapi.sc2.rep.model.IEvent;
 import hu.scelightapi.sc2.rep.model.IReplay;
 import hu.scelightapi.sc2.rep.repproc.IUser;

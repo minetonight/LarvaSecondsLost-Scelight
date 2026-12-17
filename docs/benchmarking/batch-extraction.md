@@ -88,8 +88,8 @@ The field names are intentionally aligned with the Java DTOs introduced in Phase
 
 Phase 4.5 adds a standalone extractor path that reuses the same Java analysis engine:
 
-- [LarvaBenchmarkCliExtractor.java](../../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaBenchmarkCliExtractor.java)
-- [LarvaBenchmarkJsonSerializer.java](../../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/LarvaBenchmarkJsonSerializer.java)
+- [LarvaBenchmarkCliExtractor.java](../../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaBenchmarkCliExtractor.java)
+- [LarvaBenchmarkJsonSerializer.java](../../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/LarvaBenchmarkJsonSerializer.java)
 - [benchmark-data/tools/benchmark_java_extractor.py](../../benchmark-data/tools/benchmark_java_extractor.py)
 
 Design notes:

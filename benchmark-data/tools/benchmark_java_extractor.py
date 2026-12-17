@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, Sequence
 
 
-DEFAULT_MAIN_CLASS = "hu.aleks.larvasecondslostextmod.LarvaBenchmarkCliExtractor"
+DEFAULT_MAIN_CLASS = "io.github.minetonight.larvasecondslostextmod.LarvaBenchmarkCliExtractor"
 
 
 class ExtractorWrapperError(Exception):

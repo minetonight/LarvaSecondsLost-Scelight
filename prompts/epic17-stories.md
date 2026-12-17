@@ -77,7 +77,7 @@ IDs C-2, C-5, C-7 and C-8 were removed after review: FR-3 and OQ-6 describe two 
 **Language and API**
 - **Java 7 language and API level.** `build.xml` compiles with `source="1.7" target="1.7"`. No lambdas, method references, streams, `Optional`, `java.time`, `String.join`, `Map.getOrDefault/computeIfAbsent/putIfAbsent`, `List.of`, or default methods. A newer JDK compiles Java 8 API calls without complaint, so **you** must avoid them. Allowed: diamond, try-with-resources, `java.util.concurrent`, `java.util.Objects`, anonymous inner classes.
 - SDK 1.5.2 API only (`scelight-ext-mod-api-1.5.2.jar`). Do not modify anything under `scelight/` (reference source only). Reflection is allowed only for **read-only** lookups with a graceful fallback (precedent: `LatestReplayResolver`), never for page or tree management.
-- Keep the existing flat package `hu.aleks.larvasecondslostextmod`. Package-private access between module and components is the established pattern. Use clear class-name prefixes (`LarvaHub…`, `LarvaMulti…`, `LarvaAggregation…`).
+- Keep the existing flat package `io.github.minetonight.larvasecondslostextmod`. Package-private access between module and components is the established pattern. Use clear class-name prefixes (`LarvaHub…`, `LarvaMulti…`, `LarvaAggregation…`).
 
 **Threading (EDT)**
 - All Swing and tree work runs on the EDT: `addPage`, `rebuildPageTree`, `selectPage`, hub child-list mutation, every component update.
@@ -95,7 +95,7 @@ IDs C-2, C-5, C-7 and C-8 were removed after review: FR-3 and OQ-6 describe two 
 - No `System.out` in module code (the CLI may use stderr / `StdErrLogger`). Add no new files under `/tmp`.
 
 **Tests**
-- Sources go in `LarvaSecondsLostExtMod/test/hu/aleks/larvasecondslostextmod/…` (same package as production, so package-private members are reachable).
+- Sources go in `LarvaSecondsLostExtMod/test/io/github/minetonight/larvasecondslostextmod/…` (same package as production, so package-private members are reachable).
 - Jars go in **`LarvaSecondsLostExtMod/test-lib/`**, never `lib/`. `COMPILE` puts `lib/**/*.jar` on the classpath, and `BUILD_RELEASE` copies `lib/**/*.jar` into the release.
 - Compile tests to `bin-test/`. Run with `ant TEST` (E17-S03).
 - Unit tests use synthetic data only and need no Scelight runtime. Anything that parses replays is a golden, integration or manual check.
@@ -390,7 +390,7 @@ Scratch code may live in the CLI behind a hidden flag on a spike branch. Do not 
 
 **Scope.**
 - `LarvaSecondsLostExtMod/test-lib/junit-4.13.2.jar` + `hamcrest-core-1.3.jar` (or JUnit 4.12). Add a `test-lib/README.txt` with versions and source URL.
-- `LarvaSecondsLostExtMod/test/hu/aleks/larvasecondslostextmod/` source root.
+- `LarvaSecondsLostExtMod/test/io/github/minetonight/larvasecondslostextmod/` source root.
 - Ant targets:
   - `COMPILE_TESTS` (depends `COMPILE`, javac `source/target 1.7`, `srcdir=test`, `destdir=bin-test`, classpath = API jar + `lib` + `test-lib` + `bin`)
   - `TEST` (depends `COMPILE_TESTS`, runs all `*Test` classes, fails the build on any failure)

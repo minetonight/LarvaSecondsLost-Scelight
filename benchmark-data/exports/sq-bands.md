@@ -5,7 +5,7 @@ Written by `benchmark-data/tools/sq_bands.py` (`ant SQ_BANDS`) on 2026-12-16. Do
 - Values: `benchmark-data/exports/sq-dump.csv`, `benchmark-data/exports/sq-dump-tp.csv` (`LarvaSqDumpCli --list`); 3989 player-games, 254 left out (shorter than 4:00). Leagues: MMR-Ranges 1v1 season 69; pro: the pro corpora.
 - SQ as Scelight computes it: `35 × (0.00137 × income − ln unspent) + 240`, income and unspent averaged over the PlayerStats samples before the player's last command; minerals and gas alone with their own income and bank.
 - *Rule* (OQ-17): steps that do not improve / leagues compared, rho with MMR over the ladder player-games (n). A key that fails is not written. Medians in italics: fewer than 20 games, not a tier.
-- Band file: `LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-sq-bands.properties`.
+- Band file: `LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-sq-bands.properties`.
 
 | Key | silver | gold | plat | dia | masters | GM | pro | Rule | Tier starts |
 |---|---:|---:|---:|---:|---:|---:|---:|---|---|

@@ -50,7 +50,7 @@ done
 [ -n "$SCELIGHT" ] && [ -d "$SCELIGHT/mod" ] || die "Scelight install not found; set SCELIGHT_HOME or pass --scelight"
 [ -x "$JAVA8" ] || die "Java 8 not found at $JAVA8 (pass --java)"
 # Only real JVMs (process name java), so a shell whose command line merely mentions these names does not count.
-if pgrep -a java 2>/dev/null | grep -q 'hu\.sllauncher\.ScelightLauncher\|hu\.aleks\.larvasecondslostextmod\.'; then
+if pgrep -a java 2>/dev/null | grep -q 'hu\.sllauncher\.ScelightLauncher\|io\.github\.minetonight\.larvasecondslostextmod\.'; then
   die "a Scelight JVM is running (pgrep -a java); stop it first, it holds Scelight's single-instance lock"
 fi
 
@@ -85,7 +85,7 @@ if [ "$FIND" = 1 ]; then ARGS+=(--find-players); else ARGS+=(--players "$PLAYERS
 
 echo "running LarvaForgetContextDumpCli (about 0.3 s per replay)"
 # The module folder holds boot-settings.xml, which Scelight's bootstrap reads from the working directory.
-(cd "$MODULE" && "$JAVA8" -Xmx3g -cp "$CP" hu.aleks.larvasecondslostextmod.LarvaForgetContextDumpCli "${ARGS[@]}") \
+(cd "$MODULE" && "$JAVA8" -Xmx3g -cp "$CP" io.github.minetonight.larvasecondslostextmod.LarvaForgetContextDumpCli "${ARGS[@]}") \
   > "$OUT/forget.csv" 2> "$OUT/forget.err" || die "the CLI failed, see $OUT/forget.err"
 
 echo "skipped files by reason:"

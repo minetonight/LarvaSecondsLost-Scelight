@@ -46,7 +46,7 @@ import benchmark_bands as bb  # noqa: E402  (the league code and rules are share
 import production_band_writer as pbw  # noqa: E402  (Epic 24: the rule of the new buckets and the MMR of their ladder players)
 
 ROOT = bb.ROOT
-BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-milestone-bands.properties"
+BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-milestone-bands.properties"
 REPORT_FILE = ROOT / "benchmark-data/exports/milestone-bands.md"
 BUCKETS = ["ALL", "ZVP", "ZVT", "ZVZ", "TVZ", "PVZ", "TVT", "TVP", "PVT", "PVP"]
 BUCKET_LABELS = {"ALL": "All", "ZVP": "ZvP", "ZVT": "ZvT", "ZVZ": "ZvZ", "TVZ": "TvZ", "PVZ": "PvZ", "TVT": "TvT", "TVP": "TvP", "PVT": "PvT",

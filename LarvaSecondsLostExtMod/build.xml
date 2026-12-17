@@ -80,15 +80,15 @@
         </javac>
         <!-- Fixed bands for the tests, ahead of the generated band file (see the fixture's header). -->
         <copy file="${testFolder}/resources/larva-benchmark-bands-fixture.properties"
-              tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-benchmark-bands.properties" />
+              tofile="${testBinFolder}/io/github/minetonight/larvasecondslostextmod/larva-benchmark-bands.properties" />
         <copy file="${testFolder}/resources/larva-milestone-bands-fixture.properties"
-              tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-milestone-bands.properties" />
+              tofile="${testBinFolder}/io/github/minetonight/larvasecondslostextmod/larva-milestone-bands.properties" />
         <copy file="${testFolder}/resources/larva-supply-bands-fixture.properties"
-              tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties" />
+              tofile="${testBinFolder}/io/github/minetonight/larvasecondslostextmod/larva-supply-bands.properties" />
         <copy file="${testFolder}/resources/larva-production-bands-fixture.properties"
-              tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-production-bands.properties" />
+              tofile="${testBinFolder}/io/github/minetonight/larvasecondslostextmod/larva-production-bands.properties" />
         <copy file="${testFolder}/resources/larva-sq-bands-fixture.properties"
-              tofile="${testBinFolder}/hu/aleks/larvasecondslostextmod/larva-sq-bands.properties" />
+              tofile="${testBinFolder}/io/github/minetonight/larvasecondslostextmod/larva-sq-bands.properties" />
     </target>
 
     <target name="TEST" depends="COMPILE_TESTS" description="Compiles and runs all *Test classes with JUnit 4; fails the build on any failure.">
@@ -123,7 +123,7 @@
 
     <target name="GOLDEN_MULTI_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Runs the headless --multi dump over benchmark-data/queensMoved into bin-test.">
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaMultiAnalysisCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaMultiAnalysisCli" fork="true" failonerror="true"
               output="${goldenMultiActual}" error="${testBinFolder}/epic17-multi-queensMoved.stderr.txt">
             <sysproperty key="larva.dump.redactKeys" value="true" /><!-- committed goldens carry no player identity keys -->
             <classpath>
@@ -143,7 +143,7 @@
          every cell string with the formatted values of the golden dump. -->
     <target name="GOLDEN_MULTI_VIEW_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Runs the headless --multi --view-model dump over benchmark-data/queensMoved into bin-test.">
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaMultiAnalysisCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaMultiAnalysisCli" fork="true" failonerror="true"
               output="${goldenMultiViewActual}" error="${testBinFolder}/epic17-multi-queensMoved.view.stderr.txt">
             <classpath>
                 <pathelement location="${binFolder}" />
@@ -171,7 +171,7 @@
         <element name="extra-args" optional="true" />
         <sequential>
             <mkdir dir="${testBinFolder}" />
-            <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaMultiAnalysisCli" fork="true" failonerror="true"
+            <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaMultiAnalysisCli" fork="true" failonerror="true"
                   output="@{output}" error="@{output}.stderr.txt">
                 <sysproperty key="larva.dump.redactKeys" value="true" /><!-- committed goldens carry no player identity keys -->
                 <classpath>
@@ -215,7 +215,7 @@
         </condition>
         <fail message="Multi dump differs from the golden: diff ${goldenMultiFile} ${goldenMultiActual}" unless="goldenMultiMatches" />
         <echo>Multi dump matches the golden.</echo>
-        <java classname="hu.aleks.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
+        <java classname="io.github.minetonight.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
             <arg value="${goldenMultiFile}" />
             <arg value="${goldenMultiViewActual}" />
         </java>
@@ -228,11 +228,11 @@
         </condition>
         <fail message="Terran + Protoss multi dump differs from the golden: diff ${testFolder}/golden/epic23-multi-tp.txt ${testBinFolder}/epic23-multi-tp.actual.txt" unless="goldenMultiTpMatches" />
         <echo>Terran and Protoss multi dumps match their goldens.</echo>
-        <java classname="hu.aleks.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
+        <java classname="io.github.minetonight.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
             <arg value="${testFolder}/golden/epic23-multi-zt.txt" />
             <arg value="${testBinFolder}/epic23-multi-zt.view.txt" />
         </java>
-        <java classname="hu.aleks.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
+        <java classname="io.github.minetonight.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
             <arg value="${testFolder}/golden/epic23-multi-tp.txt" />
             <arg value="${testBinFolder}/epic23-multi-tp.view.txt" />
         </java>
@@ -240,7 +240,7 @@
             <filesmatch file1="${testFolder}/golden/epic24-multi-nozerg.txt" file2="${testBinFolder}/epic24-multi-nozerg.actual.txt" />
         </condition>
         <fail message="Multi dump without a Zerg differs from the golden: diff ${testFolder}/golden/epic24-multi-nozerg.txt ${testBinFolder}/epic24-multi-nozerg.actual.txt" unless="goldenMultiNoZergMatches" />
-        <java classname="hu.aleks.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
+        <java classname="io.github.minetonight.larvasecondslostextmod.LarvaMultiViewGoldenCheck" fork="true" failonerror="true" classpathref="testClasspath">
             <arg value="${testFolder}/golden/epic24-multi-nozerg.txt" />
             <arg value="${testBinFolder}/epic24-multi-nozerg.view.txt" />
         </java>
@@ -264,7 +264,7 @@
 
     <target name="GOLDEN_SCENARIO_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps inject and red windows of benchmark-data/queens-scenarios into bin-test.">
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaRedWindowDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaRedWindowDumpCli" fork="true" failonerror="true"
               output="${goldenScenarioActual}" error="${testBinFolder}/epic19-scenario-red.stderr.txt">
             <classpath>
                 <pathelement location="${binFolder}" />
@@ -297,7 +297,7 @@
            ant BENCHMARK_BANDS -Dmmr.refresh=true  downloads the current MMR-Ranges table first
          Needs python3, the installed Scelight, Java 8 and the corpus replays (benchmark-data/raw-replays, see benchmark-data/tools).
          Writes benchmark-data/exports/phase-rates.csv, benchmark-data/exports/benchmark-bands.md and the band file
-         src/hu/aleks/larvasecondslostextmod/larva-benchmark-bands.properties. Then run TEST and GOLDEN_MULTI_REGENERATE and review
+         src/io/github/minetonight/larvasecondslostextmod/larva-benchmark-bands.properties. Then run TEST and GOLDEN_MULTI_REGENERATE and review
          the diff. Method and rules: benchmark-data/tools/benchmark_bands.py.
     -->
     <property name="repoFolder" location=".." />
@@ -321,7 +321,7 @@
             <arg value="${bandsList}" />
         </exec>
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaPhaseRateDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaPhaseRateDumpCli" fork="true" failonerror="true"
               output="${bandsRates}" error="${testBinFolder}/bands-rates.stderr.txt">
             <env key="REPO" value="${repoFolder}" />
             <classpath>
@@ -347,7 +347,7 @@
            ant MILESTONE_BANDS                     uses the MMR-Ranges snapshot in benchmark-data/mmr-ranges
            ant MILESTONE_BANDS -Dmmr.refresh=true  downloads the current MMR-Ranges table first
          Writes benchmark-data/tmp/milestone-replays.tsv, benchmark-data/exports/milestone-times.csv, benchmark-data/exports/milestone-bands.md
-         and the band file src/hu/aleks/larvasecondslostextmod/larva-milestone-bands.properties. Then run TEST and GOLDEN_MULTI_REGENERATE
+         and the band file src/io/github/minetonight/larvasecondslostextmod/larva-milestone-bands.properties. Then run TEST and GOLDEN_MULTI_REGENERATE
          and review the diff. Method and rules: benchmark-data/tools/milestone_bands.py.
     -->
     <property name="milestoneBandsTool" location="../benchmark-data/tools/milestone_bands.py" />
@@ -378,7 +378,7 @@
             <arg value="${milestoneBandsList}" />
         </exec>
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaMilestoneDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaMilestoneDumpCli" fork="true" failonerror="true"
               output="${milestoneTimes}" error="${testBinFolder}/milestone-times.stderr.txt">
             <env key="REPO" value="${repoFolder}" />
             <classpath>
@@ -393,7 +393,7 @@
             <arg value="${milestoneBandsList}" />
         </java>
         <antcall target="TP_LIST" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaMilestoneDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaMilestoneDumpCli" fork="true" failonerror="true"
               output="${milestoneTimesTp}" error="${testBinFolder}/milestone-times-tp.stderr.txt">
             <env key="REPO" value="${repoFolder}" />
             <classpath>
@@ -420,7 +420,7 @@
          Epic 21: supply bands of the Supply Management rank (preventive overlords). Needs Scelight, Java 8 and python3.
            ant SUPPLY_BANDS                     uses the MMR-Ranges snapshot in benchmark-data/mmr-ranges
          Writes benchmark-data/tmp/milestone-replays.tsv (the milestone player list), benchmark-data/exports/supply-blocks.csv,
-         benchmark-data/exports/supply-bands.md and the band file src/hu/aleks/larvasecondslostextmod/larva-supply-bands.properties.
+         benchmark-data/exports/supply-bands.md and the band file src/io/github/minetonight/larvasecondslostextmod/larva-supply-bands.properties.
          Then run TEST and review the diff. Method and rules: benchmark-data/tools/supply_bands.py.
     -->
     <property name="supplyBandsTool" location="../benchmark-data/tools/supply_bands.py" />
@@ -435,7 +435,7 @@
             <arg value="${milestoneBandsList}" />
         </exec>
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSupplyBlockDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaSupplyBlockDumpCli" fork="true" failonerror="true"
               output="${supplyBlocks}" error="${testBinFolder}/supply-blocks.stderr.txt">
             <env key="REPO" value="${repoFolder}" />
             <classpath>
@@ -450,7 +450,7 @@
             <arg value="${milestoneBandsList}" />
         </java>
         <antcall target="TP_LIST" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSupplyBlockDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaSupplyBlockDumpCli" fork="true" failonerror="true"
               output="${supplyBlocksTp}" error="${testBinFolder}/supply-blocks-tp.stderr.txt">
             <env key="REPO" value="${repoFolder}" />
             <classpath>
@@ -478,13 +478,13 @@
          Epic 23: production bands of the Terran and Protoss tables (S19). Needs Scelight, Java 8 and python3.
            ant PRODUCTION_BANDS                     uses the MMR-Ranges snapshot in benchmark-data/mmr-ranges
          Writes benchmark-data/tmp/tp-replays.tsv, benchmark-data/exports/production-dump.csv, benchmark-data/exports/production-bands.md,
-         benchmark-data/exports/tp-ranking-research.md and the band file src/hu/aleks/larvasecondslostextmod/larva-production-bands.properties.
+         benchmark-data/exports/tp-ranking-research.md and the band file src/io/github/minetonight/larvasecondslostextmod/larva-production-bands.properties.
          Only the rated set of S14 (F-24): production_band_writer.RATED. Then run TEST and review the diff.
     -->
     <target name="PRODUCTION_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES,TP_LIST"
             description="Rebuilds the T/P production bands: per-player production dump, league medians, tier starts between medians.">
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaProductionDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaProductionDumpCli" fork="true" failonerror="true"
               output="${productionDump}" error="${testBinFolder}/production-dump.stderr.txt">
             <env key="REPO" value="${repoFolder}" />
             <classpath>
@@ -516,7 +516,7 @@
     <!--
          Epic 24 (E24-S09): SQ bands of the resource lanes. Needs Scelight, Java 8 and python3. Writes the milestone list and the T/P list,
          dumps the spending quotients of both (benchmark-data/exports/sq-dump.csv, sq-dump-tp.csv) and runs benchmark-data/tools/sq_bands.py:
-         src/hu/aleks/larvasecondslostextmod/larva-sq-bands.properties and benchmark-data/exports/sq-bands.md. Then run TEST and
+         src/io/github/minetonight/larvasecondslostextmod/larva-sq-bands.properties and benchmark-data/exports/sq-bands.md. Then run TEST and
          GOLDEN_RESOURCES_REGENERATE and review the diff.
     -->
     <property name="sqBandsTool" location="../benchmark-data/tools/sq_bands.py" />
@@ -532,7 +532,7 @@
             <arg value="${milestoneBandsList}" />
         </exec>
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSqDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaSqDumpCli" fork="true" failonerror="true"
               output="${sqDump}" error="${testBinFolder}/sq-dump.stderr.txt">
             <env key="REPO" value="${repoFolder}" />
             <classpath>
@@ -546,7 +546,7 @@
             <arg value="--list" />
             <arg value="${milestoneBandsList}" />
         </java>
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSqDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaSqDumpCli" fork="true" failonerror="true"
               output="${sqDumpTp}" error="${testBinFolder}/sq-dump-tp.stderr.txt">
             <env key="REPO" value="${repoFolder}" />
             <classpath>
@@ -578,7 +578,7 @@
 
     <target name="GOLDEN_SUPPLY_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the supply rails of the fixture replays into bin-test.">
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSupplyBlockDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaSupplyBlockDumpCli" fork="true" failonerror="true"
               output="${goldenSupplyActual}" error="${testBinFolder}/epic21-supply.stderr.txt">
             <classpath>
                 <pathelement location="${binFolder}" />
@@ -618,7 +618,7 @@
 
     <target name="GOLDEN_PRODUCTION_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the T/P analysis of the fixture replays into bin-test.">
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaProductionDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaProductionDumpCli" fork="true" failonerror="true"
               output="${goldenProductionActual}" error="${testBinFolder}/epic23-production.stderr.txt">
             <classpath>
                 <pathelement location="${binFolder}" />
@@ -656,7 +656,7 @@
 
     <target name="GOLDEN_RHYTHM_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the spending rhythm of the fixture replays into bin-test.">
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaRhythmDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaRhythmDumpCli" fork="true" failonerror="true"
               output="${goldenRhythmActual}" error="${testBinFolder}/epic22-rhythm.stderr.txt">
             <classpath>
                 <pathelement location="${binFolder}" />
@@ -694,7 +694,7 @@
 
     <target name="GOLDEN_RESOURCES_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the SQ and resource lanes of the fixture replays into bin-test.">
         <mkdir dir="${testBinFolder}" />
-        <java jvm="${golden.java}" classname="hu.aleks.larvasecondslostextmod.LarvaSqDumpCli" fork="true" failonerror="true"
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaSqDumpCli" fork="true" failonerror="true"
               output="${goldenResourcesActual}" error="${testBinFolder}/epic24-resources.stderr.txt">
             <classpath>
                 <pathelement location="${binFolder}" />
@@ -847,7 +847,7 @@
         <fail if="pagesZipExists"
               message="${deploymentFileName} is already published. Published zips are never replaced: bump version.* in release/release.properties." />
 
-        <java classname="hu.aleks.larvasecondslostextmod.update.ReleaseTool" fork="true" failonerror="true">
+        <java classname="io.github.minetonight.larvasecondslostextmod.update.ReleaseTool" fork="true" failonerror="true">
             <classpath>
                 <pathelement location="${binFolder}" />
                 <pathelement location="${extModApiJar}" />
@@ -864,7 +864,7 @@
             <fileset dir="${releaseFolder}/site/img" />
         </copy>
 
-        <java classname="hu.aleks.larvasecondslostextmod.update.ReleaseTool" fork="true" failonerror="true">
+        <java classname="io.github.minetonight.larvasecondslostextmod.update.ReleaseTool" fork="true" failonerror="true">
             <classpath>
                 <pathelement location="${binFolder}" />
                 <pathelement location="${extModApiJar}" />
@@ -906,7 +906,7 @@
         <copy todir="${pagesTargetFolder}/img" overwrite="true">
             <fileset dir="${releaseFolder}/site/img" />
         </copy>
-        <java classname="hu.aleks.larvasecondslostextmod.update.ReleaseTool" fork="true" failonerror="true">
+        <java classname="io.github.minetonight.larvasecondslostextmod.update.ReleaseTool" fork="true" failonerror="true">
             <classpath>
                 <pathelement location="${binFolder}" />
                 <pathelement location="${extModApiJar}" />
@@ -926,7 +926,7 @@
     </target>
 
     <target name="SMOKE_CHECK_RELEASE" depends="COMPILE" description="Downloads the live module.xml and zip and installs them into a temp folder, like a user's Scelight would.">
-        <java classname="hu.aleks.larvasecondslostextmod.update.ReleaseTool" fork="true" failonerror="true">
+        <java classname="io.github.minetonight.larvasecondslostextmod.update.ReleaseTool" fork="true" failonerror="true">
             <classpath>
                 <pathelement location="${binFolder}" />
                 <pathelement location="${extModApiJar}" />

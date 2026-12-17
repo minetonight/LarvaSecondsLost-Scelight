@@ -8,7 +8,7 @@ Every question below is answered "yes" with evidence from the log or a screensho
 
 ## Spike code (throwaway, delete or promote in S04)
 
-All in package `hu.aleks.larvasecondslostextmod`, prefix `LarvaSpike`:
+All in package `io.github.minetonight.larvasecondslostextmod`, prefix `LarvaSpike`:
 
 | Class | Role |
 |---|---|

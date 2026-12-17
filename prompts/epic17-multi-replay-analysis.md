@@ -199,7 +199,7 @@ Columns are All / ZvP / ZvT / ZvZ. Each cell shows `avg m:ss (k/n)`, where `k` i
 
 ## 4. Codebase grounding (current state → Epic 17 impact)
 
-### 4.1 Module code (`LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/`)
+### 4.1 Module code (`LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/`)
 
 | Class | Today | Impact |
 |---|---|---|

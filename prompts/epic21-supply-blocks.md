@@ -248,7 +248,7 @@ Minerals: 450, Gas: 120
 
 ### 3.6 Code structure
 
-New package `hu.aleks.larvasecondslostextmod.supply`, like `queens/`:
+New package `io.github.minetonight.larvasecondslostextmod.supply`, like `queens/`:
 
 | class | job |
 |---|---|

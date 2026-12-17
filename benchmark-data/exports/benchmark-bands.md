@@ -5,7 +5,7 @@ Written by `benchmark-data/tools/benchmark_bands.py` (`ant BENCHMARK_BANDS`) on 
 - Rates per replay and phase: [phase-rates.csv](phase-rates.csv) (primary Zerg player; per game clock minute, 1344 loops, as in `LarvaPhaseStats` since 2026-11-26).
 - Leagues: [MMR-Ranges](https://burnysc2.github.io/MMR-Ranges/) 1v1, season 69 (start 2026-11-10, site updated 2026-11-26 03:43, snapshot `benchmark-data/mmr-ranges/mmr-ranges-1v1.json`). The replays come from many seasons; one season's limits are used for all of them.
 - Method: median per league; a tier starts halfway between its median and the median of the league below; the lowest tier half a step below its own median (the maintainer's spreadsheet, sheet "may 2026 v2.1"). A league needs 20 replays in the phase, and medians must improve with skill, else the league is dropped for that phase.
-- Band file used by the module: `LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/larva-benchmark-bands.properties`.
+- Band file used by the module: `LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-benchmark-bands.properties`.
 
 ## Leagues
 

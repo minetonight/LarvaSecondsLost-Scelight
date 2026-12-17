@@ -63,11 +63,11 @@ Average time of:
 
 
 ## assets and icons
-Two new icons exist in the LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/icon folder for the replay that must receive new icon:
-![alt text](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/icon/larva-replay-icon.png)
+Two new icons exist in the LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/icon folder for the replay that must receive new icon:
+![alt text](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/icon/larva-replay-icon.png)
 
 and the multy analysis page:
-![alt text](../LarvaSecondsLostExtMod/src/hu/aleks/larvasecondslostextmod/icon/larva-multy-analysis-icon.png) 
+![alt text](../LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/icon/larva-multy-analysis-icon.png) 
 
 fixes in the epic:
  - OQ-10: add the function that auto opens a replay upon new replay detected.

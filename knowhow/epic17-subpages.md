@@ -1,6 +1,6 @@
 # Hub and sub-page pattern (Epic 17), for reuse by Epic 14
 
-How the `Larva` page became a hub with closable children in Scelight's navigation tree, and how to build the same thing again (for example for the player stats window). Evidence and the full Q1 to Q8 answers are in [epic17-subpages-spike.md](epic17-subpages-spike.md); the batch worker numbers are in [epic17-batch-spike.md](epic17-batch-spike.md); how to drive it from an agent is in [running-scelight.md](running-scelight.md). This note only states the rules and points at the code (package `hu.aleks.larvasecondslostextmod`).
+How the `Larva` page became a hub with closable children in Scelight's navigation tree, and how to build the same thing again (for example for the player stats window). Evidence and the full Q1 to Q8 answers are in [epic17-subpages-spike.md](epic17-subpages-spike.md); the batch worker numbers are in [epic17-batch-spike.md](epic17-batch-spike.md); how to drive it from an agent is in [running-scelight.md](running-scelight.md). This note only states the rules and points at the code (package `io.github.minetonight.larvasecondslostextmod`).
 
 ## 1. Module-owned `IPage`, not `guiFactory.newPage`
 

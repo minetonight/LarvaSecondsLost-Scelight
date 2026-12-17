@@ -9,7 +9,7 @@ Scelight must not be running (single-instance socket), and run one headless JVM 
 ```bash
 cd LarvaSecondsLostExtMod && ant COMPILE && cd ..
 export REPO SC2_ACCOUNTS   # the list files use ${REPO} and ${SC2_ACCOUNTS}
-"$J8/java" -Xmx2g -cp "$M/bin:$CPLIBS" hu.aleks.larvasecondslostextmod.LarvaAnalysisCheckCli \
+"$J8/java" -Xmx2g -cp "$M/bin:$CPLIBS" io.github.minetonight.larvasecondslostextmod.LarvaAnalysisCheckCli \
     --list benchmark-data/manifests/epic19-check-corpus.txt --scelight-app-dir "$S" > /tmp/check.csv
 ```
 
@@ -102,4 +102,4 @@ ant BENCHMARK_BANDS                     # or -Dmmr.refresh=true to download the 
 ant TEST GOLDEN_MULTI_REGENERATE        # tests use fixture bands; the multi golden shows rankings
 ```
 
-It writes the band file `src/hu/aleks/larvasecondslostextmod/larva-benchmark-bands.properties`, [benchmark-data/exports/benchmark-bands.md](../benchmark-data/exports/benchmark-bands.md) and [phase-rates.csv](../benchmark-data/exports/phase-rates.csv). Review the diff and commit.
+It writes the band file `src/io/github/minetonight/larvasecondslostextmod/larva-benchmark-bands.properties`, [benchmark-data/exports/benchmark-bands.md](../benchmark-data/exports/benchmark-bands.md) and [phase-rates.csv](../benchmark-data/exports/phase-rates.csv). Review the diff and commit.

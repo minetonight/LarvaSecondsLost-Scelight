@@ -219,7 +219,7 @@ Items marked *spike* are defaults that S01 may change. The epic's §2 and §4 ge
 
 ### 3.3 Code structure
 
-New package `hu.aleks.larvasecondslostextmod.rhythm`, like `supply/`:
+New package `io.github.minetonight.larvasecondslostextmod.rhythm`, like `supply/`:
 
 | Class | Job |
 |---|---|

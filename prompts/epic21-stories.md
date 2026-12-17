@@ -37,8 +37,8 @@ The maintainer wrote `Rank: 55% *dia*`. The stories use `Rank: top 55% **dia**`,
 - Java 7 source level: no lambdas, no streams, no Java 8 API (the compiler does not catch API calls).
 - Compute in loops; show times only through `LarvaGameClock` (`knowhow/time-management.md`). `LarvaTimeBasisGuardTest` must stay green. New constants: `OVERLORD_EGG_LOOPS = 400` (measured, F-1), the cause window = that constant, the 30 s tooltip look-back = `LarvaGameClock.secondsToLoops( 30 )`.
 - Supply values in fixed point (`foodUsed`/`foodMade` ×4096) in the model; convert only for display (`formatSupply`).
-- New logic in `hu.aleks.larvasecondslostextmod.supply`; existing big classes (`LarvaReplayAnalyzer`, `LarvaTimelineModelBuilder`, `LarvaTimelinePreviewComp`) only call into it.
-- JUnit tests on synthetic events in `test/hu/aleks/larvasecondslostextmod/supply/` (`ant TEST`). Replays only in goldens and CLIs.
+- New logic in `io.github.minetonight.larvasecondslostextmod.supply`; existing big classes (`LarvaReplayAnalyzer`, `LarvaTimelineModelBuilder`, `LarvaTimelinePreviewComp`) only call into it.
+- JUnit tests on synthetic events in `test/io/github/minetonight/larvasecondslostextmod/supply/` (`ant TEST`). Replays only in goldens and CLIs.
 - Never run a headless tool while Scelight is running; one headless JVM at a time (`knowhow/running-scelight.md`).
 - Goldens and pixel references change only with a reviewed diff; the maintainer accepts them.
 - Nothing is committed by an agent unless the maintainer asks (`/commit`).

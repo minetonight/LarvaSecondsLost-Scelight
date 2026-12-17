@@ -1,4 +1,4 @@
-import hu.aleks.larvasecondslostextmod.*;
+import io.github.minetonight.larvasecondslostextmod.*;
 import hu.scelight.sc2.rep.factory.RepParserEngine;
 import hu.scelight.sc2.rep.repproc.RepProcessor;
 import hu.scelightapi.sc2.rep.model.details.IPlayer;

@@ -1,4 +1,4 @@
-package hu.aleks.larvasecondslostextmod;
+package io.github.minetonight.larvasecondslostextmod;
 
 import hu.scelightapi.sc2.rep.model.IEvent;
 import hu.scelightapi.sc2.rep.model.trackerevents.ITrackerEvents;
@@ -105,9 +105,9 @@ public final class SupplyEventProbe {
         final hu.scelightapi.sc2.rep.repproc.IUser[] byUser = repProc.getUsersByUserId();
         final hu.scelightapi.sc2.rep.repproc.IUser[] byPlayer = repProc.getUsersByPlayerId();
         final int[] lastLoop = { -1 };
-        hu.aleks.larvasecondslostextmod.queens.ReplayCommandStream.read( game, deaths, new hu.aleks.larvasecondslostextmod.queens.ReplayCommandStream.Listener() {
+        io.github.minetonight.larvasecondslostextmod.queens.ReplayCommandStream.read( game, deaths, new io.github.minetonight.larvasecondslostextmod.queens.ReplayCommandStream.Listener() {
             @Override
-            public void onCommand( final hu.aleks.larvasecondslostextmod.queens.ReplayCommandStream.Command c ) {
+            public void onCommand( final io.github.minetonight.larvasecondslostextmod.queens.ReplayCommandStream.Command c ) {
                 lastLoop[ 0 ] = Math.max( lastLoop[ 0 ], c.getLoop() );
                 final String a = String.valueOf( c.getAbilityId() );
                 final String k = String.valueOf( c.getCommandId() );
