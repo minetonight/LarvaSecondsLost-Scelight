@@ -282,11 +282,11 @@ final class LarvaProductionLanePainter {
     Color colorOf( final Fill fill ) {
         switch ( fill ) {
             case PRODUCING :
-                return palette.producing;
+                return palette.buildingProducing;
             case BUSY_OTHER :
                 return palette.busyOther;
             case IDLE :
-                return palette.lostTime;
+                return palette.buildingIdle;
             case FLYING :
                 return palette.rail;
             case TECH_LAB :
@@ -294,9 +294,9 @@ final class LarvaProductionLanePainter {
             case GIVEN_UP :
                 return palette.givenUp;
             case ENERGY_READY :
-                return palette.energyReady;
+                return palette.buildingEnergy;
             case ENERGY_CAPPED :
-                return palette.energyCapped();
+                return palette.buildingIdle;
             case HOVER_ONLY :
             default :
                 return null;

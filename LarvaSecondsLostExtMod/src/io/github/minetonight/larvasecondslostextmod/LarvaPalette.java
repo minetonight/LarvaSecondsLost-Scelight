@@ -90,6 +90,19 @@ final class LarvaPalette {
     /** A unit in production; the inject lane's green. */
     final Color producing;
 
+    /**
+     * The T/P production and research rails' green, red and energy purple (maintainer 2026-12-17, 4.2.2): the plain green and red were too
+     * bright next to the rest of the page, in both themes; about 18% darker. The hatchery rails keep {@link #producing} and
+     * {@link #lostTime}.
+     */
+    final Color buildingProducing;
+
+    /** Idle time; energy at 200 on the energy lanes. */
+    final Color buildingIdle;
+
+    /** Energy lanes: 50 energy or more, below 200. */
+    final Color buildingEnergy;
+
     /** A morph, transform or add-on build. */
     final Color busyOther;
 
@@ -107,9 +120,6 @@ final class LarvaPalette {
 
     /** The stripe of a queen in training. */
     final Color queenTraining;
-
-    /** Energy lanes: 50 energy or more, below 200. */
-    final Color energyReady;
 
     /** Hatchery rail: a missed-inject window on the idle inject lane. */
     final Color idleInjectWindow;
@@ -194,13 +204,15 @@ final class LarvaPalette {
         marker = dark ? new Color( 236, 236, 236 ) : Color.BLACK;
         lostTime = new Color( 220, 70, 70 );
         producing = new Color( 67, 160, 71 );
+        buildingProducing = new Color( 55, 131, 58 );
+        buildingIdle = new Color( 180, 57, 57 );
+        buildingEnergy = new Color( 161, 69, 175 );
         busyOther = dark ? new Color( 130, 160, 176 ) : new Color( 96, 125, 139 );
         flyingHatch = dark ? new Color( 146, 154, 164 ) : new Color( 120, 128, 138 );
         techLab = dark ? new Color( 176, 184, 194 ) : new Color( 154, 163, 173 );
         givenUp = dark ? new Color( 158, 158, 158 ) : new Color( 140, 140, 140 );
         chrono = new Color( 0, 200, 210 );
         queenTraining = new Color( 170, 0, 255 );
-        energyReady = new Color( 196, 84, 214 );
         idleInjectWindow = new Color( 196, 40, 40 );
         previewInterval = new Color( 239, 170, 170 );
         timelineMarker = new Color( 246, 156, 63 );
@@ -234,11 +246,6 @@ final class LarvaPalette {
     /** @return the palette of the theme */
     static LarvaPalette of( final boolean dark ) {
         return dark ? DARK : LIGHT;
-    }
-
-    /** Energy lanes: at 200, regeneration lost. */
-    Color energyCapped() {
-        return lostTime;
     }
 
     /** The hatchery rail's red larva window. */
