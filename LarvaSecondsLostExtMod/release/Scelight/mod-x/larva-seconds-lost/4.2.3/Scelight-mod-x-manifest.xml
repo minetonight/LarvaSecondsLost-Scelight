@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <extModManifestBean v="1">
     <name>Larva Seconds Lost</name>
-    <version major="4" minor="2" revision="2" v="1"/>
+    <version major="4" minor="2" revision="3" v="1"/>
     <buildInfo v="1">
-        <buildNumber>301</buildNumber>
-        <date>2026-12-17T05:02:09.615+02:00</date>
+        <buildNumber>305</buildNumber>
+        <date>2026-12-18T05:54:36.055+02:00</date>
     </buildInfo>
     <apiVersion major="1" minor="5" revision="2" v="1"/>
     <folder>larva-seconds-lost</folder>

@@ -73,6 +73,7 @@ final class LarvaUpgradeNames {
         name( "CentrificalHooks", "Centrifugal Hooks" );
         name( "EvolveGroovedSpines", "Grooved Spines" );
         name( "EvolveMuscularAugments", "Muscular Augments" );
+        name( "Frenzy", "Frenzy" );
         name( "InfestorEnergyUpgrade", "Pathogen Glands" );
         name( "NeuralParasite", "Neural Parasite" );
         name( "AnabolicSynthesis", "Anabolic Synthesis" );

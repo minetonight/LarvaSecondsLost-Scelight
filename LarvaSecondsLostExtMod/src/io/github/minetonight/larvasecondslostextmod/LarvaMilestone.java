@@ -24,7 +24,7 @@ public enum LarvaMilestone {
     /** First time the player has 80 alive drones. */
     DRONES_80( "80 drones", Kind.DRONES, 80 ),
 
-    /** First time the player has 200 supply used. */
+    /** First time the player has 200 supply used; 199.5 counts (2026-12-18, {@link LarvaMilestoneCalculator}). */
     SUPPLY_200( "200 supply", Kind.SUPPLY, 200 );
 
     /** What a milestone counts. */

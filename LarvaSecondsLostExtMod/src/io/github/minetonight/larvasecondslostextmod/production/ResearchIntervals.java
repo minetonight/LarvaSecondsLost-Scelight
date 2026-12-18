@@ -303,16 +303,32 @@ public final class ResearchIntervals {
         for ( final ResearchStructure structure : structures ) {
             if ( !type.equals( structure.familyAt( end - 1 ) ) || structure.getStart() >= end || structure.getEnd() < end )
                 continue;
-            final int start = Math.max( structure.getStart(), chrono.startForProgress( structure.getTag(), end, loops ) );
-            final boolean free = !overlaps( placed, structure.getTag(), start, end );
+            final int placedStart = Math.max( structure.getStart(), chrono.startForProgress( structure.getTag(), end, loops ) );
+            final boolean free = !overlaps( placed, structure.getTag(), placedStart, end );
+            // Busy with the research before it (maintainer 2026-12-18: a hydralisk den's second upgrade never showed): a structure
+            // researches one upgrade at a time, so this one started when that one ended. The next Upgrade event comes a loop early,
+            // and a research time the table has too long (a patch that shortened it) overlaps more; neither is a conflict. Less than
+            // half the research time left is: no patch halved one.
+            final int clipped = free ? placedStart : endOfEarlier( placed, structure.getTag(), placedStart, end );
+            final boolean conflict = end - clipped < loops / 2;
+            final int start = conflict ? placedStart : clipped;
             final boolean boosted = chrono.boostedLoops( structure.getTag(), start, end ) > 0;
-            final int rank = ( free ? 0 : 2 ) + ( boosted ? 0 : 1 );
+            final int rank = ( free ? 0 : conflict ? 4 : 2 ) + ( boosted ? 0 : 1 );
             if ( rank < bestRank || rank == bestRank && structure.getTag() < best.getStructureTag() ) {
-                best = new ResearchInterval( upgrade.getName(), structure.getTag(), start, end, !free );
+                best = new ResearchInterval( upgrade.getName(), structure.getTag(), start, end, conflict );
                 bestRank = rank;
             }
         }
         return best;
+    }
+
+    /** @return the latest end of the researches on the structure that overlap {@code [start, end)} and end before {@code end} */
+    private static int endOfEarlier( final List< ResearchInterval > placed, final int tag, final int start, final int end ) {
+        int latest = start;
+        for ( final ResearchInterval interval : placed )
+            if ( interval.getStructureTag() == tag && interval.getStart() < end && start < interval.getEnd() )
+                latest = Math.max( latest, interval.getEnd() < end ? interval.getEnd() : end );
+        return latest;
     }
 
     private static boolean overlaps( final List< ResearchInterval > placed, final int tag, final int start, final int end ) {

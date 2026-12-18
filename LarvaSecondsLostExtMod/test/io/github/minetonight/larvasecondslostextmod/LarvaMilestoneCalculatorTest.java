@@ -46,6 +46,13 @@ public class LarvaMilestoneCalculatorTest {
     }
 
     @Test
+    public void supply200CountsFrom199AndAHalf() {
+        final Map< LarvaMilestone, Integer > m = compute( Arrays.asList( snap( 4000, 199 * SCALE + SCALE / 2 - 1, 10 ),
+                snap( 5000, 199 * SCALE + SCALE / 2, 10 ) ) );
+        assertEquals( Integer.valueOf( 5000 ), m.get( LarvaMilestone.SUPPLY_200 ) );
+    }
+
+    @Test
     public void supply200ReachedExactlyAtThreshold() {
         final Map< LarvaMilestone, Integer > m = compute( Arrays.asList( snap( 5000, 200 * SCALE, 10 ) ) );
         assertEquals( Integer.valueOf( 5000 ), m.get( LarvaMilestone.SUPPLY_200 ) );

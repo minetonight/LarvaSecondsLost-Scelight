@@ -49,11 +49,20 @@ public final class LarvaMilestoneCalculator {
         return firstLoop;
     }
 
+    /**
+     * @return the supply used that reaches the milestone, x4096; 200 supply counts from 199.5 (maintainer 2026-12-18: a Zerg at 199.5/200
+     *         never showed it, as no unit costs half a supply to fill the last slot)
+     */
+    static long supplyThresholdFixedPoint( final LarvaMilestone milestone ) {
+        final long threshold = (long) milestone.getThreshold() * FOOD_FIXED_POINT_SCALE;
+        return milestone == LarvaMilestone.SUPPLY_200 ? threshold - FOOD_FIXED_POINT_SCALE / 2 : threshold;
+    }
+
     private static boolean isReached( final LarvaMilestone milestone, final LarvaPlayerResourceSnapshot snapshot ) {
         if ( milestone.getKind() == LarvaMilestone.Kind.SUPPLY ) {
             final Integer foodUsed = snapshot.getFoodUsed();
             // Integer compare in fixed-point: 100 * 4096 - 1 does not count as 100 supply.
-            return foodUsed != null && foodUsed.longValue() >= (long) milestone.getThreshold() * FOOD_FIXED_POINT_SCALE;
+            return foodUsed != null && foodUsed.longValue() >= supplyThresholdFixedPoint( milestone );
         }
         final Integer workers = snapshot.getWorkersActiveCount();
         return workers != null && workers.intValue() >= milestone.getThreshold();

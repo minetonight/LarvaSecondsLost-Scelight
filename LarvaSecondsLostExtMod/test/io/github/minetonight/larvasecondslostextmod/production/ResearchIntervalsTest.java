@@ -75,6 +75,17 @@ public class ResearchIntervalsTest {
     }
 
     @Test
+    public void aResearchRightAfterAnotherOnTheSameStructureStartsWhereThatOneEnds() {
+        // maintainer 2026-12-18: the next Upgrade event comes 2719 loops after the first, not 2720; it was hidden as a conflict
+        final ResearchIntervals.Result r = ResearchIntervals.build( Arrays.asList( new ResearchStructure( 30, "Forge", 1000, END ) ),
+                Arrays.asList( upgrade( 5000, "ProtossGroundWeaponsLevel1" ), upgrade( 7719, "ProtossGroundArmorsLevel1" ) ), table(), BUILD,
+                ChronoWindows.none() );
+        assertEquals( 0, r.getConflictCount() );
+        assertEquals( 5000, r.getIntervals().get( 1 ).getStart() );
+        assertEquals( 7719, r.getIntervals().get( 1 ).getEnd() );
+    }
+
+    @Test
     public void aResearchStartsNoEarlierThanItsStructureFinished() {
         final ResearchIntervals.Result r = ResearchIntervals.build( Arrays.asList( new ResearchStructure( 30, "Forge", 3000, END ) ),
                 Arrays.asList( upgrade( 4000, "ProtossGroundWeaponsLevel1" ) ), table(), BUILD, ChronoWindows.none() );

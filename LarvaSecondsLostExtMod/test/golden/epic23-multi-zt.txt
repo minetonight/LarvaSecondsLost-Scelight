@@ -20,7 +20,7 @@ player 1: name=ScorpionБГ key=<redacted> games=4 last=2026-07-03 18:55:08
     milestone 66 drones: 13:55 (18720 loops) (3/4) rank=aim for 11:00
     milestone 150 supply: 14:02 (18880 loops) (3/4) rank=aim for 12:08
     milestone 80 drones: n/a (0/4) rank=n/a
-    milestone 200 supply: 17:08 (23040 loops) (3/4) rank=aim for 12:12
+    milestone 200 supply: 17:08 (23040 loops) (3/4) rank=aim for 13:39
     supply: preventive=7/17 share=41% rank=top 90% plat blocks=20 games=4 blocksPerGame=5.0 blocked=2:11
   bucket ZVP games=0
     phase EARLY: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
@@ -54,7 +54,7 @@ player 1: name=ScorpionБГ key=<redacted> games=4 last=2026-07-03 18:55:08
     milestone 66 drones: 13:55 (18720 loops) (3/4) rank=aim for 13:37
     milestone 150 supply: 14:02 (18880 loops) (3/4) rank=aim for 13:30
     milestone 80 drones: n/a (0/4) rank=n/a
-    milestone 200 supply: 17:08 (23040 loops) (3/4) rank=aim for 13:41
+    milestone 200 supply: 17:08 (23040 loops) (3/4) rank=aim for 13:02
     supply: preventive=7/17 share=41% rank=top 35% gold/plat blocks=20 games=4 blocksPerGame=5.0 blocked=2:11
   bucket ZVZ games=0
     phase EARLY: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0

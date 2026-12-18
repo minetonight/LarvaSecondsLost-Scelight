@@ -136,3 +136,13 @@ default.STARPORT 0 Medivac
 default.GATEWAYS 0 Zealot
 default.ROBOTICS_FACILITY 0 Immortal
 default.STARGATE 0 VoidRay
+
+# Zerg hydralisk den (maintainer bug 2026-12-18: the den showed one upgrade of three). Measured as the gap between back-to-back
+# Upgrade events on one den on 5.0.15 (build 98310; Scelight's balance data, 5.0, has 1600 for both): muscular augments then grooved
+# spines 1119 (23 of 23, also 2 of 2 on 98745), grooved spines then muscular augments 1439 (5 of 6); the next event comes a loop
+# early, so 1120 and 1440. No sample between 94137 and 98310: the change may be older. Frenzy is not in the balance data: its
+# structure is the hydralisk den (its Upgrade event, 98310); 1600 is an estimate (the den's 5.0 research time), with no sample.
+research.EvolveGroovedSpines 98310 1120
+research.EvolveMuscularAugments 98310 1440
+researchAt.Frenzy 0 HydraliskDen
+research.Frenzy 60321 1600

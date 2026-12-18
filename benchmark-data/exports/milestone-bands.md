@@ -1,6 +1,6 @@
 # Milestone bands
 
-Written by `benchmark-data/tools/milestone_bands.py` (`ant MILESTONE_BANDS`) on 2026-12-16. Do not edit by hand.
+Written by `benchmark-data/tools/milestone_bands.py` (`ant MILESTONE_BANDS`) on 2026-12-18. Do not edit by hand.
 
 - Times per player-game: [milestone-times.csv](milestone-times.csv), the first `PlayerStats` loop at or above each milestone (`LarvaMilestoneCalculator`). Times are game clock m:ss (22.4 loops per second).
 - Leagues: [MMR-Ranges](https://burnysc2.github.io/MMR-Ranges/) 1v1, season 69 (start 2026-11-10), as the larva bands (`benchmark-bands.md`). Pro: the elite corpus.
@@ -196,20 +196,20 @@ Median of the games that reached it (k/n):
 | league | All | ZvP | ZvT | ZvZ | TvZ | PvZ | TvT | TvP | PvT | PvP |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | bronze | - | - | - | - | - | - (0/1) | - | - | - | - |
-| silver | 15:00 (15/119) | 14:52 (5/48) | 15:32 (10/45) | 11:32 (1/54) | 17:40 (6/38) | 14:10 (1/31) | 27:12 (2/46) | 13:27 (2/43) | 37:30 (1/43) | 14:10 (1/44) |
-| gold | 13:34 (11/103) | 13:52 (6/36) | 13:34 (5/31) | - (0/56) | 13:27 (5/30) | 12:44 (3/42) | 15:28 (4/45) | 13:05 (3/45) | - (0/40) | 15:00 (1/38) |
-| plat | 17:37 (8/178) | - (0/58) | 17:37 (8/61) | 11:29 (2/153) | 16:04 (4/50) | - (0/54) | 17:44 (4/40) | 13:16 (6/41) | 13:34 (3/51) | 16:07 (2/52) |
-| dia | 12:30 (16/290) | 12:15 (6/85) | 12:44 (10/93) | 10:00 (5/215) | 14:52 (11/82) | 14:02 (1/72) | 12:58 (5/40) | 13:20 (5/42) | 15:28 (1/43) | 15:07 (1/46) |
-| masters | 12:08 (29/214) | 12:08 (11/82) | 12:15 (12/69) | 10:39 (6/118) | 13:41 (17/84) | 12:22 (8/83) | 15:21 (1/22) | 12:01 (3/21) | 15:35 (3/22) | - (0/19) |
-| GM | 12:01 (46/286) | 11:18 (18/89) | 12:44 (21/99) | 12:58 (15/181) | 12:30 (11/82) | 14:17 (10/78) | 19:38 (1/37) | 12:55 (2/40) | 13:52 (2/38) | - (0/19) |
-| pro | 10:42 (161/430) | 10:50 (65/150) | 10:50 (65/150) | 9:45 (31/130) | 12:01 (60/149) | 13:48 (31/149) | 12:15 (1/60) | 13:41 (11/59) | 12:44 (15/59) | 17:01 (1/60) |
+| silver | 15:00 (19/119) | 14:42 (6/48) | 15:07 (13/45) | 11:32 (1/54) | 17:40 (6/38) | 14:10 (1/31) | 27:12 (2/46) | 13:27 (2/43) | 37:30 (1/43) | 14:10 (1/44) |
+| gold | 13:34 (14/103) | 13:20 (7/36) | 15:14 (7/31) | - (0/56) | 13:27 (5/30) | 12:44 (3/42) | 15:28 (4/45) | 13:05 (3/45) | - (0/40) | 15:00 (1/38) |
+| plat | 15:28 (11/178) | 11:40 (1/58) | 15:32 (10/61) | 11:29 (2/153) | 16:04 (4/50) | - (0/54) | 17:44 (4/40) | 13:16 (6/41) | 13:34 (3/51) | 16:07 (2/52) |
+| dia | 13:09 (20/290) | 12:15 (6/85) | 13:23 (14/93) | 10:00 (5/215) | 14:52 (11/82) | 14:02 (1/72) | 12:58 (5/40) | 13:20 (5/42) | 15:28 (1/43) | 15:07 (1/46) |
+| masters | 12:08 (41/214) | 10:50 (14/82) | 12:22 (19/69) | 11:04 (9/118) | 13:41 (17/84) | 12:22 (8/83) | 15:21 (1/22) | 12:01 (3/21) | 15:35 (3/22) | - (0/19) |
+| GM | 11:29 (52/286) | 10:57 (21/89) | 12:01 (23/99) | 12:19 (18/181) | 12:30 (11/82) | 14:17 (10/78) | 19:38 (1/37) | 12:55 (2/40) | 13:52 (2/38) | - (0/19) |
+| pro | 10:00 (187/430) | 10:07 (82/150) | 10:00 (72/150) | 9:31 (33/130) | 12:01 (60/149) | 13:48 (31/149) | 12:15 (1/60) | 13:41 (11/59) | 12:44 (15/59) | 17:01 (1/60) |
 
 Tier starts:
 
-- All: masters 12:12 (16400), GM 12:05 (16240), pro 11:22 (15280). Dropped: dia, 16 games reached it (fewer than 20); plat, 8 games reached it (fewer than 20); gold, 11 games reached it (fewer than 20); silver, 15 games reached it (fewer than 20).
-- ZvP: one tier, pro pace 10:50 (14560). Dropped: GM, 18 games reached it (fewer than 20); masters, 11 games reached it (fewer than 20); dia, 6 games reached it (fewer than 20); gold, 6 games reached it (fewer than 20); silver, 5 games reached it (fewer than 20).
-- ZvT: GM 13:41 (18400), pro 11:47 (15840). Dropped: masters, 12 games reached it (fewer than 20); dia, 10 games reached it (fewer than 20); plat, 8 games reached it (fewer than 20); gold, 5 games reached it (fewer than 20); silver, 10 games reached it (fewer than 20).
-- ZvZ: one tier, pro pace 9:45 (13120). Dropped: GM, 15 games reached it (fewer than 20); masters, 6 games reached it (fewer than 20); dia, 5 games reached it (fewer than 20); plat, 2 games reached it (fewer than 20); silver, 1 games reached it (fewer than 20).
+- All: dia 13:39 (18360), masters 12:38 (17000), GM 11:48 (15880), pro 10:44 (14440). Dropped: plat, 11 games reached it (fewer than 20); gold, 14 games reached it (fewer than 20); silver, 19 games reached it (fewer than 20).
+- ZvP: GM 11:22 (15280), pro 10:32 (14160). Dropped: masters, 14 games reached it (fewer than 20); dia, 6 games reached it (fewer than 20); plat, 1 games reached it (fewer than 20); gold, 7 games reached it (fewer than 20); silver, 6 games reached it (fewer than 20).
+- ZvT: GM 13:02 (17520), pro 11:00 (14800). Dropped: masters, 19 games reached it (fewer than 20); dia, 14 games reached it (fewer than 20); plat, 10 games reached it (fewer than 20); gold, 7 games reached it (fewer than 20); silver, 13 games reached it (fewer than 20).
+- ZvZ: one tier, pro pace 9:31 (12800). Dropped: GM, 18 games reached it (fewer than 20); masters, 9 games reached it (fewer than 20); dia, 5 games reached it (fewer than 20); plat, 2 games reached it (fewer than 20); silver, 1 games reached it (fewer than 20).
 - TvZ: one tier, pro pace 12:01 (16160). Dropped: GM, 11 games reached it (fewer than 20); masters, 17 games reached it (fewer than 20); dia, 11 games reached it (fewer than 20); plat, 4 games reached it (fewer than 20); gold, 5 games reached it (fewer than 20); silver, 6 games reached it (fewer than 20).
 - PvZ: one tier, pro pace 13:48 (18560). Dropped: GM, 10 games reached it (fewer than 20); masters, 8 games reached it (fewer than 20); dia, 1 games reached it (fewer than 20); gold, 3 games reached it (fewer than 20); silver, 1 games reached it (fewer than 20).
 - TvT: not rated (no tier) (rule: fail 0/0, rho – (17); not written). Dropped: pro, 1 games reached it (fewer than 20); GM, 1 games reached it (fewer than 20); masters, 1 games reached it (fewer than 20); dia, 5 games reached it (fewer than 20); plat, 4 games reached it (fewer than 20); gold, 4 games reached it (fewer than 20); silver, 2 games reached it (fewer than 20).
