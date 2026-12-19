@@ -185,6 +185,46 @@ public final class StructureTimeline {
         return busyLoopsIn( from, to ) + loopsIn( State.IDLE, from, to );
     }
 
+    /**
+     * The army production gap's stretches (2026-12-19): each run of idle loops, clipped to {@code [from, to)}, is one gap; a span of another
+     * state or a loop where the slot does not exist (a reactor detached) ends it. Each gap counts at most {@code capLoops}, so one forgotten
+     * building does not outweigh the rhythm of the others.
+     *
+     * @return {gaps, capped idle loops} inside {@code [from, to)}
+     */
+    public long[] idleGapsIn( final int from, final int to, final int capLoops ) {
+        long gaps = 0;
+        long loops = 0;
+        int start = -1;
+        int end = -1;
+        for ( final Span span : spans ) {
+            if ( span.state == State.IDLE && start >= 0 && span.start == end ) {
+                end = span.end;
+                continue;
+            }
+            if ( start >= 0 ) {
+                final int length = Math.min( to, end ) - Math.max( from, start );
+                if ( length > 0 ) {
+                    gaps++;
+                    loops += Math.min( length, capLoops );
+                }
+                start = -1;
+            }
+            if ( span.state == State.IDLE ) {
+                start = span.start;
+                end = span.end;
+            }
+        }
+        if ( start >= 0 ) {
+            final int length = Math.min( to, end ) - Math.max( from, start );
+            if ( length > 0 ) {
+                gaps++;
+                loops += Math.min( length, capLoops );
+            }
+        }
+        return new long[] { gaps, loops };
+    }
+
     /** @return the spans of the given states as merged intervals */
     List< int[] > intervalsOf( final boolean busy ) {
         final List< int[] > intervals = new ArrayList<>();

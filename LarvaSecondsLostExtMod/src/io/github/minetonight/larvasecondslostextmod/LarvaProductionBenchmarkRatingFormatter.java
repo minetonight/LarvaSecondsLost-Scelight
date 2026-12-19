@@ -41,6 +41,8 @@ class LarvaProductionBenchmarkRatingFormatter {
         WORKER_PRODUCTION( "workerprod", true, true ),
         /** Army production: busy share. */
         ARMY_PRODUCTION( "armyprod", true, true ),
+        /** Terran army production gap (2026-12-19): the mean idle stretch of the non-townhall slots, each capped at 30 s, in loops. */
+        ARMY_GAP( "armygap", false, false ),
         /** Reactor slots: busy share (Terran). */
         REACTOR_SLOTS( "reactor", true, true ),
         /** MULE gap in loops (Terran, P3); the band key keeps its first name. */

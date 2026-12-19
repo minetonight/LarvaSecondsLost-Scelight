@@ -18,7 +18,9 @@ public final class WindowSums {
         WORKER_BUSY, WORKER_AVAILABLE, ARMY_BUSY, ARMY_AVAILABLE, REACTOR_BUSY, REACTOR_AVAILABLE, GROUP_ALL_IDLE, GROUP_AVAILABLE,
         TOWNHALL_LOOPS, WAIT_LOOPS, WAITS, CHRONO_BUSY, CHRONO_BOOSTED,
         /** The whole game's window only: the third townhall's loop and army supply at 8:00 (fixed point), and the games that have them. */
-        THIRD_LOOPS, THIRDS, ARMY8, ARMY8S
+        THIRD_LOOPS, THIRDS, ARMY8, ARMY8S,
+        /** The army production gap (2026-12-19): capped idle loops and idle stretches of the non-townhall slots. */
+        ARMY_GAP_LOOPS, ARMY_GAPS
     }
 
     private final long[] sums;
@@ -50,6 +52,8 @@ public final class WindowSums {
             sums[ Field.REACTOR_AVAILABLE.ordinal() ] = uptime.getReactorAvailableLoops();
             sums[ Field.GROUP_ALL_IDLE.ordinal() ] = uptime.getGroupAllIdleLoops();
             sums[ Field.GROUP_AVAILABLE.ordinal() ] = uptime.getGroupAvailableLoops();
+            sums[ Field.ARMY_GAP_LOOPS.ordinal() ] = uptime.getArmyGapSumLoops();
+            sums[ Field.ARMY_GAPS.ordinal() ] = uptime.getArmyGapCount();
         }
         sums[ Field.TOWNHALL_LOOPS.ordinal() ] = m.getTownhallLoops();
         sums[ Field.WAIT_LOOPS.ordinal() ] = m.getEnergyWaitSumLoops();
@@ -118,6 +122,18 @@ public final class WindowSums {
         return ratio( Field.ARMY_BUSY, Field.ARMY_AVAILABLE );
     }
 
+    /** @return the army production gap: Σ capped idle loops / Σ idle stretches; 0 without a stretch, null without an available slot */
+    public Double getArmyGapLoops() {
+        if ( get( Field.ARMY_AVAILABLE ) <= 0 )
+            return null;
+        return get( Field.ARMY_GAPS ) == 0 ? Double.valueOf( 0.0d ) : ratio( Field.ARMY_GAP_LOOPS, Field.ARMY_GAPS );
+    }
+
+    /** @return Σ idle stretches of the army production gap over the pooled games */
+    public long getArmyGapCount() {
+        return get( Field.ARMY_GAPS );
+    }
+
     /** @return the reactor slots' Σ busy / Σ available loops (Terran) */
     public Double getReactorShare() {
         return ratio( Field.REACTOR_BUSY, Field.REACTOR_AVAILABLE );
@@ -157,7 +173,7 @@ public final class WindowSums {
     /** @return the sums for a dump: {@code worker=1200/1500 army=...} */
     public String describe() {
         return "worker=" + get( Field.WORKER_BUSY ) + "/" + get( Field.WORKER_AVAILABLE ) + " army=" + get( Field.ARMY_BUSY ) + "/"
-                + get( Field.ARMY_AVAILABLE ) + " reactor=" + get( Field.REACTOR_BUSY ) + "/" + get( Field.REACTOR_AVAILABLE ) + " allIdle="
+                + get( Field.ARMY_AVAILABLE ) + " armyGap=" + get( Field.ARMY_GAP_LOOPS ) + "/" + get( Field.ARMY_GAPS ) + " reactor=" + get( Field.REACTOR_BUSY ) + "/" + get( Field.REACTOR_AVAILABLE ) + " allIdle="
                 + get( Field.GROUP_ALL_IDLE ) + "/" + get( Field.GROUP_AVAILABLE ) + " energyMissed=" + Math.round( energyMissed ) + "/"
                 + get( Field.TOWNHALL_LOOPS ) + " wait=" + get( Field.WAIT_LOOPS ) + "/" + get( Field.WAITS ) + " chrono=" + get( Field.CHRONO_BUSY )
                 + "/" + get( Field.CHRONO_BOOSTED ) + " capacity=" + Math.round( capacity ) + "/" + Math.round( income )

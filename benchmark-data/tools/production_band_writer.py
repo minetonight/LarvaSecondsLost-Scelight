@@ -33,8 +33,11 @@ REPORT_FILE = bb.ROOT / "benchmark-data/exports/production-bands.md"
 RATED = [
     ("workerprod", "workerprod", True, "share", {"TVZ": ["EARLY", "MID"], "PVZ": ["EARLY", "MID"]}),
     ("p1uptime6", "workerprod", True, "share", {"TVZ": ["TO6MIN"], "PVZ": ["TO6MIN"]}),
-    ("armyprod", "armyprod", True, "share", {"TVZ": ["EARLY", "MID", "LATE"], "PVZ": ["EARLY", "LATE"]}),
-    ("armyuptime", "armyprod", True, "share", {"TVZ": ["GAME"], "PVZ": ["GAME"]}),
+    # Maintainer 2026-12-19: the Terran tables show the army production gap instead of army production, which it repeats and ranks better.
+    ("armyprod", "armyprod", True, "share", {"PVZ": ["EARLY", "LATE"]}),
+    ("armyuptime", "armyprod", True, "share", {"PVZ": ["GAME"]}),
+    ("armygap", "armygap", False, "loops", {"TVZ": ["EARLY", "MID", "LATE"]}),
+    ("armygapgame", "armygap", False, "loops", {"TVZ": ["GAME"]}),
     ("reactor", "reactor", True, "share", {"TVZ": ["EARLY", "MID"]}),
     ("mulewait", "mulewait", False, "loops", {"TVZ": ["EARLY", "MID", "LATE"]}),
     ("chronowait", "chronowait", False, "loops", {"PVZ": ["EARLY", "MID", "LATE"]}),
@@ -168,7 +171,8 @@ def write_properties(bands: list, target_lines: list, snapshot: dict, dump: Path
         "# A label names the leagues of its tier (masters/GM: masters is not worse than GM). Only the rated set of S14 (F-24).",
         "# <metric>.<LarvaMatchupBucket>.<window>=<label>:<tier start>,... weakest tier first. Windows: EARLY, MID, LATE, TO6MIN, GAME.",
         "# workerprod, armyprod, reactor: busy share per mille, higher is better. mulewait, chronowait: mean energy wait in loops, lower",
-        "# is better. capacitydist: distance of production capacity / income from capacitytarget (the pro median), per mille, lower is better.",
+        "# is better. armygap (Terran): mean idle stretch of the non-townhall slots, each capped at 30 s, in loops, lower is better.",
+        "# capacitydist: distance of production capacity / income from capacitytarget (the pro median), per mille, lower is better.",
         "# third: loop the third townhall started, lower is better. army8: army supply at 8:00 (food used minus workers), higher is better.",
         "# Epic 24: TVT, TVP, PVT, PVP take the windows of their race's XvZ bucket; a key is written only when it passes S14's rule there.",
     ]

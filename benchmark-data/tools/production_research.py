@@ -170,7 +170,7 @@ def cross_rho(values: Values, race: str, a: str, b: str, window: str):
 def fmt(value, name: str) -> str:
     if value is None:
         return "–"
-    if name in ("mulewait", "mulewaitonly", "chronowait", "third", "unspent"):
+    if name in ("mulewait", "mulewaitonly", "chronowait", "third", "unspent", "armygap", "armygapgame"):
         return "%.0f" % value
     if name in ("energymissed", "sq", "army6", "army8", "army10", "townhalls6", "pauses1", "pauses2", "pauses5"):
         return "%.1f" % value

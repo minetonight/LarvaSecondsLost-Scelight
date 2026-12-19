@@ -95,19 +95,21 @@ final class LarvaMultiAnalysisDumpFormatter {
                         .append( cell.getReachedCount() ).append( '/' ).append( cell.getGameCount() ).append( NL );
             }
             for ( final String window : ProductionGameSums.WINDOWS )
-                appendProduction( sb, player.getProductionCell( bucket, window ), rows );
+                appendProduction( sb, player.getProductionCell( bucket, window ), rows, race );
             for ( final LarvaMilestone milestone : LarvaMilestone.values() )
                 appendMilestone( sb, player.getMilestoneCell( bucket, milestone ) );
             appendSupply( sb, player.getSupplyCell( bucket ) );
         }
     }
 
-    private static void appendProduction( final StringBuilder sb, final LarvaAggregatedProductionCell cell, final String[] rows ) {
+    private static void appendProduction( final StringBuilder sb, final LarvaAggregatedProductionCell cell, final String[] rows,
+            final LarvaRace race ) {
         final WindowSums pooled = cell.getPooled();
         sb.append( "    production " ).append( cell.getWindow() ).append( ": " ).append( pooled == null ? "no sums" : pooled.describe() ).append( " games=" )
                 .append( cell.getWindowGames() ).append( '/' ).append( cell.getGameCount() ).append( " |" );
         if ( PlayerSkillMetrics.TO6MIN.equals( cell.getWindow() ) || PlayerSkillMetrics.GAME.equals( cell.getWindow() ) ) {
-            final Metric metric = PlayerSkillMetrics.TO6MIN.equals( cell.getWindow() ) ? Metric.WORKER_PRODUCTION : Metric.ARMY_PRODUCTION;
+            final Metric metric = PlayerSkillMetrics.TO6MIN.equals( cell.getWindow() ) ? Metric.WORKER_PRODUCTION
+                    : LarvaMultiTerranProtossTables.armyMetric( race );
             sb.append( " uptime=" ).append( LarvaMultiTerranProtossTables.uptimeText( cell, metric ) ).append( "; rank=" )
                     .append( cell.getRanking( metric ).getText() );
             if ( PlayerSkillMetrics.GAME.equals( cell.getWindow() ) )

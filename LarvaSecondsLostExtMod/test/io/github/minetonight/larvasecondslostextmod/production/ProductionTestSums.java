@@ -16,7 +16,7 @@ public final class ProductionTestSums {
     public static WindowSums window( final long workerBusy, final long workerAvailable, final long armyBusy, final long armyAvailable,
             final long waitLoops, final int waits, final double capacityRatio, final double income ) {
         final WindowSkillMetrics m = new WindowSkillMetrics( 0, 1 );
-        m.uptime = new PhaseUptime( 0, 1, workerBusy, workerAvailable, armyBusy, armyAvailable, 0L, 0L, 0L, 0L );
+        m.uptime = new PhaseUptime( 0, 1, workerBusy, workerAvailable, armyBusy, armyAvailable, 0L, 0L, 0L, 0L, 0L, 0L );
         m.energyWaitSumLoops = waitLoops;
         m.energyWaitCount = waits;
         m.capacity = Double.valueOf( capacityRatio );

@@ -26,27 +26,27 @@ Written by `benchmark-data/tools/production_bands.py bands` (`ant PRODUCTION_BAN
 | `workerprod.TVP.TO6MIN` | ↑ | 557 (40) | 693 (39) | 717 (35) | 731 (35) | *863 (19)* | 877 (31) | 898 (53) | pass 0/5, rho +0.64 (199) | silver 489, gold 625, plat 705, dia 724, GM 804, pro 888 |
 | `workerprod.PVT.TO6MIN` | ↑ | 586 (40) | 568 (35) | 707 (43) | 722 (37) | *797 (19)* | 796 (30) | 845 (53) | pass 1/5, rho +0.58 (204) | silver/gold 499, plat 638, dia 714, GM 759, pro 821 |
 | `workerprod.PVP.TO6MIN` | ↑ | 611 (40) | 610 (28) | 580 (29) | 573 (36) | *761 (16)* | *746 (17)* | 702 (44) | fail 3/4, rho +0.24 (166) | not written (fails the rule): silver/gold/plat/dia 509, pro 638 |
-| `armyprod.TVZ.EARLY` | ↑ | 493 (38) | 559 (30) | 568 (50) | 668 (82) | 682 (83) | 758 (82) | 803 (149) | – | silver 461, gold 526, plat 564, dia 618, masters 675, GM 720, pro 780 |
-| `armyprod.TVZ.MID` | ↑ | 412 (32) | 450 (24) | 481 (40) | 522 (73) | 532 (75) | 645 (80) | 697 (146) | – | silver 393, gold 431, plat 465, dia 502, masters 527, GM 589, pro 671 |
-| `armyprod.TVZ.LATE` | ↑ | *377 (10)* | *407 (8)* | *450 (14)* | 470 (27) | 505 (49) | 537 (38) | 553 (98) | – | dia 452, masters 487, GM 521, pro 545 |
 | `armyprod.PVZ.EARLY` | ↑ | 354 (31) | 414 (42) | 429 (54) | 440 (72) | 477 (83) | 490 (77) | 557 (149) | – | silver 324, gold 384, plat 422, dia 434, masters 458, GM 484, pro 523 |
 | `armyprod.PVZ.LATE` | ↑ | *213 (3)* | *427 (11)* | *331 (7)* | *420 (18)* | 514 (37) | 490 (39) | 525 (113) | – | masters/GM 472, pro 508 |
-| `armyprod.TVT.EARLY` | ↑ | 487 (46) | 503 (45) | 554 (40) | 576 (40) | 764 (22) | 767 (37) | 818 (60) | pass 0/6, rho +0.59 (230) | silver 479, gold 495, plat 528, dia 565, masters 670, GM 765, pro 793 |
-| `armyprod.TVT.MID` | ↑ | 424 (34) | 428 (31) | 478 (25) | 520 (29) | 622 (20) | 617 (36) | 697 (55) | pass 1/6, rho +0.53 (175) | silver 422, gold 426, plat 453, dia 499, masters/GM 568, pro 657 |
-| `armyprod.TVT.LATE` | ↑ | *451 (4)* | *350 (10)* | *434 (9)* | *403 (12)* | *380 (9)* | *638 (8)* | 596 (21) | fail 0/0, rho +0.36 (52) | no band (fewer than two tiers) |
-| `armyprod.TVP.EARLY` | ↑ | 487 (43) | 612 (45) | 598 (41) | 646 (42) | 768 (21) | 794 (39) | 803 (59) | pass 1/6, rho +0.63 (231) | silver 432, gold/plat 543, dia 622, masters 707, GM 781, pro 799 |
-| `armyprod.TVP.MID` | ↑ | *444 (17)* | 456 (31) | 464 (32) | 525 (27) | *582 (18)* | 667 (34) | 650 (54) | pass 1/4, rho +0.54 (159) | gold 452, plat 460, dia 494, GM/pro 588 |
-| `armyprod.TVP.LATE` | ↑ | *530 (3)* | *482 (5)* | *288 (8)* | *393 (11)* | *533 (5)* | *584 (9)* | 512 (21) | fail 0/0, rho +0.32 (41) | no band (fewer than two tiers) |
 | `armyprod.PVT.EARLY` | ↑ | 414 (43) | 440 (40) | 449 (51) | 451 (43) | 483 (22) | 525 (37) | 543 (59) | pass 0/6, rho +0.30 (236) | silver 401, gold 427, plat 444, dia 450, masters 467, GM 504, pro 534 |
 | `armyprod.PVT.LATE` | ↑ | *489 (7)* | *391 (4)* | *404 (7)* | *380 (8)* | *465 (7)* | *588 (9)* | 625 (31) | fail 0/0, rho +0.43 (42) | no band (fewer than two tiers) |
 | `armyprod.PVP.EARLY` | ↑ | 373 (43) | 394 (38) | 490 (52) | 466 (46) | *576 (19)* | *506 (19)* | 556 (60) | pass 1/4, rho +0.43 (217) | silver 363, gold 384, plat/dia 430, pro 511 |
 | `armyprod.PVP.LATE` | ↑ | *401 (9)* | *397 (6)* | *397 (5)* | *510 (6)* | *600 (4)* | *673 (3)* | *650 (2)* | fail 0/0, rho +0.56 (33) | no band (fewer than two tiers) |
-| `armyprod.TVZ.GAME` | ↑ | 416 (38) | 457 (30) | 489 (50) | 522 (82) | 556 (83) | 643 (82) | 631 (149) | – | silver 396, gold 437, plat 473, dia 506, masters 539, GM/pro 593 |
 | `armyprod.PVZ.GAME` | ↑ | 354 (31) | 376 (42) | 424 (54) | 452 (72) | 475 (83) | 504 (77) | 537 (149) | – | silver 343, gold 365, plat 400, dia 438, masters 463, GM 489, pro 520 |
-| `armyprod.TVT.GAME` | ↑ | 471 (46) | 432 (45) | 502 (40) | 514 (40) | 669 (22) | 701 (37) | 720 (60) | pass 1/6, rho +0.53 (230) | silver/gold 397, plat 467, dia 508, masters 592, GM 685, pro 711 |
-| `armyprod.TVP.GAME` | ↑ | 490 (43) | 505 (45) | 498 (41) | 585 (42) | 612 (21) | 698 (39) | 676 (59) | fail 2/6, rho +0.50 (231) | not written (fails the rule): silver 485, gold/plat 494, dia 542, masters 599, GM/pro 644 |
 | `armyprod.PVT.GAME` | ↑ | 461 (43) | 411 (40) | 438 (51) | 408 (43) | 551 (22) | 551 (37) | 579 (59) | fail 2/6, rho +0.32 (236) | not written (fails the rule): silver/gold/plat/dia 337, masters 479, GM 551, pro 565 |
 | `armyprod.PVP.GAME` | ↑ | 391 (43) | 372 (38) | 483 (52) | 472 (46) | *608 (19)* | *582 (19)* | 586 (60) | fail 2/4, rho +0.47 (217) | not written (fails the rule): silver/gold 322, plat/dia 422, pro 529 |
+| `armygap.TVZ.EARLY` | ↓ | 397.0 (38) | 279.5 (30) | 288.1 (50) | 182.9 (82) | 172.4 (83) | 122.9 (82) | 96.7 (149) | – | silver 451.5, gold/plat 342.6, dia 235.5, masters 177.7, GM 147.7, pro 109.8 |
+| `armygap.TVZ.MID` | ↓ | 476.8 (32) | 412.8 (24) | 361.8 (40) | 343.3 (73) | 325.0 (75) | 235.8 (80) | 192.5 (146) | – | silver 508.8, gold 444.8, plat 387.3, dia 352.6, masters 334.2, GM 280.4, pro 214.2 |
+| `armygap.TVZ.LATE` | ↓ | *506.1 (10)* | *430.1 (8)* | *433.5 (14)* | 398.3 (27) | 349.2 (49) | 330.5 (38) | 306.5 (98) | – | dia 422.8, masters 373.7, GM 339.8, pro 318.5 |
+| `armygap.TVT.EARLY` | ↓ | 346.9 (46) | 336.5 (45) | 299.7 (40) | 279.6 (40) | 161.3 (22) | 149.2 (37) | 127.5 (60) | pass 0/6, rho -0.63 (230) | silver 352.1, gold 341.7, plat 318.1, dia 289.6, masters 220.5, GM 155.3, pro 138.4 |
+| `armygap.TVT.MID` | ↓ | 463.6 (34) | 455.8 (31) | 419.4 (25) | 384.5 (29) | 296.8 (20) | 246.8 (36) | 221.3 (55) | pass 0/6, rho -0.68 (175) | silver 467.5, gold 459.7, plat 437.6, dia 402.0, masters 340.6, GM 271.8, pro 234.0 |
+| `armygap.TVT.LATE` | ↓ | *500.5 (4)* | *440.2 (10)* | *458.6 (9)* | *458.9 (12)* | *371.1 (9)* | *275.1 (8)* | 286.1 (21) | fail 0/0, rho -0.52 (52) | no band (fewer than two tiers) |
+| `armygap.TVP.EARLY` | ↓ | 370.8 (43) | 255.0 (45) | 247.2 (41) | 233.0 (42) | 148.9 (21) | 120.1 (39) | 111.6 (59) | pass 0/6, rho -0.68 (231) | silver 428.7, gold 312.9, plat 251.1, dia 240.1, masters 191.0, GM 134.5, pro 115.8 |
+| `armygap.TVP.MID` | ↓ | *429.0 (17)* | 412.7 (31) | 372.2 (32) | 334.1 (27) | *284.2 (18)* | 244.8 (34) | 233.4 (54) | pass 0/4, rho -0.60 (159) | gold 432.9, plat 392.5, dia 353.2, GM 289.5, pro 239.1 |
+| `armygap.TVP.LATE` | ↓ | *508.5 (3)* | *355.6 (5)* | *461.3 (8)* | *381.3 (11)* | *438.4 (5)* | *356.1 (9)* | 298.3 (21) | fail 0/0, rho -0.30 (41) | no band (fewer than two tiers) |
+| `armygap.TVZ.GAME` | ↓ | 463.6 (38) | 377.0 (30) | 373.5 (50) | 327.0 (82) | 305.6 (83) | 227.9 (82) | 227.8 (149) | – | silver 506.9, gold 420.3, plat 375.2, dia 350.2, masters 316.3, GM 266.7, pro 227.8 |
+| `armygap.TVT.GAME` | ↓ | 412.9 (46) | 398.9 (45) | 361.3 (40) | 344.9 (40) | 243.2 (22) | 209.1 (37) | 207.5 (60) | pass 0/6, rho -0.60 (230) | silver 420.0, gold 405.9, plat 380.1, dia 353.1, masters 294.1, GM 226.1, pro 208.3 |
+| `armygap.TVP.GAME` | ↓ | 402.0 (43) | 347.7 (45) | 346.9 (41) | 295.7 (42) | 263.3 (21) | 200.3 (39) | 218.1 (59) | pass 1/6, rho -0.55 (231) | silver 429.1, gold 374.9, plat 347.3, dia 321.3, masters 279.5, GM/pro 240.7 |
 | `reactor.TVZ.EARLY` | ↑ | 352 (27) | 536 (26) | 540 (40) | 632 (70) | 684 (80) | 787 (79) | 774 (144) | – | silver 260, gold 444, plat 538, dia 586, masters 658, GM/pro 729 |
 | `reactor.TVZ.MID` | ↑ | 321 (25) | 405 (22) | 454 (36) | 477 (72) | 448 (73) | 581 (79) | 631 (145) | – | silver 279, gold 363, plat/dia/masters 427, GM 515, pro 606 |
 | `reactor.TVT.EARLY` | ↑ | 431 (34) | 456 (33) | 456 (33) | 456 (34) | 661 (21) | 667 (36) | 757 (55) | pass 1/6, rho +0.37 (191) | silver 419, gold/plat 443, dia 456, masters 558, GM 664, pro 712 |

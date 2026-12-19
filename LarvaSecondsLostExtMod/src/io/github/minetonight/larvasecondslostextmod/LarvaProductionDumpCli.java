@@ -62,7 +62,7 @@ public final class LarvaProductionDumpCli {
     static final String WARP_HEADER = "#warp,file,player,warpGateTag,unit,start,end,chronoLoops,conflict,fromSelection";
 
     static final String UPTIME_HEADER = "#uptime,file,player,window,from,to,workerBusy,workerAvailable,armyBusy,armyAvailable,reactorBusy,"
-            + "reactorAvailable,groupAllIdle,groupAvailable";
+            + "reactorAvailable,groupAllIdle,groupAvailable,armyGapLoops,armyGaps";
 
     /** Skill metrics per window (S26, 3.11): P1 pauses, P2 chrono, P3 waits in loops, P5 capacity, SQ; ratios 0..1, empty when null. */
     static final String SKILL_HEADER = "#skill,file,player,window,from,to,pauses1s,pauseLoops1s,pauses2s,pauseLoops2s,pauses5s,pauseLoops5s,"
@@ -256,7 +256,7 @@ public final class LarvaProductionDumpCli {
         return "uptime," + file + ',' + name + ',' + window + ',' + uptime.getFrom() + ',' + uptime.getTo() + ',' + uptime.getWorkerBusyLoops() + ','
                 + uptime.getWorkerAvailableLoops() + ',' + uptime.getArmyBusyLoops() + ',' + uptime.getArmyAvailableLoops() + ','
                 + uptime.getReactorBusyLoops() + ',' + uptime.getReactorAvailableLoops() + ',' + uptime.getGroupAllIdleLoops() + ','
-                + uptime.getGroupAvailableLoops();
+                + uptime.getGroupAvailableLoops() + ',' + uptime.getArmyGapSumLoops() + ',' + uptime.getArmyGapCount();
     }
 
     private static String ids( final Map< String, Integer > counts ) {

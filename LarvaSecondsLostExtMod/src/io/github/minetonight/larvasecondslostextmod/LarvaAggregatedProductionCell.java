@@ -50,6 +50,8 @@ final class LarvaAggregatedProductionCell {
                 return sums.getWorkerShare();
             case ARMY_PRODUCTION :
                 return sums.getArmyShare();
+            case ARMY_GAP :
+                return sums.getArmyGapLoops();
             case REACTOR_SLOTS :
                 return sums.getReactorShare();
             case MULE_GAP :

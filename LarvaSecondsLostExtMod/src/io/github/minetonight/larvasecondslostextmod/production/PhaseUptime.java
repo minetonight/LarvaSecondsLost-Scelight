@@ -26,8 +26,14 @@ public final class PhaseUptime {
 
     private final long groupAvailable;
 
+    /** The army production gap (2026-12-19): idle stretches of the non-townhall slots and their loops, each capped. */
+    private final long armyGaps;
+
+    private final long armyGapLoops;
+
     PhaseUptime( final int from, final int to, final long workerBusy, final long workerAvailable, final long armyBusy, final long armyAvailable,
-            final long reactorBusy, final long reactorAvailable, final long groupAllIdle, final long groupAvailable ) {
+            final long reactorBusy, final long reactorAvailable, final long groupAllIdle, final long groupAvailable,
+            final long armyGaps, final long armyGapLoops ) {
         this.from = from;
         this.to = to;
         this.workerBusy = workerBusy;
@@ -38,6 +44,8 @@ public final class PhaseUptime {
         this.reactorAvailable = reactorAvailable;
         this.groupAllIdle = groupAllIdle;
         this.groupAvailable = groupAvailable;
+        this.armyGaps = armyGaps;
+        this.armyGapLoops = armyGapLoops;
     }
 
     /** @return the window start */
@@ -58,6 +66,22 @@ public final class PhaseUptime {
     /** @return army production: busy / available slot-loops of all other groups, reactor slots and warp gates included; null without one */
     public Double getArmyUptime() {
         return ratio( armyBusy, armyAvailable );
+    }
+
+    /**
+     * @return the army production gap in loops: the mean idle stretch of the non-townhall slots, each capped at
+     *         {@link ProductionUptimeCalculator#ARMY_GAP_CAP_LOOPS}; 0 without an idle stretch, null without an available slot
+     */
+    public Double getArmyGapLoops() {
+        return armyAvailable <= 0 ? null : armyGaps == 0 ? Double.valueOf( 0.0d ) : Double.valueOf( (double) armyGapLoops / armyGaps );
+    }
+
+    public long getArmyGapCount() {
+        return armyGaps;
+    }
+
+    public long getArmyGapSumLoops() {
+        return armyGapLoops;
     }
 
     /** @return the reactor slots' busy / available loops (Terran); null without a finished reactor attached */

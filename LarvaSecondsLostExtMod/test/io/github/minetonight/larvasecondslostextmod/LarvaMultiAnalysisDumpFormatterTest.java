@@ -111,7 +111,7 @@ public class LarvaMultiAnalysisDumpFormatterTest {
         assertTrue( dump, dump.contains( " games=2/2 | Worker production [%]=75%; worker production ranking=" ) );
         assertTrue( dump, dump.contains( "; MULE gap [s]=4.5s (2 rounds);" ) ); // 400 loops over 4 casts, 2 casts per game
         assertTrue( dump, dump.contains( " games=2/2 | uptime=75% (2/2); rank=" ) ); // 0:00 to 6:00: the CC uptime
-        assertTrue( dump, dump.contains( " games=2/2 | uptime=50% (2/2); rank=" ) ); // the game: the army uptime
+        assertTrue( dump, dump.contains( " games=2/2 | uptime=0.0s (2/2); rank=" ) ); // the game: a Terran's army production gap (no idle stretch)
     }
 
     /** The golden runs set the property: no identity key reaches a committed golden (2026-12-16). */

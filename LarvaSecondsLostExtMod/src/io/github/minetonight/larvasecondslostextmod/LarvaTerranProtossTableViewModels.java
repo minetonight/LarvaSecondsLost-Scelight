@@ -27,6 +27,12 @@ final class LarvaTerranProtossTableViewModels {
 
     static final String ARMY_PRODUCTION = "Army production [%]";
 
+    /**
+     * Terran (maintainer 2026-12-19): the army production gap replaces army production, which it repeats (rho -0.80 to -0.92 in every
+     * rated window) and ranks better: the mean idle stretch of a barracks, factory or starport slot, each capped at 30 s.
+     */
+    static final String ARMY_GAP = "Army production gap [s]";
+
     static final String REACTOR_SLOTS = "Reactor slots [%]";
 
     static final String GROUP_ALL_IDLE = "Group all-idle [%]";
@@ -52,6 +58,8 @@ final class LarvaTerranProtossTableViewModels {
 
     static final String ARMY_RANKING = "army production ranking";
 
+    static final String ARMY_GAP_RANKING = "army production gap ranking";
+
     static final String REACTOR_RANKING = "reactor slots ranking";
 
     static final String CAPACITY_RANKING = "capacity ranking";
@@ -69,6 +77,9 @@ final class LarvaTerranProtossTableViewModels {
 
     static final String ARMY_UPTIME = "Army uptime [%]";
 
+    /** The Terran milestones column (2026-12-19): the army production gap over the game. */
+    static final String ARMY_GAP_GAME = "Army gap [s]";
+
     private LarvaTerranProtossTableViewModels() {
     }
 
@@ -82,8 +93,8 @@ final class LarvaTerranProtossTableViewModels {
         rows.add( PHASE_SPAN );
         rows.add( WORKER_PRODUCTION );
         rows.add( WORKER_RANKING );
-        rows.add( ARMY_PRODUCTION );
-        rows.add( ARMY_RANKING );
+        rows.add( race == LarvaRace.TERRAN ? ARMY_GAP : ARMY_PRODUCTION );
+        rows.add( race == LarvaRace.TERRAN ? ARMY_GAP_RANKING : ARMY_RANKING );
         rows.add( THIRD_BASE );
         rows.add( ARMY_SUPPLY_8 );
         if ( race == LarvaRace.TERRAN ) {
@@ -110,6 +121,8 @@ final class LarvaTerranProtossTableViewModels {
             return Metric.WORKER_PRODUCTION;
         if ( ARMY_RANKING.equals( row ) )
             return Metric.ARMY_PRODUCTION;
+        if ( ARMY_GAP_RANKING.equals( row ) )
+            return Metric.ARMY_GAP;
         if ( REACTOR_RANKING.equals( row ) )
             return Metric.REACTOR_SLOTS;
         if ( CAPACITY_RANKING.equals( row ) )
@@ -129,6 +142,8 @@ final class LarvaTerranProtossTableViewModels {
                 return uptime == null ? null : uptime.getWorkerUptime();
             case ARMY_PRODUCTION :
                 return uptime == null ? null : uptime.getArmyUptime();
+            case ARMY_GAP :
+                return uptime == null ? null : uptime.getArmyGapLoops();
             case REACTOR_SLOTS :
                 return uptime == null ? null : uptime.getReactorUptime();
             case MULE_GAP :
@@ -194,6 +209,8 @@ final class LarvaTerranProtossTableViewModels {
             return percent( uptime == null ? null : uptime.getWorkerUptime() );
         if ( ARMY_PRODUCTION.equals( row ) )
             return percent( uptime == null ? null : uptime.getArmyUptime() );
+        if ( ARMY_GAP.equals( row ) )
+            return uptime == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaStatFormat.formatGapCount( uptime.getArmyGapLoops(), uptime.getArmyGapCount() );
         if ( REACTOR_SLOTS.equals( row ) )
             return percent( uptime == null ? null : uptime.getReactorUptime() );
         if ( GROUP_ALL_IDLE.equals( row ) )
@@ -224,6 +241,8 @@ final class LarvaTerranProtossTableViewModels {
             return percent( sums.getWorkerShare() );
         if ( ARMY_PRODUCTION.equals( row ) )
             return percent( sums.getArmyShare() );
+        if ( ARMY_GAP.equals( row ) )
+            return LarvaStatFormat.formatGapCount( sums.getArmyGapLoops(), windowGames <= 0 ? 0L : Math.round( (double) sums.getArmyGapCount() / windowGames ) );
         if ( REACTOR_SLOTS.equals( row ) )
             return percent( sums.getReactorShare() );
         if ( GROUP_ALL_IDLE.equals( row ) )
@@ -360,12 +379,13 @@ final class LarvaTerranProtossTableViewModels {
         final boolean terran = analysis.getRace() == LarvaRace.TERRAN;
         final PlayerSkillMetrics skill = analysis.getSkillMetrics();
         headers[ count ] = terran ? CC_UPTIME : NEXUS_UPTIME;
-        headers[ count + 1 ] = ARMY_UPTIME;
+        headers[ count + 1 ] = terran ? ARMY_GAP_GAME : ARMY_UPTIME;
         cells[ 0 ][ count ] = percent( skill == null ? null : skill.getTownhallUptimeTo6Min() );
-        cells[ 0 ][ count + 1 ] = percent( skill == null ? null : skill.getArmyUptimeGame() );
+        final Double armyGame = skill == null ? null : terran ? skill.getArmyGapGame() : skill.getArmyUptimeGame();
+        cells[ 0 ][ count + 1 ] = terran ? LarvaStatFormat.formatSeconds( armyGame ) : percent( armyGame );
         final LarvaRanking townhallRanking = townhallUptimeRanking( analysis );
-        final LarvaRanking armyRanking = RATINGS.rank( Metric.ARMY_PRODUCTION, bucket( analysis ), LarvaProductionBenchmarkRatingFormatter.GAME,
-                skill == null ? null : skill.getArmyUptimeGame() );
+        final LarvaRanking armyRanking = RATINGS.rank( terran ? Metric.ARMY_GAP : Metric.ARMY_PRODUCTION, bucket( analysis ),
+                LarvaProductionBenchmarkRatingFormatter.GAME, armyGame );
         cells[ 1 ][ count ] = townhallRanking.getText();
         bold[ 1 ][ count ] = LarvaTableViewModel.boldLabel( townhallRanking );
         cells[ 1 ][ count + 1 ] = armyRanking.getText();
@@ -379,7 +399,7 @@ final class LarvaTerranProtossTableViewModels {
             rowLabels[ row ] = base.getRowLabel( row );
         final String[] tooltips = new String[ count + 2 ];
         tooltips[ count ] = townhallUptimeTooltip( terran );
-        tooltips[ count + 1 ] = ARMY_UPTIME_TOOLTIP;
+        tooltips[ count + 1 ] = terran ? ARMY_GAP_TOOLTIP : ARMY_UPTIME_TOOLTIP;
         return new LarvaTableViewModel( null, base.getCornerLabel(), headers, rowLabels, cells, bold ).withHeaderTooltips( tooltips );
     }
 
@@ -397,6 +417,10 @@ final class LarvaTerranProtossTableViewModels {
 
     static final String ARMY_UPTIME_TOOLTIP = "<html><b>Army uptime</b> over the whole game<br/>The production buildings' busy time (units, morphs,"
             + " add-ons; reactor slots and warp gates included)<br/>over the time they could produce. Maxed time is not counted. Higher is better.</html>";
+
+    static final String ARMY_GAP_TOOLTIP = "<html><b>Army production gap</b> over the whole game<br/>How long a barracks, factory or starport"
+            + " slot (reactor slots included)<br/>stood idle each time before it produced again, on average; each gap counts up to 30 s."
+            + "<br/>Maxed and flying time are not counted. Lower is better.</html>";
 
     static String townhallUptimeTooltip( final boolean terran ) {
         return "<html><b>" + ( terran ? "CC" : "Nexus" ) + " uptime</b> from 0:00 to 6:00<br/>The share of the time the "

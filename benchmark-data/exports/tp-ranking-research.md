@@ -24,6 +24,10 @@ Written by `benchmark-data/tools/production_bands.py research` from `benchmark-d
 | Army production | MID | ↑ | 41% | 45% | 48% | 52% | 53% | 65% | 70% | 0 of 6 | +0.48 | 324 | **yes** |
 | Army production | LATE | ↑ | (38%) | (41%) | (45%) | 47% | 51% | 54% | 55% | 0 of 3 | +0.36 | 146 | **yes** |
 | Army uptime over the game | GAME | ↑ | 42% | 46% | 49% | 52% | 56% | 64% | 63% | 1 of 6 | +0.50 | 365 | **yes** |
+| Army production gap [loops] | EARLY | ↓ | 397 | 279 | 288 | 183 | 172 | 123 | 97 | 1 of 6 | -0.64 | 365 | **yes** |
+| Army production gap [loops] | MID | ↓ | 477 | 413 | 362 | 343 | 325 | 236 | 192 | 0 of 6 | -0.60 | 324 | **yes** |
+| Army production gap [loops] | LATE | ↓ | (506) | (430) | (433) | 398 | 349 | 330 | 306 | 0 of 3 | -0.48 | 146 | **yes** |
+| Army production gap over the game [loops] | GAME | ↓ | 464 | 377 | 374 | 327 | 306 | 228 | 228 | 0 of 6 | -0.63 | 365 | **yes** |
 | Reactor slots | EARLY | ↑ | 35% | 54% | 54% | 63% | 68% | 79% | 77% | 1 of 6 | +0.50 | 322 | **yes** |
 | Reactor slots | MID | ↑ | 32% | 41% | 45% | 48% | 45% | 58% | 63% | 1 of 6 | +0.37 | 307 | **yes** |
 | Reactor slots | LATE | ↑ | (34%) | (36%) | (34%) | 35% | 35% | 43% | 43% | 0 of 3 | +0.18 | 145 | no |
@@ -85,6 +89,10 @@ Written by `benchmark-data/tools/production_bands.py research` from `benchmark-d
 | Army production | MID | ↑ | (33%) | 37% | 40% | 45% | 47% | 49% | 51% | 0 of 5 | +0.28 | 293 | no |
 | Army production | LATE | ↑ | (21%) | (43%) | (33%) | (42%) | 51% | 49% | 53% | 1 of 2 | +0.31 | 115 | **yes** |
 | Army uptime over the game | GAME | ↑ | 35% | 38% | 42% | 45% | 47% | 50% | 54% | 0 of 6 | +0.36 | 360 | **yes** |
+| Army production gap [loops] | EARLY | ↓ | 421 | 388 | 353 | 375 | 332 | 319 | 332 | 2 of 6 | -0.26 | 360 | no |
+| Army production gap [loops] | MID | ↓ | (449) | 426 | 381 | 342 | 323 | 296 | 251 | 0 of 5 | -0.40 | 293 | **yes** |
+| Army production gap [loops] | LATE | ↓ | (525) | (377) | (381) | (411) | 359 | 357 | 301 | 0 of 2 | -0.20 | 115 | no |
+| Army production gap over the game [loops] | GAME | ↓ | 444 | 406 | 383 | 353 | 325 | 321 | 276 | 0 of 6 | -0.37 | 360 | **yes** |
 | Energy missed / th / min | EARLY | ↓ | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 6 of 6 | -0.34 | 361 | no |
 | Energy missed / th / min | MID | ↓ | (4.5) | 3.5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 4 of 5 | -0.51 | 293 | no |
 | Energy missed / th / min | LATE | ↓ | (22.0) | (6.9) | (6.2) | (8.2) | 0.0 | 0.0 | 0.0 | 2 of 2 | -0.45 | 115 | no |
@@ -141,6 +149,8 @@ rho per window with MMR (rated in bold). *Repeats*: the highest |rho| with a rat
 |---|---|---:|---:|---:|---:|---|---|
 | P1 CC/Nexus uptime 0:00-6:00 | pick | – | – | – | TO6MIN **+0.60** | TO6MIN | – |
 | P1 variant: 0:00-7:00 | variant | – | – | – | TO7MIN **+0.61** | TO7MIN | – |
+| Army production gap [loops] | candidate | **-0.64** | **-0.60** | **-0.48** | – | EARLY, MID, LATE | EARLY armyprod -0.91 (repeats); MID armyprod -0.89 (repeats); LATE armyprod -0.74 |
+| Army production gap over the game [loops] | candidate | – | – | – | GAME **-0.63** | GAME | – |
 | P4 Group all-idle | pick | -0.42 | **-0.41** | -0.29 | – | MID | EARLY armyprod -0.93 (repeats); MID armyprod -0.86 (repeats); LATE armyprod -0.61 |
 | P3 MULE wait (any cast) | pick | **-0.55** | **-0.47** | **-0.32** | – | EARLY, MID, LATE | EARLY workerprod -0.76; MID workerprod -0.50 |
 | P3 variant: MULE-only wait | variant | **-0.54** | **-0.39** | +0.06 | – | EARLY, MID | EARLY workerprod -0.76 |
@@ -169,6 +179,8 @@ rho per window with MMR (rated in bold). *Repeats*: the highest |rho| with a rat
 |---|---|---:|---:|---:|---:|---|---|
 | P1 CC/Nexus uptime 0:00-6:00 | pick | – | – | – | TO6MIN **+0.55** | TO6MIN | – |
 | P1 variant: 0:00-7:00 | variant | – | – | – | TO7MIN **+0.55** | TO7MIN | – |
+| Army production gap [loops] | candidate | -0.26 | **-0.40** | -0.20 | – | MID | EARLY armyprod -0.63; LATE armyprod -0.87 (repeats) |
+| Army production gap over the game [loops] | candidate | – | – | – | GAME **-0.37** | GAME | – |
 | P4 Group all-idle | pick | -0.17 | -0.06 | -0.22 | – | none | EARLY armyprod -0.87 (repeats) |
 | Chrono wait | candidate | **-0.43** | **-0.48** | **-0.42** | – | EARLY, MID, LATE | – |
 | P2 Chrono efficiency | pick | +0.12 | -0.06 | -0.15 | – | none | – |

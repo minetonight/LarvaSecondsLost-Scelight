@@ -68,6 +68,11 @@ public final class PlayerSkillMetrics {
         return windows.get( GAME ).getUptime().getArmyUptime();
     }
 
+    /** @return the Terran milestones column (2026-12-19): the army production gap over the game in loops, or null without army production */
+    public Double getArmyGapGame() {
+        return windows.get( GAME ).getUptime().getArmyGapLoops();
+    }
+
     /** @return the loop the third townhall was placed, or null with fewer than three finished townhalls */
     public Integer getThirdTownhallLoop() {
         return thirdTownhallLoop;

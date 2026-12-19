@@ -43,7 +43,7 @@ public class LarvaTerranProtossTablePixelTest {
     static LarvaTableViewModel terranPhaseTable() {
         final String[] rows = LarvaTerranProtossTableViewModels.phaseRowLabels( LarvaRace.TERRAN );
         final String[][] cells = { { "0:00-4:38", "4:38-7:15", "7:15-21:04", "n/a" }, { "96", "74", "14", "n/a" },
-                { "top 30% pro", "top 55% GM", "n/a", "n/a" }, { "78", "77", "61", "n/a" }, { "top 45% GM", "top 5% pro", "top 100% dia", "n/a" },
+                { "top 30% pro", "top 55% GM", "n/a", "n/a" }, { "6.1s (41 gaps)", "12.4s (63 gaps)", "17.0s (88 gaps)", "n/a" }, { "top 45% GM", "top 5% pro", "top 100% dia", "n/a" },
                 { "", "", "", "" }, { "", "", "", "" }, { "73", "76", "51", "n/a" }, { "top 30% GM", "top 35% pro", "n/a", "n/a" }, { "18", "20", "8", "n/a" },
                 { "68 (under)", "83 (under)", "125 (over)", "n/a" }, { "top 80% pro", "top 100% plat/dia/masters", "n/a", "n/a" },
                 { "2.2", "16.2", "38.3", "n/a" }, { "top 10% pro", "top 60% GM", "top 100% silver", "n/a" } };

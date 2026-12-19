@@ -26,8 +26,9 @@ public class LarvaTerranProtossTableViewModelsTest {
     @Test
     public void terranRowsHaveReactorSlotsAndTheMuleWait() {
         final LarvaTableViewModel table = LarvaTerranProtossTableViewModels.phaseTable( TerranProtossTestPlayers.terran() );
-        assertEquals( Arrays.asList( "Phase span", "Worker production [%]", "worker production ranking", "Army production [%]",
-                "army production ranking", "Third base timing:", "Army supply at 8:00:", "Reactor slots [%]", "reactor slots ranking",
+        // 2026-12-19: a Terran's army production gap replaces army production, which it repeats and ranks better
+        assertEquals( Arrays.asList( "Phase span", "Worker production [%]", "worker production ranking", "Army production gap [s]",
+                "army production gap ranking", "Third base timing:", "Army supply at 8:00:", "Reactor slots [%]", "reactor slots ranking",
                 "Group all-idle [%]", "Production capacity [%]", "capacity ranking", "MULE gap [s]", "MULE gap ranking" ), Arrays.asList( rows( table ) ) );
         assertEquals( LarvaGamePhase.values().length, table.getColumnCount() );
         // the synthetic player has no phases and no skill metrics: every cell n/a; the two game rows have one merged cell each
@@ -100,7 +101,7 @@ public class LarvaTerranProtossTableViewModelsTest {
         assertEquals( "44 SCVs", terran.getColumnHeader( 0 ) );
         assertEquals( "5:00", terran.getCell( 0, 0 ) );
         assertEquals( "CC uptime [%]", terran.getColumnHeader( count ) );
-        assertEquals( "Army uptime [%]", terran.getColumnHeader( count + 1 ) );
+        assertEquals( "Army gap [s]", terran.getColumnHeader( count + 1 ) );
         // no skill metrics in the synthetic player: n/a, and no ranking yet
         assertEquals( "n/a", terran.getCell( 0, count ) );
         assertEquals( "n/a", terran.getCell( 1, count + 1 ) );
@@ -112,6 +113,8 @@ public class LarvaTerranProtossTableViewModelsTest {
         assertEquals( "44 probes", protoss.getColumnHeader( 0 ) );
         assertEquals( "Nexus uptime [%]", protoss.getColumnHeader( count ) );
         assertTrue( protoss.getHeaderTooltip( count ).contains( "nexuses trained probes" ) );
+        assertEquals( "Army uptime [%]", protoss.getColumnHeader( count + 1 ) );
+        assertTrue( terran.getHeaderTooltip( count + 1 ), terran.getHeaderTooltip( count + 1 ).contains( "Lower is better" ) );
     }
 
     @Test

@@ -95,6 +95,15 @@ def ratio(game: Game, window: str, busy: str, available: str):
 ENERGY_COLUMNS = ("energyWait", "mainAbilityWait", "mainAbilityShare")
 
 
+def army_gap(game: Game, window: str):
+    """The army production gap in loops (2026-12-19): capped idle loops / idle stretches; 0 without one, none without army production."""
+    line = game.uptime.get(window)
+    if not line or not window_counts(game, window) or "armyGaps" not in line or int(line["armyAvailable"]) <= 0:
+        return None
+    gaps = int(line["armyGaps"])
+    return int(line["armyGapLoops"]) / gaps if gaps > 0 else 0.0
+
+
 def skill_value(game: Game, window: str, column: str):
     """A skill line's value; the energy values are none for a game whose game events stop early (F-19)."""
     if game.stopped and column in ENERGY_COLUMNS:
@@ -142,6 +151,9 @@ def _metrics() -> list:
         Metric("armyprod", "Army production", lambda g, w: ratio(g, w, "armyBusy", "armyAvailable"), True, BOTH, PHASES, "base"),
         Metric("armyuptime", "Army uptime over the game", lambda g, w: ratio(g, "GAME", "armyBusy", "armyAvailable"), True, BOTH, GAME_WINDOW,
                "base"),
+        Metric("armygap", "Army production gap [loops]", army_gap, False, BOTH, PHASES, "candidate"),
+        Metric("armygapgame", "Army production gap over the game [loops]", lambda g, w: army_gap(g, "GAME"), False, BOTH, GAME_WINDOW,
+               "candidate"),
         Metric("reactor", "Reactor slots", lambda g, w: ratio(g, w, "reactorBusy", "reactorAvailable"), True, TERRAN, PHASES, "base"),
         Metric("energymissed", "Energy missed / th / min", energy_missed_rate, False, BOTH, PHASES, "base"),
         Metric("groupidle", "P4 Group all-idle", lambda g, w: ratio(g, w, "groupAllIdle", "groupAvailable"), False, BOTH, PHASES, "pick"),

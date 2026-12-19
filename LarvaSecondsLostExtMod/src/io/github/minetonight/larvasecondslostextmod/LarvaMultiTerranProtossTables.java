@@ -20,6 +20,9 @@ final class LarvaMultiTerranProtossTables {
 
     static final String ARMY_UPTIME_ROW = "Army uptime, game [%]";
 
+    /** The Terran row (2026-12-19): the army production gap over the game, pooled. */
+    static final String ARMY_GAP_ROW = "Army production gap, game [s]";
+
     private LarvaMultiTerranProtossTables() {
     }
 
@@ -102,7 +105,7 @@ final class LarvaMultiTerranProtossTables {
         final int uptimes = 2 * milestones.length;
         rowLabels[ uptimes ] = townhallUptimeRow( race );
         rowLabels[ uptimes + 1 ] = LarvaMultiAnalysisViewModelBuilder.MILESTONE_RANKING_ROW_LABEL;
-        rowLabels[ uptimes + 2 ] = ARMY_UPTIME_ROW;
+        rowLabels[ uptimes + 2 ] = race == LarvaRace.TERRAN ? ARMY_GAP_ROW : ARMY_UPTIME_ROW;
         rowLabels[ uptimes + 3 ] = LarvaMultiAnalysisViewModelBuilder.MILESTONE_RANKING_ROW_LABEL;
         for ( int column = 0; column < buckets.size(); column++ ) {
             final LarvaMatchupBucket bucket = buckets.get( column );
@@ -117,16 +120,26 @@ final class LarvaMultiTerranProtossTables {
                 bold[ 2 * m + 1 ][ column ] = LarvaTableViewModel.boldLabel( cell.getRankingValue() );
             }
             uptimeRows( cells, bold, uptimes, column, player.getProductionCell( bucket, PlayerSkillMetrics.TO6MIN ), Metric.WORKER_PRODUCTION );
-            uptimeRows( cells, bold, uptimes + 2, column, player.getProductionCell( bucket, PlayerSkillMetrics.GAME ), Metric.ARMY_PRODUCTION );
+            uptimeRows( cells, bold, uptimes + 2, column, player.getProductionCell( bucket, PlayerSkillMetrics.GAME ), armyMetric( race ) );
         }
         return new LarvaTableViewModel( MILESTONE_TITLE, LarvaMultiAnalysisViewModelBuilder.MILESTONE_CORNER_LABEL, headers, rowLabels, cells, bold );
+    }
+
+    /** @return the army metric of the milestones table: the production gap for a Terran (2026-12-19), army production for a Protoss */
+    static Metric armyMetric( final LarvaRace race ) {
+        return race == LarvaRace.TERRAN ? Metric.ARMY_GAP : Metric.ARMY_PRODUCTION;
+    }
+
+    /** @return {@code 92%} for a share, {@code 8.2s} for the army production gap in loops */
+    private static String valueText( final Metric metric, final Double value ) {
+        return metric == Metric.ARMY_GAP ? LarvaStatFormat.formatSeconds( value ) : LarvaTerranProtossTableViewModels.percent( value );
     }
 
     /** The uptime row ({@code 92% (11/12)}, the percent bold as a milestone's time) and its ranking row. */
     private static void uptimeRows( final String[][] cells, final LarvaTableViewModel.Bold[][] bold, final int row, final int column,
             final LarvaAggregatedProductionCell cell, final Metric metric ) {
         final Double share = cell == null ? null : LarvaAggregatedProductionCell.value( metric, cell.getPooled() );
-        final String percent = LarvaTerranProtossTableViewModels.percent( share );
+        final String percent = valueText( metric, share );
         cells[ row ][ column ] = uptimeText( cell, metric );
         if ( share != null )
             bold[ row ][ column ] = LarvaTableViewModel.bold( 0, percent.length() );
@@ -138,7 +151,7 @@ final class LarvaMultiTerranProtossTables {
     /** @return {@code 92% (11/12)}: the pooled share and the games pooled of the bucket's games; {@code n/a (0/0)} without data */
     static String uptimeText( final LarvaAggregatedProductionCell cell, final Metric metric ) {
         final Double share = cell == null ? null : LarvaAggregatedProductionCell.value( metric, cell.getPooled() );
-        return LarvaTerranProtossTableViewModels.percent( share ) + " (" + ( cell == null ? 0 : cell.getWindowGames() ) + "/"
+        return valueText( metric, share ) + " (" + ( cell == null ? 0 : cell.getWindowGames() ) + "/"
                 + ( cell == null ? 0 : cell.getGameCount() ) + ")";
     }
 

@@ -1,5 +1,5 @@
 #player,file,league,matchup,role,player,race,replayLoops,lives,addons,unpairedAddons,energyTownhalls,casts,unaffordable,unknownSpells,mulesWithoutCaster,mulesReassigned,energyConflicts,castsKnownUntil,decodingStoppedEarly,unknownSpellIds,intervals,intervalConflicts,birthsWithoutStructure,trainTimesMeasured,unknownTrainTimes,baseBuild,warpIns,warpConflicts,warpWithoutCommand,warpWithoutWarpGate,unknownCooldowns,warpOutsideSelection,endLoop
-#uptime,file,player,window,from,to,workerBusy,workerAvailable,armyBusy,armyAvailable,reactorBusy,reactorAvailable,groupAllIdle,groupAvailable
+#uptime,file,player,window,from,to,workerBusy,workerAvailable,armyBusy,armyAvailable,reactorBusy,reactorAvailable,groupAllIdle,groupAvailable,armyGapLoops,armyGaps
 #skill,file,player,window,from,to,pauses1s,pauseLoops1s,pauses2s,pauseLoops2s,pauses5s,pauseLoops5s,chronoBoosted,chronoWorkers,chronoArmy,chronoResearch,chronoIdle,chronoEfficiency,chronoEfficiencyNoResearch,energyWait,mainAbilityWait,mainAbilityShare,capacity,capacityArmyOnly,income,incomePerMinute,unspent,spendingQuotient,groupAllIdleByGroup,energyMissed,townhallLoops
 #skillgame,file,player,townhallUptimeTo6Min,armyUptimeGame,thirdTownhallLoop,townhallsAt6Min,armySupply6,armySupply8,armySupply10,researchIntervals,researchConflicts,researchWithoutStructure,unknownResearchTimes,unknownCosts
 #life,file,player,tag,group,startType,endType,start,end,endReason,spans
@@ -8,11 +8,11 @@
 #interval,file,player,structureTag,slot,unit,start,end,chronoLoops,conflict
 #warp,file,player,warpGateTag,unit,start,end,chronoLoops,conflict,fromSelection
 player,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,fificent,TERRAN,29483,17,18,0,3,38,0,0,0,0,0,29441,false,,254,0,0,true,,97425,0,0,0,0,,0,29441
-uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,EARLY,0,12800,10364,21486,16502,31517,1274,3702,6347,16799
-uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,MID,12800,29441,18945,60536,65406,174464,13262,49061,23715,49816
-uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,TO6MIN,0,8064,7281,10367,4788,6727,0,0,670,3677
-uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,TO7MIN,0,9408,8548,13475,7264,11165,219,310,1921,6623
-uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,GAME,0,29441,29309,82022,81908,205981,14536,52763,30062,66615
+uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,EARLY,0,12800,10364,21486,16502,31517,1274,3702,6347,16799,9367,36
+uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,MID,12800,29441,18945,60536,65406,174464,13262,49061,23715,49816,53966,116
+uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,TO6MIN,0,8064,7281,10367,4788,6727,0,0,670,3677,1939,12
+uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,TO7MIN,0,9408,8548,13475,7264,11165,219,310,1921,6623,3901,23
+uptime,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,GAME,0,29441,29309,82022,81908,205981,14536,52763,30062,66615,63333,151
 skill,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,EARLY,0,12800,25,11073,24,11039,17,10489,,,,,,,,314.7500,314.7500,1.0000,0.9577,0.5777,10431.6767,1095.4116,278.2750,95.5236,BARRACKS=0.3846;FACTORY=0.4157;STARPORT=0.3139,57.0938,20025
 skill,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,MID,12800,29441,44,41588,43,41565,41,41401,,,,,,,,1594.3824,2187.0000,0.7353,1.8951,1.4622,25804.4152,2084.0775,1364.0000,87.2953,BARRACKS=0.2671;FACTORY=0.5870;STARPORT=0.5746,439.9805,49787
 skill,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,TO6MIN,0,8064,12,3055,11,3021,6,2590,,,,,,,,314.7500,314.7500,1.0000,0.5559,0.1839,5142.1196,857.1262,186.0392,98.1907,BARRACKS=0.1539;FACTORY=1.0000,0.0000,5817
@@ -347,10 +347,10 @@ interval,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,79953923,1,
 interval,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,79953923,0,Medivac,24461,25132,0,false
 interval,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,79953923,0,VikingFighter,28568,29239,0,false
 player,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,-,-,-,CookieMan,TERRAN,10626,5,3,0,2,3,0,0,0,0,0,10587,false,,81,0,0,true,,97425,0,0,0,0,,0,10587
-uptime,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,EARLY,0,10587,9521,15983,21550,26157,4788,5837,1040,8113
-uptime,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,TO6MIN,0,8064,8437,11292,14080,16065,3113,3314,678,5590
-uptime,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,TO7MIN,0,9408,9067,13681,17947,21441,3990,4658,831,6934
-uptime,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,GAME,0,10587,9521,15983,21550,26157,4788,5837,1040,8113
+uptime,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,EARLY,0,10587,9521,15983,21550,26157,4788,5837,1040,8113,4607,26
+uptime,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,TO6MIN,0,8064,8437,11292,14080,16065,3113,3314,678,5590,1985,18
+uptime,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,TO7MIN,0,9408,9067,13681,17947,21441,3990,4658,831,6934,3494,22
+uptime,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,GAME,0,10587,9521,15983,21550,26157,4788,5837,1040,8113,4607,26
 skill,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,EARLY,0,10587,18,6428,16,6347,11,6048,,,,,,,,110.0000,110.0000,1.0000,0.7508,0.3952,8293.5733,1052.9532,356.9104,84.7771,BARRACKS=0.1282,11.1797,12816
 skill,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,TO6MIN,0,8064,14,2821,12,2740,6,2373,,,,,,,,110.0000,110.0000,1.0000,0.6833,0.3358,5995.5913,999.3891,248.1765,94.9258,BARRACKS=0.1213,0.0000,7826
 skill,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,TO7MIN,0,9408,16,4580,14,4499,9,4200,,,,,,,,110.0000,110.0000,1.0000,0.7347,0.3788,7092.8746,1013.3755,312.0339,87.5824,BARRACKS=0.1198,0.0000,10514
@@ -449,12 +449,12 @@ interval,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,69468161,0
 interval,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,69468161,0,Marine,9580,9979,0,false
 interval,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,69468161,0,Marine,9979,10378,0,false
 player,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,-,-,-,ShoWTimE,PROTOSS,21781,19,0,0,5,28,0,0,0,0,0,21563,false,,78,0,0,true,,94137,133,0,0,0,,5,21563
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,EARLY,0,7040,7043,8043,4749,9091,0,0,4277,8586
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,MID,7040,12480,7781,15506,17819,30838,0,0,6091,12106
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,LATE,12480,21563,2981,30045,43544,98477,0,0,12917,20076
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,TO6MIN,0,8064,8998,10091,6828,13155,0,0,5301,10634
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,TO7MIN,0,9408,12185,13529,10007,18531,0,0,6645,13322
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,GAME,0,21563,17805,53594,66112,138406,0,0,23285,40768
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,EARLY,0,7040,7043,8043,4749,9091,0,0,4277,8586,2889,11
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,MID,7040,12480,7781,15506,17819,30838,0,0,6091,12106,8157,47
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,LATE,12480,21563,2981,30045,43544,98477,0,0,12917,20076,24401,104
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,TO6MIN,0,8064,8998,10091,6828,13155,0,0,5301,10634,3850,16
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,TO7MIN,0,9408,12185,13529,10007,18531,0,0,6645,13322,4703,22
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,GAME,0,21563,17805,53594,66112,138406,0,0,23285,40768,33944,156
 skill,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,EARLY,0,7040,6,992,5,958,2,727,2281,896,896,489,0,1.0000,1.0000,594.6667,594.6667,1.0000,0.7902,0.5415,6220.8434,1187.7843,275.7045,100.2777,GATEWAYS=0.4047;STARGATE=0.6416,0.0000,8043
 skill,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,MID,7040,12480,16,7698,16,7698,13,7437,3700,896,448,2303,53,0.9857,1.0000,548.8182,824.5000,0.7273,1.2130,0.9427,11258.5119,2781.5147,578.2353,150.7743,GATEWAYS=0.0733;ROBOTICS_FACILITY=0.2055;STARGATE=1.0000,0.0000,15506
 skill,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,LATE,12480,21563,19,27064,19,27064,19,27064,2531,0,708,1402,421,0.8337,0.7902,2013.3636,2073.4000,0.4545,2.0787,1.7680,18615.4189,2754.4999,1751.8596,110.6831,GATEWAYS=0.3047;ROBOTICS_FACILITY=0.8453;STARGATE=1.0000,42.1875,31814
@@ -721,12 +721,12 @@ warp,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,122945545,Stalker,17492
 warp,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,122945545,Stalker,20875,21387,0,false,true
 warp,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,122945545,Zealot,21406,21854,0,false,true
 player,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,-,-,-,Zoun,PROTOSS,21781,17,0,0,6,21,0,0,0,0,0,21563,false,,79,0,0,true,,94137,100,0,0,0,,0,21563
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,EARLY,0,7520,7237,9064,6024,10651,0,0,2324,5674
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,MID,7520,17120,8858,28780,47904,71531,0,0,4173,18020
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,LATE,17120,21563,0,4049,6945,19907,0,0,3838,4961
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,TO6MIN,0,8064,8238,10152,6842,11739,0,0,2392,6218
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,TO7MIN,0,9408,11173,13389,8367,15135,0,0,3374,8270
-uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAME,0,21563,16095,41893,60873,102089,0,0,10335,28655
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,EARLY,0,7520,7237,9064,6024,10651,0,0,2324,5674,3911,14
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,MID,7520,17120,8858,28780,47904,71531,0,0,4173,18020,22255,96
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,LATE,17120,21563,0,4049,6945,19907,0,0,3838,4961,5969,18
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,TO6MIN,0,8064,8238,10152,6842,11739,0,0,2392,6218,4181,16
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,TO7MIN,0,9408,11173,13389,8367,15135,0,0,3374,8270,6052,20
+uptime,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAME,0,21563,16095,41893,60873,102089,0,0,10335,28655,32135,127
 skill,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,EARLY,0,7520,4,1805,4,1805,2,1678,3006,1792,0,1214,0,1.0000,1.0000,675.0000,675.0000,1.0000,0.7225,0.4509,6663.6693,1191.1120,228.4681,107.0149,GATEWAYS=0.4096,0.0000,9064
 skill,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,MID,7520,17120,23,19881,20,19788,15,19497,5474,1258,1314,2163,739,0.8650,0.9676,1286.8571,1374.7500,0.8571,1.2389,0.9533,20468.4524,2865.5833,513.4667,158.9632,GATEWAYS=0.1099;ROBOTICS_FACILITY=0.3703,0.0000,28780
 skill,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,LATE,17120,21563,5,4049,5,4049,5,4049,30,0,23,0,7,0.7667,0.7667,,,,2.8799,2.4822,2013.9286,609.2100,639.2500,43.1013,GATEWAYS=0.7524;ROBOTICS_FACILITY=0.9556,0.0000,4049
@@ -952,12 +952,12 @@ warp,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,128712725,Zealot,16233,1668
 warp,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,128712725,HighTemplar,16768,17488,0,false,true
 warp,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,128712725,Zealot,17510,17958,0,false,true
 player,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,-,-,-,LiquidMaNa,PROTOSS,18753,16,0,0,4,23,3,0,0,0,0,18723,false,,86,0,0,true,,94137,100,0,0,0,,0,18723
-uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,EARLY,0,6400,6837,7990,3454,5961,0,0,2507,5961
-uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,MID,6400,13600,8167,19697,27209,45729,0,0,8137,15613
-uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,LATE,13600,18723,3252,18627,29271,57333,0,0,5482,15369
-uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,TO6MIN,0,8064,8500,11318,7644,13532,0,0,4429,9289
-uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,TO7MIN,0,9408,11978,15111,11601,20252,0,0,5837,11977
-uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,GAME,0,18723,18256,46314,59934,109023,0,0,16126,36943
+uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,EARLY,0,6400,6837,7990,3454,5961,0,0,2507,5961,2096,8
+uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,MID,6400,13600,8167,19697,27209,45729,0,0,8137,15613,11992,69
+uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,LATE,13600,18723,3252,18627,29271,57333,0,0,5482,15369,20266,61
+uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,TO6MIN,0,8064,8500,11318,7644,13532,0,0,4429,9289,3813,21
+uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,TO7MIN,0,9408,11978,15111,11601,20252,0,0,5837,11977,5232,29
+uptime,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,GAME,0,18723,18256,46314,59934,109023,0,0,16126,36943,32288,127
 skill,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,EARLY,0,6400,7,1102,7,1102,5,984,2240,890,872,448,30,0.9866,0.9833,422.6667,362.4000,0.8333,0.6648,0.3746,5253.6849,1103.4462,200.8750,107.3163,GATEWAYS=0.3499;STARGATE=0.6137,0.0000,7990
 skill,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,MID,6400,13600,18,11521,17,11497,17,11497,3682,0,0,3675,7,0.9981,,1046.5000,1485.4444,0.7500,1.1911,0.9469,15112.2619,2820.9556,673.2667,147.3399,GATEWAYS=0.0726;ROBOTICS_FACILITY=0.3413;STARGATE=1.0000,0.0000,19697
 skill,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,LATE,13600,18723,13,15375,13,15375,13,15375,1246,0,0,773,473,0.6204,,1928.6000,2059.5000,0.4000,1.5642,1.3081,13578.5305,3562.2770,918.0606,172.0320,GATEWAYS=0.1134;ROBOTICS_FACILITY=0.3430;STARGATE=0.6137,0.0000,18627
@@ -1191,12 +1191,12 @@ warp,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,117964812,Zealot,
 warp,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,117964812,Zealot,17974,18422,0,false,true
 warp,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,117964812,Zealot,18664,19112,0,false,true
 player,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,-,-,-,herO,PROTOSS,23598,22,0,0,6,40,0,0,0,0,0,23598,false,,108,0,0,true,,93333,143,0,0,0,,5,23598
-uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,EARLY,0,5120,6466,6740,1421,4332,0,0,2911,4332
-uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,MID,5120,10560,9731,13546,10366,19990,0,0,4794,10880
-uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,LATE,10560,23598,5404,46036,80560,162448,0,0,11795,31275
-uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,TO6MIN,0,8064,10368,12798,6557,14225,0,0,5632,10220
-uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,TO7MIN,0,9408,13347,16830,10073,19601,0,0,6442,12908
-uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,GAME,0,23598,21601,66322,92347,186770,0,0,19500,46487
+uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,EARLY,0,5120,6466,6740,1421,4332,0,0,2911,4332,1720,4
+uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,MID,5120,10560,9731,13546,10366,19990,0,0,4794,10880,6723,18
+uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,LATE,10560,23598,5404,46036,80560,162448,0,0,11795,31275,54321,176
+uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,TO6MIN,0,8064,10368,12798,6557,14225,0,0,5632,10220,3872,13
+uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,TO7MIN,0,9408,13347,16830,10073,19601,0,0,6442,12908,5215,16
+uptime,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,GAME,0,23598,21601,66322,92347,186770,0,0,19500,46487,60816,192
 skill,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,EARLY,0,5120,2,248,1,208,1,208,2240,1792,427,0,21,0.9906,0.9906,580.2000,580.2000,1.0000,0.6248,0.3310,4470.3955,1173.7080,158.2188,119.0401,GATEWAYS=0.7907;STARGATE=0.3339,0.0000,6740
 skill,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,MID,5120,10560,20,3815,15,3634,10,3178,3136,0,3062,0,74,0.9764,0.9764,365.2500,362.4286,0.8750,0.9587,0.7216,10946.7262,2704.4853,293.1765,170.8530,GATEWAYS=0.6351;STARGATE=0.2461,0.0000,13546
 skill,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,LATE,10560,23598,28,40632,28,40632,25,40478,9337,0,3129,5026,1182,0.8734,0.7900,1370.1481,1694.2381,0.7778,1.7608,1.5142,35300.7946,3638.9222,783.6707,181.2467,GATEWAYS=0.0881;ROBOTICS_FACILITY=0.2871;STARGATE=0.7307,0.0000,49434
@@ -1518,12 +1518,12 @@ warp,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,91488263,Stalker,19540,2
 warp,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,91488263,Zealot,20672,21120,0,false,true
 warp,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,91488263,Zealot,21476,21924,0,false,true
 player,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,-,-,-,ShoWTimE,PROTOSS,17619,19,0,0,5,33,0,0,0,0,0,17473,false,,97,0,0,true,,95841,114,0,0,0,,0,17473
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,EARLY,0,5600,6968,7589,2394,4616,0,0,1684,3823
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,MID,5600,10720,9100,12546,13896,24462,0,0,5194,10240
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,LATE,10720,17473,6026,25899,46911,72167,0,0,1580,13506
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,TO6MIN,0,8064,10455,12517,7758,14322,0,0,3666,8751
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,TO7MIN,0,9408,13693,16199,9800,19698,0,0,5566,11439
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,GAME,0,17473,22094,46034,63201,101245,0,0,8458,27569
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,EARLY,0,5600,6968,7589,2394,4616,0,0,1684,3823,2050,8
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,MID,5600,10720,9100,12546,13896,24462,0,0,5194,10240,7094,36
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,LATE,10720,17473,6026,25899,46911,72167,0,0,1580,13506,23130,102
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,TO6MIN,0,8064,10455,12517,7758,14322,0,0,3666,8751,5633,20
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,TO7MIN,0,9408,13693,16199,9800,19698,0,0,5566,11439,7566,23
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,GAME,0,17473,22094,46034,63201,101245,0,0,8458,27569,31860,142
 skill,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,EARLY,0,5600,5,580,4,558,1,337,2664,448,883,1320,13,0.9951,0.9903,525.0000,525.0000,1.0000,0.5670,0.2667,4833.4781,1160.2419,161.4857,117.6790,GATEWAYS=0.4343;ROBOTICS_FACILITY=1.0000,0.0000,7589
 skill,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,MID,5600,10720,18,3437,15,3322,10,2992,2264,896,448,596,324,0.8569,1.0000,962.0000,962.0000,1.0000,1.0350,0.7838,9477.9167,2487.9531,470.3750,143.9238,GATEWAYS=0.2047;ROBOTICS_FACILITY=0.8098,0.0000,12546
 skill,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,LATE,10720,17473,22,19873,22,19873,21,19775,8509,0,2297,5761,451,0.9470,0.8408,1260.3636,1320.3810,0.9545,1.2460,0.9980,19611.0149,3903.0363,1058.4186,183.3920,GATEWAYS=0.0886;ROBOTICS_FACILITY=0.1454,0.0000,26949
@@ -1795,11 +1795,11 @@ warp,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,133693441,Zealot,
 warp,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,134217729,Zealot,16546,16994,0,false,true
 warp,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,134217729,Zealot,17083,17531,0,false,true
 player,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,-,-,-,HeroMarine,TERRAN,17619,12,10,0,3,23,0,0,0,2,0,17473,false,,207,0,3,true,,95841,0,0,0,0,,0,17473
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,EARLY,0,6720,8258,8826,10682,12711,1197,1523,1252,10378
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,MID,6720,17473,11037,28536,62808,100068,16287,33086,6183,28995
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,TO6MIN,0,8064,10605,11514,17346,20163,2425,2867,1654,14254
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,TO7MIN,0,9408,12231,14202,22127,28273,2793,4581,2625,18094
-uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,GAME,0,17473,19295,37362,73490,112779,17484,34609,7435,39373
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,EARLY,0,6720,8258,8826,10682,12711,1197,1523,1252,10378,2029,19
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,MID,6720,17473,11037,28536,62808,100068,16287,33086,6183,28995,28524,101
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,TO6MIN,0,8064,10605,11514,17346,20163,2425,2867,1654,14254,2817,26
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,TO7MIN,0,9408,12231,14202,22127,28273,2793,4581,2625,18094,5842,38
+uptime,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,GAME,0,17473,19295,37362,73490,112779,17484,34609,7435,39373,30553,118
 skill,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,EARLY,0,6720,6,550,4,480,2,321,,,,,,,,47.0000,47.0000,1.0000,0.6270,0.3787,6558.8196,1311.9591,246.5000,110.1508,BARRACKS=0.1077;FACTORY=0.0975;STARPORT=0.1885,0.0000,5667
 skill,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,MID,6720,17473,27,17487,27,17487,19,16867,,,,,,,,637.6842,2030.0000,0.4211,1.2083,0.9685,21955.9740,2744.2415,510.6471,153.3376,BARRACKS=0.0830;FACTORY=0.3445;STARPORT=0.2506,0.0000,27017
 skill,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,TO6MIN,0,8064,8,891,6,821,4,642,,,,,,,,231.6667,263.0000,0.8333,0.7057,0.4625,8735.8529,1456.1561,274.8627,113.2532,BARRACKS=0.0841;FACTORY=0.0741;STARPORT=0.2372,0.0000,8355
@@ -2059,12 +2059,12 @@ interval,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,128974849,1
 interval,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,128974849,0,VikingFighter,16472,17143,0,false
 interval,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,128974849,1,VikingFighter,16475,17146,0,false
 player,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,-,-,-,Percival,TERRAN,18694,21,14,0,4,25,0,0,0,1,0,18525,false,,206,0,0,true,,94137,0,0,0,0,,0,18525
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,EARLY,0,6720,7895,8735,10283,11848,1197,1729,1030,10119
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,MID,6720,11040,9459,10751,15499,20277,3354,4935,2513,12541
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,LATE,11040,18525,8992,32688,41650,86698,13347,32705,6726,20711
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,TO6MIN,0,8064,10052,11423,13932,16615,1996,2883,1790,13732
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,TO7MIN,0,9408,12995,14870,18465,21991,3105,4227,2398,17764
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAME,0,18525,26346,52174,67432,118823,17898,39369,10269,43371
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,EARLY,0,6720,7895,8735,10283,11848,1197,1729,1030,10119,1565,15
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,MID,6720,11040,9459,10751,15499,20277,3354,4935,2513,12541,4778,30
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,LATE,11040,18525,8992,32688,41650,86698,13347,32705,6726,20711,27962,89
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,TO6MIN,0,8064,10052,11423,13932,16615,1996,2883,1790,13732,2683,24
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,TO7MIN,0,9408,12995,14870,18465,21991,3105,4227,2398,17764,3526,30
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAME,0,18525,26346,52174,67432,118823,17898,39369,10269,43371,33632,130
 skill,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,EARLY,0,6720,9,811,6,709,2,347,,,,,,,,93.2500,93.2500,1.0000,0.6789,0.4243,6330.6492,1266.3183,223.9048,111.3272,BARRACKS=0.1312;FACTORY=0.1010;STARPORT=0.0282,0.0000,5421
 skill,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,MID,6720,11040,11,1264,11,1264,5,820,,,,,,,,145.2500,275.7143,0.8750,0.7729,0.5574,9202.8571,2863.1111,424.1111,165.5363,BARRACKS=0.1755;FACTORY=0.1731;STARPORT=0.2534,0.0000,10540
 skill,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,LATE,11040,18525,24,23696,21,23623,17,23391,,,,,,,,647.3846,1604.7500,0.3077,1.1994,0.8755,18617.9743,3343.0271,881.1489,162.9552,BARRACKS=0.3743;FACTORY=0.2450;STARPORT=0.3474,0.0000,23304
@@ -2339,12 +2339,12 @@ interval,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,72613890,1,Viki
 interval,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,156762113,0,VikingFighter,17244,17915,0,false
 interval,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,157286401,0,VikingFighter,17246,17917,0,false
 player,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,-,-,-,Vindicta,TERRAN,18694,10,10,0,3,25,1,0,0,1,0,18525,false,,234,0,0,true,,94137,0,0,0,0,,0,18525
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,EARLY,0,7360,8242,9889,13036,15253,2381,2999,1596,12254
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,MID,7360,14560,11595,19908,40647,57148,14568,19807,6333,20912
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,LATE,14560,18525,0,9652,27874,43307,10380,17520,3290,11895
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,TO6MIN,0,8064,9546,11297,15281,18014,2793,3703,1674,14311
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,TO7MIN,0,9408,11796,14341,19928,23424,3192,4418,2004,17710
-uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,GAME,0,18525,19837,39449,81557,115708,27329,40326,11219,45061
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,EARLY,0,7360,8242,9889,13036,15253,2381,2999,1596,12254,2217,17
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,MID,7360,14560,11595,19908,40647,57148,14568,19807,6333,20912,13310,61
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,LATE,14560,18525,0,9652,27874,43307,10380,17520,3290,11895,12442,45
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,TO6MIN,0,8064,9546,11297,15281,18014,2793,3703,1674,14311,2733,21
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,TO7MIN,0,9408,11796,14341,19928,23424,3192,4418,2004,17710,3496,32
+uptime,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,GAME,0,18525,19837,39449,81557,115708,27329,40326,11219,45061,27969,121
 skill,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,EARLY,0,7360,10,1605,9,1582,6,1418,,,,,,,,144.3333,122.4000,0.8333,0.7217,0.4685,7205.9029,1316.0393,223.5217,113.7713,BARRACKS=0.0943;FACTORY=0.0819;STARPORT=0.2735,0.0000,6591
 skill,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,MID,7360,14560,32,8304,27,8140,16,7324,,,,,,,,275.8462,2139.0000,0.3077,1.0232,0.7669,14331.7262,2675.2556,700.7111,138.9552,BARRACKS=0.0182;FACTORY=0.5397;STARPORT=0.3428,0.0000,19126
 skill,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,LATE,14560,18525,3,9652,3,9652,3,9652,,,,,,,,1113.6667,,0.0000,1.3817,1.1238,6903.2254,2339.9584,1507.0000,96.0753,BARRACKS=0.0782;FACTORY=0.2668;STARPORT=0.4847,0.0000,11450

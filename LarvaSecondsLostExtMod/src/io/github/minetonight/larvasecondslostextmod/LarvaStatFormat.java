@@ -72,6 +72,11 @@ final class LarvaStatFormat {
         return loops == null ? NOT_AVAILABLE : formatSeconds( loops ) + " (" + rounds + ( rounds == 1L ? " round)" : " rounds)" );
     }
 
+    /** @return {@code 8.2s (34 gaps)}: a mean gap in loops and the stretches behind it (the army production gap, 2026-12-19) */
+    static String formatGapCount( final Double loops, final long gaps ) {
+        return loops == null ? NOT_AVAILABLE : formatSeconds( loops ) + " (" + gaps + ( gaps == 1L ? " gap)" : " gaps)" );
+    }
+
     /**
      * Formats a duration as <code>m:ss</code> (minutes are not wrapped into hours).
      *
