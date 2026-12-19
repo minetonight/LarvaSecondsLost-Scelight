@@ -1,5 +1,7 @@
 package io.github.minetonight.larvasecondslostextmod;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -26,13 +28,38 @@ public final class LarvaMilestoneCalculator {
      * @return reached milestones in display order mapped to their loop, never null
      */
     public static Map< LarvaMilestone, Integer > compute( final List< LarvaPlayerResourceSnapshot > snapshots ) {
+        return compute( snapshots, null );
+    }
+
+    /**
+     * As {@link #compute(List)}, plus the queen milestones (2026-12-19): the loop of the player's Nth queen birth.
+     *
+     * @param snapshots snapshots of one player, may be null or empty
+     * @param queenBirthLoops the loops at which the player's queens were born, in any order; may be null (no queen milestone)
+     * @return reached milestones in display order mapped to their loop, never null
+     */
+    public static Map< LarvaMilestone, Integer > compute( final List< LarvaPlayerResourceSnapshot > snapshots,
+            final List< Integer > queenBirthLoops ) {
         final Map< LarvaMilestone, Integer > result = new EnumMap<>( LarvaMilestone.class );
+        final List< Integer > queens = sortedLoops( queenBirthLoops );
         for ( final LarvaMilestone milestone : LarvaMilestone.values() ) {
-            final Integer loop = firstSnapshotLoop( milestone, snapshots );
+            final Integer loop = milestone.getKind() == LarvaMilestone.Kind.QUEENS
+                    ? ( queens.size() >= milestone.getThreshold() ? queens.get( milestone.getThreshold() - 1 ) : null )
+                    : firstSnapshotLoop( milestone, snapshots );
             if ( loop != null )
                 result.put( milestone, loop );
         }
         return result;
+    }
+
+    private static List< Integer > sortedLoops( final List< Integer > loops ) {
+        final List< Integer > sorted = new ArrayList<>();
+        if ( loops != null )
+            for ( final Integer loop : loops )
+                if ( loop != null )
+                    sorted.add( loop );
+        Collections.sort( sorted );
+        return sorted;
     }
 
     private static Integer firstSnapshotLoop( final LarvaMilestone milestone, final List< LarvaPlayerResourceSnapshot > snapshots ) {

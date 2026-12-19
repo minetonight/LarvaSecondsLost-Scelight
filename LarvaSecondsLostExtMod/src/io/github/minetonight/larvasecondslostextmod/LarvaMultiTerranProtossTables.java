@@ -92,7 +92,7 @@ final class LarvaMultiTerranProtossTables {
     static LarvaTableViewModel milestoneTable( final LarvaAggregationResult.PlayerResult player ) {
         final List< LarvaMatchupBucket > buckets = player.getBuckets();
         final LarvaRace race = player.getPlayer().getRace();
-        final LarvaMilestone[] milestones = LarvaMilestone.values();
+        final LarvaMilestone[] milestones = LarvaMilestone.of( race );
         final int rows = 2 * milestones.length + 4;
         final String[] headers = new String[ buckets.size() ];
         final String[] rowLabels = new String[ rows ];

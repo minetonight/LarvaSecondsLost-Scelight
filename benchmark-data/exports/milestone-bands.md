@@ -1,6 +1,6 @@
 # Milestone bands
 
-Written by `benchmark-data/tools/milestone_bands.py` (`ant MILESTONE_BANDS`) on 2026-12-18. Do not edit by hand.
+Written by `benchmark-data/tools/milestone_bands.py` (`ant MILESTONE_BANDS`) on 2026-12-19. Do not edit by hand.
 
 - Times per player-game: [milestone-times.csv](milestone-times.csv), the first `PlayerStats` loop at or above each milestone (`LarvaMilestoneCalculator`). Times are game clock m:ss (22.4 loops per second).
 - Leagues: [MMR-Ranges](https://burnysc2.github.io/MMR-Ranges/) 1v1, season 69 (start 2026-11-10), as the larva bands (`benchmark-bands.md`). Pro: the elite corpus.
@@ -20,6 +20,34 @@ Written by `benchmark-data/tools/milestone_bands.py` (`ant MILESTONE_BANDS`) on 
 | masters | 214 | 82 | 69 | 118 | 84 | 83 | 22 | 21 | 22 | 19 |
 | GM | 286 | 89 | 99 | 181 | 82 | 78 | 37 | 40 | 38 | 19 |
 | pro | 430 | 150 | 150 | 130 | 149 | 149 | 60 | 59 | 59 | 60 |
+
+## 4 queens
+
+Median of the games that reached it (k/n):
+
+| league | All | ZvP | ZvT | ZvZ | TvZ | PvZ | TvT | TvP | PvT | PvP |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| bronze | - | - | - | - | - | - (0/1) | - | - | - | - |
+| silver | 6:12 (67/119) | 6:38 (25/48) | 5:46 (31/45) | 7:19 (23/54) | - (0/38) | - (0/31) | - (0/46) | - (0/43) | - (0/43) | - (0/44) |
+| gold | 5:32 (69/103) | 5:24 (33/36) | 5:25 (23/31) | 7:49 (20/56) | - (0/30) | - (0/42) | - (0/45) | - (0/45) | - (0/40) | - (0/38) |
+| plat | 5:04 (112/178) | 4:59 (44/58) | 4:58 (53/61) | 5:57 (38/153) | - (0/50) | - (0/54) | - (0/40) | - (0/41) | - (0/51) | - (0/52) |
+| dia | 4:46 (174/290) | 4:52 (62/85) | 4:27 (80/93) | 5:57 (65/215) | - (0/82) | - (0/72) | - (0/40) | - (0/42) | - (0/43) | - (0/46) |
+| masters | 4:22 (155/214) | 4:22 (67/82) | 4:10 (62/69) | 6:05 (47/118) | 4:03 (1/84) | - (0/83) | - (0/22) | - (0/21) | - (0/22) | - (0/19) |
+| GM | 4:04 (211/286) | 4:03 (70/89) | 3:57 (89/99) | 5:46 (100/181) | - (0/82) | 3:40 (1/78) | - (0/37) | - (0/40) | - (0/38) | - (0/19) |
+| pro | 3:54 (370/430) | 3:49 (146/150) | 3:49 (140/150) | 6:22 (84/130) | - (0/149) | - (0/149) | - (0/60) | - (0/59) | - (0/59) | - (0/60) |
+
+Tier starts:
+
+- All: silver 6:32 (8786.5), gold 5:52 (7887.5), plat 5:18 (7129), dia 4:55 (6620.25), masters 4:34 (6145.75), GM 4:13 (5671), pro 3:59 (5359) (not written: queens are ranked in ZvT and ZvP only).
+- ZvP: silver 7:15 (9765), gold 6:01 (8097), plat/dia 5:08 (6903.25), masters 4:37 (6207.25), GM 4:12 (5665.75), pro 3:56 (5298.25). Dropped: plat, its median 4:59 (6701.5) is not one sample (160 loops) later than dia 4:52 (6543.5), named in that tier.
+- ZvT: silver 5:57 (8015), gold 5:36 (7529), plat 5:11 (6987.5), dia 4:43 (6343.75), masters 4:18 (5800.25), GM 4:03 (5465.5), pro 3:53 (5237).
+- ZvZ: silver/gold 8:32 (11481.5), plat/dia/masters/GM/pro 7:05 (9536.5) (not written: queens are ranked in ZvT and ZvP only). Dropped: GM, its median 5:46 (7771.5) is not one sample (160 loops) later than pro 6:22 (8564), named in that tier; masters, its median 6:05 (8191) is not one sample (160 loops) later than pro 6:22 (8564), named in that tier; dia, its median 5:57 (8004) is not one sample (160 loops) later than pro 6:22 (8564), named in that tier; plat, its median 5:57 (8002) is not one sample (160 loops) later than pro 6:22 (8564), named in that tier; silver, its median 7:19 (9844) is not one sample (160 loops) later than gold 7:49 (10509), named in that tier.
+- TvZ: not rated (no tier). Dropped: masters, 1 games reached it (fewer than 20).
+- PvZ: not rated (no tier). Dropped: GM, 1 games reached it (fewer than 20).
+- TvT: not rated (no tier) (rule: fail 0/0, rho – (0); not written).
+- TvP: not rated (no tier) (rule: fail 0/0, rho – (0); not written).
+- PvT: not rated (no tier) (rule: fail 0/0, rho – (0); not written).
+- PvP: not rated (no tier) (rule: fail 0/0, rho – (0); not written).
 
 ## 44 drones
 
@@ -48,6 +76,34 @@ Tier starts:
 - TvP: gold 7:44 (10400), plat/dia 6:47 (9120), GM/pro 6:00 (8080) (rule: pass 1/4, rho -0.53 (134)). Dropped: GM, its median 5:42 (7680) is not one sample (160 loops) later than pro 5:42 (7680), named in that tier; masters, 17 games reached it (fewer than 20); plat, its median 6:22 (8560) is not one sample (160 loops) later than dia 6:18 (8480), named in that tier; silver, 11 games reached it (fewer than 20).
 - PvT: silver/gold 8:02 (10800), plat/dia 6:43 (9040), GM 5:39 (7600), pro 5:10 (6960) (rule: fail 2/5, rho -0.42 (162); not written). Dropped: masters, 18 games reached it (fewer than 20); plat, its median 5:32 (7440) is not one sample (160 loops) later than dia 6:04 (8160), named in that tier; silver, its median 6:50 (9200) is not one sample (160 loops) later than gold 7:22 (9920), named in that tier.
 - PvP: one tier, silver/pro pace 6:15 (8400) (rule: fail 1/1, rho -0.10 (88); not written). Dropped: GM, 10 games reached it (fewer than 20); masters, 11 games reached it (fewer than 20); dia, 18 games reached it (fewer than 20); plat, 11 games reached it (fewer than 20); gold, 16 games reached it (fewer than 20); silver, its median 6:00 (8080) is not one sample (160 loops) later than pro 6:15 (8400), named in that tier.
+
+## 6 queens
+
+Median of the games that reached it (k/n):
+
+| league | All | ZvP | ZvT | ZvZ | TvZ | PvZ | TvT | TvP | PvT | PvP |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| bronze | - | - | - | - | - | - (0/1) | - | - | - | - |
+| silver | 10:13 (37/119) | 10:19 (12/48) | 10:13 (21/45) | 12:02 (8/54) | - (0/38) | - (0/31) | - (0/46) | - (0/43) | - (0/43) | - (0/44) |
+| gold | 9:32 (47/103) | 8:37 (25/36) | 9:20 (12/31) | 10:43 (14/56) | - (0/30) | - (0/42) | - (0/45) | - (0/45) | - (0/40) | - (0/38) |
+| plat | 7:20 (64/178) | 7:41 (19/58) | 7:07 (40/61) | 8:27 (16/153) | - (0/50) | - (0/54) | - (0/40) | - (0/41) | - (0/51) | - (0/52) |
+| dia | 6:07 (110/290) | 6:54 (31/85) | 5:32 (67/93) | 8:18 (27/215) | - (0/82) | - (0/72) | - (0/40) | - (0/42) | - (0/43) | - (0/46) |
+| masters | 5:16 (93/214) | 5:33 (42/82) | 5:00 (45/69) | 7:38 (16/118) | 4:41 (1/84) | - (0/83) | - (0/22) | - (0/21) | - (0/22) | - (0/19) |
+| GM | 5:04 (152/286) | 5:25 (57/89) | 4:53 (78/99) | 6:50 (38/181) | - (0/82) | 4:23 (1/78) | - (0/37) | - (0/40) | - (0/38) | - (0/19) |
+| pro | 4:48 (298/430) | 4:40 (138/150) | 4:38 (130/150) | 7:39 (30/130) | - (0/149) | - (0/149) | - (0/60) | - (0/59) | - (0/59) | - (0/60) |
+
+Tier starts:
+
+- All: silver 10:33 (14195.5), gold 9:52 (13274.5), plat 8:26 (11338.75), dia 6:43 (9047.5), masters 5:41 (7659.75), GM 5:10 (6954.25), pro 4:56 (6644.25) (not written: queens are ranked in ZvT and ZvP only).
+- ZvP: gold 9:28 (12745), dia 7:45 (10435), masters 6:13 (8371.25), GM 5:29 (7371.25), pro 5:02 (6785.75). Dropped: plat, 19 games reached it (fewer than 20); silver, 12 games reached it (fewer than 20).
+- ZvT: silver 11:45 (15809.5), plat 8:40 (11660.5), dia 6:20 (8514.5), masters 5:16 (7087.5), GM 4:56 (6650.5), pro 4:46 (6408). Dropped: gold, 12 games reached it (fewer than 20).
+- ZvZ: dia 8:38 (11613.5), GM/pro 7:58 (10726.5) (not written: queens are ranked in ZvT and ZvP only). Dropped: GM, its median 6:50 (9200) is not one sample (160 loops) later than pro 7:39 (10283), named in that tier; masters, 16 games reached it (fewer than 20); plat, 16 games reached it (fewer than 20); gold, 14 games reached it (fewer than 20); silver, 8 games reached it (fewer than 20).
+- TvZ: not rated (no tier). Dropped: masters, 1 games reached it (fewer than 20).
+- PvZ: not rated (no tier). Dropped: GM, 1 games reached it (fewer than 20).
+- TvT: not rated (no tier) (rule: fail 0/0, rho – (0); not written).
+- TvP: not rated (no tier) (rule: fail 0/0, rho – (0); not written).
+- PvT: not rated (no tier) (rule: fail 0/0, rho – (0); not written).
+- PvP: not rated (no tier) (rule: fail 0/0, rho – (0); not written).
 
 ## 55 drones
 

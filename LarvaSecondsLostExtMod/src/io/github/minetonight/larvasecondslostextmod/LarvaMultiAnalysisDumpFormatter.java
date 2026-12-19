@@ -96,7 +96,7 @@ final class LarvaMultiAnalysisDumpFormatter {
             }
             for ( final String window : ProductionGameSums.WINDOWS )
                 appendProduction( sb, player.getProductionCell( bucket, window ), rows, race );
-            for ( final LarvaMilestone milestone : LarvaMilestone.values() )
+            for ( final LarvaMilestone milestone : LarvaMilestone.of( race ) )
                 appendMilestone( sb, player.getMilestoneCell( bucket, milestone ) );
             appendSupply( sb, player.getSupplyCell( bucket ) );
         }

@@ -66,9 +66,9 @@ public class LarvaTerranProtossTablePixelTest {
     static LarvaTableViewModel terranMilestoneTable() {
         final Map< LarvaMilestone, Integer > loops = new EnumMap<>( LarvaMilestone.class );
         final int[] seconds = { 300, 371, 378, 435, 514, -1, 728 };
-        for ( int i = 0; i < LarvaMilestone.values().length; i++ )
+        for ( int i = 0; i < LarvaMilestone.of( LarvaRace.TERRAN ).length; i++ )
             if ( seconds[ i ] > 0 )
-                loops.put( LarvaMilestone.values()[ i ], Integer.valueOf( LarvaGameClock.secondsToLoops( seconds[ i ] ) ) );
+                loops.put( LarvaMilestone.of( LarvaRace.TERRAN )[ i ], Integer.valueOf( LarvaGameClock.secondsToLoops( seconds[ i ] ) ) );
         return LarvaTerranProtossTableViewModels.milestoneTable( new LarvaPlayerMilestones( LarvaMatchupBucket.TVZ, loops ),
                 TerranProtossTestPlayers.terran() );
     }

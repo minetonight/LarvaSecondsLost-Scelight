@@ -25,12 +25,12 @@ final class LarvaMilestoneTableViewModels {
      * @return the view model (no title): {@code m:ss} or {@code n/a} when not reached, and the ranking text
      */
     static LarvaTableViewModel fromPlayerMilestones( final LarvaPlayerMilestones milestones ) {
-        final LarvaMilestone[] all = LarvaMilestone.values();
+        final LarvaMatchupBucket bucket = milestones.getRatingBucket();
+        final LarvaRace race = bucket.getPlayerRace();
+        final LarvaMilestone[] all = LarvaMilestone.of( race ); // 2026-12-19: queens only for a Zerg
         final String[] headers = new String[ all.length ];
         final String[][] cells = new String[ BODY_ROW_COUNT ][ all.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ BODY_ROW_COUNT ][ all.length ];
-        final LarvaMatchupBucket bucket = milestones.getRatingBucket();
-        final LarvaRace race = bucket.getPlayerRace();
         for ( int column = 0; column < all.length; column++ ) {
             final Integer loop = milestones.getLoop( all[ column ] );
             headers[ column ] = all[ column ].getLabel( race ); // E23-S12: 44 SCVs, 44 probes
@@ -50,7 +50,7 @@ final class LarvaMilestoneTableViewModels {
      * @param matchupLabel {@code TvP}, for the ranking row's label
      */
     static LarvaTableViewModel unranked( final LarvaPlayerMilestones milestones, final LarvaRace race, final String matchupLabel ) {
-        final LarvaMilestone[] all = LarvaMilestone.values();
+        final LarvaMilestone[] all = LarvaMilestone.of( race );
         final String[] headers = new String[ all.length ];
         final String[][] cells = new String[ BODY_ROW_COUNT ][ all.length ];
         for ( int column = 0; column < all.length; column++ ) {

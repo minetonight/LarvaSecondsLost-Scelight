@@ -1120,7 +1120,8 @@ public class LarvaTimelineModelBuilder {
         for ( final String playerName : playerPhaseTableMap.keySet() ) {
             final List< LarvaPlayerResourceSnapshot > snapshots = larvaAnalysisReport.getResourceSnapshotsByPlayerName().get( playerName );
             final LarvaMatchupBucket matchup = replaySummary == null ? null : replaySummary.getPlayerMatchup( playerName );
-            milestonesMap.put( playerName, new LarvaPlayerMilestones( matchup, LarvaMilestoneCalculator.compute( snapshots ) ) );
+            milestonesMap.put( playerName, new LarvaPlayerMilestones( matchup, LarvaMilestoneCalculator.compute( snapshots,
+                    larvaAnalysisReport.getQueenBirthLoopsByPlayerName().get( playerName ) ) ) );
         }
         return milestonesMap;
     }

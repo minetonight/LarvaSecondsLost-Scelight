@@ -22,6 +22,9 @@ MIN_SAMPLES games per league; medians must improve with skill, else the league i
   player's view) gives the bucket, the method is the one of TVZ and PVZ. A key of these buckets is written only where the epic 23 rule
   holds (S14 there): the league medians improve from silver to pro with at most one step that does not, over three leagues or more,
   and the Spearman rho of the time with the player's MMR is -0.30 or lower (ladder player-games of the TvT, TvP and PvP manifest).
+- Queen milestones (QUEENS_4, QUEENS_6; 2026-12-19): the loop of the player's 4th and 6th queen birth. Written for ZVT and ZVP only: the
+  queen research of 2026-12-19 found them rankable there (rho with MMR -0.49 to -0.54, league medians improving), not in ZvZ, where
+  every league trains about as many queens; ALL would mix ZvZ in.
 
 Commands (from the repository root; `ant MILESTONE_BANDS` in LarvaSecondsLostExtMod runs all three):
 
@@ -64,6 +67,8 @@ PRIMARY, OPPONENT = "primary", "opponent"
 MIN_GAP_LOOPS = 160
 # Epic 24: the buckets of the TvT, TvP and PvP corpus; their keys are written only where the epic 23 rule holds.
 NEW_BUCKETS = ("TVT", "TVP", "PVT", "PVP")
+# 2026-12-19: the queen milestones are written in these buckets only (see the docstring).
+QUEEN_BUCKETS = ("ZVT", "ZVP")
 # A player-game of a new bucket, for the rule (production_band_writer.rule_of reads these fields).
 PlayerGame = namedtuple("PlayerGame", "file player league role")
 
@@ -76,7 +81,7 @@ def game_clock(loop: float) -> str:
 
 def milestone_label(name: str) -> str:
     kind, threshold = name.split("_")
-    return "%s %s" % (threshold, "drones" if kind == "DRONES" else "supply")
+    return "%s %s" % (threshold, {"DRONES": "drones", "QUEENS": "queens"}.get(kind, "supply"))
 
 
 # ---------------------------------------------------------------------------------------------------------------- replay list
@@ -204,13 +209,15 @@ def compute_bands(milestones: list, reached: dict, pairs: dict = None, mmr: dict
                      for cohort, _ in bb.COHORTS if reached.get((milestone, bucket, cohort))}
             kept, dropped, merged = choose_tiers(stats)
             rule = pbw.rule_of(pairs.get((milestone, bucket), []), False, mmr) if bucket in NEW_BUCKETS else None
-            result[(milestone, bucket)] = {"stats": stats, "kept": kept, "dropped": dropped, "labels": tier_labels(kept, merged),
+            result[(milestone, bucket)] = {"queens": milestone.startswith("QUEENS_"), "bucket": bucket, "stats": stats, "kept": kept, "dropped": dropped, "labels": tier_labels(kept, merged),
                                            "starts": tier_starts(kept, merged), "rule": rule}
     return result
 
 
 def is_written(band: dict) -> bool:
-    """A band with a tier is written; in a new bucket only when it passes the rule (Epic 24)."""
+    """A band with a tier is written; in a new bucket only when it passes the rule (Epic 24); a queen band only in QUEEN_BUCKETS."""
+    if band.get("queens") and band.get("bucket") not in QUEEN_BUCKETS:
+        return False
     return bool(band["starts"]) and (band["rule"] is None or band["rule"][0])
 
 
@@ -286,6 +293,8 @@ def write_report(bands: dict, milestones: list, games: dict, snapshot: dict, tim
             line = "- %s: %s" % (BUCKET_LABELS[bucket], tiers if tiers else "not rated (no tier)")
             if band["rule"] is not None:
                 line += " (rule: %s%s)" % (pbw.rule_text(band["rule"]), "" if is_written(band) else "; not written")
+            elif band["queens"] and band["starts"] and not is_written(band):
+                line += " (not written: queens are ranked in ZvT and ZvP only)"
             if band["dropped"]:
                 line += ". Dropped: " + "; ".join("%s, %s" % (bb.label(cohort), reason) for cohort, reason in band["dropped"])
             out.append(line + ".")

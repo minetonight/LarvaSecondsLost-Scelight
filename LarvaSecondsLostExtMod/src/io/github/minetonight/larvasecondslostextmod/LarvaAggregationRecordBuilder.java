@@ -61,6 +61,9 @@ final class LarvaAggregationRecordBuilder {
         /** Resource snapshots; only meaningful for Zerg players (non-Zerg worker counts are SCV/probe counts). */
         List< LarvaPlayerResourceSnapshot > snapshots;
 
+        /** The birth loops of the player's queens (2026-12-19: the queen milestones); may be null. */
+        List< Integer > queenBirthLoops;
+
         /** Epic 21: the player's supply rail; <code>null</code> if the analysis has none. */
         io.github.minetonight.larvasecondslostextmod.supply.PlayerSupplyAnalysis supply;
 
@@ -98,7 +101,7 @@ final class LarvaAggregationRecordBuilder {
             builder.missingPhaseTable( true );
         else
             addPhaseData( builder, input.phaseTable, converter );
-        builder.milestoneLoops( LarvaMilestoneCalculator.compute( input.snapshots ) );
+        builder.milestoneLoops( LarvaMilestoneCalculator.compute( input.snapshots, input.queenBirthLoops ) );
         if ( input.supply != null )
             builder.supply( input.supply.getBlockCount(), input.supply.getBlockedLoops(), input.supply.getPreventiveProviders(),
                     input.supply.getBlockEndingProviders() );
@@ -144,6 +147,7 @@ final class LarvaAggregationRecordBuilder {
             final String name = player.getName();
             input.phaseTable = report.getPlayerPhaseTable( name );
             input.snapshots = report.getResourceSnapshotsByPlayerName().get( name );
+            input.queenBirthLoops = report.getQueenBirthLoopsByPlayerName().get( name );
             input.supply = report.getSupplyAnalysisByPlayerName().get( name );
             input.rhythm = report.getRhythmAnalysisByPlayerName().get( name );
             game.addZergPlayer( buildPlayerRecord( input, converter ) );

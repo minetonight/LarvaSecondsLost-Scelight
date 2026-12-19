@@ -133,7 +133,7 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
         assertEquals( "Milestone", milestones.getCornerLabel() );
         // E20-S06: per milestone, in game order, the time row and then its ranking row; E20-S11: the ranking rows are ditto rows
         final String r = LarvaMultiAnalysisViewModelBuilder.MILESTONE_RANKING_ROW_LABEL;
-        final String[] expectedLabels = { "44 drones made by:", r, "55 drones made by:", r, "100 supply used at:", r, "66 drones made by:", r,
+        final String[] expectedLabels = { "4 queens trained by:", r, "44 drones made by:", r, "6 queens trained by:", r, "55 drones made by:", r, "100 supply used at:", r, "66 drones made by:", r,
             "150 supply used at:", r, "80 drones made by:", r, "200 supply used at:", r };
         assertEquals( "\"        ranking", r.trim() );
         assertEquals( expectedLabels.length, milestones.getRowCount() );
@@ -141,18 +141,18 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
             assertEquals( expectedLabels[ row ], milestones.getRowLabel( row ) );
         assertEquals( "All", milestones.getColumnHeader( 0 ) );
         assertEquals( "ZvZ", milestones.getColumnHeader( 3 ) );
-        assertEquals( "11:18 (2/2)", milestones.getCell( 4, 0 ) );
-        assertEquals( "11:18 (1/1)", milestones.getCell( 4, 2 ) );
-        assertEquals( "n/a (0/1)", milestones.getCell( 6, 3 ) );
-        assertEquals( "n/a (0/0)", milestones.getCell( 4, 1 ) );
-        assertEquals( "aim for 8:45", milestones.getCell( 5, 0 ) ); // fixture SUPPLY_100.ALL weakest tier: gold 11760
-        assertEquals( "aim for 9:26", milestones.getCell( 5, 2 ) ); // ZvT has its own band: silver 12680
-        assertEquals( "n/a", milestones.getCell( 5, 1 ) ); // no ZvP band, no games
-        assertEquals( "n/a", milestones.getCell( 7, 3 ) ); // not reached
+        assertEquals( "11:18 (2/2)", milestones.getCell( 8, 0 ) );
+        assertEquals( "11:18 (1/1)", milestones.getCell( 8, 2 ) );
+        assertEquals( "n/a (0/1)", milestones.getCell( 10, 3 ) );
+        assertEquals( "n/a (0/0)", milestones.getCell( 8, 1 ) );
+        assertEquals( "aim for 8:45", milestones.getCell( 9, 0 ) ); // fixture SUPPLY_100.ALL weakest tier: gold 11760
+        assertEquals( "aim for 9:26", milestones.getCell( 9, 2 ) ); // ZvT has its own band: silver 12680
+        assertEquals( "n/a", milestones.getCell( 9, 1 ) ); // no ZvP band, no games
+        assertEquals( "n/a", milestones.getCell( 11, 3 ) ); // not reached
         // E20-S11: only the time is bold, not the count, not n/a; E20-S12: no bold in a ranking outside the bands
-        assertEquals( "11:18", milestones.getBoldText( 4, 0 ) );
-        assertEquals( "", milestones.getBoldText( 6, 3 ) );
-        assertEquals( "", milestones.getBoldText( 5, 0 ) );
+        assertEquals( "11:18", milestones.getBoldText( 8, 0 ) );
+        assertEquals( "", milestones.getBoldText( 10, 3 ) );
+        assertEquals( "", milestones.getBoldText( 9, 0 ) );
         assertEquals( "", all.getBoldText( 0, 0 ) );
     }
 

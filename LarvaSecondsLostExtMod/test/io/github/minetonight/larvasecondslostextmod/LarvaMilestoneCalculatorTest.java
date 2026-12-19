@@ -1,6 +1,7 @@
 package io.github.minetonight.larvasecondslostextmod;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -101,10 +102,33 @@ public class LarvaMilestoneCalculatorTest {
     @Test
     public void resultIsInDisplayOrder() {
         final List< LarvaMilestone > order = new ArrayList<>( Arrays.asList( LarvaMilestone.values() ) );
-        assertEquals( Arrays.asList( LarvaMilestone.DRONES_44, LarvaMilestone.DRONES_55, LarvaMilestone.SUPPLY_100, LarvaMilestone.DRONES_66,
+        assertEquals( Arrays.asList( LarvaMilestone.QUEENS_4, LarvaMilestone.DRONES_44, LarvaMilestone.QUEENS_6, LarvaMilestone.DRONES_55,
+                LarvaMilestone.SUPPLY_100, LarvaMilestone.DRONES_66,
                 LarvaMilestone.SUPPLY_150, LarvaMilestone.DRONES_80, LarvaMilestone.SUPPLY_200 ), order );
-        final Map< LarvaMilestone, Integer > m = compute( Arrays.asList( snap( 1, 200 * SCALE, 80 ) ) );
+        final Map< LarvaMilestone, Integer > m = LarvaMilestoneCalculator.compute( Arrays.asList( snap( 1, 200 * SCALE, 80 ) ),
+                Arrays.asList( 1, 2, 3, 4, 5, 6 ) );
         assertEquals( order, new ArrayList<>( m.keySet() ) );
+    }
+
+    /** 2026-12-19: the Nth queen milestone is the Nth queen birth, in any input order; fewer queens leave it out. */
+    @Test
+    public void queenMilestonesAreTheNthQueenBirth() {
+        final Map< LarvaMilestone, Integer > m = LarvaMilestoneCalculator.compute( null, Arrays.asList( 5000, 1200, 3000, 1300, 4100, null ) );
+        assertEquals( Integer.valueOf( 4100 ), m.get( LarvaMilestone.QUEENS_4 ) );
+        assertNull( m.get( LarvaMilestone.QUEENS_6 ) );
+        final Map< LarvaMilestone, Integer > six = LarvaMilestoneCalculator.compute( null, Arrays.asList( 5000, 1200, 3000, 1300, 4100, 6000, 7000 ) );
+        assertEquals( Integer.valueOf( 6000 ), six.get( LarvaMilestone.QUEENS_6 ) );
+        assertNull( LarvaMilestoneCalculator.compute( null ).get( LarvaMilestone.QUEENS_4 ) );
+    }
+
+    /** 2026-12-19: a Terran or Protoss player has no queen milestones. */
+    @Test
+    public void terranAndProtossHaveNoQueenMilestones() {
+        assertEquals( LarvaMilestone.values().length, LarvaMilestone.of( LarvaRace.ZERG ).length );
+        assertEquals( LarvaMilestone.values().length, LarvaMilestone.of( null ).length );
+        for ( final LarvaMilestone milestone : LarvaMilestone.of( LarvaRace.TERRAN ) )
+            assertNotEquals( LarvaMilestone.Kind.QUEENS, milestone.getKind() );
+        assertEquals( LarvaMilestone.values().length - 2, LarvaMilestone.of( LarvaRace.PROTOSS ).length );
     }
 
     /** E23-S12: the same milestones for a Terran or Protoss player, with race labels. */

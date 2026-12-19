@@ -225,6 +225,7 @@ public class LarvaReplayAnalyzer {
         final Map< String, List< LarvaPlayerResourceSnapshot > > resourceSnapshotsByPlayerName = new LinkedHashMap<>();
         final Map< String, Integer > spawningPoolCompletionLoopByPlayerName = new LinkedHashMap<>();
         final Map< Integer, String > pendingSpawningPoolPlayerNameByTag = new HashMap<>();
+        final Map< String, List< Integer > > queenBirthLoopsByPlayerName = new LinkedHashMap<>();
 
 
         int larvaBirthCount = 0;
@@ -260,6 +261,9 @@ public class LarvaReplayAnalyzer {
                         final String unitType = toStringValue( baseUnitEvent.getUnitTypeName() );
                         final Integer unitTag = buildCombinedTagOrNull( baseUnitEvent.getUnitTagIndex(), baseUnitEvent.getUnitTagRecycle() );
                         final String creatorAbilityName = toStringValue( event.get( F_CREATOR_ABILITY_NAME ) );
+                        if ( "Queen".equals( unitType ) && event.getId() == ITrackerEvents.ID_UNIT_BORN )
+                            recordQueenBirth( queenBirthLoopsByPlayerName, resolvePlayerName( repProc,
+                                    firstNonNull( baseUnitEvent.getControlPlayerId(), baseUnitEvent.getUpkeepPlayerId() ) ), event.getLoop() );
                         if ( isSpawningPoolLike( unitType ) && unitTag != null ) {
                             final String playerName = resolvePlayerName( repProc,
                                     firstNonNull( baseUnitEvent.getControlPlayerId(), baseUnitEvent.getUpkeepPlayerId() ) );
@@ -461,7 +465,20 @@ public class LarvaReplayAnalyzer {
             !terranProtossAnalysis ? null : buildZergResearch( repProc, raceByPlayerName, trackerEventArray, gameEventArray,
                     replay.getHeader() == null || replay.getHeader().getBaseBuild() == null ? 0 : replay.getHeader().getBaseBuild().intValue(),
                     replayEndLoop ),
-            ZergQueenTrainings.of( trackerEventArray ), buildCommandInfo( repProc ) );
+            ZergQueenTrainings.of( trackerEventArray ), buildCommandInfo( repProc ), queenBirthLoopsByPlayerName );
+    }
+
+    /** Records a queen's birth for its player (2026-12-19: the queen milestones); tracker events come in loop order. */
+    private static void recordQueenBirth( final Map< String, List< Integer > > queenBirthLoopsByPlayerName, final String playerName,
+            final int loop ) {
+        if ( playerName == null )
+            return;
+        List< Integer > births = queenBirthLoopsByPlayerName.get( playerName );
+        if ( births == null ) {
+            births = new ArrayList<>();
+            queenBirthLoopsByPlayerName.put( playerName, births );
+        }
+        births.add( Integer.valueOf( loop ) );
     }
 
     /** @return each named player's last command loop and Scelight's SQ, {@code {lastCmdLoop, sq}} (Epic 24: the SQ samples and its check) */

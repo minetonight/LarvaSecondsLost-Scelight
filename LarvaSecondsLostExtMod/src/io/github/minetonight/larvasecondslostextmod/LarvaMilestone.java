@@ -6,8 +6,14 @@ package io.github.minetonight.larvasecondslostextmod;
  */
 public enum LarvaMilestone {
 
+    /** The player's 4th queen is born (2026-12-19: Zerg only; ranked in ZvT and ZvP, where queens follow MMR). */
+    QUEENS_4( "4 queens", Kind.QUEENS, 4 ),
+
     /** First time the player has 44 alive drones (two bases saturated, E20-S01). */
     DRONES_44( "44 drones", Kind.DRONES, 44 ),
+
+    /** The player's 6th queen is born (2026-12-19: Zerg only, as {@link #QUEENS_4}). */
+    QUEENS_6( "6 queens", Kind.QUEENS, 6 ),
 
     /** First time the player has 55 alive drones (E20-S01). */
     DRONES_55( "55 drones", Kind.DRONES, 55 ),
@@ -32,7 +38,9 @@ public enum LarvaMilestone {
         /** Supply used, from tracker {@code foodUsed} (fixed-point x4096, OQ-11). */
         SUPPLY,
         /** Alive drones. */
-        DRONES
+        DRONES,
+        /** Queens born, counted from the first: a queen that died and was trained again counts twice (Zerg only). */
+        QUEENS
     }
 
     /** Display label. */
@@ -70,6 +78,21 @@ public enum LarvaMilestone {
             default :
                 return label;
         }
+    }
+
+    /**
+     * @param race the player's race; may be null
+     * @return the milestones of a player of the race in display order: every milestone for a Zerg or an unknown race, all but the queens
+     *         for a Terran or a Protoss
+     */
+    public static LarvaMilestone[] of( final LarvaRace race ) {
+        if ( race == null || race == LarvaRace.ZERG )
+            return values();
+        final java.util.List< LarvaMilestone > list = new java.util.ArrayList<>();
+        for ( final LarvaMilestone milestone : values() )
+            if ( milestone.kind != Kind.QUEENS )
+                list.add( milestone );
+        return list.toArray( new LarvaMilestone[ list.size() ] );
     }
 
     public Kind getKind() {

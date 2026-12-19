@@ -279,8 +279,9 @@ final class LarvaMultiAnalysisViewModelBuilder {
 
     /** @return {@code 100 supply used at:}, {@code 66 drones made by:}, {@code 66 SCVs made by:} or {@code 66 probes made by:} */
     static String milestoneRowLabel( final LarvaMilestone milestone, final LarvaRace race ) {
-        return milestone.getKind() == LarvaMilestone.Kind.SUPPLY ? milestone.getThreshold() + " supply used at:"
-                : milestone.getLabel( race ) + " made by:";
+        if ( milestone.getKind() == LarvaMilestone.Kind.SUPPLY )
+            return milestone.getThreshold() + " supply used at:";
+        return milestone.getLabel( race ) + ( milestone.getKind() == LarvaMilestone.Kind.QUEENS ? " trained by:" : " made by:" );
     }
 
     /** @return {@code All games — 12 games}, {@code ZvP — 0 games} (OQ-4) */

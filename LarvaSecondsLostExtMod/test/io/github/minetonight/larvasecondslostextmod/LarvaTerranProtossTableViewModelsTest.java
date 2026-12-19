@@ -93,10 +93,10 @@ public class LarvaTerranProtossTableViewModelsTest {
     @Test
     public void theMilestonesTableEndsWithTheTwoUptimeColumnsAndTheirTooltips() {
         final Map< LarvaMilestone, Integer > loops = new EnumMap<>( LarvaMilestone.class );
-        loops.put( LarvaMilestone.values()[ 0 ], Integer.valueOf( 6720 ) );
+        loops.put( LarvaMilestone.of( LarvaRace.TERRAN )[ 0 ], Integer.valueOf( 6720 ) );
         final LarvaTableViewModel terran = LarvaTerranProtossTableViewModels.milestoneTable( new LarvaPlayerMilestones( LarvaMatchupBucket.TVZ, loops ),
                 TerranProtossTestPlayers.terran() );
-        final int count = LarvaMilestone.values().length;
+        final int count = LarvaMilestone.of( LarvaRace.TERRAN ).length;
         assertEquals( count + 2, terran.getColumnCount() );
         assertEquals( "44 SCVs", terran.getColumnHeader( 0 ) );
         assertEquals( "5:00", terran.getCell( 0, 0 ) );
@@ -136,19 +136,19 @@ public class LarvaTerranProtossTableViewModelsTest {
         // a TvT game's milestones are ranked against the TVT keys of the band file, as a TvZ game's against the TVZ keys
         final Map< LarvaMilestone, Integer > loops = new EnumMap<>( LarvaMilestone.class );
         final Integer loop = Integer.valueOf( LarvaGameClock.secondsToLoops( 300 ) );
-        loops.put( LarvaMilestone.values()[ 0 ], loop );
+        loops.put( LarvaMilestone.of( LarvaRace.TERRAN )[ 0 ], loop );
         final LarvaTableViewModel table = LarvaTerranProtossTableViewModels.milestoneTable( new LarvaPlayerMilestones( LarvaMatchupBucket.TVT, loops ),
                 TerranProtossTestPlayers.terranVs( LarvaRace.TERRAN ) );
         assertEquals( "44 SCVs", table.getColumnHeader( 0 ) );
         assertEquals( "ranking (TvT)", table.getRowLabel( 1 ) );
-        assertEquals( new LarvaMilestoneBenchmarkRatingFormatter().rank( LarvaMilestone.values()[ 0 ], LarvaMatchupBucket.TVT, loop ).getText(),
+        assertEquals( new LarvaMilestoneBenchmarkRatingFormatter().rank( LarvaMilestone.of( LarvaRace.TERRAN )[ 0 ], LarvaMatchupBucket.TVT, loop ).getText(),
                 table.getCell( 1, 0 ) );
     }
 
     @Test
     public void aGameWithoutBandsShowsTheRacesWordsAndNoRanking() {
         final java.util.Map< LarvaMilestone, Integer > loops = new java.util.EnumMap<>( LarvaMilestone.class );
-        loops.put( LarvaMilestone.values()[ 0 ], Integer.valueOf( LarvaGameClock.secondsToLoops( 300 ) ) );
+        loops.put( LarvaMilestone.of( LarvaRace.TERRAN )[ 0 ], Integer.valueOf( LarvaGameClock.secondsToLoops( 300 ) ) );
         final LarvaTableViewModel table = LarvaMilestoneTableViewModels.unranked( new LarvaPlayerMilestones( null, loops ), LarvaRace.TERRAN, "TvP" );
         assertEquals( "44 SCVs", table.getColumnHeader( 0 ) );
         assertEquals( "5:00", table.getCell( 0, 0 ) );

@@ -75,11 +75,20 @@ public final class LarvaMilestoneDumpCli {
      */
     static String row( final String file, final String cohort, final String matchup, final String role, final String player, final String result,
             final int replayLoops, final List< LarvaPlayerResourceSnapshot > snapshots ) {
+        return row( file, cohort, matchup, role, player, result, replayLoops, snapshots, null );
+    }
+
+    /**
+     * @param queenBirthLoops the birth loops of the player's queens (2026-12-19), for the queen milestones; may be null
+     * @return one CSV line; player names lose their commas
+     */
+    static String row( final String file, final String cohort, final String matchup, final String role, final String player, final String result,
+            final int replayLoops, final List< LarvaPlayerResourceSnapshot > snapshots, final List< Integer > queenBirthLoops ) {
         final StringBuilder row = new StringBuilder();
         row.append( file ).append( ',' ).append( cohort ).append( ',' ).append( matchup ).append( ',' ).append( role ).append( ',' )
                 .append( player.replace( ",", " " ) ).append( ',' ).append( result ).append( ',' ).append( replayLoops ).append( ',' )
                 .append( lastLiveLoop( snapshots ) );
-        final Map< LarvaMilestone, Integer > loops = LarvaMilestoneCalculator.compute( snapshots );
+        final Map< LarvaMilestone, Integer > loops = LarvaMilestoneCalculator.compute( snapshots, queenBirthLoops );
         for ( final LarvaMilestone milestone : LarvaMilestone.values() ) {
             final Integer loop = loops.get( milestone );
             row.append( ',' ).append( loop == null ? "" : loop.toString() );
@@ -103,7 +112,7 @@ public final class LarvaMilestoneDumpCli {
                 return;
             }
             csv.println( row( String.valueOf( replay.getFileName() ), cohort, matchup, role, name, result( repProc, name ), report.getReplayLengthLoops(),
-                    snapshots ) );
+                    snapshots, report.getQueenBirthLoopsByPlayerName().get( name ) ) );
         } catch ( final RuntimeException e ) {
             csv.println( "# ERROR " + replay.getFileName() + ": " + e );
         }
