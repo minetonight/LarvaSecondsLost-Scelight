@@ -140,9 +140,54 @@ default.STARGATE 0 VoidRay
 # Zerg hydralisk den (maintainer bug 2026-12-18: the den showed one upgrade of three). Measured as the gap between back-to-back
 # Upgrade events on one den on 5.0.15 (build 98310; Scelight's balance data, 5.0, has 1600 for both): muscular augments then grooved
 # spines 1119 (23 of 23, also 2 of 2 on 98745), grooved spines then muscular augments 1439 (5 of 6); the next event comes a loop
-# early, so 1120 and 1440. No sample between 94137 and 98310: the change may be older. Frenzy is not in the balance data: its
-# structure is the hydralisk den (its Upgrade event, 98310); 1600 is an estimate (the den's 5.0 research time), with no sample.
-research.EvolveGroovedSpines 98310 1120
-research.EvolveMuscularAugments 98310 1440
-researchAt.Frenzy 0 HydraliskDen
-research.Frenzy 60321 1600
+# early, so 1120 and 1440. The change is older: 5.0.12 (2026-12-19, below). Frenzy is not in the balance data: its
+# structure is the hydralisk den (its Upgrade event, 98310); its time is measured below (2026-12-19).
+research.EvolveGroovedSpines 91115 1120
+research.EvolveMuscularAugments 91115 1440
+
+# Research missing from Scelight's balance data (maintainer 2026-12-19: every upgrade of every building must show). Found as Upgrade
+# events without a researchAt. key over 2,270 replays of builds 91115-98310 (the benchmark corpora and the maintainer's ladder games);
+# GhostAlternate is not a research (always at loop 0). Their commands have no name in Scelight (its 5.0 data lacks the button), only
+# the button index on the structure's research ability: researchButton.<family>.<index> names the upgrade. Time: the most common gap
+# from the button command to the Upgrade event, the same on every build seen. First build: the first build with the research.
+#   Frenzy (hydralisk den, button 2)                 1440, the shortest gap on each of 7 builds from 93272 (5.0.14) to 97563
+#   Hurricane Thrusters (factory tech lab, 10)       2240 in 18 of 18, 91115 (5.0.12) to 92440; not seen after 5.0.13
+#   Caduceus Reactor (fusion core, 3)                1120, 91115 to 97563; before 5.0.12 its Upgrade events have no research command
+#   Interference Matrix (starport tech lab, 17)      1280, 91115 to 97364 (shorter gaps: a repeated press of the button)
+#   Microbial Shroud (infestation pit, 5)            1760, 95248 (5.0.15) to 95841
+# From 5.0.14 (93272) Scelight also names two research structures' buttons after other abilities (commands with only the structure
+# selected): the lurker den's button 0 (Adaptive Talons, DiggingClaws) reads ObserverSiegeMorphtoObserver, its button 1 (Seismic
+# Spines, LurkerRange) has no name, and the dark shrine's button 0 (Shadow Stride) reads LurkerDenMP/DiggingClaws; up to 92440 they
+# read right. A researchButton value is <firstBuild>:<Upgrade>: before that build Scelight's names hold.
+research.Frenzy 93272 1440
+researchAt.HurricaneThrusters 0 FactoryTechLab
+research.HurricaneThrusters 91115 2240
+researchAt.MedivacCaduceusReactor 0 FusionCore
+research.MedivacCaduceusReactor 91115 1120
+researchAt.InterferenceMatrix 0 StarportTechLab
+research.InterferenceMatrix 91115 1280
+researchAt.MicrobialShroud 0 InfestationPit
+research.MicrobialShroud 95248 1760
+researchButton.HydraliskDen.2 0 93272:Frenzy
+researchButton.FactoryTechLab.10 0 91115:HurricaneThrusters
+researchButton.FusionCore.3 0 91115:MedivacCaduceusReactor
+researchButton.StarportTechLab.17 0 91115:InterferenceMatrix
+researchButton.InfestationPit.5 0 95248:MicrobialShroud
+researchButton.LurkerDenMP.0 0 93272:DiggingClaws
+researchButton.LurkerDenMP.1 0 93272:LurkerRange
+researchButton.DarkShrine.0 0 93272:DarkTemplarBlinkUpgrade
+
+# Research times checked against the replays (2026-12-19): for each Upgrade event, the gap from the last command of that research; the
+# most common gap per build is the research time (Protoss: one chrono boost, 224 loops, less is as common; a second peak is a research
+# queued behind another). Over the 2,270 replays every research matches the table but these, now corrected; the first build is the
+# first one the new time is seen on, or the first build of its patch where the build before it has no sample:
+#   CentrificalHooks         1760 up to 90136, 1600 from 91115 (5.0.12) on: 40 of 40 there, 144 of 144 on 94137
+#   EvolveGroovedSpines      1600 up to 90136, 1120 from 91115 (31 of 38) on (above: it was set from 98310 for lack of samples)
+#   EvolveMuscularAugments   1600 up to 90136, 1440 from 91115 (22 of 41) on
+#   BansheeSpeed             2720 up to 86383, 2240 on 89720-94137 (no sample 87702-89634: from 5.0.11, 89634), 1770 from 95299
+#                            (5.0.15, 95248) on: 14 of 16 on 95841
+#   Stimpack                 2240 already on 79998 and 80188 (4.12.0), not from 81102
+research.CentrificalHooks 91115 1600
+research.BansheeSpeed 89634 2240
+research.BansheeSpeed 95248 1770
+research.Stimpack 79998 2240

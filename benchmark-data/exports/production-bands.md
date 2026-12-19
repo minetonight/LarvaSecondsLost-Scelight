@@ -1,6 +1,6 @@
 # Production bands (T/P)
 
-Written by `benchmark-data/tools/production_bands.py bands` (`ant PRODUCTION_BANDS`) on 2026-12-16. Do not edit by hand.
+Written by `benchmark-data/tools/production_bands.py bands` (`ant PRODUCTION_BANDS`) on 2026-12-19. Do not edit by hand.
 
 - Values per player-game: `benchmark-data/exports/production-dump.csv` (`LarvaProductionDumpCli --players-only`); 59 games left out (shorter than 4:00, or an 8-worker build). Leagues: MMR-Ranges 1v1 season 69; pro: the elite corpus.
 - Only the rated set of S14 (F-24, [tp-ranking-research.md](tp-ranking-research.md)), provisional until the maintainer confirms the picks. Band file: `LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-production-bands.properties`.

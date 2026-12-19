@@ -94,9 +94,9 @@ Written by `benchmark-data/tools/production_bands.py research` from `benchmark-d
 | Chrono wait | EARLY | ↓ | 1123 | 1000 | 800 | 852 | 629 | 613 | 575 | 1 of 6 | -0.43 | 358 | **yes** |
 | Chrono wait | MID | ↓ | (1484) | 1668 | 1657 | 1288 | 905 | 632 | 639 | 1 of 5 | -0.48 | 279 | **yes** |
 | Chrono wait | LATE | ↓ | (3856) | (1760) | (2218) | (1852) | 1399 | 1272 | 1205 | 0 of 2 | -0.42 | 112 | **yes** |
-| P2 Chrono efficiency | EARLY | ↑ | 89% | 94% | 94% | 95% | 95% | 97% | 99% | 2 of 6 | +0.13 | 358 | no |
-| P2 Chrono efficiency | MID | ↑ | (92%) | 88% | 86% | 91% | 89% | 88% | 95% | 3 of 5 | -0.02 | 281 | no |
-| P2 Chrono efficiency | LATE | ↑ | (61%) | (85%) | (68%) | (89%) | 79% | 83% | 83% | 1 of 2 | +0.10 | 113 | no |
+| P2 Chrono efficiency | EARLY | ↑ | 89% | 94% | 94% | 96% | 95% | 97% | 99% | 2 of 6 | +0.12 | 358 | no |
+| P2 Chrono efficiency | MID | ↑ | (93%) | 89% | 92% | 94% | 90% | 92% | 95% | 1 of 5 | -0.06 | 281 | no |
+| P2 Chrono efficiency | LATE | ↑ | (97%) | (94%) | (82%) | (89%) | 87% | 87% | 87% | 1 of 2 | -0.15 | 113 | no |
 | P2 variant: without research | EARLY | ↑ | 89% | 94% | 93% | 95% | 95% | 97% | 99% | 2 of 6 | +0.18 | 358 | no |
 | P2 variant: without research | MID | ↑ | (94%) | 87% | 88% | 90% | 90% | 90% | 96% | 1 of 5 | -0.00 | 265 | no |
 | P2 variant: without research | LATE | ↑ | (89%) | (84%) | (84%) | (89%) | 85% | 84% | 84% | 1 of 2 | +0.01 | 98 | no |
@@ -171,7 +171,7 @@ rho per window with MMR (rated in bold). *Repeats*: the highest |rho| with a rat
 | P1 variant: 0:00-7:00 | variant | – | – | – | TO7MIN **+0.55** | TO7MIN | – |
 | P4 Group all-idle | pick | -0.17 | -0.06 | -0.22 | – | none | EARLY armyprod -0.87 (repeats) |
 | Chrono wait | candidate | **-0.43** | **-0.48** | **-0.42** | – | EARLY, MID, LATE | – |
-| P2 Chrono efficiency | pick | +0.13 | -0.02 | +0.10 | – | none | EARLY workerprod +0.51 |
+| P2 Chrono efficiency | pick | +0.12 | -0.06 | -0.15 | – | none | – |
 | P2 variant: without research | variant | +0.18 | -0.00 | +0.01 | – | none | – |
 | P5 Production capacity (ratio) | pick | -0.31 | -0.38 | -0.26 | – | none | EARLY workerprod -0.64; MID workerprod -0.77 |
 | P5 variant: army only (ratio) | variant | -0.28 | -0.35 | -0.24 | – | none | EARLY workerprod -0.61; MID workerprod -0.76 |

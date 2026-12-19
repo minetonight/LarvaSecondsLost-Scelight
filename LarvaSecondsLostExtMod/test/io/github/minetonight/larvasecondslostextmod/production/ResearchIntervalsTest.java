@@ -86,6 +86,30 @@ public class ResearchIntervalsTest {
     }
 
     @Test
+    public void aFreeStructureThatOnlyFinishedNearTheEndDoesNotTakeTheResearch() {
+        // 2026-12-19: a forge done 339 loops before the end (lower tag) won over the forge that did the research and hid it as a conflict
+        final ResearchIntervals.Result r = ResearchIntervals.build( Arrays.asList( new ResearchStructure( 40, "Forge", 0, END ),
+                new ResearchStructure( 30, "Forge", 9561, END ) ), Arrays.asList( upgrade( 9900, "ProtossGroundWeaponsLevel1" ) ), table(),
+                BUILD, ChronoWindows.none() );
+        assertEquals( 0, r.getConflictCount() );
+        assertEquals( 40, r.getIntervals().get( 0 ).getStructureTag() );
+        assertEquals( 7180, r.getIntervals().get( 0 ).getStart() );
+    }
+
+    @Test
+    public void aFinishedResearchGoesToTheStructureItWasOrderedOn() {
+        // 2026-12-19: +3 armor ordered on the second engineering bay went to the first by its lower tag, busy there, and was hidden
+        final ResearchIntervals.Result r = ResearchIntervals.build( Arrays.asList( new ResearchStructure( 30, "Forge", 0, END ),
+                new ResearchStructure( 40, "Forge", 0, END ) ), Arrays.asList( upgrade( 3000, "ProtossGroundWeaponsLevel1" ),
+                upgrade( 6000, "ProtossGroundArmorsLevel1" ) ), Arrays.asList( new ResearchCommandCollector.Order( 280, "ProtossGroundWeaponsLevel1",
+                new int[] { 40 } ), new ResearchCommandCollector.Order( 3280, "ProtossGroundArmorsLevel1", new int[] { 30 } ) ), END, table(), BUILD,
+                ChronoWindows.none() );
+        assertEquals( 40, r.getIntervals().get( 0 ).getStructureTag() );
+        assertEquals( 30, r.getIntervals().get( 1 ).getStructureTag() );
+        assertEquals( 0, r.getConflictCount() );
+    }
+
+    @Test
     public void aResearchStartsNoEarlierThanItsStructureFinished() {
         final ResearchIntervals.Result r = ResearchIntervals.build( Arrays.asList( new ResearchStructure( 30, "Forge", 3000, END ) ),
                 Arrays.asList( upgrade( 4000, "ProtossGroundWeaponsLevel1" ) ), table(), BUILD, ChronoWindows.none() );

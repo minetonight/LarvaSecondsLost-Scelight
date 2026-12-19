@@ -41,6 +41,14 @@ public final class TrainTimeTable {
     /** {@code researchAt.<Upgrade>=<structure type>}: where a Protoss upgrade is researched (S26, P2). */
     public static final String RESEARCH_AT = "researchAt.";
 
+    /**
+     * {@code researchButton.<family>.<button>=<firstBuild>:<Upgrade>[,…]} (2026-12-19): the research a button of a research structure
+     * starts where Scelight's balance data does not name it: a button it does not know (Frenzy, Hurricane Thrusters, Caduceus Reactor,
+     * Interference Matrix, Microbial Shroud) has no name, and from 5.0.14 it names the lurker den's and the dark shrine's buttons after
+     * other abilities. Only the button index is right.
+     */
+    public static final String RESEARCH_BUTTON = "researchButton.";
+
     static final String FIRST_BUILD = "builds.first";
 
     static final String LAST_MEASURED_BUILD = "builds.lastMeasured";
@@ -120,7 +128,7 @@ public final class TrainTimeTable {
                 ranges.put( key, parseRanges( key, value, 1 ) );
             else if ( key.startsWith( COST ) )
                 costs.put( key.substring( COST.length() ), parseRanges( key, value, 2 ) );
-            else if ( key.startsWith( DEFAULT_UNIT ) || key.startsWith( RESEARCH_AT ) )
+            else if ( key.startsWith( DEFAULT_UNIT ) || key.startsWith( RESEARCH_AT ) || key.startsWith( RESEARCH_BUTTON ) )
                 names.put( key, value.trim() );
         }
         return new TrainTimeTable( ranges, costs, names, intOf( properties, FIRST_BUILD ), intOf( properties, LAST_MEASURED_BUILD ),
@@ -201,6 +209,29 @@ public final class TrainTimeTable {
     /** @return the research ability (structure family) of the upgrade ({@code Upgrade} event name), or null */
     public String researchStructureOf( final String upgrade ) {
         return names.get( RESEARCH_AT + upgrade );
+    }
+
+    /** @return the upgrade the button of the research family starts at the build, or null */
+    public String researchOfButton( final String family, final int button, final int baseBuild ) {
+        final String value = names.get( RESEARCH_BUTTON + family + '.' + button );
+        if ( value == null )
+            return null;
+        String upgrade = null;
+        for ( final String range : value.split( "," ) ) {
+            final int colon = range.indexOf( ':' );
+            if ( colon > 0 && Integer.parseInt( range.substring( 0, colon ).trim() ) <= baseBuild )
+                upgrade = range.substring( colon + 1 ).trim();
+        }
+        return upgrade;
+    }
+
+    /** @return whether a button with this index starts a research on some research family at some build */
+    public boolean isResearchButton( final int button ) {
+        final String suffix = "." + button;
+        for ( final String key : names.keySet() )
+            if ( key.startsWith( RESEARCH_BUTTON ) && key.endsWith( suffix ) )
+                return true;
+        return false;
     }
 
     /** @return the value of the key at the build, or null for an unknown key or a build before the table */

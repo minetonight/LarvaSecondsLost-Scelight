@@ -85,6 +85,17 @@ public class ResearchRunningAtEndTest {
     }
 
     @Test
+    public void aResearchThatFinishesAfterThePlayerLeftRunsToTheLeave() {
+        // 2026-12-19: a team game goes on after the player left; the Upgrade event after the player's end hid the research
+        final List< ResearchInterval > intervals = build( forge( END ), Arrays.asList( new ResearchEventCollector.Upgrade( END + 500, PLUS_2 ) ),
+                research( 12_000, PLUS_2 ) );
+        assertEquals( 1, intervals.size() );
+        assertEquals( 12_000, intervals.get( 0 ).getStart() );
+        assertEquals( END, intervals.get( 0 ).getEnd() );
+        assertTrue( intervals.get( 0 ).isRunning() );
+    }
+
+    @Test
     public void aCancelledResearchShowsFromItsCommandToItsCancel() {
         final List< ResearchInterval > intervals = build( forge( END ), none(), research( 11_616, PLUS_2 ), cancel( 11_700 ) );
         assertEquals( 1, intervals.size() );

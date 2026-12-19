@@ -12,8 +12,8 @@ import java.util.TreeMap;
  * Research intervals of the research structures (epic 23, 3.11 P2; Terran and Zerg since 2026-12-16): each {@code Upgrade} event ends a
  * research whose start is its research loops (S07 table, F-21) earlier, stretched by chrono. The structure is a finished, living one of
  * the researching family at the research's end (a lair researches as a hatchery, a tech lab as the building it sits on) that is free
- * over the interval; among several, a chrono-boosted one decides, then the lower tag. When every candidate is busy, the research is kept
- * as a conflict. A research cancelled, lost with its structure or still running at the end has no {@code Upgrade} event: since 2026-12-17
+ * over the interval; among several, the one its last command selected (2026-12-19), then a free one, then a chrono-boosted one, then the
+ * lower tag. When every candidate is busy, the research is kept as a conflict (not drawn). A research cancelled, lost with its structure or still running at the end has no {@code Upgrade} event: since 2026-12-17
  * it comes from its command ({@link #unfinished}), from the command (or the end of the research before it on the structure) to its cancel,
  * its structure's death or the player's end.
  */
@@ -140,6 +140,12 @@ public final class ResearchIntervals {
         final Map< String, Integer > unknown = new TreeMap<>();
         int without = 0;
         int conflicts = 0;
+        final List< ResearchCommandCollector.Order > commands = new ArrayList<>();
+        for ( final ResearchCommandCollector.Order order : orders ) {
+            final ResearchCommandCollector.Order named = resolved( order, structures, table, baseBuild );
+            if ( named != null && !named.isCancel() )
+                commands.add( named );
+        }
         for ( final ResearchEventCollector.Upgrade upgrade : ordered ) {
             final String type = ResearchEventCollector.familyOf( table.researchStructureOf( upgrade.getName() ) );
             if ( type == null )
@@ -150,7 +156,8 @@ public final class ResearchIntervals {
                 unknown.put( upgrade.getName(), Integer.valueOf( old == null ? 1 : old.intValue() + 1 ) );
                 continue;
             }
-            final ResearchInterval interval = place( upgrade, type, loops.intValue(), structures, intervals, chrono );
+            final ResearchInterval interval = place( upgrade, type, loops.intValue(), structures, intervals, chrono,
+                    lastCommandOf( commands, upgrade ) );
             if ( interval == null )
                 without++;
             else {
@@ -174,7 +181,12 @@ public final class ResearchIntervals {
     static List< ResearchInterval > unfinished( final List< ResearchStructure > structures, final List< ResearchEventCollector.Upgrade > upgrades,
             final List< ResearchCommandCollector.Order > orders, final int endLoop, final List< ResearchInterval > placed, final TrainTimeTable table,
             final int baseBuild, final ChronoWindows chrono ) {
-        final List< ResearchEventCollector.Upgrade > events = new ArrayList<>( upgrades );
+        // An Upgrade event after the player's end (a team game going on after the player left, 2026-12-19) does not take its research
+        // out of the queue: up to the player's end it was running.
+        final List< ResearchEventCollector.Upgrade > events = new ArrayList<>();
+        for ( final ResearchEventCollector.Upgrade upgrade : upgrades )
+            if ( upgrade.getLoop() < endLoop )
+                events.add( upgrade );
         Collections.sort( events, new Comparator< ResearchEventCollector.Upgrade >() {
             @Override
             public int compare( final ResearchEventCollector.Upgrade a, final ResearchEventCollector.Upgrade b ) {
@@ -184,9 +196,12 @@ public final class ResearchIntervals {
         final List< ResearchCommandCollector.Order > queue = new ArrayList<>();
         final List< Stopped > stopped = new ArrayList<>();
         int next = 0;
-        for ( final ResearchCommandCollector.Order order : orders ) {
-            if ( order.getLoop() >= endLoop )
+        for ( final ResearchCommandCollector.Order given : orders ) {
+            if ( given.getLoop() >= endLoop )
                 break;
+            final ResearchCommandCollector.Order order = resolved( given, structures, table, baseBuild );
+            if ( order == null )
+                continue;
             for ( ; next < events.size() && events.get( next ).getLoop() <= order.getLoop(); next++ )
                 removeUpgrade( queue, events.get( next ).getName() );
             if ( order.isCancel() ) {
@@ -216,6 +231,46 @@ public final class ResearchIntervals {
             }
         }
         return unfinished;
+    }
+
+    /**
+     * The research a command starts (2026-12-19). When every selected unit is a living structure of one research family, a command that
+     * names no research of that family is read by its button ({@code researchButton.}): Scelight does not name some buttons and names
+     * others after other abilities (the lurker den and the dark shrine from 5.0.14). A selection with other units may have used another
+     * unit's button: there only a named research counts.
+     *
+     * @return the order naming its research, a cancel as it is, or null when it starts no research
+     */
+    static ResearchCommandCollector.Order resolved( final ResearchCommandCollector.Order order, final List< ResearchStructure > structures,
+            final TrainTimeTable table, final int baseBuild ) {
+        if ( order.isCancel() )
+            return order;
+        final String family = selectedFamily( order, structures );
+        if ( order.getUpgrade() != null && ( family == null
+                || family.equals( ResearchEventCollector.familyOf( table.researchStructureOf( order.getUpgrade() ) ) ) ) )
+            return order;
+        final String upgrade = family == null || order.getButton() < 0 ? null : table.researchOfButton( family, order.getButton(), baseBuild );
+        return upgrade == null ? null : order.named( upgrade );
+    }
+
+    /** @return the research family all selected units have (living structures at the order), or null */
+    private static String selectedFamily( final ResearchCommandCollector.Order order, final List< ResearchStructure > structures ) {
+        String family = null;
+        for ( final int tag : order.getSelection() ) {
+            final String own = familyOf( structures, tag, order.getLoop() );
+            if ( own == null || family != null && !family.equals( own ) )
+                return null;
+            family = own;
+        }
+        return family;
+    }
+
+    /** @return the research family of the structure with the tag alive at the loop, or null */
+    private static String familyOf( final List< ResearchStructure > structures, final int tag, final int loop ) {
+        for ( final ResearchStructure structure : structures )
+            if ( structure.getTag() == tag && structure.getStart() <= loop && structure.getEnd() > loop )
+                return structure.familyAt( loop );
+        return null;
     }
 
     /** A research command without an {@code Upgrade} event, with the cancel that took it back (null for none). */
@@ -295,8 +350,20 @@ public final class ResearchIntervals {
     }
 
     /** @return the research on its structure, or null without a candidate */
+    /** @return the last command of the upgrade before its {@code Upgrade} event, or null */
+    private static ResearchCommandCollector.Order lastCommandOf( final List< ResearchCommandCollector.Order > commands,
+            final ResearchEventCollector.Upgrade upgrade ) {
+        ResearchCommandCollector.Order last = null;
+        for ( final ResearchCommandCollector.Order command : commands )
+            if ( command.getLoop() < upgrade.getLoop() && upgrade.getName().equals( command.getUpgrade() ) )
+                last = command;
+        return last;
+    }
+
+    /** @param command the upgrade's last command (null for none): a structure it selected did the research */
     private static ResearchInterval place( final ResearchEventCollector.Upgrade upgrade, final String type, final int loops,
-            final List< ResearchStructure > structures, final List< ResearchInterval > placed, final ChronoWindows chrono ) {
+            final List< ResearchStructure > structures, final List< ResearchInterval > placed, final ChronoWindows chrono,
+            final ResearchCommandCollector.Order command ) {
         final int end = upgrade.getLoop();
         ResearchInterval best = null;
         int bestRank = Integer.MAX_VALUE;
@@ -313,7 +380,12 @@ public final class ResearchIntervals {
             final boolean conflict = end - clipped < loops / 2;
             final int start = conflict ? placedStart : clipped;
             final boolean boosted = chrono.boostedLoops( structure.getTag(), start, end ) > 0;
-            final int rank = ( free ? 0 : conflict ? 4 : 2 ) + ( boosted ? 0 : 1 );
+            // A conflict ranks last even on a free structure (2026-12-19): one finished too late to hold the research is free, and it
+            // won over the structure that did the research by its lower tag (a hatchery done 339 loops before the end of an overlord speed).
+            // Next the structure the research was ordered on: by the timing alone, +3 armor went to the other engineering bay, busy
+            // with +3 weapons, and was hidden as a conflict.
+            final boolean ordered = command != null && command.selects( structure.getTag() );
+            final int rank = ( conflict ? 8 : 0 ) + ( ordered ? 0 : 4 ) + ( free ? 0 : 2 ) + ( boosted ? 0 : 1 );
             if ( rank < bestRank || rank == bestRank && structure.getTag() < best.getStructureTag() ) {
                 best = new ResearchInterval( upgrade.getName(), structure.getTag(), start, end, conflict );
                 bestRank = rank;

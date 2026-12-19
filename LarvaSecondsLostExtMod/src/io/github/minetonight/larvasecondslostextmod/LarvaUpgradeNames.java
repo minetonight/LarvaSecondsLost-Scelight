@@ -31,6 +31,10 @@ final class LarvaUpgradeNames {
         name( "SmartServos", "Smart Servos" );
         name( "CycloneLockOnDamageUpgrade", "Mag-Field Accelerator" );
         name( "CycloneRapidFireLaunchers", "Rapid Fire Launchers" );
+        name( "HurricaneThrusters", "Hurricane Thrusters" );
+        name( "MedivacCaduceusReactor", "Caduceus Reactor" );
+        name( "InterferenceMatrix", "Interference Matrix" );
+        name( "MicrobialShroud", "Microbial Shroud" );
         name( "BansheeCloak", "Cloaking Field" );
         name( "BansheeSpeed", "Hyperflight Rotors" );
         name( "RavenCorvidReactor", "Corvid Reactor" );
