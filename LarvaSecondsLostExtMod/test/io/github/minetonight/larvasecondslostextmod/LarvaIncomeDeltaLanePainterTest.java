@@ -45,8 +45,8 @@ public class LarvaIncomeDeltaLanePainterTest {
     public void labelsShortenToFit() {
         final FontMetrics fm = image().createGraphics().getFontMetrics();
         final LarvaIncomeDeltaLanesModel.Lane lane = model().lanes.get( 0 );
-        assertEquals( "Minerals income delta", LarvaIncomeDeltaLanePainter.fit( fm, lane, 1000 ) );
-        assertEquals( "Minerals delta", LarvaIncomeDeltaLanePainter.fit( fm, lane, fm.stringWidth( "Minerals delta" ) ) );
+        assertEquals( "Minerals income difference", LarvaIncomeDeltaLanePainter.fit( fm, lane, 1000 ) );
+        assertEquals( "Minerals difference", LarvaIncomeDeltaLanePainter.fit( fm, lane, fm.stringWidth( "Minerals difference" ) ) );
         assertEquals( "Minerals", LarvaIncomeDeltaLanePainter.fit( fm, lane, 5 ) );
     }
 
@@ -97,11 +97,11 @@ public class LarvaIncomeDeltaLanePainterTest {
     }
 
     private static LarvaIncomeDeltaLanesModel model() {
-        final LarvaIncomeDeltaLanesModel.Lane minerals = new LarvaIncomeDeltaLanesModel.Lane( ResourceKind.MINERALS, "Minerals income delta",
+        final LarvaIncomeDeltaLanesModel.Lane minerals = new LarvaIncomeDeltaLanesModel.Lane( ResourceKind.MINERALS, "Minerals income difference",
                 Arrays.asList( segment( 0L, 30000L, IncomeDeltaLevel.EVEN, hover( 0L, 30000L, "even" ) ),
                         segment( 30000L, 60000L, IncomeDeltaLevel.AHEAD, hover( 30000L, 45000L, "ahead 1" ), hover( 45000L, 60000L, "ahead 2" ) ),
                         segment( 60000L, 90000L, IncomeDeltaLevel.FAR_BEHIND, hover( 60000L, 90000L, "far behind" ) ) ) );
-        final LarvaIncomeDeltaLanesModel.Lane gas = new LarvaIncomeDeltaLanesModel.Lane( ResourceKind.GAS, "Gas income delta",
+        final LarvaIncomeDeltaLanesModel.Lane gas = new LarvaIncomeDeltaLanesModel.Lane( ResourceKind.GAS, "Gas income difference",
                 Collections.singletonList( segment( 0L, 90000L, IncomeDeltaLevel.SLIGHTLY_AHEAD, hover( 0L, 90000L, "gas" ) ) ) );
         return new LarvaIncomeDeltaLanesModel( "A", "B", Arrays.asList( minerals, gas ) );
     }

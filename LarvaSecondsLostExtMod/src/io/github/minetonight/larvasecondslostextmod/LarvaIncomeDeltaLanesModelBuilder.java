@@ -63,21 +63,27 @@ final class LarvaIncomeDeltaLanesModelBuilder {
         return new LarvaIncomeDeltaLanesModel( player, opponent, lanes );
     }
 
-    /** @return {@code Minerals income delta}, {@code Gas income delta} (D-7) */
+    /** @return {@code Minerals income difference}, {@code Gas income difference} (D-7) */
     static String title( final ResourceKind kind ) {
-        return kind.getTitle() + " income delta";
+        return kind.getTitle() + " income difference";
     }
 
     /**
      * @return D-5: {@code <b>Minerals income</b> 4:00–4:07}, the player's and the opponent's income and workers (the player first, bold),
-     *         then {@code difference +320 per minute (13%)}
+     *         then {@code difference +320 per minute (+15%)}, the percent of the opponent's income
      */
     static String tooltip( final ResourceKind kind, final IncomeDeltaLane.Window window, final String player, final String opponent ) {
         return "<html><b>" + kind.getTitle() + " income</b> " + LarvaGameClock.format( window.getStartLoop() ) + "–"
                 + LarvaGameClock.format( window.getEndLoop() ) + "<br/><b>" + LarvaTimelineModelBuilder.escapeTooltipText( player ) + "</b> "
                 + income( window.getOwnRate(), window.getOwnWorkers() ) + "<br/>" + LarvaTimelineModelBuilder.escapeTooltipText( opponent ) + " "
                 + income( window.getOpponentRate(), window.getOpponentWorkers() ) + "<br/>difference " + signed( window.getDelta() )
-                + " per minute (" + IncomeDeltaLevel.gapPercent( window.getOwnRate(), window.getOpponentRate() ) + "%)</html>";
+                + " per minute" + percent( window.getOwnRate(), window.getOpponentRate() ) + "</html>";
+    }
+
+    /** @return {@code  (+15%)}: the player's income against the opponent's; empty when the opponent collects nothing */
+    static String percent( final int own, final int opponent ) {
+        final Integer percent = IncomeDeltaLevel.percentOfOpponent( own, opponent );
+        return percent == null ? "" : " (" + signed( percent.intValue() ) + "%)";
     }
 
     /** @return {@code 2,410 per minute, 44 workers}; without the workers when unknown */

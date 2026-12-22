@@ -48,12 +48,12 @@ final class LarvaIncomeDeltaLanesModel {
         }
     }
 
-    /** One lane: {@code Minerals income delta} and its segments. */
+    /** One lane: {@code Minerals income difference} and its segments. */
     static final class Lane {
 
         final ResourceKind kind;
 
-        /** {@code Minerals income delta}, {@code Gas income delta} */
+        /** {@code Minerals income difference}, {@code Gas income difference} */
         final String title;
 
         final List< Segment > segments;

@@ -1,4 +1,4 @@
-# Epic 28 — Income delta lanes
+# Epic 28 — Income difference lanes
 
 | | |
 |---|---|
@@ -10,7 +10,7 @@ Written for the agents that implement the epic and for the maintainer who review
 
 ## 1. Goal
 
-Every player block of a 1v1 replay page gets two more thin lanes under its three resource lanes: **Minerals income delta** and **Gas income delta**. Each lane shows, over the game, whether the player collected more (green) or less (orange) than the opponent, the shade deepening with the size of the gap. It describes the game state; nothing is ranked or rated.
+Every player block of a 1v1 replay page gets two more thin lanes under its three resource lanes: **Minerals income difference** and **Gas income difference**. Each lane shows, over the game, whether the player collected more (green) or less (orange) than the opponent, the shade deepening with the size of the gap. It describes the game state; nothing is ranked or rated.
 
 ## 2. Decisions (taken by the agent, the maintainer was away: review them)
 
@@ -18,14 +18,19 @@ Every player block of a 1v1 replay page gets two more thin lanes under its three
 |---|---|---|
 | D-1 | The income is the `PlayerStats` collection rate (`mineralsCollectionRate`, `gasCollectionRate`, per game minute): the numbers of Scelight's *Resource collection rate* chart. | The maintainer's base; the module already reads them (Epic 24). |
 | D-2 | A window per sample, as the bank lanes: from a sample's loop to the next one (7.1 s), the last sample opens none. The opponent's value is its sample at the same loop (the game writes both at once), else its latest earlier sample. | Same time grid as the resource lanes above. |
-| D-3 | The shade follows the gap as a share of the higher of the two incomes: under 10% even (no fill, the track shows), also any gap under 60 per minute (about one worker's income; the rate moves by a worker's trip, which flickered the first minute and the gas lanes), 10% to 25% light, 25% to 50% medium, 50% and more deep; green when the player collects more, orange when less. | A relative gap reads the same early (600 against 900) and late (2,400 against 2,700 is small); both players see the same shade, mirrored. Absolute numbers are in the tooltip. |
+| D-3 | **Under review (2026-12-22): the maintainer leans to absolute differences; see the open question below.** The shade follows the gap as a share of the higher of the two incomes: under 10% even (no fill, the track shows), also any gap under 60 per minute (about one worker's income; the rate moves by a worker's trip, which flickered the first minute and the gas lanes), 10% to 25% light, 25% to 50% medium, 50% and more deep; green when the player collects more, orange when less. | A relative gap reads the same early (600 against 900) and late (2,400 against 2,700 is small); both players see the same shade, mirrored. Absolute numbers are in the tooltip. |
 | D-4 | Neighbouring windows of one shade paint as one rectangle, but every window keeps its own tooltip. | The rectangles stay calm; the hover gives the numbers of that moment. |
-| D-5 | Tooltip: the lane, the window's time, both players' income and workers (the block's player first), the difference with its share: `Minerals income 4:00–4:07`, `A 2,410 per minute, 44 workers`, `B 2,090 per minute, 38 workers`, `difference +320 per minute (13%)`. Workers are the active workers of the sample (all workers, also in the gas lane). | The maintainer: "show the enemy workers and income, as well as our"; impersonal texts name the players. |
+| D-5 | Tooltip: the lane, the window's time, both players' income and workers (the block's player first), the difference with its percent: `Minerals income 4:00–4:07`, `A 2,410 per minute, 44 workers`, `B 2,090 per minute, 38 workers`, `difference +320 per minute (+15%)`; the percent is the player's income against the opponent's, `(own − opponent) / opponent`, so the same moment reads +100% for the player who collects twice as much and −50% for the other (maintainer, 2026-12-22); no percent when the opponent collects nothing. Workers are the active workers of the sample (all workers, also in the gas lane). | The maintainer: "show the enemy workers and income, as well as our"; impersonal texts name the players. |
 | D-6 | Only games with exactly two players with samples; team games, observers' games and single-player replays show no delta lanes. | "for 1v1". |
-| D-7 | Labels `Minerals income delta` / `Gas income delta`, shortened to `Minerals delta`, then `Minerals`, when the label column is narrow. No ranking, no value. | "nothing is rated". |
+| D-7 | Labels `Minerals income difference` / `Gas income difference` ("difference", not "delta", so every player understands it; maintainer, 2026-12-22), shortened to `Minerals difference`, then `Minerals`, when the label column is narrow. No ranking, no value. | "nothing is rated". |
 | D-8 | The lanes belong to the player's resource lanes model (one more part of the same block), 4 px below the gas lane, the same 8 px lanes on 16 px rows. | "below the resources lines, same layout"; heights stay in one place. |
 | D-9 | Colors: green 165,214,167 / 102,187,106 / 46,125,50; orange 255,204,128 / 255,152,0 / 230,81,0; the same on the dark theme (areas keep their hues, as the bank levels). | Shades of green and orange, readable on both tracks. |
 | D-10 | A golden of the delta segments over the fixture replays (`ant TEST_GOLDEN_INCOME`, `test/golden/epic28-income.txt`). | The same steps as the resource heat map (Epic 24 S08). |
+
+
+## Open question (2026-12-22)
+
+- **OQ-1: shade by absolute or relative difference?** Today D-3 shades by the gap over the higher income: 10%, 25% and 50% below the higher income, which is +11%, +33% and +100% above the lower one, so both players get the same shade, mirrored. Options: (a) keep it; (b) shade by the absolute gap per minute, in steps of a few workers' income, the same steps for minerals and gas; (c) shade by the percent of the opponent's income with the same steps up and down (+50% and −50%), which is not mirrored.
 
 ## 3. Stories
 

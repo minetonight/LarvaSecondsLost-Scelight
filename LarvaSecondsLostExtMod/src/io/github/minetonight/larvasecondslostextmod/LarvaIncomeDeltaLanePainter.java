@@ -72,10 +72,10 @@ final class LarvaIncomeDeltaLanePainter {
         }
     }
 
-    /** @return the longest label that fits (D-7): {@code Minerals income delta}, {@code Minerals delta}, then {@code Minerals} */
+    /** @return the longest label that fits (D-7): {@code Minerals income difference}, {@code Minerals difference}, then {@code Minerals} */
     static String fit( final FontMetrics fm, final LarvaIncomeDeltaLanesModel.Lane lane, final int width ) {
         final String shortTitle = lane.kind.getTitle();
-        for ( final String text : new String[] { lane.title, shortTitle + " delta" } )
+        for ( final String text : new String[] { lane.title, shortTitle + " difference" } )
             if ( fm.stringWidth( text ) <= width )
                 return text;
         return shortTitle;

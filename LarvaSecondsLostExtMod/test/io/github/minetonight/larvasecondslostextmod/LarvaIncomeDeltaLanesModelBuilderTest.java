@@ -35,8 +35,8 @@ public class LarvaIncomeDeltaLanesModelBuilderTest {
         assertEquals( "B", a.opponentName );
         assertEquals( 2, a.lanes.size() );
         assertEquals( ResourceKind.MINERALS, a.lanes.get( 0 ).kind );
-        assertEquals( "Minerals income delta", a.lanes.get( 0 ).title );
-        assertEquals( "Gas income delta", a.lanes.get( 1 ).title );
+        assertEquals( "Minerals income difference", a.lanes.get( 0 ).title );
+        assertEquals( "Gas income difference", a.lanes.get( 1 ).title );
 
         final LarvaIncomeDeltaLanesModel.Segment minerals = a.lanes.get( 0 ).segments.get( 0 );
         assertEquals( IncomeDeltaLevel.AHEAD, minerals.level ); // 300 of 1,000
@@ -64,11 +64,14 @@ public class LarvaIncomeDeltaLanesModelBuilderTest {
     public void theTooltipGivesBothPlayersIncomeAndWorkersThePlayerFirst() {
         final IncomeDeltaLane.Window window = new IncomeDeltaLane.Window( 5376, 5536, 2410, 2090, Integer.valueOf( 44 ), Integer.valueOf( 38 ) );
         assertEquals( "<html><b>Minerals income</b> 4:00–4:07<br/><b>A&lt;1&gt;</b> 2,410 per minute, 44 workers<br/>B 2,090 per minute, "
-                + "38 workers<br/>difference +320 per minute (13%)</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.MINERALS, window,
+                + "38 workers<br/>difference +320 per minute (+15%)</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.MINERALS, window,
                         "A<1>", "B" ) );
         final IncomeDeltaLane.Window behind = new IncomeDeltaLane.Window( 0, 160, 0, 114, null, Integer.valueOf( 1 ) );
         assertEquals( "<html><b>Gas income</b> 0:00–0:07<br/><b>A</b> 0 per minute<br/>B 114 per minute, 1 worker<br/>difference "
-                + "\u2212114 per minute (100%)</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.GAS, behind, "A", "B" ) );
+                + "\u2212114 per minute (\u2212100%)</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.GAS, behind, "A", "B" ) );
+        final IncomeDeltaLane.Window aheadOfNothing = new IncomeDeltaLane.Window( 0, 160, 114, 0, Integer.valueOf( 1 ), null );
+        assertEquals( "<html><b>Gas income</b> 0:00–0:07<br/><b>A</b> 114 per minute, 1 worker<br/>B 0 per minute<br/>difference "
+                + "+114 per minute</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.GAS, aheadOfNothing, "A", "B" ) );
     }
 
     @Test

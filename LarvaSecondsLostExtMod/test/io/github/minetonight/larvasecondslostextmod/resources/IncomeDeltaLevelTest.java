@@ -2,6 +2,7 @@ package io.github.minetonight.larvasecondslostextmod.resources;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -43,11 +44,16 @@ public class IncomeDeltaLevelTest {
     }
 
     @Test
-    public void gapPercentRoundsHalfUp() {
-        assertEquals( 13, IncomeDeltaLevel.gapPercent( 2410, 2090 ) );
-        assertEquals( 13, IncomeDeltaLevel.gapPercent( 875, 1000 ) ); // 12.5
-        assertEquals( 0, IncomeDeltaLevel.gapPercent( 0, 0 ) );
-        assertEquals( 100, IncomeDeltaLevel.gapPercent( 0, 80 ) );
+    public void percentOfOpponentIsSignedAndAsymmetric() {
+        assertEquals( Integer.valueOf( 15 ), IncomeDeltaLevel.percentOfOpponent( 2410, 2090 ) );
+        assertEquals( Integer.valueOf( -13 ), IncomeDeltaLevel.percentOfOpponent( 2090, 2410 ) );
+        assertEquals( Integer.valueOf( 100 ), IncomeDeltaLevel.percentOfOpponent( 600, 300 ) ); // twice the opponent's
+        assertEquals( Integer.valueOf( -50 ), IncomeDeltaLevel.percentOfOpponent( 300, 600 ) ); // half of it
+        assertEquals( Integer.valueOf( -13 ), IncomeDeltaLevel.percentOfOpponent( 875, 1000 ) ); // -12.5, away from zero
+        assertEquals( Integer.valueOf( 0 ), IncomeDeltaLevel.percentOfOpponent( 500, 500 ) );
+        assertEquals( Integer.valueOf( -100 ), IncomeDeltaLevel.percentOfOpponent( 0, 80 ) );
+        assertNull( IncomeDeltaLevel.percentOfOpponent( 80, 0 ) );
+        assertNull( IncomeDeltaLevel.percentOfOpponent( 0, 0 ) );
     }
 
     @Test

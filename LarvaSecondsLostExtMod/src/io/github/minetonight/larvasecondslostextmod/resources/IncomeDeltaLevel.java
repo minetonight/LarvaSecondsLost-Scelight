@@ -61,14 +61,16 @@ public enum IncomeDeltaLevel {
     }
 
     /**
-     * @return the gap as a whole percent of the higher income, rounded half up: {@code 13} for 2,410 against 2,090; 0 when neither
-     *         collects
+     * @return how much more (positive) or less (negative) the player collects than the opponent, in whole percent of the opponent's
+     *         income, rounded half away from zero: {@code +15} for 2,410 against 2,090, {@code -13} for 2,090 against 2,410, {@code +100}
+     *         for twice the opponent's income, {@code -50} for half of it; null when the opponent collects nothing
      */
-    public static int gapPercent( final int own, final int opponent ) {
-        final int higher = Math.max( own, opponent );
-        if ( higher <= 0 )
-            return 0;
-        return (int) ( ( 200L * Math.abs( own - opponent ) + higher ) / ( 2L * higher ) );
+    public static Integer percentOfOpponent( final int own, final int opponent ) {
+        if ( opponent <= 0 )
+            return null;
+        final long gap = own - (long) opponent;
+        final long rounded = ( 200L * Math.abs( gap ) + opponent ) / ( 2L * opponent );
+        return Integer.valueOf( (int) ( gap < 0 ? -rounded : rounded ) );
     }
 
     /** @return false for {@link #EVEN}: no rectangle, the track shows through */
