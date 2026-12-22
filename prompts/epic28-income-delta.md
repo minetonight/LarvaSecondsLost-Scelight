@@ -6,7 +6,7 @@
 | **Asked** | 2026-12-22, the maintainer: "income difference, with heatmap, below the resources lines, same layout. positive delta is shades of green, negative delta is shades of orange. two lines for minerals income delta and gas income delta … for 1v1 and the lines are for both players … nothing is rated … on mouse over show the enemy workers and income, as well as our. a base to start is the resource collection rate in base scelight." |
 | **Asked (2nd part)** | 2026-12-22, the maintainer: "add supply difference heatmap under the supply line. Visual as the resources heatmap. Values - 10, 20, 35, 50, 50+ total supply difference. Reference food used chart in standard scelight. Also a line for total army value difference: steps like with the resources: 300, 600, 900, 2000. On mouse over show the mineral and gas value for the standing armies. Units in production and in eggs are not counted. Reference - army current in standard scelight." |
 | **Release** | **4.4** (maintainer, 2026-12-22: the two epics swap numbers; Epic 27's bands move to 4.5 because the corpus takes longer) |
-| **Status** | S01–S09 done; S10 (eye check in Scelight, goldens) open (2026-12-22) |
+| **Status** | S01–S10 done; 4.4 committed in the Pages clone, waiting for the push (2026-12-22) |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
 
@@ -54,7 +54,7 @@ Second part: two more thin lanes under the Supply Management rail, **Supply diff
 | E28-S07 | Supply and army value levels, samples and lane builder (`difference/DifferenceLevel`, `DifferenceKind`, `GameStateSample`, `DifferenceLane`, `DifferenceLaneBuilder`; army value in `LarvaPlayerResourceSnapshot`) | done |
 | E28-S08 | Page model and painter: `LarvaDifferenceLanesModel`, its builder (1v1 pairing, tooltips), `LarvaDifferenceLanePainter` under the Supply Management rail, palette colors | done |
 | E28-S09 | Help and legends describe the two lanes | done |
-| E28-S10 | Checks: `ant TEST`; the goldens and a look at the page in Scelight (the maintainer's Scelight was running, so no headless run) | open |
+| E28-S10 | Checks: `ant TEST`, the seven golden targets, a look at the page in Scelight | done |
 
 ### E28-S01 Delta levels, windows and lane builder
 
@@ -106,4 +106,5 @@ Second part: two more thin lanes under the Supply Management rail, **Supply diff
 ### Second part (supply and army value, 2026-12-22)
 
 - `DISPLAY=:0 ant TEST` (Java 17): OK, 902 tests (new: `DifferenceLevelTest`, `DifferenceLaneBuilderTest`, `LarvaDifferenceLanesTest`); the pixel references are unchanged.
-- Not run yet: the golden targets and the eye check (the maintainer's Scelight was running; one JVM rule).
+- The seven golden targets (`MULTI`, `SCENARIO`, `SUPPLY`, `PRODUCTION`, `RHYTHM`, `RESOURCES`, `INCOME`) pass unchanged; the new lanes are not in a golden.
+- Checked by eye in Scelight 4.4 through the dev channel (`page-snapshot` of `2026-07-03 - (T)CookieMan VS (Z)Scorpion`, dark theme): both blocks show the two lanes under the Supply Management label lines, before the Larva spent lane (Zerg) and the CC uptime line (Terran); the Zerg block is green in supply and army from the mid game, the Terran block the orange mirror.

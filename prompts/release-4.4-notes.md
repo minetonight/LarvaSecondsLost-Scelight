@@ -1,6 +1,6 @@
 # Release notes: 4.4
 
-**Status:** prepared, not published. 4.4 is Epic 28 (difference lanes). The two epics swapped numbers (maintainer, 2026-12-22): Epic 27's new bands take longer to collect replays for, so they move to **4.5** (`prompts/release-4.5-notes.md`).
+**Status:** committed in the Pages clone (`Larva Seconds Lost 4.4`), waiting for the maintainer's push; then `ant SMOKE_CHECK_RELEASE`. 4.4 is Epic 28 (difference lanes). The two epics swapped numbers (maintainer, 2026-12-22): Epic 27's new bands take longer to collect replays for, so they move to **4.5** (`prompts/release-4.5-notes.md`).
 
 ## Done (RELEASING.md, steps 1–4)
 
@@ -9,10 +9,10 @@
 3. The manifest changes below are in `release/resources/Scelight-mod-x-manifest-template.xml`.
 4. `ant TEST` and `ant BUILD_RELEASE` (with `CHECK_RELEASE`).
 
-## Still to do
+## Steps 5–7
 
-5. Local check: stop Scelight, `ant INSTALL_DEPLOYMENT`, start Scelight, open a 1v1 replay: the income lanes under the resource lanes, the supply and army value lanes under the Supply Management rail, in both themes. Run the six golden targets while Scelight is stopped (E28-S10).
-6. `ant PUBLISH_RELEASE`, review and commit in the Pages clone; the maintainer pushes; then `ant SMOKE_CHECK_RELEASE`.
+5. Done: local check (`INSTALL_DEPLOYMENT`, page snapshot of a TvZ), the seven golden targets pass.
+6. Done: `ant PUBLISH_RELEASE`, reviewed and committed in the Pages clone. Open: the maintainer pushes; then `ant SMOKE_CHECK_RELEASE`.
 7. Optional: a landing page screenshot of the difference lanes (crop Scelight's title bar, strip metadata).
 
 ## What is in it

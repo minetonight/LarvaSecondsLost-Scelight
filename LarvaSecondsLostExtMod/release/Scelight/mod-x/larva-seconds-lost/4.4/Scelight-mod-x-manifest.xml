@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <extModManifestBean v="1">
     <name>Larva Seconds Lost</name>
-    <version major="4" minor="3" revision="0" v="1"/>
+    <version major="4" minor="4" revision="0" v="1"/>
     <buildInfo v="1">
-        <buildNumber>312</buildNumber>
-        <date>2026-12-19T09:40:50.025+02:00</date>
+        <buildNumber>315</buildNumber>
+        <date>2026-12-22T20:58:40.896+02:00</date>
     </buildInfo>
     <apiVersion major="1" minor="5" revision="2" v="1"/>
     <folder>larva-seconds-lost</folder>
@@ -18,7 +18,7 @@
         </contact>
     </authorList>
     <homePage>https://minetonight.github.io/scelight/larva-seconds-lost/</homePage>
-    <shortDesc>Zerg larva and inject analysis, Terran and Protoss production and energy analysis: uptime, supply blocks, macro milestones, resource heat maps and spending quotient, league benchmarks and multi-replay averages.</shortDesc>
+    <shortDesc>Zerg larva and inject analysis, Terran and Protoss production and energy analysis: uptime, supply blocks, macro milestones, resource heat maps and spending quotient, income, supply and army differences to the opponent, league benchmarks and multi-replay averages.</shortDesc>
     <description><![CDATA[
         <html><body>
             <p><b>Larva Seconds Lost</b> shows how well you use your larva and injects as Zerg, and how busy your production and how fast your MULE and chrono energy were as Terran or Protoss, for one replay or averaged over many replays.</p>
@@ -31,6 +31,7 @@
                 <li><b>Spending rhythm:</b> how often you come back to spend larva (the larva gap between rounds of eggs, and how long larva wait), with a Larva spent lane on the replay page.</li>
                 <li><b>Terran and Protoss:</b> worker and army production uptime, reactor slots, production capacity, third base timing, army supply at 8:00 and MULE or chrono gaps, ranked per matchup (TvZ and PvZ, and TvT, TvP and PvP where a value separates the leagues); rails for townhalls with their energy, production buildings and research.</li>
                 <li><b>Resources and spending quotient:</b> the minerals and gas left in the bank as a heat map per player, with Scelight's spending quotient for both together and each alone, ranked per race and matchup.</li>
+                <li><b>Difference lanes:</b> in a 1v1, each player's minerals and gas income, supply and standing army value against the opponent's over the game, green while higher and orange while lower, with both players' numbers on hover.</li>
                 <li><b>Supply Management:</b> every supply block on the replay page, colored by its cause, with preventive and reactive overlords (depots, pylons) and a league rank.</li>
                 <li><b>Multi analysis:</b> pooled tables for All games and each matchup, for one or two target races and up to two tracked players; games without a Zerg count too.</li>
                 <li><b>Milestones:</b> when you reached 44, 55, 66 and 80 drones and 100, 150 and 200 supply, ranked per matchup against league bands, for one replay and as your median over many.</li>
