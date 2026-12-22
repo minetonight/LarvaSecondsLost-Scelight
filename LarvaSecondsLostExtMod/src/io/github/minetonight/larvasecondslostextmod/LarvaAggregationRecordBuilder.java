@@ -102,6 +102,7 @@ final class LarvaAggregationRecordBuilder {
         else
             addPhaseData( builder, input.phaseTable, converter );
         builder.milestoneLoops( LarvaMilestoneCalculator.compute( input.snapshots, input.queenBirthLoops ) );
+        builder.startingWorkers( input.snapshots == null || input.snapshots.isEmpty() ? null : input.snapshots.get( 0 ).getWorkersActiveCount() );
         if ( input.supply != null )
             builder.supply( input.supply.getBlockCount(), input.supply.getBlockedLoops(), input.supply.getPreventiveProviders(),
                     input.supply.getBlockEndingProviders() );
@@ -180,8 +181,8 @@ final class LarvaAggregationRecordBuilder {
             if ( production == null )
                 builder.missingPhaseTable( true );
             else
-                addTerranProtossValues( builder.production( production ), analysis, report.getResourceSnapshotsByPlayerName().get( input.name ),
-                        converter );
+                addTerranProtossValues( builder.production( production ).startingWorkers( analysis.getStartingWorkers() ), analysis,
+                        report.getResourceSnapshotsByPlayerName().get( input.name ), converter );
             game.addTerranProtossPlayer( builder.build() );
         }
     }

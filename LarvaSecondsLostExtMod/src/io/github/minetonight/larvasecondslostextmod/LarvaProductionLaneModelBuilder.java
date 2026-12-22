@@ -103,6 +103,7 @@ final class LarvaProductionLaneModelBuilder {
         line.append( " and " ).append( army ).append( army == 1 ? " army unit produced" : " army units produced" );
         if ( analysis.getEnergy() != null && !analysis.getEnergy().getTownhalls().isEmpty() )
             line.append( ", " ).append( Math.round( analysis.getEnergy().energyMissedIn( 0, analysis.getEndLoop() ) ) ).append( " energy missed" );
+        line.append( LarvaStartingWorkers.overviewSuffix( analysis.getStartingWorkers() ) ); // Epic 27, OQ-2
         return line.toString();
     }
 

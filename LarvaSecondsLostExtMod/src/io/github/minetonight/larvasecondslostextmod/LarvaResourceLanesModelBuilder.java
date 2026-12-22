@@ -32,7 +32,9 @@ final class LarvaResourceLanesModelBuilder {
             final List< ResourceSample > samples = ResourceSample.fromSnapshots( entry.getValue() );
             if ( samples.size() < 2 )
                 continue;
-            lanes.put( entry.getKey(), build( entry.getKey(), samples, report.getSpendingQuotient( entry.getKey() ), matchupOf( report, entry.getKey() ),
+            // Epic 27, OQ-2: no bucket, no rank, for a player who started with fewer workers than the bands' games
+            final LarvaMatchupBucket bucket = report.isRanked( entry.getKey() ) ? matchupOf( report, entry.getKey() ) : null;
+            lanes.put( entry.getKey(), build( entry.getKey(), samples, report.getSpendingQuotient( entry.getKey() ), bucket,
                     report.getReplayLengthLoops() ) );
         }
         return lanes;

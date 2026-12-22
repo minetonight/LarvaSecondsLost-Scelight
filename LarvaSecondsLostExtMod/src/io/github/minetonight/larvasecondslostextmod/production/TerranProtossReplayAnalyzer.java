@@ -184,9 +184,15 @@ public final class TerranProtossReplayAnalyzer {
                     .energy( energy ).chrono( chrono ).research( researchIntervals ).samples( stats.samplesOf( player.playerId ) ).phases( player.phases )
                     .capacity( ProductionCapacity.build( own, intervals, warpGates, production, table, baseBuild ) ) );
             byPlayerId.put( key, new TerranProtossPlayerAnalysis( player.playerId, player.race, own, energy, intervals, warpGates, production, skill,
-                    supply, player.phases, baseBuild, table.isMeasured( baseBuild ), playerEnd, chrono, player.opponentRace ) );
+                    supply, player.phases, baseBuild, table.isMeasured( baseBuild ), playerEnd, chrono, player.opponentRace,
+                    startingWorkersOf( stats.samplesOf( player.playerId ) ) ) );
         }
         return byPlayerId;
+    }
+
+    /** @return the active workers of the first sample (Epic 27, OQ-2: 8 in patch 5.0.16, 12 otherwise); null without samples */
+    static Integer startingWorkersOf( final PlayerStatsSamples samples ) {
+        return samples.getSamples().isEmpty() ? null : Integer.valueOf( samples.getSamples().get( 0 ).workersActive );
     }
 
     /**

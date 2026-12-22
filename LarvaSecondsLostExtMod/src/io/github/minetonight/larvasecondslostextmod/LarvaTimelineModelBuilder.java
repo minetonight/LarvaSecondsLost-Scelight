@@ -951,7 +951,8 @@ public class LarvaTimelineModelBuilder {
             final Integer injectedTotal = playerInjectedTotals.get( playerName );
             final Integer generatedTotal = playerLarvaGeneratedTotals.get( playerName );
             groupOverviewLabelMap.put( playerName, overviewLabel( generatedTotal == null ? 0 : generatedTotal.intValue(), entry.getValue().intValue(),
-                    injectedTotal == null ? 0 : injectedTotal.intValue() ) );
+                    injectedTotal == null ? 0 : injectedTotal.intValue() )
+                    + LarvaStartingWorkers.overviewSuffix( larvaAnalysisReport == null ? null : larvaAnalysisReport.getStartingWorkers( playerName ) ) );
         }
         return groupOverviewLabelMap;
     }
@@ -1121,7 +1122,7 @@ public class LarvaTimelineModelBuilder {
             final List< LarvaPlayerResourceSnapshot > snapshots = larvaAnalysisReport.getResourceSnapshotsByPlayerName().get( playerName );
             final LarvaMatchupBucket matchup = replaySummary == null ? null : replaySummary.getPlayerMatchup( playerName );
             milestonesMap.put( playerName, new LarvaPlayerMilestones( matchup, LarvaMilestoneCalculator.compute( snapshots,
-                    larvaAnalysisReport.getQueenBirthLoopsByPlayerName().get( playerName ) ) ) );
+                    larvaAnalysisReport.getQueenBirthLoopsByPlayerName().get( playerName ) ), larvaAnalysisReport.isRanked( playerName ) ) );
         }
         return milestonesMap;
     }

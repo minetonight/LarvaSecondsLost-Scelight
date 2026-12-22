@@ -51,6 +51,19 @@ public class LarvaMilestoneTableViewModelsTest {
         assertEquals( "n/a", table.getCell( 1, col( LarvaMilestone.DRONES_66 ) ) ); // 66 drones: not reached, and ZvZ has no band
     }
 
+    /** Epic 27, OQ-2: a player who started with 8 workers keeps the times and gets no ranks */
+    @Test
+    public void fewerStartingWorkersKeepTheTimesWithoutRanks() {
+        final LarvaTableViewModel table = LarvaMilestoneTableViewModels
+                .fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVZ, loops(), false ) );
+        assertEquals( "ranking (ZvZ)", table.getRowLabel( 1 ) );
+        assertEquals( "5:00", table.getCell( 0, col( LarvaMilestone.DRONES_44 ) ) );
+        for ( int column = 0; column < table.getColumnCount(); column++ ) {
+            assertEquals( "n/a", table.getCell( 1, column ) );
+            assertEquals( "", table.getBoldText( 1, column ) );
+        }
+    }
+
     @Test
     public void anUnknownMatchupIsRatedAgainstAllGames() {
         final LarvaPlayerMilestones milestones = new LarvaPlayerMilestones( null, loops() );

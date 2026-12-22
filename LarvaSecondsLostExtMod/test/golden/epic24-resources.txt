@@ -2,9 +2,9 @@
 #label,file,player,kind,text
 #segment,file,player,kind,start,end,level,highest
 sq,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,ScorpionБГ,ZERG,ZVT,29483,29264,183,1058,2207,102,691,1808,98,366,398,52,102
-label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,RESOURCES,Resources available (102 SQ) top 75% dia
-label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,MINERALS,Minerals available (98 SQ) top 100% dia
-label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,GAS,Gas available (52 SQ) top 60% gold
+label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,RESOURCES,Resources available (102 SQ)
+label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,MINERALS,Minerals available (98 SQ)
+label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,GAS,Gas available (52 SQ)
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,RESOURCES,1,5760,EMPTY,281
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,RESOURCES,5760,6080,YELLOW,333
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,RESOURCES,6080,6400,EMPTY,219
@@ -180,9 +180,9 @@ segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,GAS,2560
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,GAS,26080,29280,EMPTY,279
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,ScorpionБГ,GAS,29280,29441,YELLOW,395
 sq,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,-,-,-,fificent,TERRAN,TVZ,29483,29262,183,888,1650,82,674,1376,78,213,274,65,82
-label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,RESOURCES,Resources available (82 SQ) top 50% gold
-label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,MINERALS,Minerals available (78 SQ) top 100% silver
-label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,GAS,Gas available (65 SQ) top 65% masters
+label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,RESOURCES,Resources available (82 SQ)
+label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,MINERALS,Minerals available (78 SQ)
+label,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,GAS,Gas available (65 SQ)
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,RESOURCES,1,4640,EMPTY,270
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,RESOURCES,4640,5600,YELLOW,496
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,RESOURCES,5600,6560,EMPTY,256
@@ -327,9 +327,9 @@ segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,GAS,27680,28
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,GAS,28160,28640,YELLOW,372
 segment,2026-07-03- - (Z)Scorpion VS (T)fificent.SC2Replay,fificent,GAS,28640,29441,EMPTY,269
 sq,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,-,-,-,CookieMan,TERRAN,TVZ,10626,10390,65,338,1037,86,216,931,97,121,106,77,86
-label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,RESOURCES,Resources available (86 SQ) top 95% plat
-label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,MINERALS,Minerals available (97 SQ) top 40% plat
-label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,GAS,Gas available (77 SQ) top 20% GM
+label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,RESOURCES,Resources available (86 SQ)
+label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,MINERALS,Minerals available (97 SQ)
+label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,GAS,Gas available (77 SQ)
 segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,RESOURCES,1,2240,EMPTY,295
 segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,RESOURCES,2240,2560,YELLOW,435
 segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,RESOURCES,2560,4480,EMPTY,256
@@ -365,9 +365,9 @@ segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,GAS,8480,97
 segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,GAS,9760,10080,EMPTY,292
 segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,CookieMan,GAS,10080,10587,YELLOW,368
 sq,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,-,-,-,ScorpionБГ,ZERG,ZVT,10626,10584,67,319,1317,101,280,1264,103,38,53,115,101
-label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,RESOURCES,Resources available (101 SQ) top 80% dia
-label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,MINERALS,Minerals available (103 SQ) top 55% dia
-label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,GAS,Gas available (115 SQ) top 5% pro
+label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,RESOURCES,Resources available (101 SQ)
+label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,MINERALS,Minerals available (103 SQ)
+label,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,GAS,Gas available (115 SQ)
 segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,RESOURCES,1,5280,EMPTY,253
 segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,RESOURCES,5280,5920,YELLOW,501
 segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,RESOURCES,5920,6080,ORANGE,661

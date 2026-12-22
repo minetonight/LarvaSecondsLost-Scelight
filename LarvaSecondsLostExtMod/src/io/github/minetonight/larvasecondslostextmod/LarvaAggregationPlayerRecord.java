@@ -54,7 +54,11 @@ public final class LarvaAggregationPlayerRecord {
     /** Epic 23 (E23-S23): the production, energy and capacity sums of a Terran or Protoss player-game; null for a Zerg player. */
     private final io.github.minetonight.larvasecondslostextmod.production.ProductionGameSums production;
 
+    /** Epic 27, OQ-2: the active workers of the player's first {@code PlayerStats} sample; null when unknown. */
+    private final Integer startingWorkers;
+
     private LarvaAggregationPlayerRecord( final Builder b ) {
+        startingWorkers = b.startingWorkers;
         production = b.production;
         identityKey = b.identityKey;
         toonString = b.toonString;
@@ -168,6 +172,11 @@ public final class LarvaAggregationPlayerRecord {
         return rhythmStats;
     }
 
+    /** @return false if the player started with fewer workers than the bands' games (Epic 27, OQ-2): the game gets no ranks */
+    public boolean isRanked() {
+        return LarvaStartingWorkers.isRanked( startingWorkers );
+    }
+
     /** @return the production sums of a Terran or Protoss player-game (E23-S23); null for a Zerg player or without an analysis */
     public io.github.minetonight.larvasecondslostextmod.production.ProductionGameSums getProduction() {
         return production;
@@ -207,6 +216,14 @@ public final class LarvaAggregationPlayerRecord {
         private final Map< LarvaGamePhase, RhythmPhaseStats > rhythmStats = new EnumMap<>( LarvaGamePhase.class );
 
         private io.github.minetonight.larvasecondslostextmod.production.ProductionGameSums production;
+
+        private Integer startingWorkers;
+
+        /** Epic 27, OQ-2: the active workers of the player's first {@code PlayerStats} sample; null when unknown. */
+        public Builder startingWorkers( final Integer startingWorkers ) {
+            this.startingWorkers = startingWorkers;
+            return this;
+        }
 
         /** Epic 23: the production sums of a Terran or Protoss player-game. */
         public Builder production( final io.github.minetonight.larvasecondslostextmod.production.ProductionGameSums production ) {

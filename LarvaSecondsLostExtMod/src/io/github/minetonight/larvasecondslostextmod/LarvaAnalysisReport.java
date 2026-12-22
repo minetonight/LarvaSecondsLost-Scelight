@@ -434,7 +434,7 @@ public class LarvaAnalysisReport {
         for ( final Map.Entry< String, TerranProtossPlayerAnalysis > entry : terranProtossByPlayerName.entrySet() ) {
             final LarvaMatchupBucket matchup = LarvaMatchupBucket.of( entry.getValue().getRace(), entry.getValue().getOpponentRace() );
             byName.put( entry.getKey(), new LarvaPlayerMilestones( matchup,
-                    LarvaMilestoneCalculator.compute( resourceSnapshotsByPlayerName.get( entry.getKey() ) ) ) );
+                    LarvaMilestoneCalculator.compute( resourceSnapshotsByPlayerName.get( entry.getKey() ) ), isRanked( entry.getKey() ) ) );
         }
         return byName;
     }
@@ -474,6 +474,17 @@ public class LarvaAnalysisReport {
 
     public LarvaPlayerPhaseTable getPlayerPhaseTable( final String playerName ) {
         return playerName == null ? null : playerPhaseTableByPlayerName.get( playerName );
+    }
+
+    /** @return the active workers of the player's first {@code PlayerStats} sample (Epic 27, OQ-2); null for an unknown player */
+    Integer getStartingWorkers( final String playerName ) {
+        final List< LarvaPlayerResourceSnapshot > snapshots = playerName == null ? null : resourceSnapshotsByPlayerName.get( playerName );
+        return snapshots == null || snapshots.isEmpty() ? null : snapshots.get( 0 ).getWorkersActiveCount();
+    }
+
+    /** @return false if the player started with fewer workers than the bands' games ({@link LarvaStartingWorkers}): no ranks */
+    boolean isRanked( final String playerName ) {
+        return LarvaStartingWorkers.isRanked( getStartingWorkers( playerName ) );
     }
 
     /**

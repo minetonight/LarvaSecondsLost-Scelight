@@ -164,8 +164,13 @@ final class LarvaTerranProtossTableViewModels {
         return race == LarvaRace.TERRAN ? "T" : race == LarvaRace.PROTOSS ? "P" : race == LarvaRace.ZERG ? "Z" : "?";
     }
 
-    /** @return the bands' bucket of the player's game: its matchup (Epic 24: TvP, TvT, PvT and PvP too); null against a random race */
+    /**
+     * @return the bands' bucket of the player's game: its matchup (Epic 24: TvP, TvT, PvT and PvP too); null against a random race and for a
+     *         player who started with fewer workers than the bands' games (Epic 27, OQ-2): no ranks
+     */
     static LarvaMatchupBucket bucket( final TerranProtossPlayerAnalysis analysis ) {
+        if ( !LarvaStartingWorkers.isRanked( analysis.getStartingWorkers() ) )
+            return null;
         return LarvaMatchupBucket.of( analysis.getRace(), analysis.getOpponentRace() );
     }
 

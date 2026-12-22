@@ -156,4 +156,15 @@ public class LarvaTerranProtossTableViewModelsTest {
         for ( int column = 0; column < table.getColumnCount(); column++ )
             assertEquals( LarvaStatFormat.NOT_AVAILABLE, table.getCell( 1, column ) );
     }
+
+    /** Epic 27, OQ-2: a player who started with 8 workers has no bucket, so every rank of the T/P tables reads n/a */
+    @Test
+    public void fewerStartingWorkersHaveNoBucket() {
+        assertEquals( LarvaMatchupBucket.TVZ, LarvaTerranProtossTableViewModels.bucket( TerranProtossTestPlayers.terranStartingWith( 12 ) ) );
+        assertNull( LarvaTerranProtossTableViewModels.bucket( TerranProtossTestPlayers.terranStartingWith( 8 ) ) );
+        assertTrue( LarvaProductionLaneModelBuilder.overviewLine( TerranProtossTestPlayers.terranStartingWith( 8 ) )
+                .endsWith( ", started with 8 workers, " + LarvaStartingWorkers.NOT_RANKED_NOTE ) );
+        assertEquals( LarvaProductionLaneModelBuilder.overviewLine( TerranProtossTestPlayers.terran() ),
+                LarvaProductionLaneModelBuilder.overviewLine( TerranProtossTestPlayers.terranStartingWith( 12 ) ) );
+    }
 }

@@ -44,6 +44,9 @@ public final class TerranProtossPlayerAnalysis {
     /** the other player's race (a 1v1): with the player's race, the bucket of the rankings (Epic 24: every T/P matchup) */
     private final LarvaRace opponentRace;
 
+    /** the active workers of the player's first {@code PlayerStats} sample (Epic 27, OQ-2: 8 in patch 5.0.16); null when unknown */
+    private final Integer startingWorkers;
+
     TerranProtossPlayerAnalysis( final int playerId, final LarvaRace race, final PlayerStructures structures, final PlayerEnergyAnalysis energy,
             final ProductionIntervalBuilder.Result intervals, final WarpGateModel.Result warpGates, final PlayerProductionAnalysis production,
             final PlayerSkillMetrics skillMetrics, final PlayerSupplyAnalysis supply, final Map< LarvaGamePhase, LarvaPhaseInterval > phases,
@@ -56,6 +59,16 @@ public final class TerranProtossPlayerAnalysis {
             final ProductionIntervalBuilder.Result intervals, final WarpGateModel.Result warpGates, final PlayerProductionAnalysis production,
             final PlayerSkillMetrics skillMetrics, final PlayerSupplyAnalysis supply, final Map< LarvaGamePhase, LarvaPhaseInterval > phases,
             final int baseBuild, final boolean trainTimesMeasured, final int endLoop, final ChronoWindows chrono, final LarvaRace opponentRace ) {
+        this( playerId, race, structures, energy, intervals, warpGates, production, skillMetrics, supply, phases, baseBuild, trainTimesMeasured,
+                endLoop, chrono, opponentRace, null );
+    }
+
+    TerranProtossPlayerAnalysis( final int playerId, final LarvaRace race, final PlayerStructures structures, final PlayerEnergyAnalysis energy,
+            final ProductionIntervalBuilder.Result intervals, final WarpGateModel.Result warpGates, final PlayerProductionAnalysis production,
+            final PlayerSkillMetrics skillMetrics, final PlayerSupplyAnalysis supply, final Map< LarvaGamePhase, LarvaPhaseInterval > phases,
+            final int baseBuild, final boolean trainTimesMeasured, final int endLoop, final ChronoWindows chrono, final LarvaRace opponentRace,
+            final Integer startingWorkers ) {
+        this.startingWorkers = startingWorkers;
         this.opponentRace = opponentRace;
         this.endLoop = endLoop;
         this.chrono = chrono;
@@ -71,6 +84,11 @@ public final class TerranProtossPlayerAnalysis {
         this.phases = Collections.unmodifiableMap( new LinkedHashMap<>( phases ) );
         this.baseBuild = baseBuild;
         this.trainTimesMeasured = trainTimesMeasured;
+    }
+
+    /** @return the active workers of the player's first {@code PlayerStats} sample (Epic 27, OQ-2); null when unknown */
+    public Integer getStartingWorkers() {
+        return startingWorkers;
     }
 
     /** @return the chrono boost windows on the player's structures (none for a Terran) */

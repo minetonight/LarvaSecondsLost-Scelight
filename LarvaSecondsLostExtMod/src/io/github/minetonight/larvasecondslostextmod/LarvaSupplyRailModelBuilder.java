@@ -54,8 +54,9 @@ final class LarvaSupplyRailModelBuilder {
                 lines.add( new LarvaSupplyRailModel.Line( LarvaGameClock.loopToMs( line.getStartLoop() ), LarvaGameClock.loopToMs( line.getEndLoop() ),
                         line.isPreventive(), line.isKilled() ) );
         }
-        final LarvaRanking ranking = ratingFormatter.rank( bucket, analysis.getPreventiveProviders(), analysis.getBlockEndingProviders(),
-                analysis.getBlockCount() );
+        // Epic 27, OQ-2: no rank for a player who started with fewer workers than the bands' games
+        final LarvaRanking ranking = report != null && !report.isRanked( playerName ) ? LarvaRanking.NOT_AVAILABLE
+                : ratingFormatter.rank( bucket, analysis.getPreventiveProviders(), analysis.getBlockEndingProviders(), analysis.getBlockCount() );
         return new LarvaSupplyRailModel( rankLine( ranking ), blocksLabel( analysis.getBlockCount(), analysis.getBlockedLoops() ),
                 extraLabel( analysis.getOpeningLoops(), analysis.getMaxedLoops() ), LarvaGameClock.loopToMs( analysis.getLastLiveLoop() ), zones, lines,
                 words.laneLabel );

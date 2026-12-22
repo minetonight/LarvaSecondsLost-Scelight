@@ -11,9 +11,11 @@
 # 81102-81433 5.0.2 | 82893 5.0.5 | 83830 5.0.6 | 84643 5.0.7 | 86383 5.0.8 | 87702 5.0.9 | 88500-89165 5.0.10 |
 # 89634-90870 5.0.11 | 91115 5.0.12 | 92028-92440 5.0.13 | 93272-94137 5.0.14 | 95248-95841 5.0.15.
 
-# Builds measured: the corpus (60321-95841) and the two TvZ fixtures (97425, 5.0.16: SCV 271 x38, marine 399 x21, marauder,
-# banshee and siege tank as 5.0.15). Later builds keep the last values and count as not measured.
-builds.lastMeasured 0 97425
+# Builds measured: the corpus (60321-95841), the two TvZ fixtures (97425, 5.0.16: SCV 271 x38, marine 399 x21, marauder,
+# banshee and siege tank as 5.0.15) and 5.0.17 (Epic 27, S08: 59 ladder replays of 98310 and 98745, 85 T/P player-games; every train
+# time and warp gate cooldown as 5.0.15 except the reaper; high templar warp-ins 720 apart, stalkers from 516). Later builds keep the
+# last values and count as not measured.
+builds.lastMeasured 0 98745
 
 # Chrono boost: 448 loops from the command (1,257 of 1,546 estimates); a boosted loop counts 1.5 (probes 181 loops apart, 780 pairs). F-14.
 chrono.loops 0 448
@@ -35,6 +37,10 @@ train.Raven 89634 767
 # 94137 18, 95841 8 pairs, lowest 510-511). No tight pair between 5.0.10 (88500: lowest 614) and 5.0.13: the change is placed with
 # the observer's at 5.0.13 (92028), not pinned.
 train.Sentry 92028 511
+# Reaper: 719 in the balance data and through 5.0.15 (94137: 56 pairs, lowest 719, 21 at 719; 95299: 12 pairs, 7 at 719); 716 on
+# 5.0.17 (98745: 28 pairs, lowest 716, 15 at 716: 32 s). 98310 has no tight pair (4 pairs, lowest 759): placed at 98310, the first
+# 5.0.17 build, not pinned.
+train.Reaper 98310 716
 # Mothership: 2559 in the balance data; at most 1999 from 5.0.12 on (91115 4 pairs, 95299 7, 95841 11, lowest 1999; probes queued
 # right before it). No tight pair before 5.0.12 (89720: lowest 2648): placed at 91115, not pinned.
 train.Mothership 91115 1999

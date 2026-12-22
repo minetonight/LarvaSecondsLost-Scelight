@@ -27,6 +27,8 @@ final class LarvaMilestoneTableViewModels {
     static LarvaTableViewModel fromPlayerMilestones( final LarvaPlayerMilestones milestones ) {
         final LarvaMatchupBucket bucket = milestones.getRatingBucket();
         final LarvaRace race = bucket.getPlayerRace();
+        if ( !milestones.isRanked() ) // Epic 27, OQ-2
+            return unranked( milestones, race, bucket.getLabel() );
         final LarvaMilestone[] all = LarvaMilestone.of( race ); // 2026-12-19: queens only for a Zerg
         final String[] headers = new String[ all.length ];
         final String[][] cells = new String[ BODY_ROW_COUNT ][ all.length ];

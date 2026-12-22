@@ -45,6 +45,8 @@ final class LarvaPhaseTableViewModels {
     static LarvaTableViewModel fromPlayerPhaseTable( final LarvaPlayerPhaseTable table, final PlayerRhythmAnalysis rhythm,
             final LarvaAnalysisReport report ) {
         final LarvaGamePhase[] phases = LarvaGamePhase.values();
+        // Epic 27, OQ-2: no ranks for a player who started with fewer workers than the bands' games
+        final boolean ranked = report == null || table == null || report.isRanked( table.getPlayerName() );
         final String[] headers = new String[ phases.length ];
         final String[][] cells = new String[ SINGLE_REPLAY_ROW_LABELS.length ][ phases.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ SINGLE_REPLAY_ROW_LABELS.length ][ phases.length ];
@@ -59,8 +61,8 @@ final class LarvaPhaseTableViewModels {
             // maintainer 2026-12-16: the inject-missed larva follows the inject uptime
             cells[ 2 ][ column ] = LarvaStatFormat.formatRate( stats == null ? null : stats.getMissedInjectLarvaPerHatchPerMinute() );
             cells[ 3 ][ column ] = LarvaStatFormat.formatRate( spawned );
-            final LarvaRanking spawnedRanking = RATING_FORMATTER.rankSpawnedLarva( phase, spawned );
-            final LarvaRanking missedRanking = RATING_FORMATTER.rankMissedLarva( phase, missed );
+            final LarvaRanking spawnedRanking = ranked ? RATING_FORMATTER.rankSpawnedLarva( phase, spawned ) : LarvaRanking.NOT_AVAILABLE;
+            final LarvaRanking missedRanking = ranked ? RATING_FORMATTER.rankMissedLarva( phase, missed ) : LarvaRanking.NOT_AVAILABLE;
             cells[ 4 ][ column ] = spawnedRanking.getText();
             bold[ 4 ][ column ] = LarvaTableViewModel.boldLabel( spawnedRanking ); // E20-S12: the league inside the bands is bold
             cells[ 5 ][ column ] = LarvaStatFormat.formatRate( missed );
@@ -70,7 +72,7 @@ final class LarvaPhaseTableViewModels {
             final RhythmPhaseStats rhythmStats = rhythm == null ? null : rhythm.getPhaseStats( phase );
             final Double gapLoops = rhythmStats == null ? null : rhythmStats.getSpendingGapLoops();
             cells[ 7 ][ column ] = formatSpendingGap( rhythmStats );
-            final LarvaRanking gapRanking = RATING_FORMATTER.rankSpendingGap( phase, gapLoops );
+            final LarvaRanking gapRanking = ranked ? RATING_FORMATTER.rankSpendingGap( phase, gapLoops ) : LarvaRanking.NOT_AVAILABLE;
             cells[ 8 ][ column ] = gapRanking.getText();
             bold[ 8 ][ column ] = LarvaTableViewModel.boldLabel( gapRanking );
             cells[ 9 ][ column ] = LarvaStatFormat.formatSeconds( rhythmStats == null ? null : rhythmStats.getLarvaWaitLoops() );

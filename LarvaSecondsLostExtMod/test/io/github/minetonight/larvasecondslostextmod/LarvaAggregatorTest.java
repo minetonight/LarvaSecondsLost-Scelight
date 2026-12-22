@@ -207,6 +207,24 @@ public class LarvaAggregatorTest {
         return run( games, "A" ).getMilestoneCell( LarvaMatchupBucket.ALL, LarvaMilestone.SUPPLY_200 );
     }
 
+    /** Epic 27, OQ-2: one game that started with 8 workers leaves the pooled values in place and the bucket without ranks */
+    @Test
+    public void aGameWithFewerStartingWorkersLeavesThePoolUnranked() {
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        for ( int i = 0; i < 2; i++ ) {
+            final LarvaAggregationPlayerRecord.Builder b = withStats( player( "A", LarvaMatchupBucket.ZVZ ), stats( EARLY, 1, 0, 1, 1344, 0, 0 ) );
+            withMilestone( b, LarvaMilestone.SUPPLY_200, 16000 );
+            if ( i == 1 )
+                b.startingWorkers( Integer.valueOf( 8 ) );
+            games.add( game( i + 1, b.build() ) );
+        }
+        final LarvaAggregatedMilestoneCell cell = run( games, "A" ).getMilestoneCell( LarvaMatchupBucket.ALL, LarvaMilestone.SUPPLY_200 );
+        assertEquals( Integer.valueOf( 16000 ), cell.getMedianLoop() );
+        assertEquals( 2, cell.getGameCount() );
+        assertEquals( "n/a", cell.getRanking() );
+        assertEquals( "top 75% GM", supply200( 16000, 40000, 15600, 0 ).getRanking() ); // the same pool of 12-worker games is ranked
+    }
+
     /** AC 5 (AC-13.1, E20-S04): 2 of 4 games reach 200 supply; even count: the mean of the two middle loops, with 2/4. */
     @Test
     public void ac5_milestoneMedianOverReachedGames_evenCount() {

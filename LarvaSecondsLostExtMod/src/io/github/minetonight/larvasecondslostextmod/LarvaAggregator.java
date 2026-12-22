@@ -258,6 +258,14 @@ public final class LarvaAggregator {
 
         private final List< Integer > blockedLoops = new ArrayList<>();
 
+        /** Epic 27, OQ-2: games whose player started with fewer workers than the bands' games; one of them leaves the bucket unranked */
+        private int unrankedGames;
+
+        /** @return the bucket whose bands rank the pooled values; null (no ranks) when a game started with fewer workers (OQ-2) */
+        private LarvaMatchupBucket rankingBucket() {
+            return unrankedGames > 0 ? null : ratingBucket;
+        }
+
         BucketAccumulator( final LarvaMatchupBucket bucket, final LarvaMatchupBucket ratingBucket ) {
             this.bucket = bucket;
             this.ratingBucket = ratingBucket;
@@ -269,6 +277,8 @@ public final class LarvaAggregator {
 
         void add( final LarvaAggregationPlayerRecord record ) {
             games++;
+            if ( !record.isRanked() )
+                unrankedGames++;
             for ( final LarvaGamePhase phase : LarvaGamePhase.values() ) {
                 final PhaseSums sums = phaseSums.get( phase );
                 final LarvaPhaseStats stats = record.getPhaseStats().get( phase );
@@ -322,7 +332,7 @@ public final class LarvaAggregator {
                 final Map< Metric, LarvaRanking > rankings = new EnumMap<>( Metric.class );
                 if ( pooled != null )
                     for ( final Metric metric : Metric.values() )
-                        rankings.put( metric, PRODUCTION_RATINGS.rank( metric, ratingBucket, window, LarvaAggregatedProductionCell.value( metric, pooled ) ) );
+                        rankings.put( metric, PRODUCTION_RATINGS.rank( metric, rankingBucket(), window, LarvaAggregatedProductionCell.value( metric, pooled ) ) );
                 final Integer windowGames = productionGames.get( window );
                 cells.put( window, new LarvaAggregatedProductionCell( window, pooled, windowGames == null ? 0 : windowGames.intValue(), games, rankings ) );
             }
@@ -331,7 +341,7 @@ public final class LarvaAggregator {
 
         /** Epic 21: the preventive share pooled over the games (as the larva rows), rated against the supply bands of the bucket. */
         LarvaAggregatedSupplyCell buildSupplyCell() {
-            final LarvaRanking ranking = supplyGames == 0 ? LarvaRanking.NOT_AVAILABLE
+            final LarvaRanking ranking = supplyGames == 0 || unrankedGames > 0 ? LarvaRanking.NOT_AVAILABLE
                     : SUPPLY_RATINGS.rank( ratingBucket, preventiveProviders, blockEndingProviders, supplyBlocks );
             return new LarvaAggregatedSupplyCell( preventiveProviders, blockEndingProviders, supplyBlocks, supplyGames, medianHalfUp( blockedLoops ),
                     ranking );
@@ -345,13 +355,14 @@ public final class LarvaAggregator {
                 final Double spawned = pooled == null ? null : pooled.getSpawnedLarvaPerHatchPerMinute();
                 final Double missed = pooled == null ? null : pooled.getMissedLarvaPerHatchPerMinute();
                 // END has no benchmark anchors, so the formatter itself answers n/a (D-3).
-                final LarvaRanking spawnedRanking = spawned == null ? null : RATINGS.rankSpawnedLarva( phase, spawned );
-                final LarvaRanking missedRanking = missed == null ? null : RATINGS.rankMissedLarva( phase, missed );
+                final boolean ranked = unrankedGames == 0; // Epic 27, OQ-2
+                final LarvaRanking spawnedRanking = spawned == null ? null : ranked ? RATINGS.rankSpawnedLarva( phase, spawned ) : LarvaRanking.NOT_AVAILABLE;
+                final LarvaRanking missedRanking = missed == null ? null : ranked ? RATINGS.rankMissedLarva( phase, missed ) : LarvaRanking.NOT_AVAILABLE;
                 // Epic 22: pooled as the larva rows: summed kept-gap loops / kept gaps, summed wait loops / waited larva
                 final Double gapLoops = sums.keptGaps == 0 ? null : Double.valueOf( (double) sums.keptGapLoops / sums.keptGaps );
                 final Double meanRounds = sums.rhythmGames == 0 ? null : Double.valueOf( (double) sums.rounds / sums.rhythmGames );
                 final Double waitLoops = sums.waitedLarva == 0 ? null : Double.valueOf( (double) sums.waitLoops / sums.waitedLarva );
-                final LarvaRanking gapRanking = gapLoops == null ? null : RATINGS.rankSpendingGap( phase, gapLoops );
+                final LarvaRanking gapRanking = gapLoops == null ? null : ranked ? RATINGS.rankSpendingGap( phase, gapLoops ) : LarvaRanking.NOT_AVAILABLE;
                 cells.put( phase, new LarvaAggregatedPhaseCell( phase, pooled, spawnedRanking, missedRanking,
                         meanHalfUp( sums.endMsSum, sums.reached ), sums.reached, games, gapLoops, meanRounds, gapRanking, waitLoops ) );
             }
@@ -364,7 +375,7 @@ public final class LarvaAggregator {
                 final List< Integer > loops = milestoneLoops.get( milestone );
                 final Integer median = medianHalfUp( loops );
                 cells.put( milestone, new LarvaAggregatedMilestoneCell( milestone, median, loops.size(), games,
-                        MILESTONE_RATINGS.rank( milestone, ratingBucket, median ) ) );
+                        MILESTONE_RATINGS.rank( milestone, rankingBucket(), median ) ) );
             }
             return cells;
         }

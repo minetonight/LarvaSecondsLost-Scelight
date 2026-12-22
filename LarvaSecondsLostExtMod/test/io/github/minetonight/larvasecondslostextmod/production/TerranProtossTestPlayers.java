@@ -110,6 +110,14 @@ public final class TerranProtossTestPlayers {
         return analysis( LarvaRace.TERRAN, c, births, Collections.< EnergyTownhall >emptyList(), new TownhallCastCollector(), LarvaRace.ZERG );
     }
 
+    /** {@link #terran()} that started with the given workers (Epic 27, OQ-2: 8 in patch 5.0.16) */
+    public static TerranProtossPlayerAnalysis terranStartingWith( final int workers ) {
+        final TerranProtossPlayerAnalysis t = terran();
+        return new TerranProtossPlayerAnalysis( t.getPlayerId(), t.getRace(), t.getStructures(), t.getEnergy(), t.getIntervals(), t.getWarpGates(),
+                t.getProduction(), t.getSkillMetrics(), t.getSupply(), t.getPhases(), BUILD, true, END, ChronoWindows.none(), t.getOpponentRace(),
+                Integer.valueOf( workers ) );
+    }
+
     /** A Protoss: a nexus from loop 0 and a gateway finished at 1,200 that becomes a warp gate at 3,000. */
     public static TerranProtossPlayerAnalysis protoss() {
         return protossVs( LarvaRace.ZERG );
