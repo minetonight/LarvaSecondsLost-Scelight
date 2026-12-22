@@ -252,7 +252,8 @@ public class LarvaReplayAnalyzer {
                         addResourceSnapshot( resourceSnapshotsByPlayerName, new LarvaPlayerResourceSnapshot( playerName, event.getLoop(),
                             LarvaGameClock.format( event.getLoop() ), playerStatsEvent.getMineralsCurrent(), playerStatsEvent.getGasCurrent(),
                             playerStatsEvent.getFoodUsed(), playerStatsEvent.getFoodMade(), playerStatsEvent.getWorkersActiveCount(),
-                            playerStatsEvent.getMinsCollRate(), playerStatsEvent.getGasCollRate() ) ); // Epic 24: SQ
+                            playerStatsEvent.getMinsCollRate(), playerStatsEvent.getGasCollRate(), // Epic 24: SQ
+                            playerStatsEvent.getMinsUsedInCurrentArmy(), playerStatsEvent.getGasUsedInCurrentArmy() ) ); // Epic 28: army value
                         break;
                     }
                     case ITrackerEvents.ID_UNIT_INIT :

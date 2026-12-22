@@ -35,6 +35,12 @@ public class LarvaPlayerResourceSnapshot {
     /** Gas collection rate per game minute at the snapshot, if known (Epic 24). */
     private final Integer gasCollectionRate;
 
+    /** Minerals in the standing army at the snapshot, if known (Epic 28: Scelight's Army Resources Current; not in production). */
+    private final Integer armyMinerals;
+
+    /** Gas in the standing army at the snapshot, if known (Epic 28). */
+    private final Integer armyGas;
+
     /**
      * Creates a new player resource snapshot.
      *
@@ -58,6 +64,21 @@ public class LarvaPlayerResourceSnapshot {
     public LarvaPlayerResourceSnapshot( final String playerName, final int loop, final String timeLabel, final Integer mineralsCurrent,
             final Integer gasCurrent, final Integer foodUsed, final Integer foodMade, final Integer workersActiveCount,
             final Integer mineralsCollectionRate, final Integer gasCollectionRate ) {
+        this( playerName, loop, timeLabel, mineralsCurrent, gasCurrent, foodUsed, foodMade, workersActiveCount, mineralsCollectionRate,
+                gasCollectionRate, null, null );
+    }
+
+    /**
+     * Creates a snapshot with the standing army's value (Epic 28: the army value difference lane).
+     *
+     * @param armyMinerals minerals in the standing army ({@code mineralsUsedCurrentArmy}): units in production and eggs not counted
+     * @param armyGas gas in the standing army ({@code vespeneUsedCurrentArmy})
+     */
+    public LarvaPlayerResourceSnapshot( final String playerName, final int loop, final String timeLabel, final Integer mineralsCurrent,
+            final Integer gasCurrent, final Integer foodUsed, final Integer foodMade, final Integer workersActiveCount,
+            final Integer mineralsCollectionRate, final Integer gasCollectionRate, final Integer armyMinerals, final Integer armyGas ) {
+        this.armyMinerals = armyMinerals;
+        this.armyGas = armyGas;
         this.mineralsCollectionRate = mineralsCollectionRate;
         this.gasCollectionRate = gasCollectionRate;
         this.playerName = playerName;
@@ -110,6 +131,16 @@ public class LarvaPlayerResourceSnapshot {
     /** @return the gas collection rate per game minute, or null */
     public Integer getGasCollectionRate() {
         return gasCollectionRate;
+    }
+
+    /** @return the minerals in the standing army, or null */
+    public Integer getArmyMinerals() {
+        return armyMinerals;
+    }
+
+    /** @return the gas in the standing army, or null */
+    public Integer getArmyGas() {
+        return armyGas;
     }
 
 }

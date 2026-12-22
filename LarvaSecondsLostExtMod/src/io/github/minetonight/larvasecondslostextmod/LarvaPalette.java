@@ -1,5 +1,6 @@
 package io.github.minetonight.larvasecondslostextmod;
 
+import io.github.minetonight.larvasecondslostextmod.difference.DifferenceLevel;
 import io.github.minetonight.larvasecondslostextmod.resources.IncomeDeltaLevel;
 import io.github.minetonight.larvasecondslostextmod.resources.ResourceBankLevel;
 
@@ -181,6 +182,10 @@ final class LarvaPalette {
 
     private final Color[] incomeDeltaLevels;
 
+    // ---- supply and army value difference lanes (Epic 28)
+
+    private final Color[] differenceLevels;
+
 
     private LarvaPalette( final boolean dark ) {
         this.dark = dark;
@@ -250,6 +255,9 @@ final class LarvaPalette {
         // the same hues on both themes
         incomeDeltaLevels = new Color[] { new Color( 230, 81, 0 ), new Color( 255, 152, 0 ), new Color( 255, 204, 128 ), rail,
                 new Color( 165, 214, 167 ), new Color( 102, 187, 106 ), new Color( 46, 125, 50 ) };
+        // Epic 28 (D-14): four oranges for less supply or army, the track when even, then four greens; areas, the same on both themes
+        differenceLevels = new Color[] { new Color( 191, 54, 12 ), new Color( 245, 124, 0 ), new Color( 255, 167, 38 ), new Color( 255, 214, 153 ),
+                rail, new Color( 190, 225, 192 ), new Color( 129, 199, 132 ), new Color( 56, 142, 60 ), new Color( 27, 94, 32 ) };
     }
 
     /** @return the palette of the theme */
@@ -270,6 +278,11 @@ final class LarvaPalette {
     /** @return the income delta lane's color of the shade (the track when even) */
     Color incomeDeltaColor( final IncomeDeltaLevel level ) {
         return incomeDeltaLevels[ level.ordinal() ];
+    }
+
+    /** @return the supply or army value difference lane's color of the shade (the track when even) */
+    Color differenceColor( final DifferenceLevel level ) {
+        return differenceLevels[ level.ordinal() ];
     }
 
     /** @return the heat map's color of the level (the track for the lowest) */
