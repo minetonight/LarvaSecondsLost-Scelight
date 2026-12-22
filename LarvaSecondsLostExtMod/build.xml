@@ -312,7 +312,23 @@
         </exec>
     </target>
 
-    <target name="BENCHMARK_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES"
+    <target name="CORPUS_INDEX" depends="BENCHMARK_MMR_RANGES"
+            description="Epic 27: tests the corpus rules, reads every corpus and inbox replay into benchmark-data/tmp/corpus-index.json, writes benchmark-data/exports/corpus-index.md and the age and server test corpus-drift.md.">
+        <exec executable="python3" dir="${repoFolder}/benchmark-data/tools" failonerror="true">
+            <arg line="-m unittest test_corpus_index test_corpus_weights" />
+        </exec>
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg line="benchmark-data/tools/corpus_index.py build" />
+        </exec>
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg line="benchmark-data/tools/corpus_index.py report" />
+        </exec>
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg line="benchmark-data/tools/corpus_drift.py" />
+        </exec>
+    </target>
+
+    <target name="BENCHMARK_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,CORPUS_INDEX"
             description="Rebuilds the benchmark bands: league buckets by MMR, per-replay rates, league medians, tier starts between medians.">
         <exec executable="python3" dir="${repoFolder}" failonerror="true">
             <arg value="${bandsTool}" />
@@ -369,7 +385,7 @@
         </exec>
     </target>
 
-    <target name="MILESTONE_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES"
+    <target name="MILESTONE_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,CORPUS_INDEX"
             description="Rebuilds the milestone bands: league buckets by MMR, per-player milestone loops, league medians, tier starts between medians.">
         <exec executable="python3" dir="${repoFolder}" failonerror="true">
             <arg value="${milestoneBandsTool}" />
@@ -426,7 +442,7 @@
     <property name="supplyBandsTool" location="../benchmark-data/tools/supply_bands.py" />
     <property name="supplyBlocks" location="../benchmark-data/exports/supply-blocks.csv" />
 
-    <target name="SUPPLY_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES"
+    <target name="SUPPLY_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,CORPUS_INDEX"
             description="Rebuilds the supply bands: league buckets by MMR, per-player supply blocks, pooled preventive shares, tier starts between them.">
         <exec executable="python3" dir="${repoFolder}" failonerror="true">
             <arg value="${supplyBandsTool}" />
@@ -481,7 +497,7 @@
          benchmark-data/exports/tp-ranking-research.md and the band file src/io/github/minetonight/larvasecondslostextmod/larva-production-bands.properties.
          Only the rated set of S14 (F-24): production_band_writer.RATED. Then run TEST and review the diff.
     -->
-    <target name="PRODUCTION_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES,TP_LIST"
+    <target name="PRODUCTION_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,CORPUS_INDEX,TP_LIST"
             description="Rebuilds the T/P production bands: per-player production dump, league medians, tier starts between medians.">
         <mkdir dir="${testBinFolder}" />
         <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaProductionDumpCli" fork="true" failonerror="true"
@@ -523,7 +539,7 @@
     <property name="sqDump" location="../benchmark-data/exports/sq-dump.csv" />
     <property name="sqDumpTp" location="../benchmark-data/exports/sq-dump-tp.csv" />
 
-    <target name="SQ_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,BENCHMARK_MMR_RANGES,TP_LIST"
+    <target name="SQ_BANDS" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER,CORPUS_INDEX,TP_LIST"
             description="Rebuilds the SQ bands: per-player spending quotients, league medians, the rule, tier starts between medians.">
         <exec executable="python3" dir="${repoFolder}" failonerror="true">
             <arg value="${milestoneBandsTool}" />

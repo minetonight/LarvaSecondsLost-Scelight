@@ -91,16 +91,17 @@ def rule_of(pairs: list, mmr: dict) -> tuple:
     return pr.is_rated(bad, leagues, rho, True), bad, leagues, rho, len(xs)
 
 
-def compute(games: list, mmr: dict) -> list:
-    """[(key, label, stats, kept, dropped, labels, starts, rule)] per kind and bucket."""
+def compute(games: list, mmr: dict, weights: dict = None) -> list:
+    """[(key, label, stats, kept, dropped, labels, starts, rule)] per kind and bucket; Epic 27: weighted medians (weights None: 1 each)."""
     result = []
     for prefix, column, label in KINDS:
         for bucket in BUCKETS:
             pairs = [(g, g.values[column]) for g in games if g.bucket == bucket and g.values[column] is not None]
             by_cohort = defaultdict(list)
             for game, value in pairs:
-                by_cohort[game.league].append(value)
-            stats = {cohort: (statistics.median(values), len(values)) for cohort, values in by_cohort.items()}
+                weight = 1.0 if weights is None else weights[(Path(game.file).name.split(".")[0], game.player)]
+                by_cohort[game.league].append((value, weight))
+            stats = {cohort: bb.weighted_stats(values) for cohort, values in by_cohort.items()}
             kept, dropped, merged = pbw.choose_tiers(stats, True)
             starts = bb.tier_starts([median for _, median, _ in kept]) if len(kept) >= 2 else []
             result.append(("%s.%s" % (prefix, bucket), "%s %s" % (label, LABELS[bucket]), stats, kept, dropped,
@@ -163,10 +164,15 @@ def write_report(bands: list, snapshot: dict, dumps: list, games: list, left_out
 
 
 def write_bands(dumps: list, properties: Path, report: Path) -> int:
+    import corpus_weights as cw
     snapshot = bb.load_snapshot()
+    weights = cw.tool_weights(bb.ZERG)  # Epic 27: stops when a cell fails (OQ-11)
+    if len(dumps) > 1:
+        weights.update(cw.tool_weights(("Terran", "Protoss")))
     games = [game for dump in dumps for game in read_dump(dump)]
-    kept_games = [game for game in games if game.loops >= MIN_LOOPS and game.bucket in BUCKETS]
-    bands = compute(kept_games, mmr_lookup())
+    kept_games = [game for game in games if game.loops >= MIN_LOOPS and game.bucket in BUCKETS
+                  and (cw.stem(game.file), game.player) in weights]
+    bands = compute(kept_games, mmr_lookup(), weights)
     write_properties(bands, snapshot, dumps, properties)
     write_report(bands, snapshot, dumps, kept_games, len(games) - len(kept_games), report)
     for band in bands:
@@ -185,7 +191,8 @@ def main(argv: list) -> int:
     bands.add_argument("--properties", type=Path, default=BANDS_FILE)
     bands.add_argument("--report", type=Path, default=REPORT_FILE)
     args = parser.parse_args(argv)
-    return write_bands([args.dump_csv] + ([args.tp] if args.tp else []), args.properties, args.report)
+    import corpus_weights as cw
+    return cw.run_checked(lambda: write_bands([args.dump_csv] + ([args.tp] if args.tp else []), args.properties, args.report))
 
 
 if __name__ == "__main__":

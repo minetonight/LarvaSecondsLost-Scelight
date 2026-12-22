@@ -47,6 +47,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import benchmark_bands as bb  # noqa: E402  (the league code and rules are shared)
 import production_band_writer as pbw  # noqa: E402  (Epic 24: the rule of the new buckets and the MMR of their ladder players)
+import corpus_weights as cw  # noqa: E402  (Epic 27: the corpus index, weights and weighted medians)
 
 ROOT = bb.ROOT
 BANDS_FILE = ROOT / "LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslostextmod/larva-milestone-bands.properties"
@@ -58,6 +59,7 @@ MATCHUP_BUCKETS = {"ZvP": "ZVP", "ZvT": "ZVT", "ZvZ": "ZVZ"}
 # Epic 23: the T/P list's matchups and roles; a T/P player counts only in its own bucket. Epic 24 adds TvT, TvP, PvT and PvP.
 TP_BUCKETS = {"TvZ": "TVZ", "PvZ": "PVZ", "TvT": "TVT", "TvP": "TVP", "PvT": "PVT", "PvP": "PVP"}
 TP_ROLES = ("ladder", "pro")
+TP_RACES = ("Terran", "Protoss")
 # Epic 23 S14 (F-24): T/P games shorter than 4:00 (in loops) are left out.
 TP_MIN_LOOPS = 4 * 1344
 # Columns of LarvaMilestoneDumpCli before the milestone columns (one per LarvaMilestone, its name).
@@ -100,33 +102,32 @@ def opponent_lines(snapshot: dict) -> list:
 
 
 def write_list(output: Path) -> int:
+    """Epic 27, S03: every counted Zerg player-game of the corpus index (both players of a ZvZ, each in its own cell) as primary;
+    stops when a cell fails (OQ-11)."""
     snapshot = bb.load_snapshot()
-    entries, skipped = bb.cohort_entries(snapshot)
-    opponents = opponent_lines(snapshot)
-    lines = ["# replay<TAB>player<TAB>cohort<TAB>matchup<TAB>role; leagues from MMR-Ranges 1v1 season %s, written by milestone_bands.py"
-             % snapshot.get("season")]
-    lines += ["# skipped %s: %s" % (entry["filePath"], reason) for entry, reason in skipped]
-    lines += ["${REPO}/%s\t%s\t%s\t%s\t%s" % (entry["filePath"], entry["primaryZergPlayer"], cohort, entry["matchup"], PRIMARY)
-              for entry, cohort, _ in entries]
-    lines += opponents
+    cw.tool_weights(bb.ZERG)
+    rows = cw.tool_rows(bb.ZERG)
+    lines = ["# replay<TAB>player<TAB>cohort<TAB>matchup<TAB>role; the corpus index (Epic 27), leagues from MMR-Ranges 1v1 season %s,"
+             " written by milestone_bands.py" % snapshot.get("season")]
+    lines += ["%s\t%s" % (cw.list_line(row), PRIMARY) for row in rows]
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("Wrote %s: %d primary players, %d ZvZ opponents" % (bb.rel(output), len(entries), len(opponents)))
+    print("Wrote %s: %d player-games" % (bb.rel(output), len(rows)))
     return 0
 
 
 # ---------------------------------------------------------------------------------------------------------------- bands
 
 
-def read_times(times_csv: Path, tp_times: Path = None) -> tuple:
-    """(milestone names, reached loops per (milestone, bucket, cohort), games per (bucket, cohort), (player-game, loop) pairs per
-    (milestone, new bucket))."""
+def read_times(times_csv: Path, tp_times: Path = None, weights: dict = None) -> tuple:
+    """(milestone names, reached [(loop, weight)] per (milestone, bucket, cohort), games per (bucket, cohort), (player-game, loop)
+    pairs per (milestone, new bucket)). Epic 27: a player-game without a weight is left out; weights None: every game weighs 1."""
     reached = defaultdict(list)
     games = defaultdict(int)
     pairs = defaultdict(list)
-    milestones = read_csv(times_csv, reached, games, pairs)
+    milestones = read_csv(times_csv, reached, games, pairs, weights)
     if tp_times is not None:
-        read_csv(tp_times, reached, games, pairs)
+        read_csv(tp_times, reached, games, pairs, weights)
     return milestones, reached, games, pairs
 
 
@@ -141,18 +142,21 @@ def buckets_of(row: dict, times_csv: Path) -> list:
     raise SystemExit("%s: unexpected role %r for matchup %r" % (bb.rel(times_csv), row["role"], row["matchup"]))
 
 
-def read_csv(times_csv: Path, reached: dict, games: dict, pairs: dict) -> list:
+def read_csv(times_csv: Path, reached: dict, games: dict, pairs: dict, weights: dict = None) -> list:
     with times_csv.open(encoding="utf-8") as handle:
         reader = csv.DictReader(line for line in handle if not line.startswith("#"))
         if reader.fieldnames[:len(FIXED_COLUMNS)] != FIXED_COLUMNS:
             raise SystemExit("%s: header %s is not the one of LarvaMilestoneDumpCli" % (bb.rel(times_csv), reader.fieldnames))
         milestones = reader.fieldnames[len(FIXED_COLUMNS):]
         for row in reader:
+            weight = 1.0 if weights is None else weights.get((cw.stem(row["file"]), row["player"]))
+            if weight is None:
+                continue
             for target in buckets_of(row, times_csv):
                 games[(target, row["cohort"])] += 1
                 for milestone in milestones:
                     if row[milestone]:
-                        reached[(milestone, target, row["cohort"])].append(int(row[milestone]))
+                        reached[(milestone, target, row["cohort"])].append((int(row[milestone]), weight))
                         if target in NEW_BUCKETS:
                             pairs[(milestone, target)].append(
                                 (PlayerGame(row["file"], row["player"], row["cohort"], row["role"]), int(row[milestone])))
@@ -205,7 +209,7 @@ def compute_bands(milestones: list, reached: dict, pairs: dict = None, mmr: dict
     mmr = mmr or {}
     for milestone in milestones:
         for bucket in BUCKETS:
-            stats = {cohort: (statistics.median(reached[(milestone, bucket, cohort)]), len(reached[(milestone, bucket, cohort)]))
+            stats = {cohort: bb.weighted_stats(reached[(milestone, bucket, cohort)])
                      for cohort, _ in bb.COHORTS if reached.get((milestone, bucket, cohort))}
             kept, dropped, merged = choose_tiers(stats)
             rule = pbw.rule_of(pairs.get((milestone, bucket), []), False, mmr) if bucket in NEW_BUCKETS else None
@@ -304,7 +308,10 @@ def write_report(bands: dict, milestones: list, games: dict, snapshot: dict, tim
 
 def write_bands(times_csv: Path, properties: Path, report: Path, tp_times: Path = None) -> int:
     snapshot = bb.load_snapshot()
-    milestones, reached, games, pairs = read_times(times_csv, tp_times)
+    weights = cw.tool_weights(bb.ZERG)
+    if tp_times is not None:
+        weights.update(cw.tool_weights(TP_RACES))
+    milestones, reached, games, pairs = read_times(times_csv, tp_times, weights)
     bands = compute_bands(milestones, reached, pairs, pbw.matchup_mmr())
     write_properties(bands, milestones, snapshot, times_csv, properties, tp_times)
     write_report(bands, milestones, games, snapshot, times_csv, report)
@@ -329,8 +336,8 @@ def main(argv: list) -> int:
     bands.add_argument("--tp-times", type=Path, default=None, help="LarvaMilestoneDumpCli CSV of the T/P list (TVZ, PVZ buckets)")
     args = parser.parse_args(argv)
     if args.command == "list":
-        return write_list(args.output)
-    return write_bands(args.times_csv, args.properties, args.report, args.tp_times)
+        return cw.run_checked(lambda: write_list(args.output))
+    return cw.run_checked(lambda: write_bands(args.times_csv, args.properties, args.report, args.tp_times))
 
 
 if __name__ == "__main__":

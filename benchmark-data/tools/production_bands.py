@@ -62,6 +62,7 @@ BUCKET_OF_MATCHUP = {"TvZ": "TVZ", "PvZ": "PVZ", "TvT": "TVT", "TvP": "TVP", "Pv
 BUCKETS = list(BUCKET_OF_MATCHUP.values())
 MATCHUP_OF_BUCKET = {bucket: matchup for matchup, bucket in BUCKET_OF_MATCHUP.items()}
 LADDER, PRO = "ladder", "pro"
+TP_RACES = ("Terran", "Protoss")
 # Leagues with fewer player-games than this are named in the counts; S19 drops them (benchmark_bands.MIN_SAMPLES).
 MIN_GAMES = bb.MIN_SAMPLES
 
@@ -134,21 +135,21 @@ def matchup_lines() -> list:
 
 
 def write_list(output: Path) -> int:
+    """Epic 27, S03: every counted Terran or Protoss player-game of the corpus index, by name, in its league (or pro) and matchup;
+    the build column is the replay's release. Stops when a cell fails (OQ-11)."""
+    import corpus_weights as cw
     snapshot = bb.load_snapshot()
-    builds = builds_by_key()
-    ladder, skipped = ladder_lines(snapshot, builds)
-    pro = pro_lines(builds)
-    matchups = matchup_lines()
-    header = ["# replay<TAB>player<TAB>league<TAB>matchup<TAB>role<TAB>race<TAB>bucket<TAB>build; leagues from MMR-Ranges 1v1 season %s, "
-              "written by production_bands.py list. Player @Terran / @Protoss: the replay's only player of that race." % snapshot.get("season")]
-    header += ["# skipped %s: %s" % (path, reason) for path, reason in skipped]
+    cw.tool_weights(TP_RACES)
+    lines = [(row["file"], row["name"], row["cohort"], row["matchup"], PRO if row["cohort"] == PRO else LADDER, row["race"], row["release"])
+             for row in cw.tool_rows(TP_RACES)]
+    header = ["# replay<TAB>player<TAB>league<TAB>matchup<TAB>role<TAB>race<TAB>bucket<TAB>build; the corpus index (Epic 27), leagues from"
+              " MMR-Ranges 1v1 season %s, written by production_bands.py list." % snapshot.get("season")]
     body = ["${REPO}/%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s" % (path, player, league, matchup, role, race, BUCKET_OF_MATCHUP[matchup], build)
-            for path, player, league, matchup, role, race, build in ladder + pro + matchups]
+            for path, player, league, matchup, role, race, build in lines]
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(header + body) + "\n", encoding="utf-8")
-    print("Wrote %s: %d ladder and %d pro player-games against a Zerg, %d of the other matchups, %d skipped" % (
-        bb.rel(output), len(ladder), len(pro), len(matchups), len(skipped)))
-    print_counts(ladder + pro + matchups)
+    print("Wrote %s: %d player-games" % (bb.rel(output), len(lines)))
+    print_counts(lines)
     return 0
 
 
@@ -181,10 +182,11 @@ def main(argv: list) -> int:
     bands_command.add_argument("--properties", type=Path, default=production_band_writer.BANDS_FILE)
     bands_command.add_argument("--report", type=Path, default=production_band_writer.REPORT_FILE)
     args = parser.parse_args(argv)
+    import corpus_weights as cw
     if args.command == "bands":
-        return production_band_writer.run(args.dump, args.properties, args.report)
+        return cw.run_checked(lambda: production_band_writer.run(args.dump, args.properties, args.report))
     if args.command == "list":
-        return write_list(args.output)
+        return cw.run_checked(lambda: write_list(args.output))
     if args.command == "research":
         return production_research.run(args.dump, args.output)
     return 1

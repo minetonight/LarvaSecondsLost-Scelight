@@ -121,7 +121,7 @@ def is_written(band: tuple) -> bool:
     return bool(starts) and (rule is None or rule[0])
 
 
-def compute(values_by_bucket: dict, mmr: dict) -> list:
+def compute(values_by_bucket: dict, mmr: dict, weights: dict = None) -> list:
     """[(key, metric, higher, unit, stats, kept, dropped, labels, starts, rule)] in RATED order, buckets in BUCKETS order; rule is
     None for the TvZ and PvZ keys (S14 picked them), else rule_of's result."""
     result = []
@@ -135,8 +135,9 @@ def compute(values_by_bucket: dict, mmr: dict) -> list:
                 pairs = values.values.get((race, metric, window), [])
                 by_cohort = defaultdict(list)
                 for game, value in pairs:
-                    by_cohort[game.league].append(band_value(value, unit))
-                stats = {c: (statistics.median(v), len(v)) for c, v in by_cohort.items()}
+                    weight = 1.0 if weights is None else weights[(Path(game.file).name.split(".")[0], game.player)]
+                    by_cohort[game.league].append((band_value(value, unit), weight))
+                stats = {c: bb.weighted_stats(v) for c, v in by_cohort.items()}  # Epic 27: weighted median, effective size
                 kept, dropped, merged = choose_tiers(stats, higher)
                 starts = bb.tier_starts([m for _, m, _ in kept]) if len(kept) >= 2 else []
                 rule = None if bucket in pd.XVZ_BUCKETS else rule_of(pairs, higher, mmr)
@@ -248,10 +249,14 @@ def values_per_bucket(games: list) -> dict:
 
 
 def run(dump: Path, properties: Path, report: Path) -> int:
+    import corpus_weights as cw
+    weights = cw.tool_weights(("Terran", "Protoss"))  # Epic 27: stops when a cell fails (OQ-11)
     games, left_out = pd.kept(pd.load(dump))
-    values_by_bucket = values_per_bucket(games)
+    counted = [game for game in games if (cw.stem(game.file), game.player) in weights]
+    left_out += len(games) - len(counted)
+    values_by_bucket = values_per_bucket(counted)
     snapshot = bb.load_snapshot()
-    bands = compute(values_by_bucket, matchup_mmr())
+    bands = compute(values_by_bucket, matchup_mmr(), weights)
     target_lines = targets(values_by_bucket, bands)
     write_properties(bands, target_lines, snapshot, dump, properties)
     write_report(bands, target_lines, snapshot, dump, left_out, report)

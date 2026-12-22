@@ -4,16 +4,18 @@
 The method is the one of the maintainer's spreadsheet (benchmark-data/scelight mod - larva efficiency calculations.ods, sheet
 "may 2026 v2.1"):
 
-1. Put every replay into a league. MMR-bucket corpus: the Zerg player's ladder MMR (read from the replay) against the 1v1 league
-   limits of the player's region from MMR-Ranges (https://burnysc2.github.io/MMR-Ranges/). An MMR above Master 1 counts as
-   GrandMaster. Elite corpus (tournament replays of named pros, no MMR): the pro tier.
-2. Take the median rate of each league per metric and phase.
+1. Put every player-game into a league. Epic 27 (S03): the counted games of the corpus index (corpus_index.py, corpus_weights.py):
+   the player's ladder MMR (read from the replay) against the 1v1 league limits of the player's server from MMR-Ranges
+   (https://burnysc2.github.io/MMR-Ranges/). An MMR above Master 1 counts as GrandMaster. Pro tier: Serral, Reynor, Lambo and Solar.
+   Every game has a weight in its league and matchup (equal tiers, a player at most 10 %, a server at most 65 %, the pros a quarter
+   each); a league or pro cell that fails the rules stops list and bands with the list of failing cells (OQ-11).
+2. Take the weighted median rate of each league per metric and phase.
 3. A tier starts halfway between its league median and the median of the league below. The lowest tier starts half a step below
    its own median.
 
 Rules that need no judgment, so the command can be repeated without an agent:
 
-- A league needs at least MIN_SAMPLES replays with a rate in that phase.
+- A league needs an effective size ((sum w)^2 / sum w^2) of at least MIN_SAMPLES with a rate in that phase.
 - Medians must improve with skill. Walking down from pro, a league whose median is not worse than the next kept league above it is
   dropped for that phase (the report names it and why).
 - A phase needs two tiers or more; otherwise it is not rated (the phase table shows n/a).
@@ -71,7 +73,8 @@ METRICS = {
 RATED_PHASES = {"spendingGapLoops": ["EARLY", "MID", "LATE"]}
 # Number format of the tier starts in the band file (default four decimals).
 VALUE_FORMATS = {"spendingGapLoops": "%.1f"}
-MIN_SAMPLES = 20
+MIN_SAMPLES = 20  # Epic 27: held against the effective size of the weighted games
+ZERG = ("Zerg",)
 
 
 # ---------------------------------------------------------------------------------------------------------------- MMR-Ranges
@@ -205,13 +208,13 @@ def cohort_entries(snapshot: dict) -> tuple:
 
 
 def write_list(output: Path) -> int:
+    """Epic 27, S03: the Zerg player-games of the corpus index that count (corpus_weights); stops when a cell fails (OQ-11)."""
+    import corpus_weights as cw  # here: corpus_index imports this module
     snapshot = load_snapshot()
-    entries, skipped = cohort_entries(snapshot)
-    lines = ["# replay<TAB>player<TAB>cohort<TAB>matchup; leagues from MMR-Ranges 1v1 season %s, written by benchmark_bands.py"
-             % snapshot.get("season")]
-    lines += ["# skipped %s: %s" % (entry["filePath"], reason) for entry, reason in skipped]
-    lines += ["${REPO}/%s\t%s\t%s\t%s" % (entry["filePath"], entry["primaryZergPlayer"], cohort, entry["matchup"])
-              for entry, cohort, _ in entries]
+    cw.tool_weights(ZERG)
+    lines = ["# replay<TAB>player<TAB>cohort<TAB>matchup; the corpus index (Epic 27), leagues from MMR-Ranges 1v1 season %s,"
+             " written by benchmark_bands.py" % snapshot.get("season")]
+    lines += [cw.list_line(row) for row in cw.tool_rows(ZERG)]
     text = "\n".join(lines) + "\n"
     if output is None:
         sys.stdout.write(text)
@@ -224,17 +227,29 @@ def write_list(output: Path) -> int:
 # ---------------------------------------------------------------------------------------------------------------- bands
 
 
-def read_rates(rate_csv: Path) -> tuple:
-    """(values per (metric, phase, cohort), replay files per cohort)."""
+def read_rates(rate_csv: Path, weights: dict = None) -> tuple:
+    """(weighted values [(value, weight)] per (metric, phase, cohort), replay files per cohort). Epic 27: a player-game without a
+    weight (not in the corpus index's counted games) is left out; weights None: every game weighs 1."""
     values = defaultdict(list)
     replays = defaultdict(set)
     with rate_csv.open(encoding="utf-8") as handle:
         for row in csv.DictReader(line for line in handle if not line.startswith("#")):
+            weight = 1.0 if weights is None else weights.get((Path(row["file"]).name.split(".")[0], row["player"]))
+            if weight is None:
+                continue
             replays[row["cohort"]].add(row["file"])
             for metric in METRICS:
                 if row.get(metric):
-                    values[(metric, row["phase"], row["cohort"])].append(float(row[metric]))
+                    values[(metric, row["phase"], row["cohort"])].append((float(row[metric]), weight))
     return values, replays
+
+
+def weighted_stats(pairs: list) -> tuple:
+    """(weighted median, effective size) of [(value, weight)] (Epic 27, 3.2): the size MIN_SAMPLES is held against."""
+    import corpus_weights as cw
+    values = [value for value, _ in pairs]
+    weights = [weight for _, weight in pairs]
+    return cw.weighted_median(values, weights), cw.effective_size(weights)
 
 
 def is_worse(value: float, than: float, higher_is_better: bool) -> bool:
@@ -274,8 +289,7 @@ def compute_bands(values: dict) -> dict:
     result = {}
     for metric, (_, higher_is_better) in METRICS.items():
         for phase in PHASES:
-            stats = {cohort: (statistics.median(values[(metric, phase, cohort)]), len(values[(metric, phase, cohort)]))
-                     for cohort, _ in COHORTS if values.get((metric, phase, cohort))}
+            stats = {cohort: weighted_stats(values[(metric, phase, cohort)]) for cohort, _ in COHORTS if values.get((metric, phase, cohort))}
             kept, dropped = choose_tiers(stats, higher_is_better)
             starts = tier_starts([median for _, median, _ in kept]) if len(kept) >= 2 else []
             result[(metric, phase)] = {"stats": stats, "kept": kept, "dropped": dropped, "starts": starts}
@@ -366,9 +380,10 @@ def write_report(bands: dict, snapshot: dict, replays: dict, skipped: list, rate
 
 
 def write_bands(rate_csv: Path, properties: Path, report: Path) -> int:
+    import corpus_weights as cw
     snapshot = load_snapshot()
-    values, replays = read_rates(rate_csv)
-    _, skipped = cohort_entries(snapshot)
+    values, replays = read_rates(rate_csv, cw.tool_weights(ZERG))
+    skipped = []  # Epic 27: the left-out games and their reasons are in benchmark-data/exports/corpus-index.md
     bands = compute_bands(values)
     write_properties(bands, snapshot, rate_csv, properties)
     write_report(bands, snapshot, replays, skipped, rate_csv, report)
@@ -394,9 +409,10 @@ def main(argv: list) -> int:
     args = parser.parse_args(argv)
     if args.command == "fetch-mmr-ranges":
         return fetch_mmr_ranges(args.output)
+    import corpus_weights as cw
     if args.command == "list":
-        return write_list(args.output)
-    return write_bands(args.rate_csv, args.properties, args.report)
+        return cw.run_checked(lambda: write_list(args.output))
+    return cw.run_checked(lambda: write_bands(args.rate_csv, args.properties, args.report))
 
 
 if __name__ == "__main__":

@@ -21,6 +21,7 @@ TO6MIN_END_LOOP = int(372 * 22.4 + 0.5)  # LarvaProductionBenchmarkRatingFormatt
 TO7MIN_END_LOOP = int(432 * 22.4 + 0.5)
 # 5.0.16 (F-8) starts with 8 workers: its games stay out of the bands (OQ-18). The corpus has none; the goldens do.
 FIRST_EIGHT_WORKER_BUILD = 97364  # 5.0.16's first base build; 97425 until 2026-12-16 (Epic 24 found 8 workers at 97364)
+FIRST_TWELVE_AGAIN_BUILD = 98310  # 5.0.17 starts with 12 workers again (Epic 27); the corpus index reads the workers per game
 PHASES = ["EARLY", "MID", "LATE"]
 RACES = {"TERRAN": "Terran", "PROTOSS": "Protoss"}
 BUCKETS = {"TERRAN": "TVZ", "PROTOSS": "PVZ"}
@@ -70,8 +71,9 @@ def load(path: Path) -> list:
 
 
 def kept(games: list) -> tuple:
-    """(games of at least MIN_END_LOOP on a 12-worker build, number left out)."""
-    long_enough = [g for g in games if g.end >= MIN_END_LOOP and int(g.build) < FIRST_EIGHT_WORKER_BUILD]
+    """(games of at least MIN_END_LOOP outside the 8-worker builds of 5.0.16, number left out)."""
+    long_enough = [g for g in games if g.end >= MIN_END_LOOP
+                   and not FIRST_EIGHT_WORKER_BUILD <= int(g.build) < FIRST_TWELVE_AGAIN_BUILD]
     return long_enough, len(games) - len(long_enough)
 
 

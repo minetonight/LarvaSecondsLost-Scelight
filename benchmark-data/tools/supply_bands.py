@@ -39,6 +39,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import benchmark_bands as bb  # noqa: E402  (league code and rules are shared)
 import milestone_bands as mb  # noqa: E402  (the same player list)
+import corpus_weights as cw  # noqa: E402  (Epic 27: the corpus index, weights and weighted medians)
 import production_band_writer as pbw  # noqa: E402  (Epic 24: the MMR of the new buckets' ladder players)
 import production_research as pr  # noqa: E402  (Epic 24: the rule of epic 23)
 
@@ -82,10 +83,13 @@ def buckets_of(row: dict) -> list:
     raise SystemExit("unexpected role %r for matchup %r" % (row["role"], row["matchup"]))
 
 
-def collect(rows: list) -> dict:
-    """(bucket, cohort) -> {games, rated, preventive, overlords, blocks, blocked seconds per game}."""
-    acc = defaultdict(lambda: {"games": 0, "rated": 0, "preventive": 0, "overlords": 0, "blocks": [], "blocked": []})
+def collect(rows: list, weights: dict = None) -> dict:
+    """(bucket, cohort) -> {games, rated, preventive, overlords, blocks, blocked seconds per game}; Epic 27: also the weighted sums
+    wPreventive and wOverlords and the weights of the rated games (weights None: 1 each)."""
+    acc = defaultdict(lambda: {"games": 0, "rated": 0, "preventive": 0, "overlords": 0, "blocks": [], "blocked": [],
+                               "wPreventive": 0.0, "wOverlords": 0.0, "ratedWeights": []})
     for row in rows:
+        weight = 1.0 if weights is None else weights[(cw.stem(row["file"]), row["player"])]
         for bucket in buckets_of(row):
             cell = acc[(bucket, row["cohort"])]
             cell["games"] += 1
@@ -95,6 +99,9 @@ def collect(rows: list) -> dict:
                 cell["rated"] += 1
                 cell["preventive"] += row["preventiveProviders"]
                 cell["overlords"] += row["blockEndingProviders"]
+                cell["wPreventive"] += weight * row["preventiveProviders"]
+                cell["wOverlords"] += weight * row["blockEndingProviders"]
+                cell["ratedWeights"].append(weight)
     return acc
 
 
@@ -154,8 +161,10 @@ def compute_bands(acc: dict, pairs: dict = None, mmr: dict = None) -> dict:
     pairs = pairs or {}
     mmr = mmr or {}
     for bucket in mb.BUCKETS:
-        stats = {cohort: (acc[(bucket, cohort)]["preventive"] / float(acc[(bucket, cohort)]["overlords"]), acc[(bucket, cohort)]["rated"])
-                 for cohort, _ in bb.COHORTS if acc.get((bucket, cohort)) and acc[(bucket, cohort)]["overlords"]}
+        # Epic 27: the weighted pooled share, and the effective size of the rated games against MIN_SAMPLES
+        stats = {cohort: (acc[(bucket, cohort)]["wPreventive"] / acc[(bucket, cohort)]["wOverlords"],
+                          cw.effective_size(acc[(bucket, cohort)]["ratedWeights"]))
+                 for cohort, _ in bb.COHORTS if acc.get((bucket, cohort)) and acc[(bucket, cohort)]["wOverlords"] > 0}
         kept, dropped, merged = choose_tiers(stats)
         starts = bb.tier_starts([share for _, share, _ in kept]) if len(kept) >= 2 else []
         result[bucket] = {"stats": stats, "kept": kept, "dropped": dropped, "labels": mb.tier_labels(kept, merged),
@@ -223,8 +232,12 @@ def write_report(bands: dict, acc: dict, snapshot: dict, dump_csv: Path, output:
 
 def write_bands(dump_csv: Path, properties: Path, report: Path, tp_blocks: Path = None) -> int:
     snapshot = bb.load_snapshot()
-    rows = read_players(dump_csv) + (read_players(tp_blocks) if tp_blocks is not None else [])
-    acc = collect(rows)
+    weights = cw.tool_weights(bb.ZERG)  # Epic 27: stops when a cell fails (OQ-11)
+    if tp_blocks is not None:
+        weights.update(cw.tool_weights(mb.TP_RACES))
+    rows = [row for row in read_players(dump_csv) + (read_players(tp_blocks) if tp_blocks is not None else [])
+            if (cw.stem(row["file"]), row["player"]) in weights]
+    acc = collect(rows, weights)
     bands = compute_bands(acc, new_bucket_pairs(rows), pbw.matchup_mmr())
     write_properties(bands, snapshot, dump_csv, properties, tp_blocks)
     write_report(bands, acc, snapshot, dump_csv, report)
@@ -250,8 +263,8 @@ def main(argv: list) -> int:
     bands.add_argument("--tp-blocks", type=Path, default=None, help="LarvaSupplyBlockDumpCli --with-terran-protoss output of the T/P list")
     args = parser.parse_args(argv)
     if args.command == "list":
-        return mb.write_list(args.output)
-    return write_bands(args.dump_csv, args.properties, args.report, args.tp_blocks)
+        return cw.run_checked(lambda: mb.write_list(args.output))
+    return cw.run_checked(lambda: write_bands(args.dump_csv, args.properties, args.report, args.tp_blocks))
 
 
 if __name__ == "__main__":
