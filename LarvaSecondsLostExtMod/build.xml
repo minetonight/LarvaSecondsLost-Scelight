@@ -725,6 +725,45 @@
         <copy file="${goldenResourcesActual}" tofile="${goldenResourcesFile}" overwrite="true" />
     </target>
 
+    <!--
+         Epic 28 golden (E28-S04): the income delta lanes (minerals and gas, each player against the opponent) of the 1v1 replays in
+         benchmark-data/queensMoved, injectsQueued and tp-fixtures (needs Scelight and Java 8). Run: ant TEST_GOLDEN_INCOME.
+         Regenerate: ant GOLDEN_INCOME_REGENERATE, review the diff, commit manually.
+    -->
+    <property name="goldenIncomeFile" value="${testFolder}/golden/epic28-income.txt" />
+    <property name="goldenIncomeActual" value="${testBinFolder}/epic28-income.actual.txt" />
+
+    <target name="GOLDEN_INCOME_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the income delta lanes of the fixture replays into bin-test.">
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaIncomeDeltaDumpCli" fork="true" failonerror="true"
+              output="${goldenIncomeActual}" error="${testBinFolder}/epic28-income.stderr.txt">
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--replays" />
+            <arg value="${repoFolder}/benchmark-data/queensMoved" />
+            <arg value="${repoFolder}/benchmark-data/injectsQueued" />
+            <arg value="${repoFolder}/benchmark-data/tp-fixtures" />
+        </java>
+    </target>
+
+    <target name="TEST_GOLDEN_INCOME" depends="GOLDEN_INCOME_RUN" description="Diffs the income delta lanes against test/golden/epic28-income.txt (needs Scelight and Java 8).">
+        <condition property="goldenIncomeMatches">
+            <filesmatch file1="${goldenIncomeFile}" file2="${goldenIncomeActual}" />
+        </condition>
+        <fail message="Income delta lanes differ from the golden: diff ${goldenIncomeFile} ${goldenIncomeActual}" unless="goldenIncomeMatches" />
+        <echo>Income delta lanes match the golden.</echo>
+    </target>
+
+    <target name="GOLDEN_INCOME_REGENERATE" depends="GOLDEN_INCOME_RUN" description="Overwrites the income golden with the current dump (review and commit manually).">
+        <copy file="${goldenIncomeActual}" tofile="${goldenIncomeFile}" overwrite="true" />
+    </target>
+
     <target name="BUILD_RELEASE" depends="PACKAGE_RELEASE,CHECK_RELEASE" description="Creates a release and deployment of the external module, then checks it." />
 
     <target name="PACKAGE_RELEASE" depends="COMPILE" description="Creates a release and deployment of the external module (no checks; use BUILD_RELEASE).">

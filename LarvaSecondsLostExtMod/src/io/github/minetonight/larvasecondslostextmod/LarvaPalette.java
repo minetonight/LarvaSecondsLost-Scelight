@@ -1,5 +1,6 @@
 package io.github.minetonight.larvasecondslostextmod;
 
+import io.github.minetonight.larvasecondslostextmod.resources.IncomeDeltaLevel;
 import io.github.minetonight.larvasecondslostextmod.resources.ResourceBankLevel;
 
 import java.awt.Color;
@@ -176,6 +177,10 @@ final class LarvaPalette {
 
     private final Color[] resourceLevels;
 
+    // ---- income delta lanes (Epic 28)
+
+    private final Color[] incomeDeltaLevels;
+
 
     private LarvaPalette( final boolean dark ) {
         this.dark = dark;
@@ -241,6 +246,10 @@ final class LarvaPalette {
         // areas, not ticks, so they keep their hues on the dark track too.
         resourceLevels = new Color[] { rail, new Color( 247, 214, 64 ), new Color( 245, 146, 35 ), new Color( 214, 87, 32 ),
                 new Color( 183, 28, 28 ), new Color( 142, 68, 173 ), new Color( 30, 110, 220 ), new Color( 63, 33, 140 ) };
+        // Epic 28 (D-9): deep, medium and light orange for less income, the track when even, then light, medium and deep green; areas, so
+        // the same hues on both themes
+        incomeDeltaLevels = new Color[] { new Color( 230, 81, 0 ), new Color( 255, 152, 0 ), new Color( 255, 204, 128 ), rail,
+                new Color( 165, 214, 167 ), new Color( 102, 187, 106 ), new Color( 46, 125, 50 ) };
     }
 
     /** @return the palette of the theme */
@@ -256,6 +265,11 @@ final class LarvaPalette {
     /** The inject lane's green. */
     Color injectWindow() {
         return producing;
+    }
+
+    /** @return the income delta lane's color of the shade (the track when even) */
+    Color incomeDeltaColor( final IncomeDeltaLevel level ) {
+        return incomeDeltaLevels[ level.ordinal() ];
     }
 
     /** @return the heat map's color of the level (the track for the lowest) */

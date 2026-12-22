@@ -9,7 +9,8 @@ import java.util.List;
 
 /**
  * The resource lanes of a player block (Epic 24, 3.6): the heat maps of the unspent resources, minerals and gas, each with its label
- * parts (title, spending quotient, ranking). Times are display milliseconds, as the other rails. Immutable.
+ * parts (title, spending quotient, ranking); in a 1v1 also the income delta lanes under them (Epic 28). Times are display milliseconds,
+ * as the other rails. Immutable.
  */
 final class LarvaResourceLanesModel {
 
@@ -81,8 +82,22 @@ final class LarvaResourceLanesModel {
 
     final List< Lane > lanes;
 
+    /** the income delta lanes under the bank lanes in a 1v1 (Epic 28), or null */
+    final LarvaIncomeDeltaLanesModel incomeDelta;
+
     LarvaResourceLanesModel( final String playerName, final List< Lane > lanes ) {
+        this( playerName, lanes, null );
+    }
+
+    /** @param incomeDelta the income delta lanes under the bank lanes (Epic 28), or null (not a 1v1) */
+    LarvaResourceLanesModel( final String playerName, final List< Lane > lanes, final LarvaIncomeDeltaLanesModel incomeDelta ) {
         this.playerName = playerName;
         this.lanes = Collections.unmodifiableList( new ArrayList<>( lanes ) );
+        this.incomeDelta = incomeDelta;
+    }
+
+    /** @return a copy with the income delta lanes (Epic 28) */
+    LarvaResourceLanesModel withIncomeDelta( final LarvaIncomeDeltaLanesModel delta ) {
+        return new LarvaResourceLanesModel( playerName, lanes, delta );
     }
 }

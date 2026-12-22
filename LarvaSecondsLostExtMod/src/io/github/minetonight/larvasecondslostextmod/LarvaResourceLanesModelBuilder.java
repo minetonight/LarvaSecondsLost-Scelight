@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * Builds the resource lanes of every player with samples (Epic 24, 3.6 and 3.7): the three heat maps, the spending quotients and their
- * league rankings for the player's race and matchup. Pure and stateless.
+ * league rankings for the player's race and matchup; in a 1v1 also the income delta lanes (Epic 28). Pure and stateless.
  */
 final class LarvaResourceLanesModelBuilder {
 
@@ -28,12 +28,16 @@ final class LarvaResourceLanesModelBuilder {
         final Map< String, LarvaResourceLanesModel > lanes = new LinkedHashMap<>();
         if ( report == null )
             return lanes;
-        for ( final Map.Entry< String, List< LarvaPlayerResourceSnapshot > > entry : report.getResourceSnapshotsByPlayerName().entrySet() ) {
-            final List< ResourceSample > samples = ResourceSample.fromSnapshots( entry.getValue() );
+        final Map< String, List< ResourceSample > > samplesByPlayerName = new LinkedHashMap<>();
+        for ( final Map.Entry< String, List< LarvaPlayerResourceSnapshot > > entry : report.getResourceSnapshotsByPlayerName().entrySet() )
+            samplesByPlayerName.put( entry.getKey(), ResourceSample.fromSnapshots( entry.getValue() ) );
+        final Map< String, LarvaIncomeDeltaLanesModel > incomeDelta = LarvaIncomeDeltaLanesModelBuilder.build( samplesByPlayerName );
+        for ( final Map.Entry< String, List< ResourceSample > > entry : samplesByPlayerName.entrySet() ) {
+            final List< ResourceSample > samples = entry.getValue();
             if ( samples.size() < 2 )
                 continue;
             lanes.put( entry.getKey(), build( entry.getKey(), samples, report.getSpendingQuotient( entry.getKey() ), matchupOf( report, entry.getKey() ),
-                    report.getReplayLengthLoops() ) );
+                    report.getReplayLengthLoops() ).withIncomeDelta( incomeDelta.get( entry.getKey() ) ) );
         }
         return lanes;
     }

@@ -9,7 +9,8 @@ import java.awt.Rectangle;
 /**
  * Paints the resource lanes of a player block (Epic 24, 3.6) between the phase table and the block's time axis: three thin lanes, each
  * a heat map of one bank (bordered rectangles in the level's color over the gray track), with its label in the label column:
- * {@code Resources available (85 SQ) top 30% dia}, the league bold. Every segment is a tooltip hotspot.
+ * {@code Resources available (85 SQ) top 30% dia}, the league bold. Every segment is a tooltip hotspot. In a 1v1 the income delta lanes
+ * follow ({@link LarvaIncomeDeltaLanePainter}, Epic 28).
  */
 final class LarvaResourceLanePainter {
 
@@ -36,14 +37,19 @@ final class LarvaResourceLanePainter {
     /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
     private LarvaPalette palette = LarvaPalette.LIGHT;
 
+    /** Paints the income delta lanes under the bank lanes (Epic 28). */
+    private final LarvaIncomeDeltaLanePainter incomeDeltaPainter = new LarvaIncomeDeltaLanePainter();
+
     /** Sets the colors of the next paint. */
     void setPalette( final LarvaPalette palette ) {
         this.palette = palette;
+        incomeDeltaPainter.setPalette( palette );
     }
 
-    /** @return the height the lanes take below the phase table: 0 without lanes */
+    /** @return the height the lanes take below the phase table, the income delta lanes included: 0 without lanes */
     static int heightOf( final LarvaResourceLanesModel model ) {
-        return model == null || model.lanes.isEmpty() ? 0 : TOP_GAP + model.lanes.size() * ROW_STEP;
+        return model == null || model.lanes.isEmpty() ? 0
+                : TOP_GAP + model.lanes.size() * ROW_STEP + LarvaIncomeDeltaLanePainter.heightOf( model.incomeDelta );
     }
 
     /**
@@ -62,6 +68,7 @@ final class LarvaResourceLanePainter {
             paintLane( g, lane, railLeft, railWidth, rowTop + ( ROW_STEP - LANE_HEIGHT ) / 2, replayLengthMs, hotspots );
             rowTop += ROW_STEP;
         }
+        incomeDeltaPainter.paint( g, fm, model.incomeDelta, labelX, railLeft, railWidth, rowTop, replayLengthMs, hotspots );
         return heightOf( model );
     }
 
