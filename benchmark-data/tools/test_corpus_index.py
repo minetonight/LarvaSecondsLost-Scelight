@@ -1,6 +1,9 @@
 """Unit tests of the corpus index rules (Epic 27, S01). Run from benchmark-data/tools: python3 -m unittest test_corpus_index"""
 
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import corpus_index as ci
 
@@ -110,6 +113,22 @@ class PlayerGames(unittest.TestCase):
     def test_pro_cohort(self):
         rows = ci.player_games([game(role="pro")])
         self.assertEqual(["pro", "pro"], [r["cohort"] for r in rows])
+
+
+class Sources(unittest.TestCase):
+
+    def test_inbox_is_ladder_and_pro_inbox_is_pro(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ladder, pro = Path(tmp, "inbox"), Path(tmp, "pro")
+            ladder.mkdir()
+            pro.mkdir()
+            Path(ladder, "a.SC2Replay").write_bytes(b"")
+            Path(pro, "b.SC2Replay").write_bytes(b"")
+            Path(pro, "notes.txt").write_bytes(b"")
+            with mock.patch.object(ci, "MANIFESTS", ()), mock.patch.object(ci, "INBOX", ladder), \
+                    mock.patch.object(ci, "PRO_INBOX", pro):
+                found = [(source, role, path.name) for source, role, path in ci.sources()]
+        self.assertEqual([("inbox", "ladder", "a.SC2Replay"), ("pro-inbox", "pro", "b.SC2Replay")], found)
 
 
 if __name__ == "__main__":

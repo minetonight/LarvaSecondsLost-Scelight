@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The corpus index of Epic 27 (S01): every replay the bands may use, read from the files, with the facts the rules need.
 
-Sources: the three corpus manifests and the inbox of hand-collected replays (benchmark-data/raw-replays/epic27-inbox). Each
+Sources: the three corpus manifests, the inbox of hand-collected ladder replays (benchmark-data/raw-replays/epic27-inbox) and
+the inbox of tournament replays (benchmark-data/raw-replays/epic27-pro-inbox: replay packs, read as pro games). Each
 replay is read once (same content once) with sc2reader, the first PlayerStats sample included (starting workers).
 
     python3 benchmark-data/tools/corpus_index.py build     # writes benchmark-data/tmp/corpus-index.json (git-ignored: has toons)
@@ -32,6 +33,7 @@ import benchmark_bands as bb  # noqa: E402
 INDEX = ROOT / "benchmark-data/tmp/corpus-index.json"
 REPORT = ROOT / "benchmark-data/exports/corpus-index.md"
 INBOX = ROOT / "benchmark-data/raw-replays/epic27-inbox"
+PRO_INBOX = ROOT / "benchmark-data/raw-replays/epic27-pro-inbox"   # tournament packs: role "pro"
 MANIFESTS = (("mmr-buckets", bb.MMR_MANIFEST), ("elite", bb.PRO_MANIFEST),
              ("tp-matchups", ROOT / "benchmark-data/manifests/replay-corpus-tp-matchups.json"))
 SCHEMA = "epic27-corpus-index-v1"
@@ -151,13 +153,14 @@ def player_games(games: list) -> list:
 
 
 def sources() -> list:
-    """(source, role, absolute path) of every manifest and inbox replay."""
+    """(source, role, absolute path) of every manifest and inbox replay; the pro inbox holds tournament games (role "pro")."""
     out = []
     for source, path in MANIFESTS:
         for entry in bb.manifest_entries(path):
             role = entry.get("role") or ("pro" if source == "elite" else "ladder")
             out.append((source, role, ROOT / entry["filePath"]))
     out += [("inbox", "ladder", path) for path in sorted(INBOX.glob("*.SC2Replay"))]
+    out += [("pro-inbox", "pro", path) for path in sorted(PRO_INBOX.glob("*.SC2Replay"))]
     return out
 
 
