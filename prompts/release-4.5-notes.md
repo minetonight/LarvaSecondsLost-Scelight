@@ -1,12 +1,12 @@
 # Release notes draft: 4.5
 
-**Status:** draft, not released. 4.5 is Epic 29 (gap histograms, branch `epic29-gap-histograms`); the maintainer set the number on 2026-12-23, and Epic 27's bands moved to 4.6 (`prompts/release-4.6-notes.md`). Merge the branch into `main` before releasing.
+**Status:** prepared on `main` (2026-12-23, the maintainer: "commit ... and release"). 4.5 is Epic 29 (gap histograms, branch `epic29-gap-histograms`); the maintainer set the number on 2026-12-23, and Epic 27's bands moved to 4.6 (`prompts/release-4.6-notes.md`). The branch is merged into `main`.
 
-## On release (RELEASING.md, step 2)
+## Done (RELEASING.md, steps 1–2)
 
-1. Raise `version.minor` to 5 in `LarvaSecondsLostExtMod/release/release.properties`.
-2. Paste the Changes line below at the top of the "Changes" list in `release/site/index-template.html`, and the "What it shows" line after the phase tables' entry.
-3. Manifest (`release/resources/Scelight-mod-x-manifest-template.xml`): add the li below.
+1. Raised `version.minor` to 5 in `LarvaSecondsLostExtMod/release/release.properties`.
+2. Pasted the Changes line below at the top of the "Changes" list in `release/site/index-template.html`, and the "What it shows" line after the phase tables' entry.
+3. Manifest (shortDesc names gap histograms; `release/resources/Scelight-mod-x-manifest-template.xml`): the li below is added.
 
 ## What is in it
 
@@ -23,11 +23,11 @@
 ## What it shows (landing page)
 
 ```html
-<li><b>Gap histograms</b>: how often each length of larva, army production, MULE or chrono gap, or worker pause, occurred in the game, per phase, right of the phase table.</li>
+<li><b>Gap histograms</b>: next to the phase table, how often each length of larva gap, army production gap, MULE or chrono gap, or worker pause occurred, for the whole game or one phase, so your usual gaps and your long outliers stand out.</li>
 ```
 
 ## Manifest
 
 ```html
-<li><b>Gap histograms:</b> how often each gap length occurred (larva, army production, MULE, chrono, worker pauses), per phase, right of the phase table.</li>
+<li><b>Gap histograms:</b> how often each gap length occurred (larva, army production, MULE, chrono, worker pauses), for the whole game or one phase, right of the phase table.</li>
 ```
