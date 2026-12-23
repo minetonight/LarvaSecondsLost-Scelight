@@ -1,6 +1,6 @@
 # Release notes: 4.4
 
-**Status:** committed in the Pages clone (`Larva Seconds Lost 4.4`), waiting for the maintainer's push; then `ant SMOKE_CHECK_RELEASE`. 4.4 is Epic 28 (difference lanes). The two epics swapped numbers (maintainer, 2026-12-22): Epic 27's new bands take longer to collect replays for, so they move to **4.5** (`prompts/release-4.5-notes.md`).
+**Status:** committed in the Pages clone (`Larva Seconds Lost 4.4`), waiting for the maintainer's push; then `ant SMOKE_CHECK_RELEASE`. 4.4 is Epic 28 (difference lanes). The two epics swapped numbers (maintainer, 2026-12-22): Epic 27's new bands take longer to collect replays for, so they moved to 4.5, and on 2026-12-23 to **4.6** (`prompts/release-4.6-notes.md`); 4.5 is Epic 29 (gap histograms).
 
 ## Done (RELEASING.md, steps 1–4)
 
@@ -22,7 +22,7 @@
 | Income difference lanes for minerals and gas, both players of a 1v1 | 28 (S01–S06) | `main` |
 | Supply difference and army value difference lanes under the Supply Management rail | 28 (S07–S09) | `main` |
 
-Not in 4.4: Epic 27 (games that start with 8 workers show without rankings, new league bands); see the 4.5 notes.
+Not in 4.4: Epic 27 (games that start with 8 workers show without rankings, new league bands); see the 4.6 notes.
 
 ## Changes line (landing page)
 

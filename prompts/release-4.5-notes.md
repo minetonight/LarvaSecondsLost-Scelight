@@ -1,0 +1,33 @@
+# Release notes draft: 4.5
+
+**Status:** draft, not released. 4.5 is Epic 29 (gap histograms, branch `epic29-gap-histograms`); the maintainer set the number on 2026-12-23, and Epic 27's bands moved to 4.6 (`prompts/release-4.6-notes.md`). Merge the branch into `main` before releasing.
+
+## On release (RELEASING.md, step 2)
+
+1. Raise `version.minor` to 5 in `LarvaSecondsLostExtMod/release/release.properties`.
+2. Paste the Changes line below at the top of the "Changes" list in `release/site/index-template.html`, and the "What it shows" line after the phase tables' entry.
+3. Manifest (`release/resources/Scelight-mod-x-manifest-template.xml`): add the li below.
+
+## What is in it
+
+| Change | Epic | Where |
+|---|---|---|
+| A gap histogram right of every player's phase table on the replay page, with a gap and a phase dropdown | 29 (S01–S06) | `epic29-gap-histograms` |
+
+## Changes line (landing page)
+
+```html
+<li><b>4.5</b>: Gap histograms. On the replay page, right of each player's phase table, a histogram shows how often each gap length occurred: the larva gap for Zerg; the army production gap, the MULE gap and worker pauses for Terran; the chrono gap, the army production gap and worker pauses for Protoss. Each length is one thin line at its second, as tall as its count, so the usual gaps and the long outliers stand out; the dashed line is the median. Two dropdowns choose the gap and the phase (all, Early, Mid, Late, End). The histogram counts every gap, also the ones the table's mean leaves out. Hover a line for its length and count.</li>
+```
+
+## What it shows (landing page)
+
+```html
+<li><b>Gap histograms</b>: how often each length of larva, army production, MULE or chrono gap, or worker pause, occurred in the game, per phase, right of the phase table.</li>
+```
+
+## Manifest
+
+```html
+<li><b>Gap histograms:</b> how often each gap length occurred (larva, army production, MULE, chrono, worker pauses), per phase, right of the phase table.</li>
+```
