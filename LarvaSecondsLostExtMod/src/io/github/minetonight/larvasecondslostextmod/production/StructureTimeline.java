@@ -225,6 +225,29 @@ public final class StructureTimeline {
         return new long[] { gaps, loops };
     }
 
+    /**
+     * The idle stretches, uncapped (Epic 29's gap histograms; the worker pauses): a run of idle spans that touch is one stretch.
+     *
+     * @return {start, end} of each stretch, in order
+     */
+    public List< int[] > idleStretches() {
+        final List< int[] > stretches = new ArrayList<>();
+        int[] current = null;
+        for ( final Span span : spans ) {
+            if ( span.state != State.IDLE ) {
+                current = null;
+                continue;
+            }
+            if ( current != null && current[ 1 ] == span.start )
+                current[ 1 ] = span.end;
+            else {
+                current = new int[] { span.start, span.end };
+                stretches.add( current );
+            }
+        }
+        return stretches;
+    }
+
     /** @return the spans of the given states as merged intervals */
     List< int[] > intervalsOf( final boolean busy ) {
         final List< int[] > intervals = new ArrayList<>();

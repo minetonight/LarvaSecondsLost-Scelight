@@ -166,21 +166,7 @@ public final class PickedMetricsCalculator {
 
     /** @return the idle spans of the timeline, touching ones joined */
     static List< int[] > idleStretches( final StructureTimeline timeline ) {
-        final List< int[] > stretches = new ArrayList<>();
-        int[] current = null;
-        for ( final StructureTimeline.Span span : timeline.getSpans() ) {
-            if ( span.getState() != StructureTimeline.State.IDLE ) {
-                current = null;
-                continue;
-            }
-            if ( current != null && current[ 1 ] == span.getStart() )
-                current[ 1 ] = span.getEnd();
-            else {
-                current = new int[] { span.getStart(), span.getEnd() };
-                stretches.add( current );
-            }
-        }
-        return stretches;
+        return timeline.idleStretches();
     }
 
     /** P3: the mean energy wait (any cast ends it), the wait only the main ability ends, and the main ability's share of the casts. */

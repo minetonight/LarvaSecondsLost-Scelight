@@ -12,6 +12,8 @@ import java.awt.GraphicsConfiguration;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -172,6 +174,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
     /** Which production groups are expanded; lives as long as the page (OQ-12). */
     private final LarvaGroupAccordion groupAccordion = new LarvaGroupAccordion();
 
+    /** The gap histograms beside the metrics tables and their dropdowns (Epic 29). */
+    private final LarvaGapHistogramSection gapHistograms = new LarvaGapHistogramSection();
+
     /** Space between a T/P player's name and the first row of the production section. */
     private static final int PRODUCTION_SECTION_TOP = 4;
 
@@ -189,6 +194,10 @@ public class LarvaTimelinePreviewComp extends JPanel {
         final MouseAdapter groupToggle = new MouseAdapter() {
             @Override
             public void mouseClicked( final MouseEvent event ) {
+                if ( gapHistograms.click( event.getPoint() ) ) {
+                    repaint();
+                    return;
+                }
                 if ( groupAccordion.click( event.getPoint() ) ) {
                     updatePreferredHeight();
                     revalidate();
@@ -198,11 +207,37 @@ public class LarvaTimelinePreviewComp extends JPanel {
 
             @Override
             public void mouseMoved( final MouseEvent event ) {
-                setCursor( groupAccordion.isOnHeader( event.getPoint() ) ? Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) : Cursor.getDefaultCursor() );
+                setCursor( groupAccordion.isOnHeader( event.getPoint() ) || gapHistograms.isClickable( event.getPoint() ) ? Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) : Cursor.getDefaultCursor() );
             }
         };
         addMouseListener( groupToggle );
         addMouseMotionListener( groupToggle );
+        // Epic 29: a histogram moves below its table when the page gets too narrow, which changes the page's height
+        addComponentListener( new ComponentAdapter() {
+            @Override
+            public void componentResized( final ComponentEvent event ) {
+                final int before = getPreferredSize().height;
+                updatePreferredHeight();
+                if ( getPreferredSize().height != before )
+                    revalidate();
+            }
+        } );
+    }
+
+    /**
+     * Lays the page out for a width (dev snapshots): the preferred height follows where the gap histograms stand at that width.
+     *
+     * @return the preferred height at the width
+     */
+    int layOutForWidth( final int width ) {
+        setSize( width, Math.max( 1, getHeight() ) );
+        updatePreferredHeight();
+        return getPreferredSize().height;
+    }
+
+    /** @return the gap histograms (Epic 29), for dev commands and tests */
+    LarvaGapHistogramSection getGapHistograms() {
+        return gapHistograms;
     }
 
     /** @return the Zerg players' Research groups and the T/P sections */
@@ -244,6 +279,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
      */
     public void setTimelineModel( final LarvaTimelineModel timelineModel ) {
         this.timelineModel = timelineModel;
+        gapHistograms.setGaps( LarvaGapHistogramsBuilder.build( timelineModel == null ? null : timelineModel.getLarvaAnalysisReport() ) );
         updatePreferredHeight();
         revalidate();
         repaint();
@@ -256,6 +292,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         tooltipHotspotList.clear();
         readoutAreaList.clear();
         groupAccordion.clearHeaders();
+        gapHistograms.startPaint();
 
         // the antialiasing hint must not reach the border Swing paints after this method: a filled LineBorder with antialiasing took
         // most of the paint time of a tall page (E23-S24). The same Graphics, not a copy, keeps the rails' pixels unchanged.
@@ -264,6 +301,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         g.setRenderingHint( RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON );
         try {
             paintTimeline( g );
+            gapHistograms.paintOpenOptions( g, g.getFontMetrics(), tooltipSink() );
         } finally {
             g.setRenderingHint( RenderingHints.KEY_ANTIALIASING, antialiasing == null ? RenderingHints.VALUE_ANTIALIAS_DEFAULT : antialiasing );
         }
@@ -323,8 +361,11 @@ public class LarvaTimelinePreviewComp extends JPanel {
                 final LarvaPlayerPhaseTable playerPhaseTable = timelineModel.getPlayerPhaseTable( groupLabel );
                 if ( playerPhaseTable != null ) {
                     y += PHASE_TABLE_TOP_GAP;
-                    drawPhaseTable( g, fm, playerPhaseTable, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
-                    y += PHASE_TABLE_HEIGHT + PHASE_TABLE_GAP;
+                    final LarvaTableViewModel tableModel = zergPhaseTableModel( playerPhaseTable );
+                    phaseTablePainter.paint( g, fm, tableModel, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
+                    final int below = gapHistograms.paint( g, fm, groupLabel, phaseTablePainter, tableModel, LEFT_PAD, y, PHASE_TABLE_HEIGHT,
+                            width - RIGHT_PAD, tooltipSink() );
+                    y += PHASE_TABLE_HEIGHT + below + PHASE_TABLE_GAP;
                 }
                 y += paintResourceLanes( g, fm, groupLabel, railLeft, railWidth, y, playerPhaseTable != null );
                 y = paintBlockAxis( g, fm, railLeft, railWidth, y, playerPhaseTable != null );
@@ -444,7 +485,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
         if ( production.phaseTable != null ) {
             y += PHASE_TABLE_TOP_GAP;
             phaseTablePainter.paint( g, fm, production.phaseTable, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
-            y += tableHeight( production.phaseTable ) + PHASE_TABLE_GAP;
+            final int below = gapHistograms.paint( g, fm, production.playerName, phaseTablePainter, production.phaseTable, LEFT_PAD, y,
+                    tableHeight( production.phaseTable ), width - RIGHT_PAD, tooltipSink() );
+            y += tableHeight( production.phaseTable ) + below + PHASE_TABLE_GAP;
         }
         y += paintResourceLanes( g, fm, production.playerName, railLeft, railWidth, y, production.phaseTable != null );
         y = paintBlockAxis( g, fm, railLeft, railWidth, y, production.phaseTable != null );
@@ -508,14 +551,25 @@ public class LarvaTimelinePreviewComp extends JPanel {
         return LarvaTablePainter.HEADER_HEIGHT + LarvaTablePainter.ROW_HEIGHT * table.getRowCount();
     }
 
-    /**
-     * Draws the per-player Epic 12 phase table with the shared table painter.
-     */
-    private void drawPhaseTable( final Graphics2D g, final FontMetrics fm, final LarvaPlayerPhaseTable playerPhaseTable, final int left,
-            final int top, final int width ) {
+    /** @return the view of a Zerg player's Epic 12 phase table */
+    private LarvaTableViewModel zergPhaseTableModel( final LarvaPlayerPhaseTable playerPhaseTable ) {
         final LarvaAnalysisReport report = timelineModel == null ? null : timelineModel.getLarvaAnalysisReport();
-        final LarvaTableViewModel tableModel = LarvaPhaseTableViewModels.fromPlayerPhaseTable( playerPhaseTable, report );
-        phaseTablePainter.paint( g, fm, tableModel, left, top, width );
+        return LarvaPhaseTableViewModels.fromPlayerPhaseTable( playerPhaseTable, report );
+    }
+
+    /** @return a sink that adds tooltip hotspots of this paint */
+    private LarvaSupplyRailPainter.Hotspots tooltipSink() {
+        return new LarvaSupplyRailPainter.Hotspots() {
+            @Override
+            public void add( final Rectangle bounds, final String tooltip ) {
+                tooltipHotspotList.add( new TooltipHotspot( bounds, tooltip ) );
+            }
+        };
+    }
+
+    /** @return the height the player's gap histogram adds below the phase table at the current width (Epic 29) */
+    private int gapHistogramHeightBelow( final String player, final LarvaTableViewModel table ) {
+        return gapHistograms.heightBelow( player, getFontMetrics( getFont() ), phaseTablePainter, table, LEFT_PAD, getWidth() - RIGHT_PAD );
     }
 
     /**
@@ -779,6 +833,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         spendingLanePainter.setPalette( palette );
         productionLanePainter.setPalette( palette );
         resourceLanePainter.setPalette( palette );
+        gapHistograms.setPalette( palette );
     }
 
     /** The tooltip in the palette's colors; the look and feel's in the light theme. */
@@ -969,9 +1024,13 @@ public class LarvaTimelinePreviewComp extends JPanel {
         }
 
         int phaseTableCount = 0;
-        for ( final String playerName : timelineModel.getPlayerPhaseTableMap().keySet() )
-            if ( paintedGroups.contains( playerName ) )
+        int histogramsBelow = 0;
+        for ( final Map.Entry< String, LarvaPlayerPhaseTable > table : timelineModel.getPlayerPhaseTableMap().entrySet() )
+            if ( paintedGroups.contains( table.getKey() ) ) {
                 phaseTableCount++;
+                if ( gapHistograms.has( table.getKey() ) )
+                    histogramsBelow += gapHistogramHeightBelow( table.getKey(), zergPhaseTableModel( table.getValue() ) );
+            }
         final int axisHeight = phaseTableCount * blockAxisHeight( true ) + ( groupCount - phaseTableCount ) * blockAxisHeight( false );
 
         int milestoneTableCount = 0;
@@ -996,7 +1055,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
                 supplyRailHeight += LarvaResourceLanePainter.heightOf( lanes.getValue() );
 
         final int preferredHeight = FRAME_HEIGHT + axisHeight + supplyRailHeight + timelineModel.getRowList().size() * ROW_STEP + Math.max( 0, groupCount - 1 ) * GROUP_GAP + groupCount * ( 14 + PLAYER_NAME_EXTRA )
-            + groupOverviewCount * 14 + phaseTableCount * ( PHASE_TABLE_HEIGHT + PHASE_TABLE_GAP )
+            + groupOverviewCount * 14 + phaseTableCount * ( PHASE_TABLE_HEIGHT + PHASE_TABLE_GAP ) + histogramsBelow
             + milestoneTableCount * ( PHASE_TABLE_TOP_GAP + MILESTONE_TABLE_HEIGHT + TEXT_BASELINE_BELOW_TABLE ) + 18;
         setPreferredSize( new Dimension( 220, preferredHeight ) );
     }
@@ -1014,7 +1073,8 @@ public class LarvaTimelinePreviewComp extends JPanel {
         if ( production.overview != null )
             height += 14;
         if ( production.phaseTable != null )
-            height += PHASE_TABLE_TOP_GAP + tableHeight( production.phaseTable ) + PHASE_TABLE_GAP;
+            height += PHASE_TABLE_TOP_GAP + tableHeight( production.phaseTable ) + PHASE_TABLE_GAP
+                    + gapHistogramHeightBelow( production.playerName, production.phaseTable );
         if ( timelineModel != null )
             height += LarvaResourceLanePainter.heightOf( timelineModel.getPlayerResourceLanes( production.playerName ) );
         height += blockAxisHeight( production.phaseTable != null );

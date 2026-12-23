@@ -19,6 +19,7 @@ import java.util.List;
  * <li>{@code page-snapshot <label> <png> [width]}: paints the whole timeline of that page (not only the visible part) into a PNG
  * (Epic 21), and tells how long the paint took</li>
  * <li>{@code page-groups <label> expand|collapse}: expands or collapses every T/P production group of that page (E23-S15)</li>
+ * <li>{@code page-gaps <label> <player> <gap> <phase>}: chooses what a player's gap histogram shows (Epic 29)</li>
  * </ul>
  */
 final class LarvaDevReplayCommands {
@@ -37,6 +38,33 @@ final class LarvaDevReplayCommands {
         registry.register( c.pageText() );
         registry.register( c.pageSnapshot() );
         registry.register( c.pageGroups() );
+        registry.register( c.pageGaps() );
+    }
+
+    private LarvaDevCommand pageGaps() {
+        return new EdtCommand( "page-gaps" ) {
+            @Override
+            LarvaDevCommandResult run( final List< String > args ) {
+                if ( args.size() != 4 )
+                    return LarvaDevCommandResult.fail( "usage: page-gaps <label> <player> <LARVA|ARMY_PRODUCTION|MULE|CHRONO|WORKER_PRODUCTION> <ALL|EARLY|MID|LATE|END>" );
+                final LarvaReplayPageController controller = controllerOf( args.get( 0 ) );
+                if ( controller == null || !( controller.getView() instanceof LarvaReplayPageComp ) )
+                    return LarvaDevCommandResult.fail( "no shown single-replay page '" + args.get( 0 ) + "'" );
+                final io.github.minetonight.larvasecondslostextmod.gaps.GapKind kind;
+                final LarvaGamePhase phase;
+                try {
+                    kind = io.github.minetonight.larvasecondslostextmod.gaps.GapKind.valueOf( args.get( 2 ) );
+                    phase = "ALL".equals( args.get( 3 ) ) ? null : LarvaGamePhase.valueOf( args.get( 3 ) );
+                } catch ( final IllegalArgumentException e ) {
+                    return LarvaDevCommandResult.fail( "unknown gap or phase: " + args.get( 2 ) + " " + args.get( 3 ) );
+                }
+                final LarvaTimelinePreviewComp timeline = ( (LarvaReplayPageComp) controller.getView() ).getTimelinePreviewComp();
+                if ( !timeline.getGapHistograms().select( args.get( 1 ), kind, phase ) )
+                    return LarvaDevCommandResult.fail( "no " + kind + " histogram for player '" + args.get( 1 ) + "'" );
+                timeline.repaint();
+                return LarvaDevCommandResult.ok( "showing " + kind + " " + args.get( 3 ) + " for " + args.get( 1 ) );
+            }
+        };
     }
 
     private LarvaDevCommand pageSnapshot() {
@@ -50,8 +78,8 @@ final class LarvaDevReplayCommands {
                     return LarvaDevCommandResult.fail( "no shown single-replay page '" + args.get( 0 ) + "'" );
                 final LarvaTimelinePreviewComp timeline = ( (LarvaReplayPageComp) controller.getView() ).getTimelinePreviewComp();
                 final int width = args.size() > 2 ? Integer.parseInt( args.get( 2 ) ) : Math.max( 800, timeline.getWidth() );
-                final int height = Math.max( 1, timeline.getPreferredSize().height );
                 final java.awt.Dimension oldSize = timeline.getSize();
+                final int height = Math.max( 1, timeline.layOutForWidth( width ) );
                 timeline.setSize( width, height );
                 final java.awt.image.BufferedImage image = new java.awt.image.BufferedImage( width, height, java.awt.image.BufferedImage.TYPE_INT_RGB );
                 final java.awt.Graphics2D g = image.createGraphics();
@@ -62,6 +90,7 @@ final class LarvaDevReplayCommands {
                 } finally {
                     paintMs = ( System.nanoTime() - paintStart ) / 1_000_000L;
                     g.dispose();
+                    timeline.layOutForWidth( oldSize.width );
                     timeline.setSize( oldSize );
                 }
                 try {
