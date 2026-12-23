@@ -2,7 +2,7 @@
 
 **Status:** all questions decided (0.2; 2026-12-22). S01–S03 and S08 done on `epic27-clean-corpus`; S04–S07 and S09 wait for corpus replays. Created 2026-12-21.
 
-**Release: 4.5** (maintainer, 2026-12-22). This epic was planned as 4.4; the corpus takes longer to fill, so Epic 28's difference lanes ship first as 4.4 and this epic moves to 4.5. Notes draft: `prompts/release-4.5-notes.md` (on `main`).
+**Release: 4.6** (maintainer, 2026-12-23). This epic was planned as 4.4; the corpus takes longer to fill, so Epic 28's difference lanes shipped first as 4.4 (2026-12-22) and Epic 29's gap histograms take 4.5 (2026-12-23). Notes draft: `prompts/release-4.6-notes.md` (on `main`).
 
 Written for the maintainer, who decides §4, and for the agents that will write and implement the stories. Earlier findings: [knowhow/corpus-coverage.md](../knowhow/corpus-coverage.md).
 
@@ -35,7 +35,7 @@ Written for the maintainer, who decides §4, and for the agents that will write 
 | OQ-10 lopsided games | **Leave out a game whose players are more than 300 MMR apart:** that is not normal matchmaking. |
 | OQ-11 failing cell | **The band tool stops with an error** that lists the failing cells. No merging, no `n/a`. |
 | OQ-2, module | 8-worker replays keep their analysis and get **no ranks**. The two 8-worker fixtures (`queensMoved`, `injectsQueued`) stay: they test this. |
-| OQ-5 to 8, 12, 13 | **The recommended defaults:** one server at most 65%; Korean ladder out, Korean pros in; SC2Pulse lookup for corpus players only; an outlier needs 2 leagues plus other evidence; league limits per season; before-and-after table, then 4.5 (was 4.4; swapped with Epic 28 on 2026-12-22). |
+| OQ-5 to 8, 12, 13 | **The recommended defaults:** one server at most 65%; Korean ladder out, Korean pros in; SC2Pulse lookup for corpus players only; an outlier needs 2 leagues plus other evidence; league limits per season; before-and-after table, then 4.6 (was 4.4, then 4.5; swapped with Epic 28 on 2026-12-22, after Epic 29 on 2026-12-23; first swap on 2026-12-22). |
 | Pro tier | Four Zerg pros, a quarter each (the 10% rule cannot hold with four). |
 | Replay source | The maintainer downloads from sc2replaystats by hand (the site blocks bots); the agent sorts the folder into cells and says which cells still need games. |
 
@@ -145,7 +145,7 @@ The first three shape the epic. The rest can take the default.
 | OQ-10 | Lopsided games (F-12)? | Keep all, leave out above 300 MMR, or above 500. | Leave out above 500 (about 10%). |
 | OQ-11 | A cell that fails the rules? | `n/a`, or merge with the neighbor league (`plat/dia`). | Merge when both together pass, else `n/a`. |
 | OQ-12 | League limits of the season the game was played in (F-14)? | Keep season 69 for all, or limits per season. | Per season, if OQ-7's site has them. Else keep 69. |
-| OQ-13 | Release? | One release with all new bands, or trial bands first. | A before-and-after table for the maintainer, then one release (4.5; planned as 4.4 until Epic 28 took that number, 2026-12-22). Players' ranks will move, so the changelog says why. |
+| OQ-13 | Release? | One release with all new bands, or trial bands first. | A before-and-after table for the maintainer, then one release (4.6; planned as 4.4 until Epic 28 took that number, 2026-12-22, then 4.5 until Epic 29 took it, 2026-12-23). Players' ranks will move, so the changelog says why. |
 
 ## 5. Plan
 
