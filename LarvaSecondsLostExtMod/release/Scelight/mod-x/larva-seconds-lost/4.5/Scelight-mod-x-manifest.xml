@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <extModManifestBean v="1">
     <name>Larva Seconds Lost</name>
-    <version major="4" minor="4" revision="0" v="1"/>
+    <version major="4" minor="5" revision="0" v="1"/>
     <buildInfo v="1">
-        <buildNumber>315</buildNumber>
-        <date>2026-12-22T20:58:40.896+02:00</date>
+        <buildNumber>318</buildNumber>
+        <date>2026-12-23T02:42:41.495+02:00</date>
     </buildInfo>
     <apiVersion major="1" minor="5" revision="2" v="1"/>
     <folder>larva-seconds-lost</folder>
@@ -18,7 +18,7 @@
         </contact>
     </authorList>
     <homePage>https://minetonight.github.io/scelight/larva-seconds-lost/</homePage>
-    <shortDesc>Zerg larva and inject analysis, Terran and Protoss production and energy analysis: uptime, supply blocks, macro milestones, resource heat maps and spending quotient, income, supply and army differences to the opponent, league benchmarks and multi-replay averages.</shortDesc>
+    <shortDesc>Zerg larva and inject analysis, Terran and Protoss production and energy analysis: uptime, supply blocks, macro milestones, resource heat maps and spending quotient, gap histograms, income, supply and army differences to the opponent, league benchmarks and multi-replay averages.</shortDesc>
     <description><![CDATA[
         <html><body>
             <p><b>Larva Seconds Lost</b> shows how well you use your larva and injects as Zerg, and how busy your production and how fast your MULE and chrono energy were as Terran or Protoss, for one replay or averaged over many replays.</p>
@@ -27,6 +27,7 @@
                 <li><b>New replays open automatically:</b> when Scelight detects a new replay with a Zerg player, or a 1v1 of Terran and Protoss players, it is analyzed in the background and added as a sub-page.</li>
                 <li><b>Larva timeline</b> per hatchery: when larva sat at 3 (floating), inject uptime, and likely missed inject windows.</li>
                 <li><b>Phase table:</b> Early, Mid, Late and End game columns with larva generated, larva missed, missed inject value and inject uptime.</li>
+                <li><b>Gap histograms:</b> how often each gap length occurred (larva, army production, MULE, chrono, worker pauses), for the whole game or one phase, right of the phase table.</li>
                 <li><b>Benchmarks:</b> your larva generation, larva missed and larva gap ranked against bands from higher-level games.</li>
                 <li><b>Spending rhythm:</b> how often you come back to spend larva (the larva gap between rounds of eggs, and how long larva wait), with a Larva spent lane on the replay page.</li>
                 <li><b>Terran and Protoss:</b> worker and army production uptime, reactor slots, production capacity, third base timing, army supply at 8:00 and MULE or chrono gaps, ranked per matchup (TvZ and PvZ, and TvT, TvP and PvP where a value separates the leagues); rails for townhalls with their energy, production buildings and research.</li>
