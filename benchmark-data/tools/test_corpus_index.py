@@ -86,6 +86,10 @@ class LadderRules(unittest.TestCase):
         best = {"2-S2-1-1": {"Zerg": 4000, "Protoss": 4399}}
         self.assertIsNone(self.reason(game(), best=best))
 
+    def test_own_race_peak_is_not_off_race(self):
+        best = {"2-S2-1-1": {"Zerg": 4800}}
+        self.assertIsNone(self.reason(game(), best=best))
+
     def test_off_race_evidence_only_inside_the_window(self):
         old = game(date="2020-01-01", players=[player(race="Protoss", mmr=5000), player("x", "Terran", 5000)])
         best = ci.off_race_best([old, game()])

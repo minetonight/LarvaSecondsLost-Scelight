@@ -87,6 +87,13 @@ def off_race_best(games: list) -> dict:
     return best
 
 
+def off_race(me: dict, best: dict) -> bool:
+    """True when the same account plays another race at least OFF_RACE_GAP higher. The player's own race does
+    not count: a rating that falls below its own peak is still that player's level at the time of the game."""
+    others = [mmr for race, mmr in best.get(me["toon"], {}).items() if race != me["race"]]
+    return max(others or [0]) - me["mmr"] >= OFF_RACE_GAP
+
+
 def ladder_reason(game: dict, me: dict, other: dict, best: dict) -> str:
     """Why a ladder player-game is left out, or None when it counts. The first rule that fails wins."""
     if game["type"] != "1v1" or not (me["human"] and other["human"]):
@@ -111,7 +118,7 @@ def ladder_reason(game: dict, me: dict, other: dict, best: dict) -> str:
         return "race name unknown"
     if abs(me["mmr"] - other["mmr"]) > MAX_MMR_GAP:
         return "MMR gap above 300"
-    if max(best.get(me["toon"], {}).values() or [0]) - me["mmr"] >= OFF_RACE_GAP:
+    if off_race(me, best):
         return "off-race"
     return None
 
