@@ -63,21 +63,21 @@ public class LarvaIncomeDeltaLanesModelBuilderTest {
     @Test
     public void theTooltipGivesBothPlayersIncomeAndWorkersThePlayerFirst() {
         final IncomeDeltaLane.Window window = new IncomeDeltaLane.Window( 5376, 5536, 2410, 2090, Integer.valueOf( 44 ), Integer.valueOf( 38 ) );
-        assertEquals( "<html><b>Minerals income</b> 4:00–4:07<br/><b>A&lt;1&gt;</b> 2,410 per minute, 44 workers<br/>B 2,090 per minute, "
-                + "38 workers<br/>difference +320 per minute (+15%)</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.MINERALS, window,
+        assertEquals( "<html><b>Minerals income</b> 4:00–4:07<br/><b>A&lt;1&gt;</b> 2,410 minerals per minute, 44 workers<br/>B 2,090 minerals per minute, "
+                + "38 workers<br/>difference +320 minerals per minute (+15%)</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.MINERALS, window,
                         "A<1>", "B" ) );
         final IncomeDeltaLane.Window behind = new IncomeDeltaLane.Window( 0, 160, 0, 114, null, Integer.valueOf( 1 ) );
-        assertEquals( "<html><b>Gas income</b> 0:00–0:07<br/><b>A</b> 0 per minute<br/>B 114 per minute, 1 worker<br/>difference "
-                + "\u2212114 per minute (\u2212100%)</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.GAS, behind, "A", "B" ) );
+        assertEquals( "<html><b>Gas income</b> 0:00–0:07<br/><b>A</b> 0 gas per minute<br/>B 114 gas per minute, 1 worker<br/>difference "
+                + "-114 gas per minute (-100%)</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.GAS, behind, "A", "B" ) );
         final IncomeDeltaLane.Window aheadOfNothing = new IncomeDeltaLane.Window( 0, 160, 114, 0, Integer.valueOf( 1 ), null );
-        assertEquals( "<html><b>Gas income</b> 0:00–0:07<br/><b>A</b> 114 per minute, 1 worker<br/>B 0 per minute<br/>difference "
-                + "+114 per minute</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.GAS, aheadOfNothing, "A", "B" ) );
+        assertEquals( "<html><b>Gas income</b> 0:00–0:07<br/><b>A</b> 114 gas per minute, 1 worker<br/>B 0 gas per minute<br/>difference "
+                + "+114 gas per minute</html>", LarvaIncomeDeltaLanesModelBuilder.tooltip( ResourceKind.GAS, aheadOfNothing, "A", "B" ) );
     }
 
     @Test
     public void signedNumbersHaveTheirSign() {
         assertEquals( "+1,200", LarvaIncomeDeltaLanesModelBuilder.signed( 1200 ) );
-        assertEquals( "\u221245", LarvaIncomeDeltaLanesModelBuilder.signed( -45 ) );
+        assertEquals( "-45", LarvaIncomeDeltaLanesModelBuilder.signed( -45 ) );
         assertEquals( "0", LarvaIncomeDeltaLanesModelBuilder.signed( 0 ) );
     }
 

@@ -9,7 +9,7 @@ import java.awt.Rectangle;
 /**
  * Paints the resource lanes of a player block (Epic 24, 3.6) between the phase table and the block's time axis: three thin lanes, each
  * a heat map of one bank (bordered rectangles in the level's color over the gray track), with its label in the label column:
- * {@code Resources available (85 SQ) top 30% dia}, the league bold. Every segment is a tooltip hotspot. In a 1v1 the income delta lanes
+ * {@code Resources available (85 SQ) top 30% dia}, the league bold. Every sample window is a tooltip hotspot. In a 1v1 the income delta lanes
  * follow ({@link LarvaIncomeDeltaLanePainter}, Epic 28).
  */
 final class LarvaResourceLanePainter {
@@ -83,8 +83,13 @@ final class LarvaResourceLanePainter {
             final int width = Math.max( 1, railLeft + x( segment.endMs, replayLengthMs, railWidth ) - startX );
             if ( segment.level.isFilled() )
                 LarvaRailStyle.paintBar( g, palette, startX, laneY, width, LANE_HEIGHT, 0, palette.resourceLevelColor( segment.level ) );
-            if ( hotspots != null )
-                hotspots.add( new Rectangle( startX, laneY - HOVER_PAD, width, LANE_HEIGHT + 2 * HOVER_PAD ), segment.tooltip );
+            if ( hotspots == null )
+                continue;
+            for ( final LarvaResourceLanesModel.Hover hover : segment.hovers ) {
+                final int hoverX = railLeft + x( hover.startMs, replayLengthMs, railWidth );
+                final int hoverWidth = Math.max( 1, railLeft + x( hover.endMs, replayLengthMs, railWidth ) - hoverX );
+                hotspots.add( new Rectangle( hoverX, laneY - HOVER_PAD, hoverWidth, LANE_HEIGHT + 2 * HOVER_PAD ), hover.tooltip );
+            }
         }
     }
 

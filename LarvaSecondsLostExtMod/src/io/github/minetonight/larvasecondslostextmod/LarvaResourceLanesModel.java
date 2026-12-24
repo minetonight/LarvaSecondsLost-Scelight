@@ -14,7 +14,23 @@ import java.util.List;
  */
 final class LarvaResourceLanesModel {
 
-    /** One colored run of a lane, with its tooltip. */
+    /** One sample window's hover area and its tooltip. */
+    static final class Hover {
+
+        final long startMs;
+
+        final long endMs;
+
+        final String tooltip;
+
+        Hover( final long startMs, final long endMs, final String tooltip ) {
+            this.startMs = startMs;
+            this.endMs = endMs;
+            this.tooltip = tooltip;
+        }
+    }
+
+    /** One colored run of a lane, with a hover per sample window (as the difference lanes). */
     static final class Segment {
 
         final long startMs;
@@ -23,13 +39,18 @@ final class LarvaResourceLanesModel {
 
         final ResourceBankLevel level;
 
-        final String tooltip;
+        final List< Hover > hovers;
 
-        Segment( final long startMs, final long endMs, final ResourceBankLevel level, final String tooltip ) {
+        Segment( final long startMs, final long endMs, final ResourceBankLevel level, final List< Hover > hovers ) {
             this.startMs = startMs;
             this.endMs = endMs;
             this.level = level;
-            this.tooltip = tooltip;
+            this.hovers = Collections.unmodifiableList( new ArrayList<>( hovers ) );
+        }
+
+        /** A segment with one hover over its whole length. */
+        Segment( final long startMs, final long endMs, final ResourceBankLevel level, final String tooltip ) {
+            this( startMs, endMs, level, Collections.singletonList( new Hover( startMs, endMs, tooltip ) ) );
         }
     }
 

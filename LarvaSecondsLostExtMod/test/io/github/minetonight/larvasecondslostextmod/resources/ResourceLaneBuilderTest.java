@@ -41,7 +41,7 @@ public class ResourceLaneBuilderTest {
         assertEquals( "over 10,000", ResourceBankLevel.INDIGO.getRangeText() );
     }
 
-    /** A sample's bank holds until the next sample; neighbors of one level merge, keeping the highest bank. */
+    /** A sample's bank holds until the next sample; neighbors of one level merge, keeping the highest bank and the windows. */
     @Test
     public void windowsMergeByLevel() {
         final List< ResourceSample > samples = Arrays.asList( bank( 1, 50, 0 ), bank( 160, 250, 0 ), bank( 320, 450, 0 ), bank( 480, 590, 0 ),
@@ -51,6 +51,11 @@ public class ResourceLaneBuilderTest {
         assertSegment( segments.get( 0 ), 1, 320, ResourceBankLevel.EMPTY, 250 );
         assertSegment( segments.get( 1 ), 320, 640, ResourceBankLevel.YELLOW, 590 );
         assertSegment( segments.get( 2 ), 640, 800, ResourceBankLevel.EMPTY, 100 );
+        final List< ResourceLane.Window > yellow = segments.get( 1 ).getWindows(); // one hover per sample window
+        assertEquals( 2, yellow.size() );
+        assertEquals( 320, yellow.get( 0 ).getStartLoop() );
+        assertEquals( 480, yellow.get( 0 ).getEndLoop() );
+        assertEquals( 590, yellow.get( 1 ).getSample().getMinerals() );
     }
 
     /** The combined lane adds minerals and gas: 250 + 100 is yellow, though each alone is empty. */

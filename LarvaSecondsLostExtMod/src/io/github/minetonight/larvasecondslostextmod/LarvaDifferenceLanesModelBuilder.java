@@ -71,31 +71,32 @@ final class LarvaDifferenceLanesModelBuilder {
 
     /**
      * @return D-13: {@code <b>Supply</b> 4:00–4:07}, both players' values (the player first, bold), then the difference:
-     *         {@code difference +13 supply}, or for the army {@code A 2,350 (1,500 minerals, 850 gas)} and {@code difference +1,150}
+     *         {@code difference +13 supply}, or for the army {@code A 2,350 army value (1,500 minerals, 850 gas)} and
+     *         {@code difference +1,150 army value}
      */
     static String tooltip( final DifferenceKind kind, final DifferenceLane.Window window, final String player, final String opponent ) {
         final String gap = kind == DifferenceKind.SUPPLY ? signedSupply( window.getGap() ) + " supply"
-                : LarvaIncomeDeltaLanesModelBuilder.signed( window.getGap() );
+                : LarvaIncomeDeltaLanesModelBuilder.signed( window.getGap() ) + " army value";
         return "<html><b>" + kind.getTitle() + "</b> " + LarvaGameClock.format( window.getStartLoop() ) + "–"
                 + LarvaGameClock.format( window.getEndLoop() ) + "<br/><b>" + LarvaTimelineModelBuilder.escapeTooltipText( player ) + "</b> "
                 + value( kind, window.getOwn() ) + "<br/>" + LarvaTimelineModelBuilder.escapeTooltipText( opponent ) + " "
                 + value( kind, window.getOpponent() ) + "<br/>difference " + gap + "</html>";
     }
 
-    /** @return {@code 54/62 supply}, or {@code 2,350 (1,500 minerals, 850 gas)} */
+    /** @return {@code 54/62 supply}, or {@code 2,350 army value (1,500 minerals, 850 gas)} */
     static String value( final DifferenceKind kind, final GameStateSample sample ) {
         if ( kind == DifferenceKind.SUPPLY )
             return SupplyUnits.format( sample.getFoodUsed() ) + "/" + SupplyUnits.format( Math.min( sample.getFoodMade(), SupplyUnits.MAX_CAP ) )
                     + " supply";
-        return ResourceBankLevel.number( sample.getArmyValue() ) + " (" + ResourceBankLevel.number( sample.getArmyMinerals() ) + " minerals, "
+        return ResourceBankLevel.number( sample.getArmyValue() ) + " army value (" + ResourceBankLevel.number( sample.getArmyMinerals() ) + " minerals, "
                 + ResourceBankLevel.number( sample.getArmyGas() ) + " gas)";
     }
 
-    /** @return {@code +13}, {@code −2.5} (a minus sign), {@code 0} */
+    /** @return {@code +13}, {@code -2.5} (a hyphen-minus, as typed), {@code 0} */
     static String signedSupply( final int fixedPoint ) {
         final String size = SupplyUnits.format( Math.abs( fixedPoint ) );
         if ( "0".equals( size ) )
             return "0";
-        return ( fixedPoint > 0 ? "+" : "\u2212" ) + size;
+        return ( fixedPoint > 0 ? "+" : "-" ) + size;
     }
 }

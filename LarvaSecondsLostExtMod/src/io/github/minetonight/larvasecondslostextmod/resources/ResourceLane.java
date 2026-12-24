@@ -10,31 +10,56 @@ import java.util.List;
  */
 public final class ResourceLane {
 
-    /** A run of windows of one level: {@code [startLoop, endLoop)}, with the highest bank of its samples. */
-    public static final class Segment {
+    /** One sample window {@code [startLoop, endLoop)}: the bank of its sample holds until the next sample. */
+    public static final class Window {
 
-        private final int startLoop;
+        private final ResourceSample sample;
 
         private final int endLoop;
 
-        private final ResourceBankLevel level;
-
-        private final int highest;
-
-        public Segment( final int startLoop, final int endLoop, final ResourceBankLevel level, final int highest ) {
-            this.startLoop = startLoop;
+        public Window( final ResourceSample sample, final int endLoop ) {
+            this.sample = sample;
             this.endLoop = endLoop;
-            this.level = level;
-            this.highest = highest;
         }
 
         public int getStartLoop() {
-            return startLoop;
+            return sample.getLoop();
         }
 
         /** @return the end loop, exclusive */
         public int getEndLoop() {
             return endLoop;
+        }
+
+        /** @return the sample at the window's start: its minerals and gas */
+        public ResourceSample getSample() {
+            return sample;
+        }
+
+    }
+
+    /** A run of windows of one level, in loop order, without gaps between them. */
+    public static final class Segment {
+
+        private final ResourceBankLevel level;
+
+        private final int highest;
+
+        private final List< Window > windows;
+
+        public Segment( final ResourceBankLevel level, final int highest, final List< Window > windows ) {
+            this.level = level;
+            this.highest = highest;
+            this.windows = Collections.unmodifiableList( new ArrayList<>( windows ) );
+        }
+
+        public int getStartLoop() {
+            return windows.get( 0 ).getStartLoop();
+        }
+
+        /** @return the end loop, exclusive */
+        public int getEndLoop() {
+            return windows.get( windows.size() - 1 ).getEndLoop();
         }
 
         public ResourceBankLevel getLevel() {
@@ -45,6 +70,12 @@ public final class ResourceLane {
         public int getHighest() {
             return highest;
         }
+
+        /** @return the sample windows, one hover each (as the difference lanes) */
+        public List< Window > getWindows() {
+            return windows;
+        }
+
     }
 
     private final ResourceKind kind;

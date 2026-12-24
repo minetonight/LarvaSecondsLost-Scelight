@@ -55,11 +55,11 @@ public class LarvaDifferenceLanesTest {
         assertEquals( "<html><b>Supply</b> 4:00–4:07<br/><b>A</b> 54.5/62 supply<br/>B 41/46 supply<br/>difference +13.5 supply</html>",
                 LarvaDifferenceLanesModelBuilder.tooltip( DifferenceKind.SUPPLY, new DifferenceLane.Window( DifferenceKind.SUPPLY, 5536, own, opponent ),
                         "A", "B" ) );
-        assertEquals( "<html><b>Army value</b> 4:00–4:07<br/><b>B</b> 1,200 (900 minerals, 300 gas)<br/>A 2,350 (1,500 minerals, 850 gas)"
-                + "<br/>difference \u22121,150</html>", LarvaDifferenceLanesModelBuilder.tooltip( DifferenceKind.ARMY_VALUE,
+        assertEquals( "<html><b>Army value</b> 4:00–4:07<br/><b>B</b> 1,200 army value (900 minerals, 300 gas)<br/>A 2,350 army value (1,500 minerals, 850 gas)"
+                + "<br/>difference -1,150 army value</html>", LarvaDifferenceLanesModelBuilder.tooltip( DifferenceKind.ARMY_VALUE,
                         new DifferenceLane.Window( DifferenceKind.ARMY_VALUE, 5536, opponent, own ), "B", "A" ) );
         assertEquals( "0", LarvaDifferenceLanesModelBuilder.signedSupply( 100 ) );
-        assertEquals( "\u22122.5", LarvaDifferenceLanesModelBuilder.signedSupply( -5 * SupplyUnits.ONE / 2 ) );
+        assertEquals( "-2.5", LarvaDifferenceLanesModelBuilder.signedSupply( -5 * SupplyUnits.ONE / 2 ) );
     }
 
     @Test

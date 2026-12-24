@@ -70,14 +70,14 @@ final class LarvaIncomeDeltaLanesModelBuilder {
 
     /**
      * @return D-5: {@code <b>Minerals income</b> 4:00–4:07}, the player's and the opponent's income and workers (the player first, bold),
-     *         then {@code difference +320 per minute (+15%)}, the percent of the opponent's income
+     *         then {@code difference +320 minerals per minute (+15%)}, the percent of the opponent's income
      */
     static String tooltip( final ResourceKind kind, final IncomeDeltaLane.Window window, final String player, final String opponent ) {
         return "<html><b>" + kind.getTitle() + " income</b> " + LarvaGameClock.format( window.getStartLoop() ) + "–"
                 + LarvaGameClock.format( window.getEndLoop() ) + "<br/><b>" + LarvaTimelineModelBuilder.escapeTooltipText( player ) + "</b> "
-                + income( window.getOwnRate(), window.getOwnWorkers() ) + "<br/>" + LarvaTimelineModelBuilder.escapeTooltipText( opponent ) + " "
-                + income( window.getOpponentRate(), window.getOpponentWorkers() ) + "<br/>difference " + signed( window.getDelta() )
-                + " per minute" + percent( window.getOwnRate(), window.getOpponentRate() ) + "</html>";
+                + income( kind, window.getOwnRate(), window.getOwnWorkers() ) + "<br/>" + LarvaTimelineModelBuilder.escapeTooltipText( opponent ) + " "
+                + income( kind, window.getOpponentRate(), window.getOpponentWorkers() ) + "<br/>difference " + signed( window.getDelta() )
+                + " " + kind.getUnit() + " per minute" + percent( window.getOwnRate(), window.getOpponentRate() ) + "</html>";
     }
 
     /** @return {@code  (+15%)}: the player's income against the opponent's; empty when the opponent collects nothing */
@@ -86,20 +86,20 @@ final class LarvaIncomeDeltaLanesModelBuilder {
         return percent == null ? "" : " (" + signed( percent.intValue() ) + "%)";
     }
 
-    /** @return {@code 2,410 per minute, 44 workers}; without the workers when unknown */
-    static String income( final int rate, final Integer workers ) {
-        final String text = ResourceBankLevel.number( rate ) + " per minute";
+    /** @return {@code 2,410 minerals per minute, 44 workers}; without the workers when unknown */
+    static String income( final ResourceKind kind, final int rate, final Integer workers ) {
+        final String text = ResourceBankLevel.number( rate ) + " " + kind.getUnit() + " per minute";
         if ( workers == null )
             return text;
         return text + ", " + workers + ( workers.intValue() == 1 ? " worker" : " workers" );
     }
 
-    /** @return {@code +320}, {@code −1,200} (a minus sign), {@code 0} */
+    /** @return {@code +320}, {@code -1,200} (a hyphen-minus, as typed), {@code 0} */
     static String signed( final int delta ) {
         if ( delta > 0 )
             return "+" + ResourceBankLevel.number( delta );
         if ( delta < 0 )
-            return "\u2212" + ResourceBankLevel.number( -delta );
+            return "-" + ResourceBankLevel.number( -delta );
         return "0";
     }
 }

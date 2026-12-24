@@ -5,8 +5,8 @@ import java.util.List;
 
 /**
  * Builds a heat-map lane from a player's samples (Epic 24, 3.6, OQ-9): each sample's bank holds from its loop to the next sample's;
- * neighboring windows of the same level merge into one segment. The last sample opens no window (the game writes it at the end, F-8),
- * and a window of no length is skipped. Pure and stateless.
+ * neighboring windows of the same level merge into one segment, which keeps its windows (one tooltip each). The last sample opens no
+ * window (the game writes it at the end, F-8), and a window of no length is skipped. Pure and stateless.
  */
 public final class ResourceLaneBuilder {
 
@@ -20,8 +20,7 @@ public final class ResourceLaneBuilder {
      */
     public static ResourceLane build( final ResourceKind kind, final List< ResourceSample > samples ) {
         final List< ResourceLane.Segment > segments = new ArrayList<>();
-        int start = -1;
-        int end = -1;
+        final List< ResourceLane.Window > run = new ArrayList<>();
         ResourceBankLevel level = null;
         int highest = 0;
         for ( int i = 0; i + 1 < samples.size(); i++ ) {
@@ -31,20 +30,18 @@ public final class ResourceLaneBuilder {
                 continue;
             final int bank = kind.bank( sample );
             final ResourceBankLevel windowLevel = ResourceBankLevel.of( bank );
-            if ( level == windowLevel && end == sample.getLoop() ) {
-                end = windowEnd;
-                highest = Math.max( highest, bank );
-                continue;
+            final boolean joins = level == windowLevel && !run.isEmpty() && run.get( run.size() - 1 ).getEndLoop() == sample.getLoop();
+            if ( !joins && !run.isEmpty() ) {
+                segments.add( new ResourceLane.Segment( level, highest, run ) );
+                run.clear();
+                highest = 0;
             }
-            if ( level != null )
-                segments.add( new ResourceLane.Segment( start, end, level, highest ) );
-            start = sample.getLoop();
-            end = windowEnd;
+            run.add( new ResourceLane.Window( sample, windowEnd ) );
             level = windowLevel;
-            highest = bank;
+            highest = Math.max( highest, bank );
         }
-        if ( level != null )
-            segments.add( new ResourceLane.Segment( start, end, level, highest ) );
+        if ( !run.isEmpty() )
+            segments.add( new ResourceLane.Segment( level, highest, run ) );
         return new ResourceLane( kind, segments );
     }
 }
