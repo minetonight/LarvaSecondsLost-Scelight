@@ -1,6 +1,6 @@
 # Release notes draft: 4.5
 
-**Status:** committed in the Pages clone (`Larva Seconds Lost 4.5`), waiting for the maintainer's push; then `ant SMOKE_CHECK_RELEASE` (2026-12-23, the maintainer: "commit ... and release"). 4.5 is Epic 29 (gap histograms, branch `epic29-gap-histograms`); the maintainer set the number on 2026-12-23, and Epic 27's bands moved to 4.6 (`prompts/release-4.6-notes.md`). The branch is merged into `main`.
+**Status:** released. Committed in the Pages clone (`Larva Seconds Lost 4.5`) on 2026-12-23, pushed by the maintainer; `ant SMOKE_CHECK_RELEASE` OK on 2026-12-24 (downloads, every checksum matches, installs 4.5). 4.5 is Epic 29 (gap histograms, branch `epic29-gap-histograms`); the maintainer set the number on 2026-12-23, and Epic 27's bands moved to 4.6 (`prompts/release-4.6-notes.md`). The branch is merged into `main`.
 
 ## Done (RELEASING.md, steps 1–2)
 
@@ -13,7 +13,7 @@
 3. Done: `ant TEST` (919 tests), `ant BUILD_RELEASE` with `CHECK_RELEASE`.
 4. Done: the seven golden targets pass.
 5. Done: `INSTALL_DEPLOYMENT`, Scelight started with 4.5, page snapshot of a PvZ with its chrono gap histogram.
-6. Done: `ant PUBLISH_RELEASE`, reviewed and committed in the Pages clone. Open: the maintainer pushes; then `ant SMOKE_CHECK_RELEASE`.
+6. Done: `ant PUBLISH_RELEASE`, reviewed and committed in the Pages clone; pushed by the maintainer; `ant SMOKE_CHECK_RELEASE` OK (2026-12-24).
 7. Optional: a landing page screenshot of a gap histogram.
 
 ## What is in it

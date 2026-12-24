@@ -6,7 +6,7 @@
 | **Asked** | 2026-12-23, the maintainer: "make a new feature - histograms for the gaps: larva gap, mule gap, production gaps, all of them. place the histogram to the right of the metrics tables. two combos above adjust what is displayed: type of gap and type of game phase: all, and the other 4 phases. a mouse over the vertical lines tells the count and the value. axis of the graphs: vertical: times occured, horizontal length of the gap. goal - to know the prevalent gaps and the outliers. sometimes i personally have 20-30s gaps in larva and i want to see that. that will go in a new release." |
 | **Release** | **4.5** (maintainer, 2026-12-23: this epic ships as 4.5; Epic 27's bands move to 4.6) |
 | **Asked (follow-up)** | 2026-12-23, the maintainer, on "Protoss army production gaps and worker pauses would be easy to add": "add them" |
-| **Status** | S01–S07 done; 4.5 committed in the Pages clone, waiting for the push (2026-12-23) |
+| **Status** | S01–S07 done; released as 4.5 (pushed, smoke check OK 2026-12-24) |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
 
