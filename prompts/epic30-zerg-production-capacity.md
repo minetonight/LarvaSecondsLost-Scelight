@@ -5,7 +5,7 @@
 | **Branch** | `epic30-zerg-production` (from `main`; Epic 27 waits on `epic27-clean-corpus`) |
 | **Asked** | 2026-12-26, the maintainer, on the proposal to add a Zerg production capacity row: "yes. use the real larva generation for the player from their own game and calculate if they have more income than the units and drones they are producing. like hydra ling bane, or roach hydra or whatever. make two things: heatmap row with +-5 stages above and below 100%. thus zergs and i can learn when their productions falls behind their droning and income. make a row in the metrics table. that will be new release 4.6 and the new bands rankings will move for 4.7 once we complete the replays collection process (slow as we are throttled by the websites). ask me open questions, make a new epic about the zerg production." |
 | **Release** | **4.6** (maintainer, 2026-12-26). Epic 27's new bands move to **4.7**. |
-| **Status** | S01–S08 done on branch `epic30-zerg-production` (2026-12-26); S09 (Scelight look, release 4.6) open. Decisions made while building: §7; the measured flicker of the 60 s lane: §8. |
+| **Status** | Done. Released as 4.6 on 2026-12-26 (pushed by the maintainer, smoke check OK). Decisions made while building: §7; the measured flicker of the 60 s lane: §8. |
 
 Written for the agents who implement the epic and for the maintainer who reviews it.
 
@@ -97,11 +97,11 @@ A larva is used up the moment it is spent. The egg does not block the hatchery t
 | E30-S06 | Table rows: replay page (`LarvaPhaseTableViewModels`) and multi page (pooled, `LarvaAggregator`); dumps; the view and multi goldens regenerate only for the new row | done |
 | E30-S07 | Dump and golden of the lane over the fixture replays (`ant TEST_GOLDEN_ZERG_CAPACITY`) | done |
 | E30-S08 | Help and the Zerg legend describe the lane, the shades, the tooltip and the row, without "you" | done |
-| E30-S09 | Checks: `ant TEST`, every golden target, a look at the page in Scelight; release 4.6 by RELEASING.md (the maintainer pushes). Epic 27's notes and documents now say 4.7. | planned |
+| E30-S09 | Checks: `ant TEST`, every golden target, a look at the page in Scelight; release 4.6 by RELEASING.md (the maintainer pushes). Epic 27's notes and documents now say 4.7. | done |
 
 ## 6. Not in this epic
 
-- A ranking of the row (Epic 27's corpus and bands, release 4.7).
+- A ranking of the row: the maintainer made it a ranked metric for 4.7 (2026-12-26), with Epic 27's corpus and bands.
 - Terran and Protoss: their capacity stays as it is.
 
 ## 7. Decisions made while building (2026-12-26)
