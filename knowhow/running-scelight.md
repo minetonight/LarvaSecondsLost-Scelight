@@ -62,6 +62,8 @@ until grep -q "Larva Seconds Lost module started successfully" "$LOG"; do sleep 
 
 Always re-read `LOG` after a start: each run writes a new file.
 
+If the log stops at `Not registered, delaying start by 10 sec...` after `W Registration info mismatch`, the launcher waits for a click on **START** and an agent cannot click it: ask the maintainer. Seen after a kernel update (2026-12-26, 7.0.0-48 to 7.0.0-56): Scelight ties its registration to the system info. The headless golden runs log the same mismatch and are not affected.
+
 ## Read the log
 
 ```bash
