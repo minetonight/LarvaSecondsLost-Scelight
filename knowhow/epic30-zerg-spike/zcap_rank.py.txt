@@ -1,0 +1,56 @@
+"""Spike: does the Zerg production capacity (Epic 30) separate the leagues? Rule of production_research (OQ-17): the medians of the
+distance from the target improve silver -> pro with at most one step that does not, and Spearman rho with MMR <= -0.30."""
+import csv, os, statistics, sys
+from collections import defaultdict
+sys.path.insert(0, sys.argv[2])
+import benchmark_bands as bb
+
+COHORTS = ["Silver", "Gold", "Platinum", "Diamond", "Master", "GrandMaster", "pro"]
+mmr = {os.path.basename(e["filePath"]): e.get("primaryZergMmr") for e in bb.manifest_entries(bb.MMR_MANIFEST)}
+
+rows = defaultdict(list)  # (matchup, phase) -> [(cohort, file, ratio)]
+with open(sys.argv[1], encoding="utf-8") as handle:
+    for row in csv.DictReader(line for line in handle if not line.startswith("#")):
+        if not row["capacity"] or not row["moneyForLarva"] or float(row["moneyForLarva"]) <= 0:
+            continue
+        ratio = float(row["capacity"]) / float(row["moneyForLarva"])
+        for m in (row["matchup"], "All"):
+            rows[(m, row["phase"])].append((row["cohort"], row["file"], ratio))
+
+def spearman(xs, ys):
+    def ranks(v):
+        order = sorted(range(len(v)), key=lambda i: v[i]); r = [0.0] * len(v); i = 0
+        while i < len(v):
+            j = i
+            while j + 1 < len(v) and v[order[j + 1]] == v[order[i]]: j += 1
+            for k in range(i, j + 1): r[order[k]] = (i + j) / 2.0
+            i = j + 1
+        return r
+    rx, ry = ranks(xs), ranks(ys); mx, my = sum(rx) / len(rx), sum(ry) / len(ry)
+    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    den = (sum((a - mx) ** 2 for a in rx) * sum((b - my) ** 2 for b in ry)) ** 0.5
+    return num / den if den else None
+
+print("min samples", bb.MIN_SAMPLES)
+for key in sorted(rows, key=lambda k: (k[0], ["EARLY", "MID", "LATE", "END"].index(k[1]))):
+    by = defaultdict(list)
+    for cohort, f, r in rows[key]: by[cohort].append((f, r))
+    pro = [r for _, r in by.get("pro", [])]
+    if len(pro) < bb.MIN_SAMPLES: continue
+    for tname, target in (("pro", statistics.median(pro)), ("100", 1.0)):
+        meds, ns, bad, prev = [], [], 0, None
+        for c in COHORTS:
+            vals = [abs(r - target) * 1000 for _, r in by.get(c, [])]
+            if len(vals) < bb.MIN_SAMPLES: meds.append("  -  "); ns.append(len(vals)); continue
+            m = statistics.median(vals); meds.append("%5.0f" % m); ns.append(len(vals))
+            if prev is not None and m >= prev: bad += 1
+            prev = m
+        xs, ys = [], []
+        for c in COHORTS[:-1]:
+            for f, r in by.get(c, []):
+                if mmr.get(f): xs.append(abs(r - target)); ys.append(mmr[f])
+        rho = spearman(xs, ys) if len(xs) > 10 else None
+        ratio_meds = " ".join("%4.0f" % (statistics.median([r for _, r in by[c]]) * 100) if len(by.get(c, [])) >= bb.MIN_SAMPLES else "  - " for c in COHORTS)
+        rated = bad <= 1 and rho is not None and rho <= -0.30
+        print("%-4s %-5s target %-3s %4.0f%% | dist %s | bad %d rho %s n %d %s | ratio%% %s" % (key[0], key[1], tname, target * 100, " ".join(meds), bad,
+              "%+.2f" % rho if rho is not None else " -- ", len(xs), "RATED" if rated else "", ratio_meds))

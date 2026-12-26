@@ -131,3 +131,22 @@ Over about 160 sample Zerg games (14,881 windows, silver to pro):
 - The noise comes mostly from the bank term: saving for a building or tech grows the bank and reads as under for that minute. A variant with the bank only flickers the same. Capacity ÷ raw income halves it (47%, median 7 points) but is not OQ-3's measure.
 - The phase values separate the leagues: Early medians silver 88%, gold 94%, plat 91%, dia 97%, masters 98%, GM 98%, pro 102%; Mid medians from silver 82% to pro 96%. So the table row carries signal for the 4.7 bands.
 - Options: keep 60 s (each minute's truth, noisy); 120 s (calmer, slower to show a change); wider shade limits; or both. The span is one constant (`ZergCapacityLane.TRAILING_LOOPS`).
+
+## 9. The ranking for 4.7 (maintainer, 2026-12-26: "add production capacity for zerg as rated metric for 4.7")
+
+Measured on the current band corpus (`benchmark-data/tmp/bands-replays.tsv`, 1,630 Zerg player-games, silver to pro; `LarvaPhaseRateDumpCli` now writes `capacity,moneyForLarva` per phase; spike `knowhow/epic30-zerg-spike/zcap_rank.py.txt`). Distance = |ratio − pro median| per mille, lower is better (as Terran and Protoss):
+
+| Matchups | Phase | Pro median | Distance medians silver, gold, plat, dia, masters, GM, pro | Steps not improving | rho with MMR |
+|---|---|---|---|---|---|
+| All | Early | 99% | 97, 76, 65, 58, 58, 44, 34 | 1 | −0.23 |
+| All | Mid | 96% | 152, 82, 73, 76, 63, 60, 52 | 1 | −0.19 |
+| All | Late | 102% | 253, 138, 125, 72, 74, 65, 41 | 1 | −0.21 |
+| ZvT | Early / Mid | 100% / 95% | 108 … 34 / 158 … 50 | 1 / 0 | −0.20 / −0.24 |
+| ZvP | Early / Mid | 99% / 95% | 103 … 27 / 171 … 45 | 1 / 1 | −0.27 / −0.23 |
+| ZvZ | Early / Mid | 97% / 101% | 93 … 40 / dia 65 … 37 | 1 / 1 | −0.22 / −0.25 |
+
+- The league medians separate cleanly, but the correlation with MMR stays under the 0.30 of the Terran and Protoss rule (OQ-17 of Epic 23) everywhere. The ranked Zerg metrics reach −0.40 to −0.75 (larva missed, larva gap) and +0.25 to +0.75 (larva generated) on the same games.
+- Other forms correlate less: the shortfall alone (−0.04 to −0.25), the plain ratio (0.00 to +0.23). The two-sided distance is the best form.
+- The target barely matters: the pro median and 100% give the same picture.
+- Open for the maintainer (§9 questions), then stories E30-S10 onward.
+
