@@ -5,7 +5,7 @@
 | **Branch** | `epic30-zerg-production` (from `main`; Epic 27 waits on `epic27-clean-corpus`) |
 | **Asked** | 2026-12-26, the maintainer, on the proposal to add a Zerg production capacity row: "yes. use the real larva generation for the player from their own game and calculate if they have more income than the units and drones they are producing. like hydra ling bane, or roach hydra or whatever. make two things: heatmap row with +-5 stages above and below 100%. thus zergs and i can learn when their productions falls behind their droning and income. make a row in the metrics table. that will be new release 4.6 and the new bands rankings will move for 4.7 once we complete the replays collection process (slow as we are throttled by the websites). ask me open questions, make a new epic about the zerg production." |
 | **Release** | **4.6** (maintainer, 2026-12-26). Epic 27's new bands move to **4.7**. |
-| **Status** | Planned; the open questions are decided (2026-12-26, §4). Implementation not started. |
+| **Status** | S01–S08 done on branch `epic30-zerg-production` (2026-12-26); S09 (Scelight look, release 4.6) open. Decisions made while building: §7; the measured flicker of the 60 s lane: §8. |
 
 Written for the agents who implement the epic and for the maintainer who reviews it.
 
@@ -89,17 +89,45 @@ A larva is used up the moment it is spent. The egg does not block the hatchery t
 
 | Id | Story | Status |
 |---|---|---|
-| E30-S01 | Zerg costs in `larva-train-times.properties`: every larva unit (the zergling pair as one entry), the queen and the morphs (baneling, ravager, lurker, brood lord, overseer), per base build, checked against the game data the table already uses; `TrainTimeTableTest` cases | planned |
-| E30-S02 | What each egg became: the egg tag's next type change gives the unit (a zergling egg gives a pair). A cancelled egg counts nothing. An egg killed before it hatched takes the window's mix. A later morph of that unit adds its cost to the larva (OQ-2). Tests on the fixture replays (`queensMoved/`, `injectsQueued/`). | planned |
-| E30-S03 | Larva born per window and per phase (OQ-1): the births already assigned to each hatchery, split natural and injected; the larva on hand at a loop | planned |
-| E30-S04 | `ZergProductionCapacity`: `capacityIn(from, to)`, the cost per larva, the comparison of OQ-3 (spending without larva from unit inits, queen births and research events), the ratio per phase and per trailing window; unit tests with hand-made timelines | planned |
-| E30-S05 | Heat map lane: levels (OQ-5), lane builder on the sample grid (OQ-4), page model, painter under *Larva spent*, palette, tooltip, hotspots, heights; pixel test | planned |
-| E30-S06 | Table rows: replay page (`LarvaPhaseTableViewModels`) and multi page (pooled, `LarvaAggregator`); dumps; the view and multi goldens regenerate only for the new row | planned |
-| E30-S07 | Dump and golden of the lane over the fixture replays (`ant TEST_GOLDEN_ZERG_CAPACITY`) | planned |
-| E30-S08 | Help and the Zerg legend describe the lane, the shades, the tooltip and the row, without "you" | planned |
+| E30-S01 | Zerg costs in `larva-train-times.properties`: every larva unit (the zergling pair as one entry), the queen and the morphs (baneling, ravager, lurker, brood lord, overseer), per base build, checked against the game data the table already uses; `TrainTimeTableTest` cases | done |
+| E30-S02 | What each egg became: the egg tag's next type change gives the unit (a zergling egg gives a pair). A cancelled egg counts nothing. An egg killed before it hatched takes the window's mix. A later morph of that unit adds its cost to the larva (OQ-2). Tests on the fixture replays (`queensMoved/`, `injectsQueued/`). | done |
+| E30-S03 | Larva born per window and per phase (OQ-1): the births already assigned to each hatchery, split natural and injected; the larva on hand at a loop | done |
+| E30-S04 | `ZergProductionCapacity`: `capacityIn(from, to)`, the cost per larva, the comparison of OQ-3 (spending without larva from unit inits, queen births and research events), the ratio per phase and per trailing window; unit tests with hand-made timelines | done |
+| E30-S05 | Heat map lane: levels (OQ-5), lane builder on the sample grid (OQ-4), page model, painter under *Larva spent*, palette, tooltip, hotspots, heights; pixel test | done |
+| E30-S06 | Table rows: replay page (`LarvaPhaseTableViewModels`) and multi page (pooled, `LarvaAggregator`); dumps; the view and multi goldens regenerate only for the new row | done |
+| E30-S07 | Dump and golden of the lane over the fixture replays (`ant TEST_GOLDEN_ZERG_CAPACITY`) | done |
+| E30-S08 | Help and the Zerg legend describe the lane, the shades, the tooltip and the row, without "you" | done |
 | E30-S09 | Checks: `ant TEST`, every golden target, a look at the page in Scelight; release 4.6 by RELEASING.md (the maintainer pushes). Epic 27's notes and documents now say 4.7. | planned |
 
 ## 6. Not in this epic
 
 - A ranking of the row (Epic 27's corpus and bands, release 4.7).
 - Terran and Protoss: their capacity stays as it is.
+
+## 7. Decisions made while building (2026-12-26)
+
+- **D-1 Money for larva by the accounting identity.** Income left for larva = what was spent on eggs and morphs + the change of the bank. That equals income − spending without larva, but uses only exact replay numbers: the egg and morph costs of the train-time table and the bank of the stats samples (interpolated linearly between samples). The income in the tooltip is the trapezoid of the collection rates; the spending without larva shown there is income − money for larva.
+- **D-2 Charges at spend time.** An egg is charged at the loop its larva became an egg, a morph at the loop the cocoon started, whatever it became later. A cancelled egg or morph is refunded by the game and charges nothing; a killed egg costs the cost per larva of the span (its unit is unknown). Eggs and cocoons still open at the end are charged.
+- **D-3 Morph costs are not per larva.** A morph adds its cost to the mix of its span (OQ-2): cost per larva = (egg costs + morph costs) ÷ eggs with a known unit. A baneling morph in a span with no eggs therefore raises the next fallback, not a larva of its own.
+- **D-4 Natural and injected larva** come from the births per hatchery (`LarvaLife.creatorTag`) and the inject bursts of `InferredInjectDetector` (3 births within 8 loops = 3 injected). The start larva at loop 0 count as natural.
+- **D-5 Lane windows** are the stats sample windows (160 loops); each shows the trailing 1,344 loops (60 s, `ZergCapacityLane.TRAILING_LOOPS`) up to its end, clipped at 0. No window starts at or after the player's end. Neighbouring windows of the same shade merge into one painted segment; each window keeps its own hover.
+- **D-6 Fallback cost per larva**: the span's own eggs, else the phase's, else the game's, else a drone's 50. The tooltip marks a fallback.
+- **D-7 The row on the multi page** pools Σ capacity ÷ Σ money for larva over the player's games in the phase; `n/a` when the pooled money is 0 or less.
+- **D-8 Row height.** The lane sits on a 20 px row under *Larva spent* (the design said 16 px), so its right-aligned label fits.
+- **Known gap:** the larva given back by a cancelled egg is not followed again by `LarvaLifeCollector` (pre-existing; rare).
+- Tools: `LarvaZergCapacityDumpCli` (phases and segments, `--windows` for the raw windows); `ant TEST_GOLDEN_ZERG_CAPACITY` over queensMoved, injectsQueued and the T/P fixtures. Spike scripts in `knowhow/epic30-zerg-spike/`.
+
+## 8. Measured: the 60 s lane flickers (open for the maintainer)
+
+Over about 160 sample Zerg games (14,881 windows, silver to pro):
+
+| Trailing span | Windows whose shade differs from the previous one | Median jump of the ratio |
+|---|---|---|
+| 60 s (built) | 65% | 13 points (p90 53) |
+| 90 s | 59.5% | |
+| 120 s | 54% | |
+| 180 s | 46% | |
+
+- The noise comes mostly from the bank term: saving for a building or tech grows the bank and reads as under for that minute. A variant with the bank only flickers the same. Capacity ÷ raw income halves it (47%, median 7 points) but is not OQ-3's measure.
+- The phase values separate the leagues: Early medians silver 88%, gold 94%, plat 91%, dia 97%, masters 98%, GM 98%, pro 102%; Mid medians from silver 82% to pro 96%. So the table row carries signal for the 4.7 bands.
+- Options: keep 60 s (each minute's truth, noisy); 120 s (calmer, slower to show a change); wider shade limits; or both. The span is one constant (`ZergCapacityLane.TRAILING_LOOPS`).

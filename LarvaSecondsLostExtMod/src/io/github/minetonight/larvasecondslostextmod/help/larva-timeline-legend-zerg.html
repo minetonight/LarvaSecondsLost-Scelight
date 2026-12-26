@@ -10,7 +10,7 @@
         <li><b>Supply Management</b> (the purple-framed rail): every supply block, colored by its cause. The thin lane beside it (Overlords, Depots or Pylons) shows the supply providers that ended a block: green started before the block (preventive), red after it started (reactive).</li>
         <li><b>Supply difference</b> and <b>Army value difference</b> (two thin lanes under the Supply Management rail, in a 1v1): the player's supply used and standing army's value (minerals and gas; units in production not counted) against the opponent's, every 7.1s: <b>green</b> when higher, <b>orange</b> when lower, deeper over 10, 20, 35 and 50 supply, or 300, 600, 900 and 2,000 resources; empty when closer. Hover the lane for both players' values at that moment. Not ranked.</li>
     </ul>
-    <p><b>Zerg</b>: the milestones, the phase table with its gap histogram, the time axis, the Supply Management rail, the supply and army value difference lanes (1v1), the Larva spent lane and one rail per hatchery, numbered by completion (Hatchery 1 is the starting one).</p>
+    <p><b>Zerg</b>: the milestones, the phase table with its gap histogram, the time axis, the Supply Management rail, the supply and army value difference lanes (1v1), the Larva spent and Production capacity lanes and one rail per hatchery, numbered by completion (Hatchery 1 is the starting one).</p>
     <ul>
         <li><b>Red bars</b> on a hatchery rail: the hatchery sat at 3 or more larva, so it made no new larva.</li>
         <li><b>Black ticks</b> on a hatchery rail: one missed larva for every 10.7s at 3 or more larva (240 game loops).</li>
@@ -21,6 +21,7 @@
         <li><b>Overlords lane</b> above the supply rail: the overlords that ended a block.</li>
         <li><b>Research</b> group (under the hatchery rails): one rail per research building (evolution chambers, spawning pool, roach warren, spire, ...), <b>green</b> while researching, <b>gray</b> for a research cancelled or lost with its building; hover for the upgrade (Liquipedia's name). A hatchery, lair or hive is listed only if it researched something (burrow, overlord speed) or morphed: its morphs to a lair and a hive are <b>slate</b>. Click the group's name (&#9656;) to show its buildings; it starts collapsed. Hover the group rail for the upgrades researched at that time.</li>
         <li><b>Larva spent</b> (the thin lane under the supply rail): one green tick per spending round; a pink box shows larva left while minerals and supply allowed more.</li>
+        <li><b>Production capacity</b> (the thin lane under Larva spent): whether the larva born could spend the income left for larva, over the last 60s at each moment (larva born &times; cost per larva, against the money spent on eggs and morphs plus the change of the bank). <b>Orange</b> under 95% (production behind the income: more larva, hatcheries or injects would spend it), deeper under 85%, 70%, 55% and 40%; <b>green</b> over 105% (more larva than the income feeds: more drones would use them), deeper over 120%, 140%, 170% and 200%; empty in between. Hover the lane for the larva born and on hand, the units made, the capacity and the income left for larva. Not ranked.</li>
     </ul>
 </body>
 </html>
