@@ -277,6 +277,11 @@ public final class LarvaAggregator {
                 final RhythmPhaseStats rhythm = record.getRhythmStats().get( phase );
                 if ( rhythm != null )
                     sums.addRhythm( rhythm );
+                final double[] capacity = record.getZergCapacity().get( phase );
+                if ( capacity != null ) {
+                    sums.capacity += capacity[ 0 ];
+                    sums.moneyForLarva += capacity[ 1 ];
+                }
                 final Long endMs = record.getPhaseEndDisplayMs().get( phase );
                 if ( endMs != null ) {
                     sums.endMsSum += endMs.longValue();
@@ -352,8 +357,10 @@ public final class LarvaAggregator {
                 final Double meanRounds = sums.rhythmGames == 0 ? null : Double.valueOf( (double) sums.rounds / sums.rhythmGames );
                 final Double waitLoops = sums.waitedLarva == 0 ? null : Double.valueOf( (double) sums.waitLoops / sums.waitedLarva );
                 final LarvaRanking gapRanking = gapLoops == null ? null : RATINGS.rankSpendingGap( phase, gapLoops );
+                // Epic 30: pooled as the Terran and Protoss capacity: summed capacity / summed money for larva
+                final Double capacity = sums.moneyForLarva <= 0.0d ? null : Double.valueOf( sums.capacity / sums.moneyForLarva );
                 cells.put( phase, new LarvaAggregatedPhaseCell( phase, pooled, spawnedRanking, missedRanking,
-                        meanHalfUp( sums.endMsSum, sums.reached ), sums.reached, games, gapLoops, meanRounds, gapRanking, waitLoops ) );
+                        meanHalfUp( sums.endMsSum, sums.reached ), sums.reached, games, gapLoops, meanRounds, gapRanking, waitLoops, capacity ) );
             }
             return cells;
         }
@@ -403,6 +410,11 @@ public final class LarvaAggregator {
         private long waitedLarva;
 
         private long waitLoops;
+
+        /** Epic 30: the Zerg production capacity and the money for larva, summed over the games with the phase. */
+        private double capacity;
+
+        private double moneyForLarva;
 
         void addRhythm( final RhythmPhaseStats stats ) {
             rhythmGames++;

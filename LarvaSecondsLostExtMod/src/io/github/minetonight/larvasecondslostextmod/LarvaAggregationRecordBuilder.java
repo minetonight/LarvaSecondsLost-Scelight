@@ -69,6 +69,9 @@ final class LarvaAggregationRecordBuilder {
 
         /** Epic 22: the player's spending rhythm; <code>null</code> if the analysis has none. */
         io.github.minetonight.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis rhythm;
+
+        /** Epic 30: the player's production capacity; <code>null</code> if the analysis has none. */
+        io.github.minetonight.larvasecondslostextmod.zergproduction.ZergProductionCapacity zergProduction;
     }
 
     /**
@@ -107,6 +110,15 @@ final class LarvaAggregationRecordBuilder {
                     input.supply.getBlockEndingProviders() );
         if ( input.rhythm != null )
             builder.rhythmStats( input.rhythm.getStatsByPhase() );
+        if ( input.zergProduction != null && input.phaseTable != null )
+            for ( final LarvaGamePhase phase : LarvaGamePhase.values() ) {
+                final LarvaPhaseInterval interval = input.phaseTable.getPhaseInterval( phase );
+                if ( interval == null || interval.getDurationLoops() <= 0 )
+                    continue;
+                final io.github.minetonight.larvasecondslostextmod.zergproduction.ZergCapacityWindow window = LarvaZergCapacity.phaseWindow(
+                        input.zergProduction, interval );
+                builder.zergCapacity( phase, window.getCapacity(), window.getMoneyForLarva() );
+            }
         return builder.build();
     }
 
@@ -150,6 +162,7 @@ final class LarvaAggregationRecordBuilder {
             input.queenBirthLoops = report.getQueenBirthLoopsByPlayerName().get( name );
             input.supply = report.getSupplyAnalysisByPlayerName().get( name );
             input.rhythm = report.getRhythmAnalysisByPlayerName().get( name );
+            input.zergProduction = report.getZergProductionByPlayerName().get( name );
             game.addZergPlayer( buildPlayerRecord( input, converter ) );
         }
         addTerranProtossPlayers( game, details, report, converter );

@@ -39,6 +39,9 @@ public final class LarvaAggregatedPhaseCell {
 
     private final Double larvaWaitLoops;
 
+    /** Epic 30: the pooled Zerg production capacity (1.0 = 100%), or null. */
+    private final Double productionCapacity;
+
     LarvaAggregatedPhaseCell( final LarvaGamePhase phase, final LarvaPhaseStats pooled, final LarvaRanking spawnedRanking,
             final LarvaRanking missedRanking, final Long meanEndMs, final int reachedCount, final int gameCount ) {
         this( phase, pooled, spawnedRanking, missedRanking, meanEndMs, reachedCount, gameCount, null, null, null, null );
@@ -47,6 +50,15 @@ public final class LarvaAggregatedPhaseCell {
     LarvaAggregatedPhaseCell( final LarvaGamePhase phase, final LarvaPhaseStats pooled, final LarvaRanking spawnedRanking,
             final LarvaRanking missedRanking, final Long meanEndMs, final int reachedCount, final int gameCount, final Double spendingGapLoops,
             final Double meanRounds, final LarvaRanking spendingGapRanking, final Double larvaWaitLoops ) {
+        this( phase, pooled, spawnedRanking, missedRanking, meanEndMs, reachedCount, gameCount, spendingGapLoops, meanRounds, spendingGapRanking,
+                larvaWaitLoops, null );
+    }
+
+    /** @param productionCapacity Epic 30: summed capacity / summed money for larva, or null */
+    LarvaAggregatedPhaseCell( final LarvaGamePhase phase, final LarvaPhaseStats pooled, final LarvaRanking spawnedRanking,
+            final LarvaRanking missedRanking, final Long meanEndMs, final int reachedCount, final int gameCount, final Double spendingGapLoops,
+            final Double meanRounds, final LarvaRanking spendingGapRanking, final Double larvaWaitLoops, final Double productionCapacity ) {
+        this.productionCapacity = productionCapacity;
         this.spendingGapLoops = spendingGapLoops;
         this.meanRounds = meanRounds;
         this.spendingGapRanking = spendingGapRanking;
@@ -161,6 +173,11 @@ public final class LarvaAggregatedPhaseCell {
     }
 
     /** @return the pooled larva wait in seconds with one decimal, or {@code n/a} */
+    /** @return the pooled Zerg production capacity, summed capacity over summed money for larva (Epic 30); null without it */
+    public Double getProductionCapacity() {
+        return productionCapacity;
+    }
+
     public String getLarvaWaitText() {
         return larvaWaitLoops == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaGameClock.formatSecondsTenths( larvaWaitLoops );
     }

@@ -33,7 +33,20 @@ final class LarvaSpendingLaneModel {
 
     final List< Tick > ticks;
 
+    /** The Production capacity lane painted under this one (Epic 30), or null */
+    final LarvaZergCapacityLaneModel capacity;
+
     LarvaSpendingLaneModel( final List< Tick > ticks ) {
+        this( ticks, null );
+    }
+
+    LarvaSpendingLaneModel( final List< Tick > ticks, final LarvaZergCapacityLaneModel capacity ) {
         this.ticks = Collections.unmodifiableList( new ArrayList<>( ticks ) );
+        this.capacity = capacity;
+    }
+
+    /** @return this lane with the Production capacity lane under it (Epic 30) */
+    LarvaSpendingLaneModel withCapacity( final LarvaZergCapacityLaneModel capacityLane ) {
+        return new LarvaSpendingLaneModel( ticks, capacityLane );
     }
 }

@@ -764,6 +764,44 @@
         <copy file="${goldenIncomeActual}" tofile="${goldenIncomeFile}" overwrite="true" />
     </target>
 
+    <!-- Epic 30 (S07): the Zerg production capacity of the fixture replays: the phase rows and the heat map lane's segments, over
+         benchmark-data/queensMoved, injectsQueued and tp-fixtures (needs Scelight and Java 8). Run: ant TEST_GOLDEN_ZERG_CAPACITY.
+         Regenerate: ant GOLDEN_ZERG_CAPACITY_REGENERATE, review the diff, commit manually.
+    -->
+    <property name="goldenZergCapacityFile" value="${testFolder}/golden/epic30-zerg-capacity.txt" />
+    <property name="goldenZergCapacityActual" value="${testBinFolder}/epic30-zerg-capacity.actual.txt" />
+
+    <target name="GOLDEN_ZERG_CAPACITY_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the Zerg production capacity of the fixture replays into bin-test.">
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaZergCapacityDumpCli" fork="true" failonerror="true"
+              output="${goldenZergCapacityActual}" error="${testBinFolder}/epic30-zerg-capacity.stderr.txt">
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--replays" />
+            <arg value="${repoFolder}/benchmark-data/queensMoved" />
+            <arg value="${repoFolder}/benchmark-data/injectsQueued" />
+            <arg value="${repoFolder}/benchmark-data/tp-fixtures" />
+        </java>
+    </target>
+
+    <target name="TEST_GOLDEN_ZERG_CAPACITY" depends="GOLDEN_ZERG_CAPACITY_RUN" description="Diffs the Zerg production capacity against test/golden/epic30-zerg-capacity.txt (needs Scelight and Java 8).">
+        <condition property="goldenZergCapacityMatches">
+            <filesmatch file1="${goldenZergCapacityFile}" file2="${goldenZergCapacityActual}" />
+        </condition>
+        <fail message="Zerg production capacity differs from the golden: diff ${goldenZergCapacityFile} ${goldenZergCapacityActual}" unless="goldenZergCapacityMatches" />
+        <echo>Zerg production capacity matches the golden.</echo>
+    </target>
+
+    <target name="GOLDEN_ZERG_CAPACITY_REGENERATE" depends="GOLDEN_ZERG_CAPACITY_RUN" description="Overwrites the Zerg production capacity golden with the current dump (review and commit manually).">
+        <copy file="${goldenZergCapacityActual}" tofile="${goldenZergCapacityFile}" overwrite="true" />
+    </target>
+
     <target name="BUILD_RELEASE" depends="PACKAGE_RELEASE,CHECK_RELEASE" description="Creates a release and deployment of the external module, then checks it." />
 
     <target name="PACKAGE_RELEASE" depends="COMPILE" description="Creates a release and deployment of the external module (no checks; use BUILD_RELEASE).">

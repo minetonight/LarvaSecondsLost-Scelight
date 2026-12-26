@@ -10,10 +10,10 @@ player 1: name=ScorpionБГ key=<redacted> games=4 last=2026-07-03 18:55:08
     phase MID: missed=231 missedInject=180 spawned=410 hatchEligibleLoops=102567 injectEligibleLoops=102567 injectActiveLoops=44809 | missed/h/min=3.03 missedInject/h/min=2.36 spawned/h/min=5.37 uptime=43.69% spawnedRank=top 100% gold missedRank=top 35% gold end=12:25 (745379 ms) 4/4
     phase LATE: missed=429 missedInject=414 spawned=735 hatchEligibleLoops=202623 injectEligibleLoops=202623 injectActiveLoops=54618 | missed/h/min=2.85 missedInject/h/min=2.75 spawned/h/min=4.88 uptime=26.96% spawnedRank=top 60% plat missedRank=top 45% dia end=21:56 (1316205 ms) 3/4
     phase END: missed=0 missedInject=0 spawned=0 hatchEligibleLoops=0 injectEligibleLoops=0 injectActiveLoops=0 | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/4
-    rhythm EARLY: gapLoops=292.05 rounds/game=31.00 waitLoops=280.86 | gap=13.0 (31) gapRank=top 55% plat wait=12.5
-    rhythm MID: gapLoops=590.42 rounds/game=13.25 waitLoops=707.29 | gap=26.4 (13) gapRank=top 100% silver wait=31.6
-    rhythm LATE: gapLoops=639.81 rounds/game=17.00 waitLoops=747.40 | gap=28.6 (17) gapRank=top 25% silver wait=33.4
-    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm EARLY: gapLoops=292.05 rounds/game=31.00 waitLoops=280.86 | gap=13.0 (31) gapRank=top 55% plat wait=12.5 capacity=92% (under)
+    rhythm MID: gapLoops=590.42 rounds/game=13.25 waitLoops=707.29 | gap=26.4 (13) gapRank=top 100% silver wait=31.6 capacity=95% (under)
+    rhythm LATE: gapLoops=639.81 rounds/game=17.00 waitLoops=747.40 | gap=28.6 (17) gapRank=top 25% silver wait=33.4 capacity=100%
+    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
     milestone 4 queens: 8:46 (11786 loops) (4/4) rank=n/a
     milestone 44 drones: 9:45 (13120 loops) (4/4) rank=aim for 7:26
     milestone 6 queens: 8:46 (11791 loops) (3/4) rank=n/a
@@ -29,10 +29,10 @@ player 1: name=ScorpionБГ key=<redacted> games=4 last=2026-07-03 18:55:08
     phase MID: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase LATE: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase END: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
-    rhythm EARLY: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
-    rhythm MID: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
-    rhythm LATE: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
-    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm EARLY: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
+    rhythm MID: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
+    rhythm LATE: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
+    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
     milestone 4 queens: n/a (0/0) rank=n/a
     milestone 44 drones: n/a (0/0) rank=n/a
     milestone 6 queens: n/a (0/0) rank=n/a
@@ -48,10 +48,10 @@ player 1: name=ScorpionБГ key=<redacted> games=4 last=2026-07-03 18:55:08
     phase MID: missed=231 missedInject=180 spawned=410 hatchEligibleLoops=102567 injectEligibleLoops=102567 injectActiveLoops=44809 | missed/h/min=3.03 missedInject/h/min=2.36 spawned/h/min=5.37 uptime=43.69% spawnedRank=top 100% gold missedRank=top 35% gold end=12:25 (745379 ms) 4/4
     phase LATE: missed=429 missedInject=414 spawned=735 hatchEligibleLoops=202623 injectEligibleLoops=202623 injectActiveLoops=54618 | missed/h/min=2.85 missedInject/h/min=2.75 spawned/h/min=4.88 uptime=26.96% spawnedRank=top 60% plat missedRank=top 45% dia end=21:56 (1316205 ms) 3/4
     phase END: missed=0 missedInject=0 spawned=0 hatchEligibleLoops=0 injectEligibleLoops=0 injectActiveLoops=0 | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/4
-    rhythm EARLY: gapLoops=292.05 rounds/game=31.00 waitLoops=280.86 | gap=13.0 (31) gapRank=top 55% plat wait=12.5
-    rhythm MID: gapLoops=590.42 rounds/game=13.25 waitLoops=707.29 | gap=26.4 (13) gapRank=top 100% silver wait=31.6
-    rhythm LATE: gapLoops=639.81 rounds/game=17.00 waitLoops=747.40 | gap=28.6 (17) gapRank=top 25% silver wait=33.4
-    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm EARLY: gapLoops=292.05 rounds/game=31.00 waitLoops=280.86 | gap=13.0 (31) gapRank=top 55% plat wait=12.5 capacity=92% (under)
+    rhythm MID: gapLoops=590.42 rounds/game=13.25 waitLoops=707.29 | gap=26.4 (13) gapRank=top 100% silver wait=31.6 capacity=95% (under)
+    rhythm LATE: gapLoops=639.81 rounds/game=17.00 waitLoops=747.40 | gap=28.6 (17) gapRank=top 25% silver wait=33.4 capacity=100%
+    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
     milestone 4 queens: 8:46 (11786 loops) (4/4) rank=aim for 5:57
     milestone 44 drones: 9:45 (13120 loops) (4/4) rank=aim for 6:48
     milestone 6 queens: 8:46 (11791 loops) (3/4) rank=top 10% silver
@@ -67,10 +67,10 @@ player 1: name=ScorpionБГ key=<redacted> games=4 last=2026-07-03 18:55:08
     phase MID: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase LATE: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
     phase END: no stats | missed/h/min=n/a missedInject/h/min=n/a spawned/h/min=n/a uptime=n/a spawnedRank=n/a missedRank=n/a end=n/a (n/a) 0/0
-    rhythm EARLY: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
-    rhythm MID: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
-    rhythm LATE: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
-    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a
+    rhythm EARLY: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
+    rhythm MID: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
+    rhythm LATE: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
+    rhythm END: gapLoops=n/a rounds/game=n/a waitLoops=n/a | gap=n/a gapRank=n/a wait=n/a capacity=n/a
     milestone 4 queens: n/a (0/0) rank=n/a
     milestone 44 drones: n/a (0/0) rank=n/a
     milestone 6 queens: n/a (0/0) rank=n/a

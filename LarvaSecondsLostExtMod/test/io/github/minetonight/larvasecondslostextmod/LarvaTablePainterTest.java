@@ -31,7 +31,7 @@ public class LarvaTablePainterTest {
         assertEquals( "End game [90+]", model.getColumnHeader( 3 ) );
         assertArrayEquals( new String[] { "Phase span", "Inject uptime [%]", "Inject-missed larva [lrv / htch / min]",
             "Larva gen [lrv / htch / min]", "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Larva gap [s]",
-            "larva gap ranking", "Larva wait [s]" }, rowLabels( model ) );
+            "larva gap ranking", "Larva wait [s]", "Production capacity [%]" }, rowLabels( model ) );
         // Game clock: 4000 loops = 178.6 s; rates per game clock minute (1344 loops), 1.4 times the pre-2026-11-26 values.
         assertEquals( "0:00-2:58", model.getCell( 0, 0 ) );
         assertEquals( "66.65%", model.getCell( 1, 0 ) );
@@ -42,6 +42,7 @@ public class LarvaTablePainterTest {
         assertEquals( "top 50% masters", model.getCell( 6, 0 ) ); // fixture bands (test/resources)
         assertEquals( "n/a", model.getCell( 7, 0 ) ); // no report: no spending rhythm
         assertEquals( "n/a", model.getCell( 9, 0 ) );
+        assertEquals( "n/a", model.getCell( 10, 0 ) ); // Epic 30: no report, no production capacity
         assertEquals( "0.00", model.getCell( 5, 3 ) );
     }
 

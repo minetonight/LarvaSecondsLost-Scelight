@@ -51,6 +51,9 @@ public final class LarvaAggregationPlayerRecord {
     /** Epic 22: the spending rhythm per phase (immutable value objects); empty without a rhythm analysis. */
     private final Map< LarvaGamePhase, RhythmPhaseStats > rhythmStats;
 
+    /** Epic 30: the Zerg production capacity per reached phase, {capacity, money for larva} in minerals plus gas; empty without it. */
+    private final Map< LarvaGamePhase, double[] > zergCapacity;
+
     /** Epic 23 (E23-S23): the production, energy and capacity sums of a Terran or Protoss player-game; null for a Zerg player. */
     private final io.github.minetonight.larvasecondslostextmod.production.ProductionGameSums production;
 
@@ -71,6 +74,7 @@ public final class LarvaAggregationPlayerRecord {
         preventiveProviders = b.preventiveProviders;
         blockEndingProviders = b.blockEndingProviders;
         rhythmStats = Collections.unmodifiableMap( copy( LarvaGamePhase.class, b.rhythmStats ) );
+        zergCapacity = Collections.unmodifiableMap( copy( LarvaGamePhase.class, b.zergCapacity ) );
         missingPhaseTable = b.missingPhaseTable;
     }
 
@@ -168,6 +172,11 @@ public final class LarvaAggregationPlayerRecord {
         return rhythmStats;
     }
 
+    /** @return the Zerg production capacity per reached phase (Epic 30): {capacity, money for larva}; empty without it */
+    public Map< LarvaGamePhase, double[] > getZergCapacity() {
+        return zergCapacity;
+    }
+
     /** @return the production sums of a Terran or Protoss player-game (E23-S23); null for a Zerg player or without an analysis */
     public io.github.minetonight.larvasecondslostextmod.production.ProductionGameSums getProduction() {
         return production;
@@ -207,6 +216,14 @@ public final class LarvaAggregationPlayerRecord {
         private final Map< LarvaGamePhase, RhythmPhaseStats > rhythmStats = new EnumMap<>( LarvaGamePhase.class );
 
         private io.github.minetonight.larvasecondslostextmod.production.ProductionGameSums production;
+
+        private final Map< LarvaGamePhase, double[] > zergCapacity = new EnumMap<>( LarvaGamePhase.class );
+
+        /** Epic 30: the phase's Zerg production capacity and money for larva. */
+        public Builder zergCapacity( final LarvaGamePhase phase, final double capacity, final double moneyForLarva ) {
+            this.zergCapacity.put( phase, new double[] { capacity, moneyForLarva } );
+            return this;
+        }
 
         /** Epic 23: the production sums of a Terran or Protoss player-game. */
         public Builder production( final io.github.minetonight.larvasecondslostextmod.production.ProductionGameSums production ) {

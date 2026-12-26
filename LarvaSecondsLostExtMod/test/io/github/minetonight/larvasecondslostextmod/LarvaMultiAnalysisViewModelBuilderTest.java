@@ -80,7 +80,7 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
             assertEquals( LarvaMultiAnalysisViewModelBuilder.SUPPLY_TITLE, tables.get( 1 ).getTitle() );
             assertEquals( 4, tables.get( 1 ).getRowCount() );
             for ( int i = 2; i < 6; i++ ) {
-                assertEquals( 10, tables.get( i ).getRowCount() ); // seven larva rows and three spending rhythm rows (Epic 22)
+                assertEquals( 11, tables.get( i ).getRowCount() ); // seven larva rows, three spending rhythm rows (Epic 22), production capacity (Epic 30)
                 assertEquals( 4, tables.get( i ).getColumnCount() );
                 assertEquals( "Metric", tables.get( i ).getCornerLabel() );
             }
