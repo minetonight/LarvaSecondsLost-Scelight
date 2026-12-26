@@ -22,7 +22,7 @@
 | Income difference lanes for minerals and gas, both players of a 1v1 | 28 (S01–S06) | `main` |
 | Supply difference and army value difference lanes under the Supply Management rail | 28 (S07–S09) | `main` |
 
-Not in 4.4: Epic 27 (games that start with 8 workers show without rankings, new league bands); see the 4.6 notes.
+Not in 4.4: Epic 27 (games that start with 8 workers show without rankings, new league bands); see the 4.7 notes.
 
 ## Changes line (landing page)
 
