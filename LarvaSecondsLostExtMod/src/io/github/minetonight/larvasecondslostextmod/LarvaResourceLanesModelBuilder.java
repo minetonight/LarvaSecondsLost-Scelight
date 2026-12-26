@@ -72,13 +72,14 @@ final class LarvaResourceLanesModelBuilder {
 
     /**
      * @return the bank of one sample window, as the difference lanes: {@code <b>Minerals</b> 3:12–3:19<br/>812 minerals}; the
-     *         resources lane also splits it: {@code 1,050 minerals and gas (812 minerals, 238 gas)}
+     *         resources lane also splits it: {@code 1,050 resources: 812 minerals, 238 gas}
      */
     static String tooltip( final ResourceKind kind, final ResourceLane.Window window ) {
         final ResourceSample sample = window.getSample();
-        String bank = ResourceBankLevel.number( kind.bank( sample ) ) + " " + kind.getUnit();
-        if ( kind == ResourceKind.RESOURCES )
-            bank += " (" + ResourceBankLevel.number( sample.getMinerals() ) + " minerals, " + ResourceBankLevel.number( sample.getGas() ) + " gas)";
+        final String amount = ResourceBankLevel.number( kind.bank( sample ) );
+        final String bank = kind != ResourceKind.RESOURCES ? amount + " " + kind.getUnit()
+                : amount + " resources: " + ResourceBankLevel.number( sample.getMinerals() ) + " minerals, "
+                        + ResourceBankLevel.number( sample.getGas() ) + " gas";
         return "<html><b>" + kind.getTitle() + "</b> " + LarvaGameClock.format( window.getStartLoop() ) + "–"
                 + LarvaGameClock.format( window.getEndLoop() ) + "<br/>" + bank + "</html>";
     }

@@ -70,11 +70,11 @@ public class LarvaResourceLanesModelBuilderTest {
         assertEquals( LarvaGameClock.loopToMs( 1 ), total.get( 0 ).startMs );
         assertEquals( 60000L, total.get( 0 ).endMs ); // 1,344 loops: one game clock minute
         assertEquals( ResourceBankLevel.EMPTY, total.get( 0 ).level );
-        assertEquals( Collections.singletonList( "<html><b>Resources</b> 0:00–1:00<br/>50 minerals and gas (50 minerals, 0 gas)</html>" ),
+        assertEquals( Collections.singletonList( "<html><b>Resources</b> 0:00–1:00<br/>50 resources: 50 minerals, 0 gas</html>" ),
                 tooltips( total.get( 0 ) ) );
-        assertEquals( Collections.singletonList( "<html><b>Resources</b> 1:00–2:00<br/>800 minerals and gas (700 minerals, 100 gas)</html>" ),
+        assertEquals( Collections.singletonList( "<html><b>Resources</b> 1:00–2:00<br/>800 resources: 700 minerals, 100 gas</html>" ),
                 tooltips( total.get( 1 ) ) );
-        assertEquals( Collections.singletonList( "<html><b>Resources</b> 2:00–3:00<br/>2,500 minerals and gas (2,500 minerals, 0 gas)</html>" ),
+        assertEquals( Collections.singletonList( "<html><b>Resources</b> 2:00–3:00<br/>2,500 resources: 2,500 minerals, 0 gas</html>" ),
                 tooltips( total.get( 2 ) ) );
         // the gas bank stays under 300: one segment, still one hover per sample window with that moment's bank
         final LarvaResourceLanesModel.Segment gas = model.lanes.get( 2 ).segments.get( 0 );
