@@ -4,26 +4,41 @@ import io.github.minetonight.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis;
 import io.github.minetonight.larvasecondslostextmod.rhythm.RhythmPhaseStats;
 import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergProductionCapacity;
 
+import java.util.Arrays;
+
 /** Builds {@link LarvaTableViewModel}s for the phase tables. */
 final class LarvaPhaseTableViewModels {
 
-    /** Epic 30: the Zerg production capacity row, worded as the Terran and Protoss one; value only until the 4.7 bands. */
+    /** Epic 30: the Zerg production capacity row, worded as the Terran and Protoss one. */
     static final String PRODUCTION_CAPACITY = "Production capacity [%]";
 
-    /** Row labels of the single-replay phase table, in display order. */
-    static final String[] SINGLE_REPLAY_ROW_LABELS = new String[] {
-        "Phase span",
-        "Inject uptime [%]",
-        "Inject-missed larva [lrv / htch / min]",
-        "Larva gen [lrv / htch / min]",
-        "larva gen ranking",
-        "Larva missed [lrv / htch / min]",
-        "larva missed ranking",
-        "Larva gap [s]",
-        "larva gap ranking",
-        "Larva wait [s]",
-        PRODUCTION_CAPACITY
-    };
+    /** Epic 30 (4.7): its ranking row, only when the band file ranks it in a phase (the rated-set rule, maintainer 2026-12-26). */
+    static final String CAPACITY_RANKING = "capacity ranking";
+
+    /** Row labels of the single-replay phase table, in display order: 11 rows, 12 with the capacity ranking. */
+    static final String[] SINGLE_REPLAY_ROW_LABELS = rowLabels( LarvaPhaseBenchmarkRatingFormatter.hasCapacityBands() );
+
+    /** @return the row labels, with the capacity ranking row after the capacity row when {@code capacityRanked} */
+    static String[] rowLabels( final boolean capacityRanked ) {
+        final String[] base = new String[] {
+            "Phase span",
+            "Inject uptime [%]",
+            "Inject-missed larva [lrv / htch / min]",
+            "Larva gen [lrv / htch / min]",
+            "larva gen ranking",
+            "Larva missed [lrv / htch / min]",
+            "larva missed ranking",
+            "Larva gap [s]",
+            "larva gap ranking",
+            "Larva wait [s]",
+            PRODUCTION_CAPACITY
+        };
+        if ( !capacityRanked )
+            return base;
+        final String[] labels = Arrays.copyOf( base, base.length + 1 );
+        labels[ base.length ] = CAPACITY_RANKING;
+        return labels;
+    }
 
     private static final LarvaPhaseBenchmarkRatingFormatter RATING_FORMATTER = new LarvaPhaseBenchmarkRatingFormatter();
 
@@ -49,12 +64,18 @@ final class LarvaPhaseTableViewModels {
      */
     static LarvaTableViewModel fromPlayerPhaseTable( final LarvaPlayerPhaseTable table, final PlayerRhythmAnalysis rhythm,
             final LarvaAnalysisReport report ) {
+        return fromPlayerPhaseTable( table, rhythm, report, SINGLE_REPLAY_ROW_LABELS );
+    }
+
+    /** As above with the row labels given: {@link #rowLabels(boolean)} (tests). */
+    static LarvaTableViewModel fromPlayerPhaseTable( final LarvaPlayerPhaseTable table, final PlayerRhythmAnalysis rhythm,
+            final LarvaAnalysisReport report, final String[] rowLabels ) {
         final LarvaGamePhase[] phases = LarvaGamePhase.values();
         final ZergProductionCapacity capacity = report == null || table == null ? null
                 : report.getZergProductionByPlayerName().get( table.getPlayerName() );
         final String[] headers = new String[ phases.length ];
-        final String[][] cells = new String[ SINGLE_REPLAY_ROW_LABELS.length ][ phases.length ];
-        final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ SINGLE_REPLAY_ROW_LABELS.length ][ phases.length ];
+        final String[][] cells = new String[ rowLabels.length ][ phases.length ];
+        final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ rowLabels.length ][ phases.length ];
         for ( int column = 0; column < phases.length; column++ ) {
             final LarvaGamePhase phase = phases[ column ];
             headers[ column ] = LarvaPhaseHeaderLabels.resolve( phase );
@@ -81,16 +102,27 @@ final class LarvaPhaseTableViewModels {
             cells[ 8 ][ column ] = gapRanking.getText();
             bold[ 8 ][ column ] = LarvaTableViewModel.boldLabel( gapRanking );
             cells[ 9 ][ column ] = LarvaStatFormat.formatSeconds( rhythmStats == null ? null : rhythmStats.getLarvaWaitLoops() );
-            cells[ 10 ][ column ] = productionCapacity( capacity, table.getPhaseInterval( phase ) );
+            final Double ratio = capacityRatio( capacity, table.getPhaseInterval( phase ) );
+            cells[ 10 ][ column ] = LarvaTerranProtossTableViewModels.capacity( ratio );
+            if ( rowLabels.length > 11 ) {
+                final LarvaRanking capacityRanking = RATING_FORMATTER.rankProductionCapacity( phase, ratio );
+                cells[ 11 ][ column ] = capacityRanking.getText();
+                bold[ 11 ][ column ] = LarvaTableViewModel.boldLabel( capacityRanking );
+            }
         }
-        return new LarvaTableViewModel( null, LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, SINGLE_REPLAY_ROW_LABELS, cells, bold );
+        return new LarvaTableViewModel( null, LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, rowLabels, cells, bold );
     }
 
     /** @return {@code 84% (under)}: the phase's production capacity (Epic 30); {@code n/a} without the analysis, the phase or income left for larva */
     static String productionCapacity( final ZergProductionCapacity capacity, final LarvaPhaseInterval interval ) {
+        return LarvaTerranProtossTableViewModels.capacity( capacityRatio( capacity, interval ) );
+    }
+
+    /** @return the phase's capacity / income left for larva; null without the analysis, the phase or income left for larva */
+    static Double capacityRatio( final ZergProductionCapacity capacity, final LarvaPhaseInterval interval ) {
         if ( capacity == null || interval == null || interval.getEndLoop() <= interval.getStartLoop() )
-            return LarvaStatFormat.NOT_AVAILABLE;
-        return LarvaTerranProtossTableViewModels.capacity( LarvaZergCapacity.phaseWindow( capacity, interval ).getRatio() );
+            return null;
+        return LarvaZergCapacity.phaseWindow( capacity, interval ).getRatio();
     }
 
     /** @return {@code 15.7s (42 rounds)}: the mean of the kept gaps and the rounds of the phase; {@code n/a} without a kept gap */

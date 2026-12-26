@@ -115,7 +115,8 @@ public final class LarvaMultiViewGoldenCheck {
 
     private static void comparePhaseTable( final List< String > problems, final int p, final int b, final String[][] golden,
             final String[][] rhythm, final List< String > rows ) {
-        if ( rows.size() != PHASE_ROWS )
+        // Epic 30: a 12th row, the capacity ranking, exists only when the band file ranks the capacity; the dump has no column for it
+        if ( rows.size() != LarvaMultiAnalysisViewModelBuilder.PHASE_ROW_LABELS.length )
             problems.add( "player " + ( p + 1 ) + " table " + b + ": " + rows.size() + " rows" );
         for ( int row = 0; row < Math.min( PHASE_ROWS, rows.size() ); row++ ) {
             final String[] cells = cells( rows.get( row ) );

@@ -18,10 +18,17 @@ import java.util.TimeZone;
  */
 final class LarvaMultiAnalysisViewModelBuilder {
 
-    /** Row labels of a matchup table, in display order (FR-12). */
-    static final String[] PHASE_ROW_LABELS = new String[] { "Avg phase end [m:ss]", "Inject uptime [%]", "Inject-missed larva [lrv / htch / min]",
-        "Larva gen [lrv / htch / min]", "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Larva gap [s]",
-        "larva gap ranking", "Larva wait [s]", LarvaPhaseTableViewModels.PRODUCTION_CAPACITY };
+    /** Row labels of a matchup table, in display order (FR-12); Epic 30: the capacity ranking only when the band file ranks it. */
+    static final String[] PHASE_ROW_LABELS = phaseRowLabels( LarvaPhaseBenchmarkRatingFormatter.hasCapacityBands() );
+
+    private static final LarvaPhaseBenchmarkRatingFormatter PHASE_RATINGS = new LarvaPhaseBenchmarkRatingFormatter();
+
+    /** @return the matchup table's row labels: those of the replay page with the average phase end first */
+    static String[] phaseRowLabels( final boolean capacityRanked ) {
+        final String[] labels = LarvaPhaseTableViewModels.rowLabels( capacityRanked );
+        labels[ 0 ] = "Avg phase end [m:ss]";
+        return labels;
+    }
 
     static final String HELP_LINE = "Ranking rows compare the player's averages (milestones: medians; preventive overlords and larva gap: pooled over the games) with per-game benchmark bands; they sit closer to the middle than single games.";
 
@@ -188,10 +195,16 @@ final class LarvaMultiAnalysisViewModelBuilder {
     }
 
     private static LarvaTableViewModel phaseTable( final LarvaAggregationResult.PlayerResult player, final LarvaMatchupBucket bucket ) {
+        return phaseTable( player, bucket, PHASE_ROW_LABELS );
+    }
+
+    /** As above with the row labels given: {@link #phaseRowLabels(boolean)} (tests). */
+    static LarvaTableViewModel phaseTable( final LarvaAggregationResult.PlayerResult player, final LarvaMatchupBucket bucket,
+            final String[] rowLabels ) {
         final LarvaGamePhase[] phases = LarvaGamePhase.values();
         final String[] headers = new String[ phases.length ];
-        final String[][] cells = new String[ PHASE_ROW_LABELS.length ][ phases.length ];
-        final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ PHASE_ROW_LABELS.length ][ phases.length ];
+        final String[][] cells = new String[ rowLabels.length ][ phases.length ];
+        final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ rowLabels.length ][ phases.length ];
         for ( int column = 0; column < phases.length; column++ ) {
             final LarvaAggregatedPhaseCell cell = player.getPhaseCell( bucket, phases[ column ] );
             headers[ column ] = LarvaPhaseHeaderLabels.resolve( phases[ column ] );
@@ -210,9 +223,15 @@ final class LarvaMultiAnalysisViewModelBuilder {
             bold[ 8 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpendingGapRankingValue() );
             cells[ 9 ][ column ] = LarvaStatFormat.formatSeconds( cell.getLarvaWaitLoops() );
             cells[ 10 ][ column ] = LarvaTerranProtossTableViewModels.capacity( cell.getProductionCapacity() );
+            if ( rowLabels.length > 11 ) {
+                // Epic 30 (4.7): the pooled capacity against the per-game bands, as the pooled larva gap
+                final LarvaRanking capacityRanking = PHASE_RATINGS.rankProductionCapacity( phases[ column ], cell.getProductionCapacity() );
+                cells[ 11 ][ column ] = capacityRanking.getText();
+                bold[ 11 ][ column ] = LarvaTableViewModel.boldLabel( capacityRanking );
+            }
         }
         final int games = player.getGameCount( bucket );
-        return new LarvaTableViewModel( bucketTitle( bucket, games ), LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, PHASE_ROW_LABELS, cells,
+        return new LarvaTableViewModel( bucketTitle( bucket, games ), LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, rowLabels, cells,
                 bold );
     }
 

@@ -54,6 +54,47 @@ public class LarvaPhaseBenchmarkRatingFormatterTest {
         assertEquals( "top 55% silver", new LarvaPhaseBenchmarkRatingFormatter().formatRanking( bands, Double.valueOf( 2.0d ), false ) );
     }
 
+    /** Epic 30 (4.7): the Zerg production capacity is ranked by its distance from the pro median, over or under alike. */
+    @Test
+    public void capacityIsRankedByItsDistanceFromTheTarget() {
+        final Properties properties = new Properties();
+        properties.setProperty( "capacitydist.EARLY", "silver:100,dia:60,pro:30" );
+        properties.setProperty( "capacitytarget.EARLY", "990" );
+        final Map< String, LarvaPhaseBenchmarkRatingFormatter.Bands > bands = LarvaPhaseBenchmarkRatingFormatter.parse( properties );
+        final Map< String, Double > targets = LarvaPhaseBenchmarkRatingFormatter.parseTargets( properties );
+        assertTrue( LarvaPhaseBenchmarkRatingFormatter.hasCapacityBands( bands ) );
+        final LarvaRanking under = LarvaPhaseBenchmarkRatingFormatter.rankProductionCapacity( bands, targets, LarvaGamePhase.EARLY, Double.valueOf( 0.94d ) );
+        final LarvaRanking over = LarvaPhaseBenchmarkRatingFormatter.rankProductionCapacity( bands, targets, LarvaGamePhase.EARLY, Double.valueOf( 1.04d ) );
+        assertEquals( under.getText(), over.getText() ); // 50 per mille from the target both
+        assertEquals( "top 5% pro", LarvaPhaseBenchmarkRatingFormatter
+                .rankProductionCapacity( bands, targets, LarvaGamePhase.EARLY, Double.valueOf( 0.99d ) ).getText() );
+        assertEquals( "top 100% silver", LarvaPhaseBenchmarkRatingFormatter
+                .rankProductionCapacity( bands, targets, LarvaGamePhase.EARLY, Double.valueOf( 0.70d ) ).getText() );
+        assertEquals( "n/a", LarvaPhaseBenchmarkRatingFormatter.rankProductionCapacity( bands, targets, LarvaGamePhase.MID, Double.valueOf( 0.99d ) )
+                .getText() );
+        assertEquals( "n/a", LarvaPhaseBenchmarkRatingFormatter.rankProductionCapacity( bands, targets, LarvaGamePhase.EARLY, null ).getText() );
+        assertFalse( LarvaPhaseBenchmarkRatingFormatter.hasCapacityBands( parse( "gap.MID", "silver:400,pro:200" ) ) );
+    }
+
+    @Test( expected = IllegalArgumentException.class )
+    public void aCapacityBandNeedsItsTarget() {
+        parse( "capacitydist.MID", "silver:100,pro:30" );
+    }
+
+    /** Without a capacity band the tables keep 11 rows; with one, the capacity ranking follows the capacity row. */
+    @Test
+    public void capacityRankingRowFollowsTheCapacityRow() {
+        assertEquals( 11, LarvaPhaseTableViewModels.rowLabels( false ).length );
+        final String[] labels = LarvaPhaseTableViewModels.rowLabels( true );
+        assertEquals( 12, labels.length );
+        assertEquals( LarvaPhaseTableViewModels.PRODUCTION_CAPACITY, labels[ 10 ] );
+        assertEquals( LarvaPhaseTableViewModels.CAPACITY_RANKING, labels[ 11 ] );
+        final String[] multi = LarvaMultiAnalysisViewModelBuilder.phaseRowLabels( true );
+        assertEquals( "Avg phase end [m:ss]", multi[ 0 ] );
+        assertEquals( LarvaPhaseTableViewModels.CAPACITY_RANKING, multi[ 11 ] );
+        assertEquals( "Phase span", LarvaPhaseTableViewModels.rowLabels( true )[ 0 ] );
+    }
+
     @Test( expected = IllegalArgumentException.class )
     public void startsOutOfOrderAreRejected() {
         parse( "spawned.LATE", "gold:4.0,plat:3.9" );

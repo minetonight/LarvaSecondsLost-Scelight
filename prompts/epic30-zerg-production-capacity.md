@@ -5,7 +5,7 @@
 | **Branch** | `epic30-zerg-production` (from `main`; Epic 27 waits on `epic27-clean-corpus`) |
 | **Asked** | 2026-12-26, the maintainer, on the proposal to add a Zerg production capacity row: "yes. use the real larva generation for the player from their own game and calculate if they have more income than the units and drones they are producing. like hydra ling bane, or roach hydra or whatever. make two things: heatmap row with +-5 stages above and below 100%. thus zergs and i can learn when their productions falls behind their droning and income. make a row in the metrics table. that will be new release 4.6 and the new bands rankings will move for 4.7 once we complete the replays collection process (slow as we are throttled by the websites). ask me open questions, make a new epic about the zerg production." |
 | **Release** | **4.6** (maintainer, 2026-12-26). Epic 27's new bands move to **4.7**. |
-| **Status** | Done. Released as 4.6 on 2026-12-26 (pushed by the maintainer, smoke check OK). Decisions made while building: §7; the measured flicker of the 60 s lane: §8. |
+| **Status** | 4.6 released on 2026-12-26 (pushed by the maintainer, smoke check OK). The 4.7 ranking (§9): S10–S13 done on `epic30-capacity-ranking`, S14 waits for Epic 27. Decisions made while building: §7; the measured flicker of the 60 s lane: §8. |
 
 Written for the agents who implement the epic and for the maintainer who reviews it.
 
@@ -148,5 +148,18 @@ Measured on the current band corpus (`benchmark-data/tmp/bands-replays.tsv`, 1,6
 - The league medians separate cleanly, but the correlation with MMR stays under the 0.30 of the Terran and Protoss rule (OQ-17 of Epic 23) everywhere. The ranked Zerg metrics reach −0.40 to −0.75 (larva missed, larva gap) and +0.25 to +0.75 (larva generated) on the same games.
 - Other forms correlate less: the shortfall alone (−0.04 to −0.25), the plain ratio (0.00 to +0.23). The two-sided distance is the best form.
 - The target barely matters: the pro median and 100% give the same picture.
-- Open for the maintainer (§9 questions), then stories E30-S10 onward.
+- **Decided (maintainer, 2026-12-26):**
+  - **Keep the rule:** a phase is ranked only where it passes Epic 23's rated-set rule (medians with at most one step not improving over 3+ leagues, rho with MMR ≤ −0.30). The band tool decides at each regeneration, so Epic 27's corpus may rank phases that today's does not.
+  - **One band per phase** over all Zerg matchups (keys `capacitydist.<PHASE>`, `capacitytarget.<PHASE>` in `larva-benchmark-bands.properties`).
+  - **Phases Early, Mid and Late.**
+
+| Id | Story | Status |
+|---|---|---|
+| E30-S10 | `LarvaPhaseRateDumpCli` writes `capacity,moneyForLarva` per phase | done |
+| E30-S11 | `capacity_bands.py` (target, distance medians, the rule, band lines, report section), called by `benchmark_bands.py bands`; weights ready for Epic 27 (`read(rate_csv, weight_of)`, Epic 27's `weighted_stats` when present); `test_capacity_bands.py` | done |
+| E30-S12 | `LarvaPhaseBenchmarkRatingFormatter` parses the capacity keys (a band without its target is rejected) and ranks the distance; the Zerg phase table and the multi page get a *capacity ranking* row after *Production capacity [%]* only when the band file has a capacity band (the multi page ranks the pooled value); tests | done |
+| E30-S13 | Module help: the row and the rule | done |
+| E30-S14 | With Epic 27 (4.7): merge, pass the corpus weights and MMR, regenerate the bands; the 8-worker rule (Epic 27 S08) blanks the new row too; if a phase passes, look at the row in Scelight and regenerate the pixel and view goldens with 12 rows | waits for Epic 27 |
+
+Today's corpus rates no phase (the band tool's run on 2026-12-26: rho −0.23 Early, −0.19 Mid, −0.21 Late), so the packaged band file has no capacity key and both tables keep their 11 rows: nothing visible changes until the bands are regenerated.
 
