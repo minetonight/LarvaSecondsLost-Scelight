@@ -281,7 +281,7 @@ public class LarvaSecondsLostModule extends BaseExtModule {
 
             @Override
             public JComponent createReplayPageComp( final LarvaReplayPageController controller ) {
-                return LarvaThemeBinding.bind( new LarvaReplayPageComp( LarvaSecondsLostModule.this, controller, hubActions ), themeManager );
+                return LarvaThemeBinding.bindWithFontSize( new LarvaReplayPageComp( LarvaSecondsLostModule.this, controller, hubActions ), themeManager );
             }
         }, new LarvaMultiPageHost() {
             @Override
@@ -314,7 +314,7 @@ public class LarvaSecondsLostModule extends BaseExtModule {
 
             @Override
             public JComponent createMultiPageComp( final LarvaMultiAnalysisPageController controller ) {
-                return LarvaThemeBinding.bind( new LarvaMultiAnalysisPageComp( controller, guiFactory.newProgressBar().asProgressBar() ),
+                return LarvaThemeBinding.bindWithFontSize( new LarvaMultiAnalysisPageComp( controller, guiFactory.newProgressBar().asProgressBar() ),
                         themeManager );
             }
         } );

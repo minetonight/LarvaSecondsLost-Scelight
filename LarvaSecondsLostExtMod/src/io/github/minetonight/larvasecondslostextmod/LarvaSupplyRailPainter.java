@@ -46,10 +46,19 @@ final class LarvaSupplyRailPainter {
 
     private final LarvaDifferenceLanePainter differencePainter = new LarvaDifferenceLanePainter();
 
+    /** The font size choice (Epic 31): the label lines' steps and the gap below them; {@link LarvaTextScale#ONE} by default. */
+    private LarvaTextScale text = LarvaTextScale.ONE;
+
     /** Sets the colors of the next paint. */
     void setPalette( final LarvaPalette palette ) {
         this.palette = palette;
         differencePainter.setPalette( palette );
+    }
+
+    /** Sets the text scale of the next paint (Epic 31). */
+    void setTextScale( final LarvaTextScale text ) {
+        this.text = text;
+        differencePainter.setTextScale( text );
     }
 
     /** @return the bar color of a zone's cause */
@@ -73,12 +82,22 @@ final class LarvaSupplyRailPainter {
 
     /** @return the height of the rail's row: its label lines, the difference lanes (Epic 28) and the gap to the next row */
     static int heightOf( final LarvaSupplyRailModel model ) {
-        return LINE_STEP * ( model.getTextLines().size() - 1 ) + GAP_BELOW_TEXT + LarvaDifferenceLanePainter.heightOf( model.difference );
+        return heightOf( model, LarvaTextScale.ONE );
+    }
+
+    /** @return {@link #heightOf(LarvaSupplyRailModel)} at the text scale (Epic 31) */
+    static int heightOf( final LarvaSupplyRailModel model, final LarvaTextScale text ) {
+        return text.px( LINE_STEP ) * ( model.getTextLines().size() - 1 ) + text.atLeast( GAP_BELOW_TEXT )
+                + LarvaDifferenceLanePainter.heightOf( model.difference, text );
     }
 
     /** @return the top of the difference lanes: under the last label line's descent */
     static int differenceTop( final LarvaSupplyRailModel model, final int y ) {
-        return y + 2 + LINE_STEP * ( model.getTextLines().size() - 1 ) + TEXT_DESCENT;
+        return differenceTop( model, y, LarvaTextScale.ONE );
+    }
+
+    private static int differenceTop( final LarvaSupplyRailModel model, final int y, final LarvaTextScale text ) {
+        return y + 2 + text.px( LINE_STEP ) * ( model.getTextLines().size() - 1 ) + text.px( TEXT_DESCENT );
     }
 
     /** Space below a label baseline that the letters' descent takes. */
@@ -123,8 +142,8 @@ final class LarvaSupplyRailPainter {
                 LarvaRailStyle.paintMarker( g, palette, startX + barWidth( startX, railLeft + scale( line.endMs, replayLengthMs, railWidth ) ), laneY - 1,
                         LANE_HEIGHT + 2 );
             }
-        differencePainter.paint( g, fm, model.difference, labelX, railLeft, railWidth, differenceTop( model, y ), replayLengthMs, hotspots );
-        return heightOf( model );
+        differencePainter.paint( g, fm, model.difference, labelX, railLeft, railWidth, differenceTop( model, y, text ), replayLengthMs, hotspots );
+        return heightOf( model, text );
     }
 
     private static int barWidth( final int startX, final int endX ) {
@@ -136,9 +155,9 @@ final class LarvaSupplyRailPainter {
         g.setColor( palette.outline );
         g.drawString( texts.get( 0 ), x, y + 2 );
         g.setColor( palette.subtleText );
-        paintRank( g, fm, model.rank, x, y + 2 + LINE_STEP );
+        paintRank( g, fm, model.rank, x, y + 2 + text.px( LINE_STEP ) );
         for ( int i = 2; i < texts.size(); i++ )
-            g.drawString( texts.get( i ), x, y + 2 + LINE_STEP * i );
+            g.drawString( texts.get( i ), x, y + 2 + text.px( LINE_STEP ) * i );
     }
 
     /** Paints the rank line with its league label in bold (as the ranking cells, E20-S12). */

@@ -60,8 +60,20 @@ final class LarvaGapHistogramPainter {
 
     private LarvaPalette palette = LarvaPalette.LIGHT;
 
+    /** The font size choice (Epic 31): the dropdowns, their options and the axis labels grow with the text; {@link LarvaTextScale#ONE} by default. */
+    private LarvaTextScale text = LarvaTextScale.ONE;
+
     void setPalette( final LarvaPalette palette ) {
         this.palette = palette;
+    }
+
+    /** Sets the text scale of the next paint (Epic 31). */
+    void setTextScale( final LarvaTextScale text ) {
+        this.text = text;
+    }
+
+    LarvaTextScale getTextScale() {
+        return text;
     }
 
     /** @return the phase dropdown's options: All phases, Early, Mid, Late, End */
@@ -90,19 +102,19 @@ final class LarvaGapHistogramPainter {
     GapHistogram paint( final Graphics2D g, final FontMetrics fm, final PlayerGaps gaps, final GapKind kind, final LarvaGamePhase phase,
             final int left, final int top, final int width, final int height, final Hotspots hotspots ) {
         final GapHistogram histogram = gaps.histogram( kind, phase );
-        final Rectangle kindCombo = new Rectangle( left, top, comboWidth( fm, kindOptions( gaps ) ), COMBO_HEIGHT );
-        final Rectangle phaseCombo = new Rectangle( kindCombo.x + kindCombo.width + COMBO_GAP, top, comboWidth( fm, phaseOptions() ), COMBO_HEIGHT );
+        final Rectangle kindCombo = new Rectangle( left, top, comboWidth( fm, kindOptions( gaps ) ), text.px( COMBO_HEIGHT ) );
+        final Rectangle phaseCombo = new Rectangle( kindCombo.x + kindCombo.width + text.px( COMBO_GAP ), top, comboWidth( fm, phaseOptions() ), text.px( COMBO_HEIGHT ) );
         paintCombo( g, fm, kindCombo, kind.getTitle() );
         paintCombo( g, fm, phaseCombo, phase == null ? ALL_PHASES : phase.getDisplayLabel() );
         hotspots.combo( kindCombo, true );
         hotspots.combo( phaseCombo, false );
         final String summary = summary( histogram );
-        if ( summary != null && phaseCombo.x + phaseCombo.width + COMBO_GAP + fm.stringWidth( summary ) <= left + width ) {
+        if ( summary != null && phaseCombo.x + phaseCombo.width + text.px( COMBO_GAP ) + fm.stringWidth( summary ) <= left + width ) {
             g.setColor( palette.subtleText );
-            g.drawString( summary, left + width - fm.stringWidth( summary ), top + COMBO_HEIGHT - 5 );
+            g.drawString( summary, left + width - fm.stringWidth( summary ), top + text.px( COMBO_HEIGHT ) - text.px( 5 ) );
         }
-        final int plotTop = top + COMBO_HEIGHT + PLOT_TOP_GAP;
-        final int baseline = top + height - X_LABEL_HEIGHT;
+        final int plotTop = top + text.px( COMBO_HEIGHT ) + text.px( PLOT_TOP_GAP );
+        final int baseline = top + height - text.px( X_LABEL_HEIGHT );
         if ( histogram.isEmpty() ) {
             final String empty = emptyText( kind, phase );
             g.setColor( palette.subtleText );
@@ -175,7 +187,7 @@ final class LarvaGapHistogramPainter {
             final boolean touchesLast = i == labels.size() - 2
                     && labels.get( i )[ 1 ] + fm.stringWidth( label ) + 4 > labels.get( i + 1 )[ 1 ];
             if ( !touchesLast )
-                g.drawString( label, labels.get( i )[ 1 ], baseline + X_LABEL_HEIGHT - 1 );
+                g.drawString( label, labels.get( i )[ 1 ], baseline + text.px( X_LABEL_HEIGHT ) - 1 );
         }
 
         // the median, dashed, behind the lines
@@ -232,21 +244,21 @@ final class LarvaGapHistogramPainter {
     }
 
     /** @return the width of a dropdown that fits its longest option and the arrow */
-    static int comboWidth( final FontMetrics fm, final List< String > options ) {
+    int comboWidth( final FontMetrics fm, final List< String > options ) {
         int width = 0;
         for ( final String option : options )
             width = Math.max( width, fm.stringWidth( option ) );
-        return width + 2 * COMBO_TEXT_PAD + ARROW_WIDTH;
+        return width + 2 * text.px( COMBO_TEXT_PAD ) + text.px( ARROW_WIDTH );
     }
 
-    private void paintCombo( final Graphics2D g, final FontMetrics fm, final Rectangle bounds, final String text ) {
+    private void paintCombo( final Graphics2D g, final FontMetrics fm, final Rectangle bounds, final String label ) {
         g.setColor( palette.tableRow );
         g.fillRect( bounds.x, bounds.y, bounds.width, bounds.height );
         g.setColor( palette.tableGrid );
         g.drawRect( bounds.x, bounds.y, bounds.width - 1, bounds.height - 1 );
         g.setColor( palette.tableText );
-        g.drawString( text, bounds.x + COMBO_TEXT_PAD, bounds.y + bounds.height - 5 );
-        final int arrowX = bounds.x + bounds.width - ARROW_WIDTH + 2;
+        g.drawString( label, bounds.x + text.px( COMBO_TEXT_PAD ), bounds.y + bounds.height - text.px( 5 ) );
+        final int arrowX = bounds.x + bounds.width - text.px( ARROW_WIDTH ) + 2;
         final int arrowY = bounds.y + bounds.height / 2 - 2;
         g.fillPolygon( new int[] { arrowX, arrowX + 8, arrowX + 4 }, new int[] { arrowY, arrowY, arrowY + 5 }, 3 );
     }
@@ -260,19 +272,19 @@ final class LarvaGapHistogramPainter {
         final List< Rectangle > bounds = new ArrayList<>();
         final int top = combo.y + combo.height;
         g.setColor( palette.tableRow );
-        g.fillRect( combo.x, top, combo.width, options.size() * OPTION_HEIGHT );
+        g.fillRect( combo.x, top, combo.width, options.size() * text.px( OPTION_HEIGHT ) );
         for ( int i = 0; i < options.size(); i++ ) {
-            final Rectangle option = new Rectangle( combo.x, top + i * OPTION_HEIGHT, combo.width, OPTION_HEIGHT );
+            final Rectangle option = new Rectangle( combo.x, top + i * text.px( OPTION_HEIGHT ), combo.width, text.px( OPTION_HEIGHT ) );
             if ( i == selected ) {
                 g.setColor( palette.tableHeader );
                 g.fillRect( option.x, option.y, option.width, option.height );
             }
             g.setColor( palette.tableText );
-            g.drawString( options.get( i ), option.x + COMBO_TEXT_PAD, option.y + option.height - 5 );
+            g.drawString( options.get( i ), option.x + text.px( COMBO_TEXT_PAD ), option.y + option.height - text.px( 5 ) );
             bounds.add( option );
         }
         g.setColor( palette.contentBorder );
-        g.drawRect( combo.x, top, combo.width - 1, options.size() * OPTION_HEIGHT - 1 );
+        g.drawRect( combo.x, top, combo.width - 1, options.size() * text.px( OPTION_HEIGHT ) - 1 );
         return bounds;
     }
 

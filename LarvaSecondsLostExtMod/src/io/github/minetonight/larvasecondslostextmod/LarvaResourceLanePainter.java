@@ -40,16 +40,30 @@ final class LarvaResourceLanePainter {
     /** Paints the income delta lanes under the bank lanes (Epic 28). */
     private final LarvaIncomeDeltaLanePainter incomeDeltaPainter = new LarvaIncomeDeltaLanePainter();
 
+    /** The font size choice (Epic 31): the row step grows with the label text; {@link LarvaTextScale#ONE} by default. */
+    private LarvaTextScale text = LarvaTextScale.ONE;
+
     /** Sets the colors of the next paint. */
     void setPalette( final LarvaPalette palette ) {
         this.palette = palette;
         incomeDeltaPainter.setPalette( palette );
     }
 
+    /** Sets the text scale of the next paint (Epic 31). */
+    void setTextScale( final LarvaTextScale text ) {
+        this.text = text;
+        incomeDeltaPainter.setTextScale( text );
+    }
+
     /** @return the height the lanes take below the phase table, the income delta lanes included: 0 without lanes */
     static int heightOf( final LarvaResourceLanesModel model ) {
+        return heightOf( model, LarvaTextScale.ONE );
+    }
+
+    /** @return {@link #heightOf(LarvaResourceLanesModel)} at the text scale (Epic 31) */
+    static int heightOf( final LarvaResourceLanesModel model, final LarvaTextScale text ) {
         return model == null || model.lanes.isEmpty() ? 0
-                : TOP_GAP + model.lanes.size() * ROW_STEP + LarvaIncomeDeltaLanePainter.heightOf( model.incomeDelta );
+                : text.px( TOP_GAP ) + model.lanes.size() * text.atLeast( ROW_STEP ) + LarvaIncomeDeltaLanePainter.heightOf( model.incomeDelta, text );
     }
 
     /**
@@ -62,14 +76,15 @@ final class LarvaResourceLanePainter {
             final int top, final long replayLengthMs, final Hotspots hotspots ) {
         if ( model == null || model.lanes.isEmpty() )
             return 0;
-        int rowTop = top + TOP_GAP;
+        final int rowStep = text.atLeast( ROW_STEP );
+        int rowTop = top + text.px( TOP_GAP );
         for ( final LarvaResourceLanesModel.Lane lane : model.lanes ) {
-            paintLabel( g, fm, lane, labelX, railLeft - LABEL_GAP - labelX, rowTop + ( ROW_STEP + fm.getAscent() - fm.getDescent() ) / 2 );
-            paintLane( g, lane, railLeft, railWidth, rowTop + ( ROW_STEP - LANE_HEIGHT ) / 2, replayLengthMs, hotspots );
-            rowTop += ROW_STEP;
+            paintLabel( g, fm, lane, labelX, railLeft - text.px( LABEL_GAP ) - labelX, rowTop + ( rowStep + fm.getAscent() - fm.getDescent() ) / 2 );
+            paintLane( g, lane, railLeft, railWidth, rowTop + ( rowStep - LANE_HEIGHT ) / 2, replayLengthMs, hotspots );
+            rowTop += rowStep;
         }
         incomeDeltaPainter.paint( g, fm, model.incomeDelta, labelX, railLeft, railWidth, rowTop, replayLengthMs, hotspots );
-        return heightOf( model );
+        return heightOf( model, text );
     }
 
     private void paintLane( final Graphics2D g, final LarvaResourceLanesModel.Lane lane, final int railLeft, final int railWidth, final int laneY,

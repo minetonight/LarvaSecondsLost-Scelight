@@ -22,7 +22,9 @@ import java.util.Set;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
+import javax.swing.Box;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JToggleButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -42,6 +44,7 @@ import javax.swing.JRadioButton;
  *      (?) [ Multi Analyze Replays... ]
  *
  * [x] Dark theme
+ * Font size: [12 v]
  * </pre>
  *
  * <p>Deliberately passive (AC-1.4): no page-selected or hierarchy listener, so showing the hub never starts an analysis. The
@@ -61,6 +64,7 @@ final class LarvaHubPageComp extends JPanel {
     static final String RACES_LABEL = "Target race(s):";
     static final String FILTER_LABEL = "Filter:";
     static final String DARK_THEME_LABEL = "Dark theme";
+    static final String FONT_SIZE_LABEL = "Font size:";
 
     /** The section toggle's marks, as the T/P production groups' (▸ collapsed, ▾ expanded). */
     static final String COLLAPSED_MARK = "▸ ";
@@ -95,6 +99,12 @@ final class LarvaHubPageComp extends JPanel {
     private final JCheckBox themeBox;
 
     private final LarvaThemeManager themeManager;
+
+    /** Epic 31: the font size of the replay and multi pages, under the theme switch; {@code null} without a theme manager. */
+    private final JComboBox< Integer > fontSizeBox;
+
+    /** Epic 31: "Font size:" left of the dropdown; its font is Scelight's, which the dropdown offers as its default. */
+    private final JLabel fontSizeLabel = new JLabel( FONT_SIZE_LABEL );
 
     /** Mirror of the controls so non-EDT readers (dev commands, the module) get a safe value. */
     private volatile LarvaMultiAnalysisOptions options = LarvaMultiAnalysisOptions.DEFAULT;
@@ -134,6 +144,7 @@ final class LarvaHubPageComp extends JPanel {
         this.tipIcon = tipIcon;
         this.themeManager = themeManager;
         this.themeBox = themeManager == null ? null : new JCheckBox( DARK_THEME_LABEL, themeManager.getTheme() == LarvaTheme.DARK );
+        this.fontSizeBox = themeManager == null ? null : createFontSizeBox( themeManager, scelightFontSize() );
         setBorder( BorderFactory.createEmptyBorder( PAGE_PADDING, PAGE_PADDING, PAGE_PADDING, PAGE_PADDING ) );
         createControls();
         wireListeners();
@@ -209,6 +220,44 @@ final class LarvaHubPageComp extends JPanel {
             radio.addItemListener( changed );
         if ( themeBox != null )
             wireThemeBox();
+        if ( fontSizeBox != null )
+            wireFontSizeBox();
+    }
+
+    /** @return Scelight's font size, the dropdown's default (Epic 31) */
+    int scelightFontSize() {
+        return fontSizeLabel.getFont().getSize();
+    }
+
+    private static JComboBox< Integer > createFontSizeBox( final LarvaThemeManager manager, final int scelightSize ) {
+        final JComboBox< Integer > box = new JComboBox<>( LarvaFontSizes.options( scelightSize ).toArray( new Integer[ 0 ] ) );
+        box.setSelectedItem( LarvaFontSizes.effective( manager.getFontSize(), scelightSize ) );
+        box.setMaximumRowCount( box.getItemCount() );
+        return box;
+    }
+
+    /**
+     * The dropdown sets the font size of the replay and multi pages (Epic 31); Scelight's size is stored as the default. A size set
+     * elsewhere (dev command) moves the dropdown. The hub lives as long as Scelight runs, so its listener is never removed.
+     */
+    private void wireFontSizeBox() {
+        fontSizeBox.addItemListener( new ItemListener() {
+            @Override
+            public void itemStateChanged( final ItemEvent e ) {
+                if ( e.getStateChange() != ItemEvent.SELECTED )
+                    return;
+                final int size = (Integer) e.getItem();
+                themeManager.setFontSize( size == scelightFontSize() ? LarvaFontSizes.DEFAULT : size );
+            }
+        } );
+        themeManager.addFontSizeListener( new LarvaThemeManager.FontSizeListener() {
+            @Override
+            public void fontSizeChanged( final int size ) {
+                final Integer shown = LarvaFontSizes.effective( size, scelightFontSize() );
+                if ( !shown.equals( fontSizeBox.getSelectedItem() ) )
+                    fontSizeBox.setSelectedItem( shown );
+            }
+        } );
     }
 
     /**
@@ -342,6 +391,15 @@ final class LarvaHubPageComp extends JPanel {
             theme.anchor = GridBagConstraints.WEST;
             stack.add( themeBox, theme );
         }
+        if ( fontSizeBox != null ) {
+            final JPanel row = new JPanel( new FlowLayout( FlowLayout.LEFT, 0, 0 ) );
+            row.add( fontSizeLabel );
+            row.add( Box.createHorizontalStrut( OPTION_GAP / 2 ) );
+            row.add( fontSizeBox );
+            final GridBagConstraints size = constraints( 0, 5, new Insets( BUTTON_GAP / 2, 0, 0, 0 ) );
+            size.anchor = GridBagConstraints.WEST;
+            stack.add( row, size );
+        }
 
         // GridBagLayout with no weights centers the whole block in the outer panel.
         final JPanel outer = new JPanel( new GridBagLayout() );
@@ -411,6 +469,11 @@ final class LarvaHubPageComp extends JPanel {
     /** @return the "Dark theme" switch; <code>null</code> without a theme manager */
     JCheckBox getThemeBox() {
         return themeBox;
+    }
+
+    /** @return the "Font size" dropdown (Epic 31); <code>null</code> without a theme manager */
+    JComboBox< Integer > getFontSizeBox() {
+        return fontSizeBox;
     }
 
     JButton getSectionToggle() {

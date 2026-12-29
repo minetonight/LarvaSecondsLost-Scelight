@@ -172,11 +172,11 @@ public class LarvaGapHistogramTest {
         final LarvaTablePainter tablePainter = new LarvaTablePainter();
         section.startPaint();
         assertEquals( 0, section.paint( g, fm, "T", tablePainter, table, 12, 20, 200, 888, sink ) );
-        final int histogramLeft = LarvaGapHistogramSection.besideLeft( fm, tablePainter, table, 12, 888 );
+        final int histogramLeft = new LarvaGapHistogramSection().besideLeft( fm, tablePainter, table, 12, 888 );
         assertTrue( histogramLeft > 12 );
 
         // open the phase dropdown and choose Mid
-        final Point phaseCombo = new Point( histogramLeft + LarvaGapHistogramPainter.comboWidth( fm, LarvaGapHistogramPainter.kindOptions( terran() ) ) + 10,
+        final Point phaseCombo = new Point( histogramLeft + new LarvaGapHistogramPainter().comboWidth( fm, LarvaGapHistogramPainter.kindOptions( terran() ) ) + 10,
                 25 );
         assertTrue( section.isClickable( phaseCombo ) );
         assertTrue( section.click( phaseCombo ) );

@@ -67,6 +67,20 @@ final class LarvaGapHistogramSection {
         painter.setPalette( palette );
     }
 
+    /** Sets the text scale of the next paint (Epic 31): the histogram's width and its height below a table grow with the text. */
+    void setTextScale( final LarvaTextScale text ) {
+        painter.setTextScale( text );
+    }
+
+    private int histogramWidth() {
+        return painter.getTextScale().px( LarvaGapHistogramPainter.WIDTH );
+    }
+
+    private int heightBelowTable() {
+        final LarvaTextScale text = painter.getTextScale();
+        return text.px( BELOW_GAP ) + text.px( LarvaGapHistogramPainter.HEIGHT_BELOW );
+    }
+
     /** Shows a new replay's gaps: every player starts at the race's main gap and all phases, every dropdown closed. */
     void setGaps( final Map< String, PlayerGaps > gapsByPlayer ) {
         this.gapsByPlayer = gapsByPlayer == null ? Collections.< String, PlayerGaps > emptyMap() : gapsByPlayer;
@@ -117,10 +131,10 @@ final class LarvaGapHistogramSection {
      * @param rightEdge the rightmost x the page paints to
      * @return the histogram's left beside the table; -1 when it does not fit there
      */
-    static int besideLeft( final FontMetrics fm, final LarvaTablePainter tablePainter, final LarvaTableViewModel table, final int tableLeft,
+    int besideLeft( final FontMetrics fm, final LarvaTablePainter tablePainter, final LarvaTableViewModel table, final int tableLeft,
             final int rightEdge ) {
-        final int left = tableLeft + tablePainter.measure( fm, table ).width + TABLE_GAP;
-        return left + LarvaGapHistogramPainter.WIDTH <= rightEdge ? left : -1;
+        final int left = tableLeft + tablePainter.measure( fm, table ).width + painter.getTextScale().px( TABLE_GAP );
+        return left + histogramWidth() <= rightEdge ? left : -1;
     }
 
     /** @return the height the player's histogram adds below the table: 0 beside it or without one */
@@ -128,7 +142,7 @@ final class LarvaGapHistogramSection {
             final int tableLeft, final int rightEdge ) {
         if ( !has( player ) || besideLeft( fm, tablePainter, table, tableLeft, rightEdge ) >= 0 )
             return 0;
-        return BELOW_GAP + LarvaGapHistogramPainter.HEIGHT_BELOW;
+        return heightBelowTable();
     }
 
     /** Forgets the dropdowns of the last paint; called before each paint. */
@@ -149,9 +163,9 @@ final class LarvaGapHistogramSection {
         final int besideLeft = besideLeft( fm, tablePainter, table, tableLeft, rightEdge );
         final boolean beside = besideLeft >= 0;
         final int left = beside ? besideLeft : tableLeft;
-        final int top = beside ? tableTop : tableTop + tableHeight + BELOW_GAP;
-        final int width = beside ? LarvaGapHistogramPainter.WIDTH : Math.min( LarvaGapHistogramPainter.WIDTH, rightEdge - tableLeft );
-        final int height = beside ? tableHeight : LarvaGapHistogramPainter.HEIGHT_BELOW;
+        final int top = beside ? tableTop : tableTop + tableHeight + painter.getTextScale().px( BELOW_GAP );
+        final int width = beside ? histogramWidth() : Math.min( histogramWidth(), rightEdge - tableLeft );
+        final int height = beside ? tableHeight : painter.getTextScale().px( LarvaGapHistogramPainter.HEIGHT_BELOW );
         painter.paint( g, fm, gaps, kindOf( player ), phaseOf( player ), left, top, width, height, new LarvaGapHistogramPainter.Hotspots() {
             @Override
             public void add( final Rectangle bounds, final String tooltip ) {
@@ -163,7 +177,7 @@ final class LarvaGapHistogramSection {
                 combos.add( new Combo( player, kindCombo, bounds ) );
             }
         } );
-        return beside ? 0 : BELOW_GAP + LarvaGapHistogramPainter.HEIGHT_BELOW;
+        return beside ? 0 : heightBelowTable();
     }
 
     /** Paints the open dropdown's options over the page, last; their area shows no tooltip of what lies under it. */

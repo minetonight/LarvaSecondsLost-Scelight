@@ -37,9 +37,36 @@ final class LarvaTablePainter {
     /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
     private LarvaPalette palette = LarvaPalette.LIGHT;
 
+    /** The font size choice (Epic 31): heights, baselines, paddings and minimum widths follow the text; {@link LarvaTextScale#ONE} by default. */
+    private LarvaTextScale text = LarvaTextScale.ONE;
+
     /** Sets the colors of the next paint. */
     void setPalette( final LarvaPalette palette ) {
         this.palette = palette;
+    }
+
+    /** Sets the text scale of the next measure and paint (Epic 31). */
+    void setTextScale( final LarvaTextScale text ) {
+        this.text = text == null ? LarvaTextScale.ONE : text;
+    }
+
+    LarvaTextScale getTextScale() {
+        return text;
+    }
+
+    /** @return the header height at the text scale */
+    int headerHeight() {
+        return text.px( HEADER_HEIGHT );
+    }
+
+    /** @return the body row height at the text scale */
+    int rowHeight() {
+        return text.px( ROW_HEIGHT );
+    }
+
+    /** @return the height of the header and the rows (no title) at the text scale */
+    int tableHeight( final LarvaTableViewModel model ) {
+        return headerHeight() + rowHeight() * model.getRowCount();
     }
 
     private static final int MIN_TABLE_WIDTH = 220;
@@ -60,7 +87,7 @@ final class LarvaTablePainter {
      */
     Dimension measure( final FontMetrics fm, final LarvaTableViewModel model ) {
         final int[] columnWidths = resolveColumnWidths( fm, model );
-        final int tableWidth = Math.max( MIN_TABLE_WIDTH, naturalTableWidth( fm, model, resolveMetricColumnWidth( fm, model ), columnWidths ) ) + 1;
+        final int tableWidth = Math.max( text.px( MIN_TABLE_WIDTH ), naturalTableWidth( fm, model, resolveMetricColumnWidth( fm, model ), columnWidths ) ) + 1;
         final int titleWidth = model.hasTitle() ? fm.stringWidth( model.getTitle() ) : 0;
         return new Dimension( Math.max( tableWidth, titleWidth ), titleOffset( model ) + rowTops( model )[ model.getRowCount() ] + 1 );
     }
@@ -79,8 +106,8 @@ final class LarvaTablePainter {
     int paint( final Graphics2D g, final FontMetrics fm, final LarvaTableViewModel model, final int left, final int top, final int maxWidth ) {
         final int metricColumnWidth = resolveMetricColumnWidth( fm, model );
         final int[] columnWidths = resolveColumnWidths( fm, model );
-        final int tableWidth = Math.min( Math.max( MIN_TABLE_WIDTH, naturalTableWidth( fm, model, metricColumnWidth, columnWidths ) ),
-                Math.max( MIN_TABLE_WIDTH, maxWidth ) );
+        final int tableWidth = Math.min( Math.max( text.px( MIN_TABLE_WIDTH ), naturalTableWidth( fm, model, metricColumnWidth, columnWidths ) ),
+                Math.max( text.px( MIN_TABLE_WIDTH ), maxWidth ) );
         final int titleOffset = titleOffset( model );
         final int tableTop = top + titleOffset;
         final int[] rowTops = rowTops( model );
@@ -88,7 +115,7 @@ final class LarvaTablePainter {
 
         if ( titleOffset > 0 ) {
             g.setColor( palette.tableText );
-            g.drawString( model.getTitle(), left, top + TITLE_BASELINE );
+            g.drawString( model.getTitle(), left, top + text.px( TITLE_BASELINE ) );
         }
 
         final int[] columnX = new int[ model.getColumnCount() + 2 ];
@@ -112,7 +139,7 @@ final class LarvaTablePainter {
         int x = left + resolveMetricColumnWidth( fm, model );
         final int tableTop = top + titleOffset( model );
         for ( final int columnWidth : columnWidths ) {
-            bounds.add( new java.awt.Rectangle( x, tableTop, columnWidth, HEADER_HEIGHT ) );
+            bounds.add( new java.awt.Rectangle( x, tableTop, columnWidth, text.px( HEADER_HEIGHT ) ) );
             x += columnWidth;
         }
         return bounds;
@@ -159,20 +186,20 @@ final class LarvaTablePainter {
     private void paintTexts( final Graphics2D g, final FontMetrics fm, final LarvaTableViewModel model, final int[] rowTops, final int[] columnX,
             final int[] columnWidths, final int left, final int top ) {
         g.setColor( palette.tableText );
-        g.drawString( model.getCornerLabel(), left + CELL_PADDING, top + HEADER_BASELINE );
+        g.drawString( model.getCornerLabel(), left + text.px( CELL_PADDING ), top + text.px( HEADER_BASELINE ) );
         for ( int column = 0; column < columnWidths.length; column++ ) {
             final String header = model.getColumnHeader( column );
             if ( header != null )
-                g.drawString( header, centeredX( fm, columnX[ column + 1 ], columnWidths[ column ], header ), top + HEADER_BASELINE );
+                g.drawString( header, centeredX( fm, columnX[ column + 1 ], columnWidths[ column ], header ), top + text.px( HEADER_BASELINE ) );
         }
 
         for ( int row = 0; row < model.getRowCount(); row++ ) {
-            final int baseline = top + rowTops[ row ] + ROW_BASELINE;
+            final int baseline = top + rowTops[ row ] + text.px( ROW_BASELINE );
             g.setColor( palette.tableText );
             if ( model.getRowLabel( row ) != null )
-                g.drawString( model.getRowLabel( row ), left + CELL_PADDING, baseline );
+                g.drawString( model.getRowLabel( row ), left + text.px( CELL_PADDING ), baseline );
             if ( model.isMergedRow( row ) ) {
-                drawMerged( g, fm, model.getMergedText( row ), model.getMergedBolds( row ), columnX[ 1 ] + CELL_PADDING, baseline );
+                drawMerged( g, fm, model.getMergedText( row ), model.getMergedBolds( row ), columnX[ 1 ] + text.px( CELL_PADDING ), baseline );
                 continue;
             }
             for ( int column = 0; column < columnWidths.length; column++ ) {
@@ -251,8 +278,8 @@ final class LarvaTablePainter {
         return (int) Math.ceil( bold.getStringBounds( text, fm.getFontRenderContext() ).getWidth() );
     }
 
-    private static int titleOffset( final LarvaTableViewModel model ) {
-        return model.hasTitle() ? TITLE_HEIGHT : 0;
+    private int titleOffset( final LarvaTableViewModel model ) {
+        return model.hasTitle() ? text.px( TITLE_HEIGHT ) : 0;
     }
 
     /**
@@ -261,9 +288,9 @@ final class LarvaTablePainter {
      */
     private int[] rowTops( final LarvaTableViewModel model ) {
         final int[] tops = new int[ model.getRowCount() + 1 ];
-        tops[ 0 ] = HEADER_HEIGHT;
+        tops[ 0 ] = text.px( HEADER_HEIGHT );
         for ( int row = 0; row < model.getRowCount(); row++ )
-            tops[ row + 1 ] = tops[ row ] + ROW_HEIGHT;
+            tops[ row + 1 ] = tops[ row ] + text.px( ROW_HEIGHT );
         return tops;
     }
 
@@ -275,16 +302,16 @@ final class LarvaTablePainter {
         for ( int row = 0; row < model.getRowCount(); row++ )
             if ( model.isMergedRow( row ) )
                 tableWidth = Math.max( tableWidth, metricColumnWidth + 1
-                        + mergedWidth( fm, model.getMergedText( row ), model.getMergedBolds( row ) ) + 2 * CELL_PADDING );
+                        + mergedWidth( fm, model.getMergedText( row ), model.getMergedBolds( row ) ) + 2 * text.px( CELL_PADDING ) );
         return tableWidth;
     }
 
     /** Widest of the corner label and every row label, so a label never wraps (CR-1.2). */
     private int resolveMetricColumnWidth( final FontMetrics fm, final LarvaTableViewModel model ) {
-        int width = fm.stringWidth( model.getCornerLabel() ) + 2 * CELL_PADDING;
+        int width = fm.stringWidth( model.getCornerLabel() ) + 2 * text.px( CELL_PADDING );
         for ( int row = 0; row < model.getRowCount(); row++ )
             if ( model.getRowLabel( row ) != null )
-                width = Math.max( width, fm.stringWidth( model.getRowLabel( row ) ) + 2 * CELL_PADDING );
+                width = Math.max( width, fm.stringWidth( model.getRowLabel( row ) ) + 2 * text.px( CELL_PADDING ) );
         return width;
     }
 
@@ -292,12 +319,12 @@ final class LarvaTablePainter {
         final int[] widths = new int[ model.getColumnCount() ];
         for ( int column = 0; column < widths.length; column++ ) {
             final String header = model.getColumnHeader( column );
-            int width = MIN_DATA_COLUMN_WIDTH;
+            int width = text.px( MIN_DATA_COLUMN_WIDTH );
             if ( header != null )
-                width = Math.max( width, fm.stringWidth( header ) + 2 * CELL_PADDING );
+                width = Math.max( width, fm.stringWidth( header ) + 2 * text.px( CELL_PADDING ) );
             for ( int row = 0; row < model.getRowCount(); row++ )
                 if ( !model.isMergedRow( row ) )
-                    width = Math.max( width, textWidth( fm, model.getCell( row, column ), model.getBold( row, column ) ) + 2 * CELL_PADDING );
+                    width = Math.max( width, textWidth( fm, model.getCell( row, column ), model.getBold( row, column ) ) + 2 * text.px( CELL_PADDING ) );
             widths[ column ] = width;
         }
         return widths;

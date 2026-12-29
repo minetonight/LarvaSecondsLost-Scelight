@@ -19,14 +19,27 @@ final class LarvaDifferenceLanePainter {
 
     private LarvaPalette palette = LarvaPalette.LIGHT;
 
+    /** The font size choice (Epic 31): the row step grows with the label text; {@link LarvaTextScale#ONE} by default. */
+    private LarvaTextScale text = LarvaTextScale.ONE;
+
     /** Sets the colors of the next paint. */
     void setPalette( final LarvaPalette palette ) {
         this.palette = palette;
     }
 
+    /** Sets the text scale of the next paint (Epic 31). */
+    void setTextScale( final LarvaTextScale text ) {
+        this.text = text;
+    }
+
     /** @return the height of the lanes: 0 without lanes */
     static int heightOf( final LarvaDifferenceLanesModel model ) {
-        return model == null || model.lanes.isEmpty() ? 0 : TOP_GAP + model.lanes.size() * LarvaResourceLanePainter.ROW_STEP;
+        return heightOf( model, LarvaTextScale.ONE );
+    }
+
+    /** @return {@link #heightOf(LarvaDifferenceLanesModel)} at the text scale (Epic 31) */
+    static int heightOf( final LarvaDifferenceLanesModel model, final LarvaTextScale text ) {
+        return model == null || model.lanes.isEmpty() ? 0 : text.px( TOP_GAP ) + model.lanes.size() * text.atLeast( LarvaResourceLanePainter.ROW_STEP );
     }
 
     /**
@@ -37,17 +50,17 @@ final class LarvaDifferenceLanePainter {
             final int railWidth, final int top, final long replayLengthMs, final LarvaSupplyRailPainter.Hotspots hotspots ) {
         if ( model == null || model.lanes.isEmpty() )
             return 0;
-        final int rowStep = LarvaResourceLanePainter.ROW_STEP;
+        final int rowStep = text.atLeast( LarvaResourceLanePainter.ROW_STEP );
         final int laneHeight = LarvaResourceLanePainter.LANE_HEIGHT;
-        int rowTop = top + TOP_GAP;
+        int rowTop = top + text.px( TOP_GAP );
         for ( final LarvaDifferenceLanesModel.Lane lane : model.lanes ) {
             g.setColor( palette.subtleText );
-            g.drawString( fit( fm, lane, railLeft - LarvaResourceLanePainter.LABEL_GAP - labelX ), labelX,
+            g.drawString( fit( fm, lane, railLeft - text.px( LarvaResourceLanePainter.LABEL_GAP ) - labelX ), labelX,
                     rowTop + ( rowStep + fm.getAscent() - fm.getDescent() ) / 2 );
             paintLane( g, lane, railLeft, railWidth, rowTop + ( rowStep - laneHeight ) / 2, replayLengthMs, hotspots );
             rowTop += rowStep;
         }
-        return heightOf( model );
+        return heightOf( model, text );
     }
 
     private void paintLane( final Graphics2D g, final LarvaDifferenceLanesModel.Lane lane, final int railLeft, final int railWidth, final int laneY,

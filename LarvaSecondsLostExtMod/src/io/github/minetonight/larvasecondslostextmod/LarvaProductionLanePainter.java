@@ -77,15 +77,40 @@ final class LarvaProductionLanePainter {
     /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
     private LarvaPalette palette = LarvaPalette.LIGHT;
 
+    /** The font size choice (Epic 31): the label baselines, the indent and the rows grow with the text; {@link LarvaTextScale#ONE} by default. */
+    private LarvaTextScale text = LarvaTextScale.ONE;
+
     /** Sets the colors of the next paint, for the energy ticks too. */
     void setPalette( final LarvaPalette palette ) {
         this.palette = palette;
         energyPainter.setPalette( palette );
     }
 
+    /** Sets the text scale of the next paint (Epic 31). */
+    void setTextScale( final LarvaTextScale text ) {
+        this.text = text;
+    }
+
     /** @return the row's height, without the space after it */
     static int heightOf( final Row row ) {
-        return row.hasLane() || row.detail != null ? TWO_LINE_HEIGHT : RAIL;
+        return heightOf( row, LarvaTextScale.ONE );
+    }
+
+    /** @return {@link #heightOf(Row)} at the text scale (Epic 31): a row is never lower than its labels */
+    static int heightOf( final Row row, final LarvaTextScale text ) {
+        if ( row.hasLane() || row.detail != null )
+            return Math.max( TWO_LINE_HEIGHT, secondBaseline( text ) + text.px( 3 ) );
+        return Math.max( RAIL, firstBaseline( text ) + text.px( 4 ) );
+    }
+
+    /** @return the first label line's baseline below the row top */
+    private static int firstBaseline( final LarvaTextScale text ) {
+        return text.px( 12 );
+    }
+
+    /** @return the second label line's baseline below the row top: beside the thin lane, or lower when the text needs it */
+    private static int secondBaseline( final LarvaTextScale text ) {
+        return Math.max( LANE_TOP + LANE, firstBaseline( text ) + text.px( 14 ) );
     }
 
     /** @return the space after a row */
@@ -95,10 +120,15 @@ final class LarvaProductionLanePainter {
 
     /** @return the height of the visible rows */
     static int heightOf( final LarvaProductionLaneModel model, final LarvaGroupAccordion accordion ) {
+        return heightOf( model, accordion, LarvaTextScale.ONE );
+    }
+
+    /** @return {@link #heightOf(LarvaProductionLaneModel, LarvaGroupAccordion)} at the text scale (Epic 31) */
+    static int heightOf( final LarvaProductionLaneModel model, final LarvaGroupAccordion accordion, final LarvaTextScale text ) {
         final List< Row > rows = model.visibleRows( accordion );
         int height = 0;
         for ( int i = 0; i < rows.size(); i++ )
-            height += heightOf( rows.get( i ) ) + ( i + 1 < rows.size() ? gapAfter( rows.get( i + 1 ) ) : 0 );
+            height += heightOf( rows.get( i ), text ) + ( i + 1 < rows.size() ? gapAfter( rows.get( i + 1 ) ) : 0 );
         return height;
     }
 
@@ -125,30 +155,31 @@ final class LarvaProductionLanePainter {
             }
             if ( row.hasLane() )
                 paintLane( g, row.lane, row.kind == RowKind.TOWNHALL, scale, top + LANE_TOP, hotspots );
-            top += heightOf( row ) + ( i + 1 < rows.size() ? gapAfter( rows.get( i + 1 ) ) : 0 );
+            top += heightOf( row, text ) + ( i + 1 < rows.size() ? gapAfter( rows.get( i + 1 ) ) : 0 );
         }
         return top - y;
     }
 
     private void paintLabels( final Graphics2D g, final FontMetrics fm, final LarvaProductionLaneModel model, final Row row,
             final LarvaGroupAccordion accordion, final int labelLeft, final int labelRight, final int top ) {
-        final int firstBaseline = top + 12;
-        final int secondBaseline = top + LANE_TOP + LANE;
+        final int firstBaseline = top + firstBaseline( text );
+        final int secondBaseline = top + secondBaseline( text );
+        final int indent = text.px( INDENT );
         final int left;
         switch ( row.kind ) {
             case GROUP :
-                left = labelLeft + INDENT;
+                left = labelLeft + indent;
                 final boolean expanded = accordion != null && accordion.isExpanded( model.playerName, row.groupKey );
-                paintToggle( g, labelLeft, top + RAIL / 2, expanded );
+                paintToggle( g, labelLeft, top + Math.max( RAIL / 2, firstBaseline( text ) - text.px( 4 ) ), expanded );
                 final Font font = g.getFont();
                 g.setFont( LarvaFonts.bold( font ) );
                 drawLabel( g, g.getFontMetrics(), row.label, left, labelRight, firstBaseline, palette.outline );
                 g.setFont( font );
                 if ( accordion != null )
-                    accordion.addHeader( new Rectangle( labelLeft, top, labelRight - labelLeft, heightOf( row ) ), model.playerName, row.groupKey );
+                    accordion.addHeader( new Rectangle( labelLeft, top, labelRight - labelLeft, heightOf( row, text ) ), model.playerName, row.groupKey );
                 break;
             case BUILDING :
-                left = labelLeft + 2 * INDENT;
+                left = labelLeft + 2 * indent;
                 drawLabel( g, fm, row.label, left, labelRight, firstBaseline, palette.outline );
                 break;
             case TEXT :
