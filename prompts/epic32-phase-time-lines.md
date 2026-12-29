@@ -5,7 +5,7 @@
 | **Branch** | `epic32-phase-lines` (from `main` at dfd885a, 4.6.1) |
 | **Asked** | 2026-12-30, the maintainer: "make a feature version: the marker lines must be pre-selected, pre-shown at the starts of midgame and lategame if any. if posssible 4.6.1.1, if not 4.6.2" |
 | **Release** | **4.6.2**: Scelight's module version has three parts (major, minor, revision), so 4.6.1.1 cannot exist |
-| **Status** | S01–S03 done; S04 built, waiting for the maintainer to confirm publishing |
+| **Status** | Done: 4.6.2 released 2026-12-30 (pushed, smoke check OK) |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
 
@@ -32,7 +32,7 @@ late game, so the span between them is the mid game at a glance. Clicks work as 
 | E32-S02 | Help, the three legends, the manifest text and the 4.6.2 changelog line say that a replay opens with the lines at the starts of mid and late game. | done |
 | E32-S03 | Checks: `ant TEST`; Scelight with a TvZ replay (line 1 at the Zerg's mid game, no late game in the game: line 2 off) and a TvP replay (the first player's mid and late game). | done |
 | E32-S05 | The race legend popups (`larva-timeline-legend-*.html`) are 900 px wide (maintainer 2026-12-30: "the terran tooltip on top of page is too many lines"). Scelight's `PopupIcon` puts every tip in a 350 px body; a wider table inside it widens the popup, as the module help's 700 px table does. Measured with Java's default font: Terran 454 x 1820 px before, 900 x 1014 after (700 px would still be 1269 px tall, over a 1200 px screen). | done |
-| E32-S04 | Release 4.6.2: version, `BUILD_RELEASE`, `PUBLISH_RELEASE` after the maintainer confirms; the maintainer pushes, then `SMOKE_CHECK_RELEASE`. | built |
+| E32-S04 | Release 4.6.2: version, `BUILD_RELEASE`, `PUBLISH_RELEASE` after the maintainer confirms; the maintainer pushes, then `SMOKE_CHECK_RELEASE`. | done (pushed 2026-12-30, smoke check OK) |
 
 ## 4. Results (2026-12-30)
 
