@@ -313,8 +313,8 @@ public class LarvaTimelinePreviewComp extends JPanel {
      * @param timelineModel timeline model to render; may be <code>null</code>
      */
     public void setTimelineModel( final LarvaTimelineModel timelineModel ) {
-        if ( timelineModel != this.timelineModel )
-            timeLines.clear(); // Epic 31, D-07: the lines mark times of one replay
+        if ( timelineModel != this.timelineModel ) // Epic 31, D-07: the lines mark times of one replay
+            LarvaPhaseLinePreset.apply( timeLines, timelineModel ); // Epic 32: they open at the starts of mid and late game
         this.timelineModel = timelineModel;
         gapHistograms.setGaps( LarvaGapHistogramsBuilder.build( timelineModel == null ? null : timelineModel.getLarvaAnalysisReport() ) );
         updatePreferredHeight();
