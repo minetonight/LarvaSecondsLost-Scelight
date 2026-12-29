@@ -61,6 +61,15 @@ final class LarvaPalette {
     /** Warning red inside tooltip HTML, as {@code #rrggbb}. */
     final String tooltipWarningHex;
 
+    /** The replay page's two time lines and their time boxes' text (Epic 31, D-08). */
+    final Color timeLine;
+
+    /** The background of a time line's time box (Epic 31, D-08). */
+    final Color timeLineBox;
+
+    /** The arrow between the two time lines and its time (maintainer 2026-12-29: apart from the lines, so it reads as a span). */
+    final Color timeSpan;
+
     // ---- tables
 
     final Color tableRow;
@@ -206,6 +215,9 @@ final class LarvaPalette {
         tooltipBackground = dark ? new Color( 48, 52, 58 ) : null;
         tooltipText = dark ? new Color( 226, 230, 236 ) : null;
         tooltipWarningHex = dark ? "#ef6c6c" : "#c62828";
+        timeLine = dark ? new Color( 150, 170, 255 ) : new Color( 40, 70, 200 );
+        timeLineBox = dark ? new Color( 48, 52, 58 ) : new Color( 238, 242, 252 );
+        timeSpan = dark ? new Color( 255, 196, 64 ) : new Color( 176, 96, 0 );
 
         tableRow = dark ? new Color( 30, 32, 36 ) : Color.WHITE;
         tableAltRow = dark ? new Color( 36, 39, 44 ) : new Color( 248, 250, 252 );

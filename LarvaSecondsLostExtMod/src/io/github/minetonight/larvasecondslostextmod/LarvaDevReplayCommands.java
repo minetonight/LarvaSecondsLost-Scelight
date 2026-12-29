@@ -20,6 +20,12 @@ import java.util.List;
  * (Epic 21), and tells how long the paint took</li>
  * <li>{@code page-groups <label> expand|collapse}: expands or collapses every T/P production group of that page (E23-S15)</li>
  * <li>{@code page-gaps <label> <player> <gap> <phase>}: chooses what a player's gap histogram shows (Epic 29)</li>
+ * <li>{@code page-lines <label> <m:ss|-> <m:ss|->}: sets or removes time line 1 and 2 of that page, as a left and a right click do
+ * (Epic 31)</li>
+ * <li>{@code page-press <label> <x> <y> left|right [ctrl]}: sends a mouse press and release at a point of that page's timeline, as a
+ * click there (Epic 31: the time lines' mouse handling without a mouse)</li>
+ * <li>{@code page-scroll <label> <y>}: scrolls that page's view to the y, as the scroll bar does (Epic 31: the time boxes follow the
+ * visible top)</li>
  * </ul>
  */
 final class LarvaDevReplayCommands {
@@ -39,6 +45,94 @@ final class LarvaDevReplayCommands {
         registry.register( c.pageSnapshot() );
         registry.register( c.pageGroups() );
         registry.register( c.pageGaps() );
+        registry.register( c.pageLines() );
+        registry.register( c.pagePress() );
+        registry.register( c.pageScroll() );
+    }
+
+    private LarvaDevCommand pageScroll() {
+        return new EdtCommand( "page-scroll" ) {
+            @Override
+            LarvaDevCommandResult run( final List< String > args ) {
+                if ( args.size() != 2 )
+                    return LarvaDevCommandResult.fail( "usage: page-scroll <label> <y>" );
+                final LarvaReplayPageController controller = controllerOf( args.get( 0 ) );
+                if ( controller == null || !( controller.getView() instanceof LarvaReplayPageComp ) )
+                    return LarvaDevCommandResult.fail( "no shown single-replay page '" + args.get( 0 ) + "'" );
+                final javax.swing.JViewport viewport = (javax.swing.JViewport) javax.swing.SwingUtilities.getAncestorOfClass(
+                        javax.swing.JViewport.class, (java.awt.Component) controller.getView() );
+                if ( viewport == null )
+                    return LarvaDevCommandResult.fail( "the page is in no scroll view" );
+                viewport.setViewPosition( new java.awt.Point( viewport.getViewPosition().x, Integer.parseInt( args.get( 1 ) ) ) );
+                return LarvaDevCommandResult.ok( "view at y=" + viewport.getViewPosition().y + " of " + viewport.getView().getHeight() );
+            }
+        };
+    }
+
+    private LarvaDevCommand pagePress() {
+        return new EdtCommand( "page-press" ) {
+            @Override
+            LarvaDevCommandResult run( final List< String > args ) {
+                if ( args.size() < 4 || !( "left".equals( args.get( 3 ) ) || "right".equals( args.get( 3 ) ) ) )
+                    return LarvaDevCommandResult.fail( "usage: page-press <label> <x> <y> left|right [ctrl]" );
+                final LarvaReplayPageController controller = controllerOf( args.get( 0 ) );
+                if ( controller == null || !( controller.getView() instanceof LarvaReplayPageComp ) )
+                    return LarvaDevCommandResult.fail( "no shown single-replay page '" + args.get( 0 ) + "'" );
+                final LarvaTimelinePreviewComp timeline = ( (LarvaReplayPageComp) controller.getView() ).getTimelinePreviewComp();
+                final int x = Integer.parseInt( args.get( 1 ) );
+                final int y = Integer.parseInt( args.get( 2 ) );
+                final boolean left = "left".equals( args.get( 3 ) );
+                final boolean ctrl = args.size() > 4 && "ctrl".equals( args.get( 4 ) );
+                final int button = left ? java.awt.event.MouseEvent.BUTTON1 : java.awt.event.MouseEvent.BUTTON3;
+                final int modifiers = ( left ? java.awt.event.InputEvent.BUTTON1_DOWN_MASK : java.awt.event.InputEvent.BUTTON3_DOWN_MASK )
+                        | ( ctrl ? java.awt.event.InputEvent.CTRL_DOWN_MASK : 0 );
+                final long when = System.currentTimeMillis();
+                timeline.dispatchEvent( new java.awt.event.MouseEvent( timeline, java.awt.event.MouseEvent.MOUSE_PRESSED, when, modifiers, x, y, 1, !left,
+                        button ) );
+                timeline.dispatchEvent( new java.awt.event.MouseEvent( timeline, java.awt.event.MouseEvent.MOUSE_RELEASED, when, ctrl
+                        ? java.awt.event.InputEvent.CTRL_DOWN_MASK : 0, x, y, 1, false, button ) );
+                final LarvaTimeLines lines = timeline.getTimeLines();
+                return LarvaDevCommandResult.ok( "lines " + text( lines.get( LarvaTimeLines.FIRST ) ) + " " + text( lines.get( LarvaTimeLines.SECOND ) )
+                        + ( lines.spanText() == null ? "" : ", span " + lines.spanText() ) );
+            }
+        };
+    }
+
+    private LarvaDevCommand pageLines() {
+        return new EdtCommand( "page-lines" ) {
+            @Override
+            LarvaDevCommandResult run( final List< String > args ) {
+                if ( args.size() != 3 )
+                    return LarvaDevCommandResult.fail( "usage: page-lines <label> <m:ss|-> <m:ss|->" );
+                final LarvaReplayPageController controller = controllerOf( args.get( 0 ) );
+                if ( controller == null || !( controller.getView() instanceof LarvaReplayPageComp ) )
+                    return LarvaDevCommandResult.fail( "no shown single-replay page '" + args.get( 0 ) + "'" );
+                final LarvaTimeLines lines = ( (LarvaReplayPageComp) controller.getView() ).getTimelinePreviewComp().getTimeLines();
+                final Integer[] loops = new Integer[ 2 ];
+                for ( int line = 0; line < 2; line++ ) {
+                    final String time = args.get( line + 1 );
+                    if ( "-".equals( time ) )
+                        continue;
+                    final String[] parts = time.split( ":" );
+                    try {
+                        if ( parts.length != 2 )
+                            throw new NumberFormatException( time );
+                        loops[ line ] = LarvaGameClock.secondsToLoops( Integer.parseInt( parts[ 0 ] ) * 60 + Double.parseDouble( parts[ 1 ] ) );
+                    } catch ( final NumberFormatException e ) {
+                        return LarvaDevCommandResult.fail( "not a time m:ss: " + time );
+                    }
+                }
+                lines.set( LarvaTimeLines.FIRST, loops[ 0 ] );
+                lines.set( LarvaTimeLines.SECOND, loops[ 1 ] );
+                ( (LarvaReplayPageComp) controller.getView() ).getTimelinePreviewComp().repaint();
+                return LarvaDevCommandResult.ok( "lines " + text( loops[ 0 ] ) + " " + text( loops[ 1 ] )
+                        + ( lines.spanText() == null ? "" : ", span " + lines.spanText() ) );
+            }
+        };
+    }
+
+    private static String text( final Integer loop ) {
+        return loop == null ? "-" : LarvaGameClock.format( loop );
     }
 
     private LarvaDevCommand pageGaps() {

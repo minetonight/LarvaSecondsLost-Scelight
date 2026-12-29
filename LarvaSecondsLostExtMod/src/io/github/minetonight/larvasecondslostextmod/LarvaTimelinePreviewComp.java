@@ -23,7 +23,10 @@ import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.JToolTip;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 /**
  * Simple chart-like visualization used on the supported module-owned Larva page.
@@ -177,6 +180,27 @@ public class LarvaTimelinePreviewComp extends JPanel {
     /** The gap histograms beside the metrics tables and their dropdowns (Epic 29). */
     private final LarvaGapHistogramSection gapHistograms = new LarvaGapHistogramSection();
 
+    /** The two time lines a left and a right click set (Epic 31). */
+    private final LarvaTimeLines timeLines = new LarvaTimeLines();
+
+    /**
+     * The boxes' strip at the visible top as of the last scroll, in page coordinates; {@code null} before the first. Kept by the scroll
+     * listener, not by paint: a scroll first paints the part that comes into view (at the top when scrolling up), and that paint must
+     * not move the place the old boxes are repainted from (maintainer 2026-12-29: scrolling up left old span boxes behind).
+     */
+    private Rectangle boxStripShown;
+
+    /** The scroll view the page is in, while it listens to it (the boxes follow the visible top); {@code null} otherwise. */
+    private JViewport viewport;
+
+    /** Repaints the time boxes' old and new place when the page scrolls. */
+    private final ChangeListener scrollListener = new ChangeListener() {
+        @Override
+        public void stateChanged( final ChangeEvent event ) {
+            repaintBoxStrip();
+        }
+    };
+
     /** Space between a T/P player's name and the first row of the production section. */
     private static final int PRODUCTION_SECTION_TOP = 4;
 
@@ -198,6 +222,11 @@ public class LarvaTimelinePreviewComp extends JPanel {
         setPreferredSize( new Dimension( 220, 150 ) );
         setToolTipText( "" );
         final MouseAdapter groupToggle = new MouseAdapter() {
+            @Override
+            public void mousePressed( final MouseEvent event ) {
+                pressTimeLine( event );
+            }
+
             @Override
             public void mouseClicked( final MouseEvent event ) {
                 if ( gapHistograms.click( event.getPoint() ) ) {
@@ -284,6 +313,8 @@ public class LarvaTimelinePreviewComp extends JPanel {
      * @param timelineModel timeline model to render; may be <code>null</code>
      */
     public void setTimelineModel( final LarvaTimelineModel timelineModel ) {
+        if ( timelineModel != this.timelineModel )
+            timeLines.clear(); // Epic 31, D-07: the lines mark times of one replay
         this.timelineModel = timelineModel;
         gapHistograms.setGaps( LarvaGapHistogramsBuilder.build( timelineModel == null ? null : timelineModel.getLarvaAnalysisReport() ) );
         updatePreferredHeight();
@@ -307,10 +338,78 @@ public class LarvaTimelinePreviewComp extends JPanel {
         g.setRenderingHint( RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON );
         try {
             paintTimeline( g );
+            paintTimeLines( g );
             gapHistograms.paintOpenOptions( g, g.getFontMetrics(), tooltipSink() );
         } finally {
             g.setRenderingHint( RenderingHints.KEY_ANTIALIASING, antialiasing == null ? RenderingHints.VALUE_ANTIALIAS_DEFAULT : antialiasing );
         }
+    }
+
+    /** @return true when the page shows rails, so the time lines have a time axis */
+    private boolean hasRails() {
+        return timelineModel != null && timelineModel.getReplayLengthMs() > 0L
+                && !( timelineModel.getRowList().isEmpty() && timelineModel.getPlayerProductionLaneMap().isEmpty() );
+    }
+
+    /**
+     * A left or right press over the rails sets time line 1 or 2 at its time; with Ctrl it removes the line (Epic 31, D-05). A press on a
+     * dropdown, an open option list or a group header belongs to them.
+     */
+    private void pressTimeLine( final MouseEvent event ) {
+        final int line = SwingUtilities.isLeftMouseButton( event ) ? LarvaTimeLines.FIRST
+                : SwingUtilities.isRightMouseButton( event ) ? LarvaTimeLines.SECOND : -1;
+        final Point point = event.getPoint();
+        if ( line < 0 || !hasRails() || gapHistograms.isOpen() || gapHistograms.isClickable( point ) || groupAccordion.isOnHeader( point ) )
+            return;
+        if ( point.x < railLeft() || point.x > railLeft() + railWidth() )
+            return;
+        timeLines.press( line, LarvaTimeLines.loopAt( point.x, railLeft(), railWidth(), timelineModel.getReplayLengthMs() ), event.isControlDown() );
+        repaint();
+    }
+
+    /** Paints the time lines over the page and their boxes at the top of its visible part (Epic 31, D-06). */
+    private void paintTimeLines( final Graphics2D g ) {
+        if ( timeLines.isEmpty() || !hasRails() )
+            return;
+        final FontMetrics fm = g.getFontMetrics();
+        final Rectangle visible = getVisibleRect();
+        timeLines.paint( g, fm, palette, railLeft(), railWidth(), timelineModel.getReplayLengthMs(), getHeight(), visible, getWidth() - RIGHT_PAD );
+        if ( boxStripShown == null )
+            boxStripShown = LarvaTimeLines.boxStrip( fm, visible );
+    }
+
+    /**
+     * After a scroll the view copies the old pixels, the boxes with them: their old place and the new visible top are painted again.
+     */
+    private void repaintBoxStrip() {
+        final Rectangle now = LarvaTimeLines.boxStrip( getFontMetrics( getFont() ), getVisibleRect() );
+        if ( !timeLines.isEmpty() ) {
+            if ( boxStripShown != null )
+                repaint( boxStripShown );
+            repaint( now );
+        }
+        boxStripShown = now;
+    }
+
+    @Override
+    public void addNotify() {
+        super.addNotify();
+        viewport = (JViewport) SwingUtilities.getAncestorOfClass( JViewport.class, this );
+        if ( viewport != null )
+            viewport.addChangeListener( scrollListener );
+    }
+
+    @Override
+    public void removeNotify() {
+        if ( viewport != null )
+            viewport.removeChangeListener( scrollListener );
+        viewport = null;
+        super.removeNotify();
+    }
+
+    /** @return the time lines (Epic 31), for dev commands and tests */
+    LarvaTimeLines getTimeLines() {
+        return timeLines;
     }
 
     /** Paints the players' sections and the time axis, with antialiasing on. */
@@ -842,6 +941,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         if ( text.equals( this.text ) )
             return;
         this.text = text;
+        boxStripShown = null; // the boxes grow with the text: their strip is measured again at the next paint
         applyTextScale();
         updatePreferredHeight();
         revalidate();
