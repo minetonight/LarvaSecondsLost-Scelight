@@ -5,7 +5,7 @@
 | **Branch** | `epic31-qol` (from `main` at ac33123, 4.6) |
 | **Asked** | 2026-12-29, the maintainer: "make a quality of life minor version: ) vertical dotted lines that act like the chart vertical lines in the original scelight: left click and right click control one line each. the lines have time stamps and are vertical across all the replay page. ) below the dark theme add a dropdown with font size, so that uses can choose and persist their preferred font size for the replay and multy page. one value in the combo, that is uses and scaled accordingly. make an epic and stories and publish after confirmation" |
 | **Release** | **4.6.1** (maintainer, 2026-12-29); 4.7 stays Epic 27's bands plus the Zerg capacity ranking |
-| **Status** | S01–S08 done; S09 built (`BUILD_RELEASE` passed), waiting for the maintainer to confirm publishing |
+| **Status** | Done: 4.6.1 released 2026-12-29 (pushed, smoke check OK) |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
 
@@ -44,7 +44,7 @@ The maintainer answered four questions on 2026-12-29.
 | E31-S06 | Dev commands: `font-size <n|default>`; `page-lines <m:ss|-> <m:ss|->` to set the lines; `page-press <x> <y> left|right [ctrl]` (a mouse press without a mouse) and `page-scroll <y>` for the eye check. | done |
 | E31-S07 | Help: the module help explains the time lines and the font size; the legends mention the lines. Impersonal texts. | done |
 | E31-S08 | Checks: `ant TEST`, the seven golden targets, an eye check in Scelight (sizes 10, 12, 16 and 20 in both themes; the lines while scrolling; the multi page at 16). | done |
-| E31-S09 | Release 4.6.1: version, changelog line, manifest text, `BUILD_RELEASE`, `INSTALL_DEPLOYMENT`, `PUBLISH_RELEASE`. The maintainer confirms and pushes, then `SMOKE_CHECK_RELEASE`. | built; publish waits for confirmation |
+| E31-S09 | Release 4.6.1: version, changelog line, manifest text, `BUILD_RELEASE`, `INSTALL_DEPLOYMENT`, `PUBLISH_RELEASE`. The maintainer confirms and pushes, then `SMOKE_CHECK_RELEASE`. | done (pushed 2026-12-29, smoke check OK) |
 
 ## 4. Results (2026-12-29)
 
