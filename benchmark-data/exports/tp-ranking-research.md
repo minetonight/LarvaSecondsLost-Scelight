@@ -2,144 +2,144 @@
 
 Written by `benchmark-data/tools/production_bands.py research` from `benchmark-data/exports/production-dump.csv`; do not edit by hand.
 
-- Player-games: 1024 kept, 59 left out (games shorter than 4:00 for the T/P player). The 0:00-6:00 window counts only when the game lasts to 6:12 (a worker in training at 6:00 has its birth); 0:00-7:00 likewise to 7:12.
+- Player-games: 1665 kept, 12 left out (games shorter than 4:00 for the T/P player). The 0:00-6:00 window counts only when the game lasts to 6:12 (a worker in training at 6:00 has its birth); 0:00-7:00 likewise to 7:12.
 - Leagues of the T/P player's own MMR; pro: the elite corpus. Leagues with fewer than 20 games are in brackets and not compared. rho: Spearman with MMR over the ladder player-games (783 with an MMR).
 - **Rated** (OQ-17): medians improve from silver to pro with at most one step that does not improve, and |rho| >= 0.30 in the metric's direction. Capacity (P5) is two-sided and is rated only through a distance.
 
 | Race | Bronze | Silver | Gold | Platinum | Diamond | Master | GrandMaster | pro |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Terran | 0 | 38 | 30 | 50 | 82 | 83 | 82 | 149 |
-| Protoss | 1 | 31 | 42 | 55 | 72 | 83 | 77 | 149 |
+| Terran | 0 | 37 | 42 | 58 | 74 | 306 | 545 | 157 |
+| Protoss | 0 | 40 | 46 | 69 | 51 | 35 | 23 | 182 |
 
 ## Terran: every metric and window
 
 | Metric | Window | Dir | silver | gold | plat | dia | masters | GM | pro | Steps not improving | rho | n | Rated |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Worker production | EARLY | ↑ | 64% | 68% | 69% | 83% | 88% | 92% | 94% | 0 of 6 | +0.60 | 365 | **yes** |
-| Worker production | MID | ↑ | 25% | 28% | 34% | 37% | 61% | 55% | 76% | 1 of 6 | +0.47 | 324 | **yes** |
-| Worker production | LATE | ↑ | (9%) | (7%) | (14%) | 15% | 14% | 21% | 20% | 2 of 3 | +0.22 | 146 | no |
-| P1 CC/Nexus uptime 0:00-6:00 | TO6MIN | ↑ | 65% | 71% | 70% | 75% | 84% | 87% | 91% | 1 of 6 | +0.60 | 335 | **yes** |
-| P1 variant: 0:00-7:00 | TO7MIN | ↑ | 60% | 65% | 64% | 69% | 81% | 83% | 88% | 1 of 6 | +0.61 | 321 | **yes** |
-| Army production | EARLY | ↑ | 49% | 56% | 57% | 67% | 68% | 76% | 80% | 0 of 6 | +0.51 | 365 | **yes** |
-| Army production | MID | ↑ | 41% | 45% | 48% | 52% | 53% | 65% | 70% | 0 of 6 | +0.48 | 324 | **yes** |
-| Army production | LATE | ↑ | (38%) | (41%) | (45%) | 47% | 51% | 54% | 55% | 0 of 3 | +0.36 | 146 | **yes** |
-| Army uptime over the game | GAME | ↑ | 42% | 46% | 49% | 52% | 56% | 64% | 63% | 1 of 6 | +0.50 | 365 | **yes** |
-| Army production gap [loops] | EARLY | ↓ | 397 | 279 | 288 | 183 | 172 | 123 | 97 | 1 of 6 | -0.64 | 365 | **yes** |
-| Army production gap [loops] | MID | ↓ | 477 | 413 | 362 | 343 | 325 | 236 | 192 | 0 of 6 | -0.60 | 324 | **yes** |
-| Army production gap [loops] | LATE | ↓ | (506) | (430) | (433) | 398 | 349 | 330 | 306 | 0 of 3 | -0.48 | 146 | **yes** |
-| Army production gap over the game [loops] | GAME | ↓ | 464 | 377 | 374 | 327 | 306 | 228 | 228 | 0 of 6 | -0.63 | 365 | **yes** |
-| Reactor slots | EARLY | ↑ | 35% | 54% | 54% | 63% | 68% | 79% | 77% | 1 of 6 | +0.50 | 322 | **yes** |
-| Reactor slots | MID | ↑ | 32% | 41% | 45% | 48% | 45% | 58% | 63% | 1 of 6 | +0.37 | 307 | **yes** |
-| Reactor slots | LATE | ↑ | (34%) | (36%) | (34%) | 35% | 35% | 43% | 43% | 0 of 3 | +0.18 | 145 | no |
-| Energy missed / th / min | EARLY | ↓ | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 6 of 6 | -0.16 | 357 | no |
-| Energy missed / th / min | MID | ↓ | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 6 of 6 | -0.38 | 323 | no |
-| Energy missed / th / min | LATE | ↓ | (2.8) | (3.9) | (0.0) | 0.0 | 0.0 | 0.0 | 0.0 | 3 of 3 | -0.39 | 146 | no |
-| P4 Group all-idle | EARLY | ↓ | 45% | 39% | 40% | 30% | 30% | 23% | 17% | 2 of 6 | -0.42 | 365 | no |
-| P4 Group all-idle | MID | ↓ | 50% | 45% | 49% | 46% | 38% | 30% | 21% | 1 of 6 | -0.41 | 324 | **yes** |
-| P4 Group all-idle | LATE | ↓ | (48%) | (52%) | (54%) | 48% | 40% | 38% | 24% | 0 of 3 | -0.29 | 146 | no |
-| P3 MULE wait (any cast) | EARLY | ↓ | 415 | 298 | 350 | 164 | 109 | 93 | 60 | 1 of 6 | -0.55 | 355 | **yes** |
-| P3 MULE wait (any cast) | MID | ↓ | 930 | 962 | 833 | 673 | 455 | 397 | 325 | 1 of 6 | -0.47 | 314 | **yes** |
-| P3 MULE wait (any cast) | LATE | ↓ | (1246) | (1302) | (1147) | 1121 | 1026 | 720 | 710 | 0 of 3 | -0.32 | 140 | **yes** |
-| P3 variant: MULE-only wait | EARLY | ↓ | 401 | 376 | 382 | 164 | 112 | 91 | 60 | 1 of 6 | -0.54 | 353 | **yes** |
-| P3 variant: MULE-only wait | MID | ↓ | 1093 | 1234 | 1120 | 849 | 638 | 510 | 387 | 1 of 6 | -0.39 | 298 | **yes** |
-| P3 variant: MULE-only wait | LATE | ↓ | (2085) | (1890) | (1447) | 1424 | 1967 | 2088 | 2176 | 3 of 3 | +0.06 | 114 | no |
-| P5 Production capacity (ratio) | EARLY | two-sided | 76% | 78% | 78% | 68% | 67% | 65% | 67% | – | -0.37 | 365 | no |
-| P5 Production capacity (ratio) | MID | two-sided | 138% | 135% | 133% | 116% | 102% | 100% | 91% | – | -0.50 | 324 | no |
-| P5 Production capacity (ratio) | LATE | two-sided | (180%) | (183%) | (156%) | 143% | 143% | 128% | 143% | – | -0.31 | 146 | no |
-| P5 variant: army only (ratio) | EARLY | two-sided | 47% | 46% | 49% | 38% | 39% | 35% | 37% | – | -0.34 | 365 | no |
-| P5 variant: army only (ratio) | MID | two-sided | 111% | 106% | 101% | 92% | 80% | 75% | 68% | – | -0.48 | 324 | no |
-| P5 variant: army only (ratio) | LATE | two-sided | (148%) | (133%) | (130%) | 111% | 110% | 103% | 113% | – | -0.26 | 146 | no |
-| P5 distance from 100% | EARLY | ↓ | 30% | 26% | 23% | 33% | 33% | 35% | 33% | 3 of 6 | +0.24 | 365 | no |
-| P5 distance from 100% | MID | ↓ | 38% | 35% | 33% | 17% | 14% | 14% | 14% | 1 of 6 | -0.38 | 324 | **yes** |
-| P5 distance from 100% | LATE | ↓ | (80%) | (83%) | (56%) | 43% | 43% | 28% | 43% | 1 of 3 | -0.28 | 146 | no |
-| P5 distance from the pro median | EARLY | ↓ | 15% | 13% | 12% | 7% | 6% | 6% | 5% | 0 of 6 | -0.34 | 365 | **yes** |
-| P5 distance from the pro median | MID | ↓ | 47% | 44% | 42% | 25% | 14% | 13% | 9% | 0 of 6 | -0.48 | 324 | **yes** |
-| P5 distance from the pro median | LATE | ↓ | (51%) | (41%) | (30%) | 19% | 25% | 25% | 24% | 1 of 3 | -0.07 | 146 | no |
-| P5 army only, distance from 100% | EARLY | ↓ | 53% | 54% | 51% | 62% | 61% | 65% | 63% | 3 of 6 | +0.34 | 365 | no |
-| P5 army only, distance from 100% | MID | ↓ | 31% | 11% | 23% | 19% | 24% | 26% | 33% | 4 of 6 | +0.08 | 324 | no |
-| P5 army only, distance from 100% | LATE | ↓ | (48%) | (35%) | (30%) | 14% | 20% | 24% | 18% | 2 of 3 | -0.17 | 146 | no |
-| P5 army only, distance from the pro median | EARLY | ↓ | 16% | 10% | 13% | 7% | 5% | 5% | 5% | 1 of 6 | -0.37 | 365 | **yes** |
-| P5 army only, distance from the pro median | MID | ↓ | 43% | 38% | 33% | 24% | 14% | 13% | 9% | 0 of 6 | -0.47 | 324 | **yes** |
-| P5 army only, distance from the pro median | LATE | ↓ | (48%) | (35%) | (28%) | 18% | 19% | 19% | 19% | 2 of 3 | -0.14 | 146 | no |
-| P1 variant: pauses >= 1 s, 0:00-6:00 | TO6MIN | ↓ | 10.0 | 13.0 | 12.5 | 14.0 | 14.0 | 13.0 | 13.0 | 4 of 6 | +0.17 | 335 | no |
-| P1 variant: pauses >= 2 s, 0:00-6:00 | TO6MIN | ↓ | 9.0 | 11.0 | 10.5 | 11.5 | 10.0 | 10.0 | 8.0 | 3 of 6 | -0.05 | 335 | no |
-| P1 variant: pauses >= 5 s, 0:00-6:00 | TO6MIN | ↓ | 7.0 | 8.0 | 7.0 | 7.0 | 6.0 | 5.0 | 3.0 | 2 of 6 | -0.35 | 335 | no |
-| Spending quotient | EARLY | ↑ | 89.8 | 95.2 | 91.0 | 103.4 | 104.9 | 109.9 | 117.1 | 1 of 6 | +0.55 | 365 | **yes** |
-| Spending quotient | MID | ↑ | 88.6 | 100.7 | 108.5 | 122.1 | 143.3 | 146.1 | 174.6 | 0 of 6 | +0.59 | 324 | **yes** |
-| Spending quotient | LATE | ↑ | (92.0) | (103.3) | (122.3) | 128.7 | 143.0 | 165.8 | 177.5 | 0 of 3 | +0.50 | 146 | **yes** |
-| Unspent resources | EARLY | ↓ | 380 | 327 | 362 | 271 | 266 | 220 | 188 | 1 of 6 | -0.51 | 365 | **yes** |
-| Unspent resources | MID | ↓ | 1622 | 1689 | 1269 | 969 | 804 | 603 | 367 | 1 of 6 | -0.66 | 324 | **yes** |
-| Unspent resources | LATE | ↓ | (4305) | (3471) | (2671) | 1802 | 1476 | 1055 | 851 | 0 of 3 | -0.57 | 146 | **yes** |
-| Third townhall time [loops] | GAME | ↓ | 8242 | 7869 | 7954 | 6485 | 5650 | 5144 | 3617 | 1 of 6 | -0.48 | 297 | **yes** |
-| Townhalls at 6:00 | GAME | ↑ | 2.0 | 2.0 | 2.0 | 2.0 | 3.0 | 3.0 | 3.0 | 5 of 6 | +0.44 | 335 | no |
-| Army supply at 6:00 | GAME | ↑ | 18.0 | 24.0 | 24.0 | 27.0 | 25.0 | 28.0 | 32.0 | 2 of 6 | +0.27 | 340 | no |
-| Army supply at 8:00 | GAME | ↑ | 29.0 | 37.5 | 38.5 | 46.0 | 47.0 | 56.0 | 67.0 | 0 of 6 | +0.42 | 304 | **yes** |
-| Army supply at 10:00 | GAME | ↑ | 48.5 | 60.5 | 59.0 | 66.0 | 74.0 | 68.0 | 95.0 | 2 of 6 | +0.30 | 250 | no |
+| Worker production | EARLY | ↑ | 42% | 60% | 69% | 85% | 90% | 92% | 94% | 0 of 6 | +0.47 | 147 | **yes** |
+| Worker production | MID | ↑ | 19% | 28% | 34% | 38% | 68% | 70% | 71% | 0 of 6 | +0.30 | 129 | **yes** |
+| Worker production | LATE | ↑ | (12%) | (10%) | (14%) | 16% | 10% | 12% | 20% | 1 of 3 | +0.08 | 46 | no |
+| P1 CC/Nexus uptime 0:00-6:00 | TO6MIN | ↑ | 56% | 65% | 69% | 77% | 87% | 88% | 91% | 0 of 6 | +0.41 | 140 | **yes** |
+| P1 variant: 0:00-7:00 | TO7MIN | ↑ | 49% | 59% | 65% | 72% | 84% | 84% | 87% | 0 of 6 | +0.42 | 135 | **yes** |
+| Army production | EARLY | ↑ | 49% | 48% | 58% | 67% | 74% | 75% | 79% | 1 of 6 | +0.44 | 147 | **yes** |
+| Army production | MID | ↑ | 37% | 41% | 49% | 51% | 65% | 67% | 69% | 0 of 6 | +0.36 | 129 | **yes** |
+| Army production | LATE | ↑ | (38%) | (28%) | (50%) | 52% | 45% | 47% | 58% | 1 of 3 | +0.43 | 46 | **yes** |
+| Army uptime over the game | GAME | ↑ | 42% | 41% | 50% | 53% | 56% | 59% | 64% | 1 of 6 | +0.39 | 147 | **yes** |
+| Army production gap [loops] | EARLY | ↓ | 373 | 311 | 283 | 186 | 123 | 115 | 102 | 0 of 6 | -0.58 | 147 | **yes** |
+| Army production gap [loops] | MID | ↓ | 494 | 445 | 384 | 340 | 228 | 220 | 196 | 0 of 6 | -0.46 | 129 | **yes** |
+| Army production gap [loops] | LATE | ↓ | (509) | (488) | (408) | 370 | 398 | 371 | 302 | 1 of 3 | -0.59 | 46 | **yes** |
+| Army production gap over the game [loops] | GAME | ↓ | 451 | 406 | 370 | 325 | 294 | 275 | 228 | 0 of 6 | -0.54 | 147 | **yes** |
+| Reactor slots | EARLY | ↑ | 47% | 46% | 55% | 64% | 77% | 79% | 75% | 2 of 6 | +0.40 | 123 | no |
+| Reactor slots | MID | ↑ | (27%) | 34% | 44% | 47% | 59% | 61% | 64% | 0 of 5 | +0.24 | 118 | no |
+| Reactor slots | LATE | ↑ | (34%) | (24%) | (37%) | 37% | 38% | 42% | 46% | 0 of 3 | +0.36 | 46 | **yes** |
+| Energy missed / th / min | EARLY | ↓ | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 6 of 6 | -0.19 | 142 | no |
+| Energy missed / th / min | MID | ↓ | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 5 of 6 | -0.35 | 128 | no |
+| Energy missed / th / min | LATE | ↓ | (0.4) | (0.4) | (0.0) | 0.0 | 0.0 | 0.0 | 0.0 | 3 of 3 | -0.44 | 46 | no |
+| P4 Group all-idle | EARLY | ↓ | 45% | 42% | 37% | 31% | 25% | 25% | 18% | 0 of 6 | -0.38 | 147 | **yes** |
+| P4 Group all-idle | MID | ↓ | 56% | 54% | 48% | 42% | 28% | 26% | 23% | 0 of 6 | -0.31 | 129 | **yes** |
+| P4 Group all-idle | LATE | ↓ | (44%) | (58%) | (51%) | 51% | 42% | 41% | 29% | 0 of 3 | -0.26 | 46 | no |
+| P3 MULE wait (any cast) | EARLY | ↓ | 595 | 454 | 355 | 165 | 105 | 90 | 61 | 0 of 6 | -0.52 | 141 | **yes** |
+| P3 MULE wait (any cast) | MID | ↓ | 1043 | 950 | 888 | 683 | 433 | 419 | 341 | 0 of 6 | -0.33 | 124 | **yes** |
+| P3 MULE wait (any cast) | LATE | ↓ | (974) | (1186) | (1315) | 1163 | 1108 | 1149 | 695 | 1 of 3 | -0.07 | 46 | no |
+| P3 variant: MULE-only wait | EARLY | ↓ | 667 | 491 | 391 | 167 | 103 | 90 | 61 | 0 of 6 | -0.49 | 139 | **yes** |
+| P3 variant: MULE-only wait | MID | ↓ | (1106) | 1044 | 1155 | 951 | 479 | 422 | 413 | 1 of 5 | -0.24 | 117 | no |
+| P3 variant: MULE-only wait | LATE | ↓ | (1724) | (1302) | (1624) | (1341) | 2034 | 2355 | 1926 | 1 of 2 | +0.10 | 37 | no |
+| P5 Production capacity (ratio) | EARLY | two-sided | 97% | 90% | 78% | 70% | 70% | 68% | 64% | – | -0.29 | 147 | no |
+| P5 Production capacity (ratio) | MID | two-sided | 159% | 133% | 124% | 118% | 95% | 91% | 90% | – | -0.32 | 129 | no |
+| P5 Production capacity (ratio) | LATE | two-sided | (159%) | (199%) | (134%) | 140% | 157% | 150% | 140% | – | -0.35 | 46 | no |
+| P5 variant: army only (ratio) | EARLY | two-sided | 72% | 58% | 50% | 39% | 40% | 37% | 34% | – | -0.31 | 147 | no |
+| P5 variant: army only (ratio) | MID | two-sided | 126% | 103% | 95% | 92% | 71% | 68% | 66% | – | -0.29 | 129 | no |
+| P5 variant: army only (ratio) | LATE | two-sided | (129%) | (144%) | (109%) | 108% | 124% | 120% | 110% | – | -0.30 | 46 | no |
+| P5 distance from 100% | EARLY | ↓ | 23% | 26% | 23% | 32% | 30% | 32% | 36% | 4 of 6 | +0.09 | 147 | no |
+| P5 distance from 100% | MID | ↓ | 59% | 33% | 25% | 22% | 14% | 14% | 13% | 0 of 6 | -0.24 | 129 | no |
+| P5 distance from 100% | LATE | ↓ | (59%) | (99%) | (34%) | 40% | 57% | 50% | 40% | 1 of 3 | -0.33 | 46 | **yes** |
+| P5 distance from the pro median | EARLY | ↓ | 33% | 25% | 16% | 8% | 7% | 4% | 5% | 1 of 6 | -0.35 | 147 | **yes** |
+| P5 distance from the pro median | MID | ↓ | 69% | 42% | 33% | 28% | 10% | 10% | 9% | 0 of 6 | -0.31 | 129 | **yes** |
+| P5 distance from the pro median | LATE | ↓ | (26%) | (60%) | (34%) | 25% | 31% | 31% | 25% | 2 of 3 | -0.13 | 46 | no |
+| P5 army only, distance from 100% | EARLY | ↓ | 37% | 42% | 50% | 61% | 60% | 63% | 66% | 5 of 6 | +0.30 | 147 | no |
+| P5 army only, distance from 100% | MID | ↓ | 31% | 22% | 25% | 21% | 30% | 32% | 34% | 4 of 6 | -0.02 | 129 | no |
+| P5 army only, distance from 100% | LATE | ↓ | (29%) | (44%) | (23%) | 18% | 26% | 25% | 19% | 1 of 3 | -0.23 | 46 | no |
+| P5 army only, distance from the pro median | EARLY | ↓ | 38% | 24% | 17% | 8% | 6% | 4% | 5% | 1 of 6 | -0.38 | 147 | **yes** |
+| P5 army only, distance from the pro median | MID | ↓ | 60% | 38% | 29% | 26% | 10% | 9% | 8% | 0 of 6 | -0.28 | 129 | no |
+| P5 army only, distance from the pro median | LATE | ↓ | (33%) | (34%) | (30%) | 22% | 23% | 24% | 20% | 2 of 3 | -0.16 | 46 | no |
+| P1 variant: pauses >= 1 s, 0:00-6:00 | TO6MIN | ↓ | 10.0 | 12.5 | 13.0 | 14.0 | 16.0 | 16.0 | 13.5 | 5 of 6 | +0.29 | 140 | no |
+| P1 variant: pauses >= 2 s, 0:00-6:00 | TO6MIN | ↓ | 9.0 | 10.5 | 11.0 | 11.0 | 12.0 | 11.0 | 9.0 | 4 of 6 | +0.10 | 140 | no |
+| P1 variant: pauses >= 5 s, 0:00-6:00 | TO6MIN | ↓ | 7.0 | 8.0 | 7.0 | 6.0 | 5.0 | 5.0 | 4.0 | 2 of 6 | -0.14 | 140 | no |
+| Spending quotient | EARLY | ↑ | 81.9 | 90.7 | 93.9 | 100.9 | 111.0 | 112.0 | 117.0 | 0 of 6 | +0.47 | 147 | **yes** |
+| Spending quotient | MID | ↑ | 73.9 | 100.6 | 107.0 | 118.9 | 159.4 | 162.0 | 173.2 | 0 of 6 | +0.53 | 129 | **yes** |
+| Spending quotient | LATE | ↑ | (96.6) | (106.1) | (124.1) | 138.7 | 143.2 | 144.5 | 182.1 | 0 of 3 | +0.47 | 46 | **yes** |
+| Unspent resources | EARLY | ↓ | 476 | 397 | 346 | 292 | 224 | 217 | 189 | 0 of 6 | -0.44 | 147 | **yes** |
+| Unspent resources | MID | ↓ | 1883 | 1487 | 1243 | 1111 | 608 | 583 | 378 | 0 of 6 | -0.40 | 129 | **yes** |
+| Unspent resources | LATE | ↓ | (4308) | (2144) | (1914) | 1579 | 1481 | 1371 | 792 | 0 of 3 | -0.41 | 46 | **yes** |
+| Third townhall time [loops] | GAME | ↓ | 8462 | 8455 | 7731 | 6488 | 3658 | 3620 | 3604 | 0 of 6 | -0.54 | 123 | **yes** |
+| Townhalls at 6:00 | GAME | ↑ | 2.0 | 2.0 | 2.0 | 2.0 | 3.0 | 3.0 | 3.0 | 5 of 6 | +0.39 | 140 | no |
+| Army supply at 6:00 | GAME | ↑ | 20.0 | 24.0 | 23.5 | 26.0 | 28.0 | 29.0 | 31.0 | 1 of 6 | +0.37 | 141 | **yes** |
+| Army supply at 8:00 | GAME | ↑ | 28.5 | 38.0 | 40.0 | 44.5 | 62.0 | 64.0 | 65.0 | 0 of 6 | +0.44 | 134 | **yes** |
+| Army supply at 10:00 | GAME | ↑ | 47.0 | 52.0 | 59.0 | 60.5 | 83.0 | 87.0 | 95.0 | 0 of 6 | +0.36 | 117 | **yes** |
 
 ## Protoss: every metric and window
 
 | Metric | Window | Dir | silver | gold | plat | dia | masters | GM | pro | Steps not improving | rho | n | Rated |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| Worker production | EARLY | ↑ | 40% | 60% | 73% | 81% | 85% | 90% | 93% | 0 of 6 | +0.49 | 361 | **yes** |
-| Worker production | MID | ↑ | (30%) | 25% | 38% | 38% | 44% | 66% | 70% | 1 of 5 | +0.42 | 293 | **yes** |
-| Worker production | LATE | ↑ | (3%) | (11%) | (28%) | (17%) | 15% | 17% | 17% | 1 of 2 | +0.09 | 115 | no |
-| P1 CC/Nexus uptime 0:00-6:00 | TO6MIN | ↑ | 50% | 58% | 67% | 71% | 79% | 85% | 87% | 0 of 6 | +0.55 | 313 | **yes** |
-| P1 variant: 0:00-7:00 | TO7MIN | ↑ | 46% | 54% | 60% | 67% | 74% | 79% | 78% | 1 of 6 | +0.55 | 297 | **yes** |
-| Army production | EARLY | ↑ | 35% | 41% | 43% | 44% | 48% | 49% | 56% | 0 of 6 | +0.32 | 360 | **yes** |
-| Army production | MID | ↑ | (33%) | 37% | 40% | 45% | 47% | 49% | 51% | 0 of 5 | +0.28 | 293 | no |
-| Army production | LATE | ↑ | (21%) | (43%) | (33%) | (42%) | 51% | 49% | 53% | 1 of 2 | +0.31 | 115 | **yes** |
-| Army uptime over the game | GAME | ↑ | 35% | 38% | 42% | 45% | 47% | 50% | 54% | 0 of 6 | +0.36 | 360 | **yes** |
-| Army production gap [loops] | EARLY | ↓ | 421 | 388 | 353 | 375 | 332 | 319 | 332 | 2 of 6 | -0.26 | 360 | no |
-| Army production gap [loops] | MID | ↓ | (449) | 426 | 381 | 342 | 323 | 296 | 251 | 0 of 5 | -0.40 | 293 | **yes** |
-| Army production gap [loops] | LATE | ↓ | (525) | (377) | (381) | (411) | 359 | 357 | 301 | 0 of 2 | -0.20 | 115 | no |
-| Army production gap over the game [loops] | GAME | ↓ | 444 | 406 | 383 | 353 | 325 | 321 | 276 | 0 of 6 | -0.37 | 360 | **yes** |
-| Energy missed / th / min | EARLY | ↓ | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 6 of 6 | -0.34 | 361 | no |
-| Energy missed / th / min | MID | ↓ | (4.5) | 3.5 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 4 of 5 | -0.51 | 293 | no |
-| Energy missed / th / min | LATE | ↓ | (22.0) | (6.9) | (6.2) | (8.2) | 0.0 | 0.0 | 0.0 | 2 of 2 | -0.45 | 115 | no |
-| P4 Group all-idle | EARLY | ↓ | 61% | 52% | 56% | 51% | 48% | 51% | 44% | 2 of 6 | -0.17 | 360 | no |
-| P4 Group all-idle | MID | ↓ | (53%) | 57% | 53% | 56% | 53% | 54% | 53% | 2 of 5 | -0.06 | 293 | no |
-| P4 Group all-idle | LATE | ↓ | (52%) | (50%) | (57%) | (56%) | 48% | 48% | 46% | 1 of 2 | -0.22 | 115 | no |
-| Chrono wait | EARLY | ↓ | 1123 | 1000 | 800 | 852 | 629 | 613 | 575 | 1 of 6 | -0.43 | 358 | **yes** |
-| Chrono wait | MID | ↓ | (1484) | 1668 | 1657 | 1288 | 905 | 632 | 639 | 1 of 5 | -0.48 | 279 | **yes** |
-| Chrono wait | LATE | ↓ | (3856) | (1760) | (2218) | (1852) | 1399 | 1272 | 1205 | 0 of 2 | -0.42 | 112 | **yes** |
-| P2 Chrono efficiency | EARLY | ↑ | 89% | 94% | 94% | 96% | 95% | 97% | 99% | 2 of 6 | +0.12 | 358 | no |
-| P2 Chrono efficiency | MID | ↑ | (93%) | 89% | 92% | 94% | 90% | 92% | 95% | 1 of 5 | -0.06 | 281 | no |
-| P2 Chrono efficiency | LATE | ↑ | (97%) | (94%) | (82%) | (89%) | 87% | 87% | 87% | 1 of 2 | -0.15 | 113 | no |
-| P2 variant: without research | EARLY | ↑ | 89% | 94% | 93% | 95% | 95% | 97% | 99% | 2 of 6 | +0.18 | 358 | no |
-| P2 variant: without research | MID | ↑ | (94%) | 87% | 88% | 90% | 90% | 90% | 96% | 1 of 5 | -0.00 | 265 | no |
-| P2 variant: without research | LATE | ↑ | (89%) | (84%) | (84%) | (89%) | 85% | 84% | 84% | 1 of 2 | +0.01 | 98 | no |
-| P5 Production capacity (ratio) | EARLY | two-sided | 90% | 84% | 72% | 66% | 65% | 64% | 63% | – | -0.31 | 361 | no |
-| P5 Production capacity (ratio) | MID | two-sided | (136%) | 167% | 143% | 128% | 120% | 102% | 100% | – | -0.38 | 293 | no |
-| P5 Production capacity (ratio) | LATE | two-sided | (182%) | (146%) | (176%) | (180%) | 153% | 149% | 153% | – | -0.26 | 115 | no |
-| P5 variant: army only (ratio) | EARLY | two-sided | 57% | 49% | 43% | 35% | 34% | 32% | 32% | – | -0.28 | 361 | no |
-| P5 variant: army only (ratio) | MID | two-sided | (111%) | 137% | 112% | 103% | 96% | 78% | 72% | – | -0.35 | 293 | no |
-| P5 variant: army only (ratio) | LATE | two-sided | (158%) | (116%) | (146%) | (153%) | 126% | 123% | 126% | – | -0.24 | 115 | no |
-| P5 distance from 100% | EARLY | ↓ | 24% | 23% | 31% | 34% | 35% | 36% | 37% | 5 of 6 | +0.20 | 361 | no |
-| P5 distance from 100% | MID | ↓ | (36%) | 67% | 43% | 28% | 25% | 17% | 12% | 0 of 5 | -0.39 | 293 | **yes** |
-| P5 distance from 100% | LATE | ↓ | (82%) | (46%) | (76%) | (80%) | 53% | 49% | 53% | 1 of 2 | -0.27 | 115 | no |
-| P5 distance from the pro median | EARLY | ↓ | 26% | 20% | 13% | 8% | 7% | 4% | 3% | 0 of 6 | -0.41 | 361 | **yes** |
-| P5 distance from the pro median | MID | ↓ | (36%) | 67% | 43% | 28% | 25% | 17% | 12% | 0 of 5 | -0.39 | 293 | **yes** |
-| P5 distance from the pro median | LATE | ↓ | (28%) | (25%) | (69%) | (35%) | 20% | 21% | 20% | 1 of 2 | -0.18 | 115 | no |
-| P5 army only, distance from 100% | EARLY | ↓ | 43% | 51% | 62% | 65% | 66% | 68% | 68% | 6 of 6 | +0.27 | 361 | no |
-| P5 army only, distance from 100% | MID | ↓ | (15%) | 42% | 28% | 24% | 26% | 28% | 30% | 3 of 5 | -0.12 | 293 | no |
-| P5 army only, distance from 100% | LATE | ↓ | (58%) | (34%) | (46%) | (53%) | 26% | 29% | 28% | 1 of 2 | -0.19 | 115 | no |
-| P5 army only, distance from the pro median | EARLY | ↓ | 25% | 20% | 13% | 6% | 7% | 4% | 2% | 1 of 6 | -0.40 | 361 | **yes** |
-| P5 army only, distance from the pro median | MID | ↓ | (39%) | 64% | 39% | 30% | 26% | 15% | 12% | 0 of 5 | -0.36 | 293 | **yes** |
-| P5 army only, distance from the pro median | LATE | ↓ | (31%) | (21%) | (64%) | (33%) | 15% | 17% | 17% | 2 of 2 | -0.16 | 115 | no |
-| P1 variant: pauses >= 1 s, 0:00-6:00 | TO6MIN | ↓ | 9.5 | 12.0 | 12.0 | 12.0 | 12.0 | 11.0 | 11.0 | 5 of 6 | +0.02 | 313 | no |
-| P1 variant: pauses >= 2 s, 0:00-6:00 | TO6MIN | ↓ | 8.5 | 10.0 | 10.0 | 11.0 | 10.0 | 8.0 | 9.0 | 4 of 6 | -0.09 | 313 | no |
-| P1 variant: pauses >= 5 s, 0:00-6:00 | TO6MIN | ↓ | 7.5 | 8.0 | 8.0 | 7.0 | 6.0 | 6.0 | 5.0 | 3 of 6 | -0.24 | 313 | no |
-| Spending quotient | EARLY | ↑ | 82.1 | 90.0 | 98.8 | 105.4 | 108.9 | 113.2 | 116.2 | 0 of 6 | +0.62 | 361 | **yes** |
-| Spending quotient | MID | ↑ | (97.5) | 91.3 | 103.7 | 114.6 | 136.7 | 139.4 | 151.2 | 0 of 5 | +0.65 | 293 | **yes** |
-| Spending quotient | LATE | ↑ | (146.6) | (119.1) | (148.6) | (147.5) | 163.7 | 169.6 | 165.3 | 1 of 2 | +0.49 | 115 | **yes** |
-| Unspent resources | EARLY | ↓ | 370 | 349 | 256 | 224 | 208 | 178 | 164 | 0 of 6 | -0.59 | 361 | **yes** |
-| Unspent resources | MID | ↓ | (1443) | 1408 | 927 | 878 | 759 | 583 | 501 | 0 of 5 | -0.60 | 293 | **yes** |
-| Unspent resources | LATE | ↓ | (2980) | (2342) | (1096) | (1684) | 1225 | 1014 | 925 | 0 of 2 | -0.54 | 115 | **yes** |
-| Third townhall time [loops] | GAME | ↓ | (9433) | 9408 | 7611 | 6980 | 6095 | 5880 | 5202 | 0 of 5 | -0.48 | 241 | **yes** |
-| Townhalls at 6:00 | GAME | ↑ | 2.0 | 2.0 | 2.0 | 2.0 | 2.0 | 3.0 | 3.0 | 5 of 6 | +0.42 | 313 | no |
-| Army supply at 6:00 | GAME | ↑ | 10.0 | 20.0 | 23.0 | 19.0 | 22.0 | 23.0 | 25.0 | 1 of 6 | +0.31 | 317 | **yes** |
-| Army supply at 8:00 | GAME | ↑ | 21.5 | 35.5 | 37.0 | 41.0 | 44.5 | 48.5 | 51.0 | 0 of 6 | +0.40 | 272 | **yes** |
-| Army supply at 10:00 | GAME | ↑ | (24.0) | 55.0 | (54.0) | 46.0 | 64.5 | 70.5 | 78.0 | 1 of 4 | +0.45 | 187 | **yes** |
+| Worker production | EARLY | ↑ | 41% | 62% | 74% | 80% | 83% | 91% | 93% | 0 of 6 | +0.46 | 139 | **yes** |
+| Worker production | MID | ↑ | 28% | 28% | 38% | 38% | 50% | 65% | 66% | 1 of 6 | +0.22 | 113 | no |
+| Worker production | LATE | ↑ | (8%) | (19%) | (28%) | (19%) | 12% | (10%) | 17% | 0 of 1 | -0.03 | 31 | no |
+| P1 CC/Nexus uptime 0:00-6:00 | TO6MIN | ↑ | 53% | 59% | 68% | 66% | 75% | (86%) | 87% | 1 of 5 | +0.39 | 122 | **yes** |
+| P1 variant: 0:00-7:00 | TO7MIN | ↑ | 48% | 57% | 62% | 60% | 72% | (80%) | 78% | 1 of 5 | +0.40 | 117 | **yes** |
+| Army production | EARLY | ↑ | 34% | 43% | 42% | 46% | 51% | 55% | 55% | 1 of 6 | +0.26 | 138 | no |
+| Army production | MID | ↑ | 31% | 38% | 41% | 46% | 48% | 50% | 51% | 0 of 6 | +0.24 | 113 | no |
+| Army production | LATE | ↑ | (33%) | (39%) | (42%) | (40%) | 49% | (53%) | 55% | 0 of 1 | +0.47 | 31 | no |
+| Army uptime over the game | GAME | ↑ | 33% | 38% | 42% | 46% | 49% | 52% | 54% | 0 of 6 | +0.29 | 138 | no |
+| Army production gap [loops] | EARLY | ↓ | 411 | 378 | 356 | 333 | 332 | 313 | 334 | 1 of 6 | -0.23 | 138 | no |
+| Army production gap [loops] | MID | ↓ | 473 | 426 | 377 | 328 | 313 | 304 | 240 | 0 of 6 | -0.26 | 113 | no |
+| Army production gap [loops] | LATE | ↓ | (450) | (437) | (387) | (402) | 341 | (312) | 283 | 0 of 1 | -0.41 | 31 | no |
+| Army production gap over the game [loops] | GAME | ↓ | 453 | 434 | 383 | 333 | 329 | 316 | 266 | 0 of 6 | -0.26 | 138 | no |
+| Energy missed / th / min | EARLY | ↓ | 0.6 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 5 of 6 | -0.30 | 139 | no |
+| Energy missed / th / min | MID | ↓ | 8.4 | 2.2 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 4 of 6 | -0.30 | 113 | no |
+| Energy missed / th / min | LATE | ↓ | (22.1) | (18.9) | (6.7) | (1.9) | 0.3 | (0.0) | 0.0 | 0 of 1 | -0.40 | 31 | no |
+| P4 Group all-idle | EARLY | ↓ | 57% | 53% | 56% | 51% | 46% | 45% | 44% | 1 of 6 | -0.17 | 138 | no |
+| P4 Group all-idle | MID | ↓ | 58% | 55% | 54% | 58% | 52% | 51% | 54% | 2 of 6 | -0.11 | 113 | no |
+| P4 Group all-idle | LATE | ↓ | (62%) | (52%) | (55%) | (58%) | 53% | (50%) | 48% | 0 of 1 | -0.18 | 31 | no |
+| Chrono wait | EARLY | ↓ | 1230 | 1070 | 771 | 892 | 686 | 619 | 636 | 2 of 6 | -0.24 | 137 | no |
+| Chrono wait | MID | ↓ | 1329 | 1683 | 1654 | 1525 | 1094 | (720) | 750 | 1 of 5 | -0.15 | 106 | no |
+| Chrono wait | LATE | ↓ | (3368) | (2202) | (1470) | (1531) | (1934) | (1170) | 1314 | 0 of 0 | -0.41 | 29 | no |
+| P2 Chrono efficiency | EARLY | ↑ | 92% | 95% | 92% | 97% | 96% | 98% | 99% | 2 of 6 | +0.06 | 137 | no |
+| P2 Chrono efficiency | MID | ↑ | 94% | 94% | 91% | 95% | 90% | (94%) | 94% | 2 of 5 | +0.12 | 107 | no |
+| P2 Chrono efficiency | LATE | ↑ | (88%) | (98%) | (82%) | (90%) | (88%) | (88%) | 85% | 0 of 0 | -0.39 | 30 | no |
+| P2 variant: without research | EARLY | ↑ | 92% | 94% | 92% | 96% | 96% | 99% | 99% | 2 of 6 | +0.08 | 137 | no |
+| P2 variant: without research | MID | ↑ | 97% | 93% | 88% | 91% | 84% | (92%) | 94% | 3 of 5 | +0.05 | 99 | no |
+| P2 variant: without research | LATE | ↑ | (90%) | (97%) | (80%) | (93%) | (84%) | (86%) | 80% | 0 of 0 | -0.08 | 22 | no |
+| P5 Production capacity (ratio) | EARLY | two-sided | 100% | 77% | 72% | 67% | 68% | 65% | 64% | – | -0.35 | 139 | no |
+| P5 Production capacity (ratio) | MID | two-sided | 147% | 152% | 134% | 124% | 119% | 96% | 103% | – | -0.26 | 113 | no |
+| P5 Production capacity (ratio) | LATE | two-sided | (191%) | (165%) | (158%) | (166%) | 159% | (149%) | 148% | – | -0.08 | 31 | no |
+| P5 variant: army only (ratio) | EARLY | two-sided | 62% | 45% | 39% | 35% | 34% | 32% | 33% | – | -0.32 | 139 | no |
+| P5 variant: army only (ratio) | MID | two-sided | 117% | 118% | 103% | 101% | 92% | 69% | 77% | – | -0.22 | 113 | no |
+| P5 variant: army only (ratio) | LATE | two-sided | (161%) | (130%) | (129%) | (139%) | 131% | (124%) | 122% | – | -0.03 | 31 | no |
+| P5 distance from 100% | EARLY | ↓ | 26% | 26% | 29% | 34% | 32% | 35% | 36% | 5 of 6 | +0.15 | 139 | no |
+| P5 distance from 100% | MID | ↓ | 47% | 52% | 34% | 24% | 24% | 10% | 13% | 3 of 6 | -0.25 | 113 | no |
+| P5 distance from 100% | LATE | ↓ | (91%) | (65%) | (58%) | (66%) | 59% | (49%) | 48% | 0 of 1 | -0.08 | 31 | no |
+| P5 distance from the pro median | EARLY | ↓ | 35% | 15% | 12% | 8% | 7% | 6% | 3% | 0 of 6 | -0.42 | 139 | **yes** |
+| P5 distance from the pro median | MID | ↓ | 44% | 49% | 34% | 27% | 22% | 11% | 13% | 2 of 6 | -0.25 | 113 | no |
+| P5 distance from the pro median | LATE | ↓ | (43%) | (32%) | (29%) | (17%) | 17% | (21%) | 18% | 1 of 1 | -0.38 | 31 | no |
+| P5 army only, distance from 100% | EARLY | ↓ | 39% | 55% | 62% | 65% | 66% | 68% | 67% | 5 of 6 | +0.31 | 139 | no |
+| P5 army only, distance from 100% | MID | ↓ | 28% | 32% | 32% | 26% | 19% | 31% | 27% | 2 of 6 | -0.07 | 113 | no |
+| P5 army only, distance from 100% | LATE | ↓ | (61%) | (34%) | (43%) | (39%) | 31% | (25%) | 22% | 0 of 1 | -0.14 | 31 | no |
+| P5 army only, distance from the pro median | EARLY | ↓ | 30% | 15% | 12% | 7% | 5% | 2% | 2% | 1 of 6 | -0.43 | 139 | **yes** |
+| P5 army only, distance from the pro median | MID | ↓ | 39% | 41% | 31% | 26% | 19% | 12% | 13% | 2 of 6 | -0.21 | 113 | no |
+| P5 army only, distance from the pro median | LATE | ↓ | (38%) | (25%) | (29%) | (18%) | 17% | (19%) | 17% | 1 of 1 | -0.30 | 31 | no |
+| P1 variant: pauses >= 1 s, 0:00-6:00 | TO6MIN | ↓ | 8.0 | 11.0 | 12.0 | 12.0 | 12.5 | (10.0) | 11.0 | 4 of 5 | +0.12 | 122 | no |
+| P1 variant: pauses >= 2 s, 0:00-6:00 | TO6MIN | ↓ | 7.0 | 10.0 | 11.0 | 10.0 | 9.5 | (7.0) | 9.0 | 2 of 5 | +0.07 | 122 | no |
+| P1 variant: pauses >= 5 s, 0:00-6:00 | TO6MIN | ↓ | 6.0 | 7.0 | 8.0 | 7.0 | 6.0 | (5.0) | 5.0 | 2 of 5 | +0.02 | 122 | no |
+| Spending quotient | EARLY | ↑ | 83.7 | 89.9 | 97.9 | 107.0 | 108.3 | 111.3 | 115.9 | 0 of 6 | +0.54 | 139 | **yes** |
+| Spending quotient | MID | ↑ | 97.5 | 96.5 | 110.8 | 120.5 | 133.4 | 142.9 | 149.6 | 1 of 6 | +0.48 | 113 | **yes** |
+| Spending quotient | LATE | ↑ | (112.3) | (148.7) | (142.2) | (142.6) | 151.2 | (161.0) | 164.5 | 0 of 1 | +0.15 | 31 | no |
+| Unspent resources | EARLY | ↓ | 412 | 347 | 256 | 213 | 205 | 187 | 166 | 0 of 6 | -0.51 | 139 | **yes** |
+| Unspent resources | MID | ↓ | 1542 | 1216 | 889 | 901 | 763 | 595 | 515 | 1 of 6 | -0.37 | 113 | **yes** |
+| Unspent resources | LATE | ↓ | (2858) | (1989) | (1919) | (1705) | 1151 | (1191) | 927 | 0 of 1 | -0.42 | 31 | no |
+| Third townhall time [loops] | GAME | ↓ | 9294 | 9058 | 7452 | 6556 | 5948 | (5210) | 5196 | 0 of 5 | -0.33 | 83 | **yes** |
+| Townhalls at 6:00 | GAME | ↑ | 2.0 | 2.0 | 2.0 | 2.0 | 3.0 | (3.0) | 3.0 | 4 of 5 | +0.28 | 122 | no |
+| Army supply at 6:00 | GAME | ↑ | 14.0 | 20.5 | 21.0 | 21.0 | 24.0 | (27.0) | 24.0 | 2 of 5 | +0.20 | 124 | no |
+| Army supply at 8:00 | GAME | ↑ | 24.5 | 38.0 | 36.0 | 38.0 | 42.0 | (50.0) | 49.0 | 1 of 5 | +0.33 | 105 | **yes** |
+| Army supply at 10:00 | GAME | ↑ | 34.5 | 52.0 | 49.0 | 41.5 | 54.0 | (74.5) | 74.0 | 2 of 5 | +0.25 | 72 | no |
 
 ## Terran: the picks against the candidates (OQ-26)
 
@@ -147,29 +147,29 @@ rho per window with MMR (rated in bold). *Repeats*: the highest |rho| with a rat
 
 | Metric | Kind | rho EARLY | rho MID | rho LATE | rho other | Rated windows | Repeats |
 |---|---|---:|---:|---:|---:|---|---|
-| P1 CC/Nexus uptime 0:00-6:00 | pick | – | – | – | TO6MIN **+0.60** | TO6MIN | – |
-| P1 variant: 0:00-7:00 | variant | – | – | – | TO7MIN **+0.61** | TO7MIN | – |
-| Army production gap [loops] | candidate | **-0.64** | **-0.60** | **-0.48** | – | EARLY, MID, LATE | EARLY armyprod -0.91 (repeats); MID armyprod -0.89 (repeats); LATE armyprod -0.74 |
-| Army production gap over the game [loops] | candidate | – | – | – | GAME **-0.63** | GAME | – |
-| P4 Group all-idle | pick | -0.42 | **-0.41** | -0.29 | – | MID | EARLY armyprod -0.93 (repeats); MID armyprod -0.86 (repeats); LATE armyprod -0.61 |
-| P3 MULE wait (any cast) | pick | **-0.55** | **-0.47** | **-0.32** | – | EARLY, MID, LATE | EARLY workerprod -0.76; MID workerprod -0.50 |
-| P3 variant: MULE-only wait | variant | **-0.54** | **-0.39** | +0.06 | – | EARLY, MID | EARLY workerprod -0.76 |
-| P5 Production capacity (ratio) | pick | -0.37 | -0.50 | -0.31 | – | none | EARLY workerprod -0.63; MID workerprod -0.75; LATE armyprod -0.52 |
-| P5 variant: army only (ratio) | variant | -0.34 | -0.48 | -0.26 | – | none | EARLY workerprod -0.61; MID workerprod -0.75; LATE armyprod -0.50 |
-| P5 distance from 100% | pick | +0.24 | **-0.38** | -0.28 | – | MID | LATE armyprod -0.53 |
-| P5 distance from the pro median | variant | **-0.34** | **-0.48** | -0.07 | – | EARLY, MID | MID workerprod -0.66 |
-| P5 army only, distance from 100% | variant | +0.34 | +0.08 | -0.17 | – | none | EARLY workerprod +0.61 |
-| P5 army only, distance from the pro median | variant | **-0.37** | **-0.47** | -0.14 | – | EARLY, MID | MID workerprod -0.64 |
-| P1 variant: pauses >= 1 s, 0:00-6:00 | variant | – | – | – | TO6MIN +0.17 | none | – |
-| P1 variant: pauses >= 2 s, 0:00-6:00 | variant | – | – | – | TO6MIN -0.05 | none | – |
-| P1 variant: pauses >= 5 s, 0:00-6:00 | variant | – | – | – | TO6MIN -0.35 | none | – |
-| Spending quotient | candidate | **+0.55** | **+0.59** | **+0.50** | – | EARLY, MID, LATE | EARLY workerprod +0.71; MID armyprod +0.71 |
-| Unspent resources | candidate | **-0.51** | **-0.66** | **-0.57** | – | EARLY, MID, LATE | EARLY workerprod -0.67; MID armyprod -0.64 |
-| Third townhall time [loops] | candidate | – | – | – | GAME **-0.48** | GAME | – |
-| Townhalls at 6:00 | candidate | – | – | – | GAME +0.44 | none | – |
-| Army supply at 6:00 | candidate | – | – | – | GAME +0.27 | none | – |
-| Army supply at 8:00 | candidate | – | – | – | GAME **+0.42** | GAME | – |
-| Army supply at 10:00 | candidate | – | – | – | GAME +0.30 | none | – |
+| P1 CC/Nexus uptime 0:00-6:00 | pick | – | – | – | TO6MIN **+0.41** | TO6MIN | – |
+| P1 variant: 0:00-7:00 | variant | – | – | – | TO7MIN **+0.42** | TO7MIN | – |
+| Army production gap [loops] | candidate | **-0.58** | **-0.46** | **-0.59** | – | EARLY, MID, LATE | EARLY armyprod -0.87 (repeats); MID armyprod -0.87 (repeats); LATE armyprod -0.85 (repeats) |
+| Army production gap over the game [loops] | candidate | – | – | – | GAME **-0.54** | GAME | – |
+| P4 Group all-idle | pick | **-0.38** | **-0.31** | -0.26 | – | EARLY, MID | EARLY armyprod -0.89 (repeats); MID armyprod -0.83 (repeats); LATE armyprod -0.74 |
+| P3 MULE wait (any cast) | pick | **-0.52** | **-0.33** | -0.07 | – | EARLY, MID | EARLY workerprod -0.62; MID workerprod -0.58 |
+| P3 variant: MULE-only wait | variant | **-0.49** | -0.24 | +0.10 | – | EARLY | EARLY workerprod -0.61; MID workerprod -0.55 |
+| P5 Production capacity (ratio) | pick | -0.29 | -0.32 | -0.35 | – | none | MID workerprod -0.76; LATE armyprod -0.76 |
+| P5 variant: army only (ratio) | variant | -0.31 | -0.29 | -0.30 | – | none | MID workerprod -0.76; LATE armyprod -0.75 |
+| P5 distance from 100% | pick | +0.09 | -0.24 | **-0.33** | – | LATE | LATE armyprod -0.77 |
+| P5 distance from the pro median | variant | **-0.35** | **-0.31** | -0.13 | – | EARLY, MID | MID workerprod -0.52; LATE armyprod -0.52 |
+| P5 army only, distance from 100% | variant | +0.30 | -0.02 | -0.23 | – | none | MID workerprod +0.54; LATE armyprod -0.70 |
+| P5 army only, distance from the pro median | variant | **-0.38** | -0.28 | -0.16 | – | EARLY | MID workerprod -0.57; LATE armyprod -0.53 |
+| P1 variant: pauses >= 1 s, 0:00-6:00 | variant | – | – | – | TO6MIN +0.29 | none | – |
+| P1 variant: pauses >= 2 s, 0:00-6:00 | variant | – | – | – | TO6MIN +0.10 | none | – |
+| P1 variant: pauses >= 5 s, 0:00-6:00 | variant | – | – | – | TO6MIN -0.14 | none | – |
+| Spending quotient | candidate | **+0.47** | **+0.53** | **+0.47** | – | EARLY, MID, LATE | EARLY workerprod +0.60; MID armyprod +0.62; LATE armyprod +0.68 |
+| Unspent resources | candidate | **-0.44** | **-0.40** | **-0.41** | – | EARLY, MID, LATE | EARLY workerprod -0.57; MID workerprod -0.57; LATE armyprod -0.57 |
+| Third townhall time [loops] | candidate | – | – | – | GAME **-0.54** | GAME | – |
+| Townhalls at 6:00 | candidate | – | – | – | GAME +0.39 | none | – |
+| Army supply at 6:00 | candidate | – | – | – | GAME **+0.37** | GAME | – |
+| Army supply at 8:00 | candidate | – | – | – | GAME **+0.44** | GAME | – |
+| Army supply at 10:00 | candidate | – | – | – | GAME **+0.36** | GAME | – |
 
 ## Protoss: the picks against the candidates (OQ-26)
 
@@ -177,30 +177,30 @@ rho per window with MMR (rated in bold). *Repeats*: the highest |rho| with a rat
 
 | Metric | Kind | rho EARLY | rho MID | rho LATE | rho other | Rated windows | Repeats |
 |---|---|---:|---:|---:|---:|---|---|
-| P1 CC/Nexus uptime 0:00-6:00 | pick | – | – | – | TO6MIN **+0.55** | TO6MIN | – |
-| P1 variant: 0:00-7:00 | variant | – | – | – | TO7MIN **+0.55** | TO7MIN | – |
-| Army production gap [loops] | candidate | -0.26 | **-0.40** | -0.20 | – | MID | EARLY armyprod -0.63; LATE armyprod -0.87 (repeats) |
-| Army production gap over the game [loops] | candidate | – | – | – | GAME **-0.37** | GAME | – |
-| P4 Group all-idle | pick | -0.17 | -0.06 | -0.22 | – | none | EARLY armyprod -0.87 (repeats) |
-| Chrono wait | candidate | **-0.43** | **-0.48** | **-0.42** | – | EARLY, MID, LATE | – |
-| P2 Chrono efficiency | pick | +0.12 | -0.06 | -0.15 | – | none | – |
-| P2 variant: without research | variant | +0.18 | -0.00 | +0.01 | – | none | – |
-| P5 Production capacity (ratio) | pick | -0.31 | -0.38 | -0.26 | – | none | EARLY workerprod -0.64; MID workerprod -0.77 |
-| P5 variant: army only (ratio) | variant | -0.28 | -0.35 | -0.24 | – | none | EARLY workerprod -0.61; MID workerprod -0.76 |
-| P5 distance from 100% | pick | +0.20 | **-0.39** | -0.27 | – | MID | EARLY workerprod +0.52; MID workerprod -0.64 |
-| P5 distance from the pro median | variant | **-0.41** | **-0.39** | -0.18 | – | EARLY, MID | EARLY workerprod -0.67; MID workerprod -0.63 |
-| P5 army only, distance from 100% | variant | +0.27 | -0.12 | -0.19 | – | none | EARLY workerprod +0.60 |
-| P5 army only, distance from the pro median | variant | **-0.40** | **-0.36** | -0.16 | – | EARLY, MID | EARLY workerprod -0.68; MID workerprod -0.65 |
-| P1 variant: pauses >= 1 s, 0:00-6:00 | variant | – | – | – | TO6MIN +0.02 | none | – |
-| P1 variant: pauses >= 2 s, 0:00-6:00 | variant | – | – | – | TO6MIN -0.09 | none | – |
-| P1 variant: pauses >= 5 s, 0:00-6:00 | variant | – | – | – | TO6MIN -0.24 | none | – |
-| Spending quotient | candidate | **+0.62** | **+0.65** | **+0.49** | – | EARLY, MID, LATE | EARLY workerprod +0.75; MID workerprod +0.62 |
-| Unspent resources | candidate | **-0.59** | **-0.60** | **-0.54** | – | EARLY, MID, LATE | EARLY workerprod -0.76; MID workerprod -0.60 |
-| Third townhall time [loops] | candidate | – | – | – | GAME **-0.48** | GAME | – |
-| Townhalls at 6:00 | candidate | – | – | – | GAME +0.42 | none | – |
-| Army supply at 6:00 | candidate | – | – | – | GAME **+0.31** | GAME | – |
-| Army supply at 8:00 | candidate | – | – | – | GAME **+0.40** | GAME | – |
-| Army supply at 10:00 | candidate | – | – | – | GAME **+0.45** | GAME | – |
+| P1 CC/Nexus uptime 0:00-6:00 | pick | – | – | – | TO6MIN **+0.39** | TO6MIN | – |
+| P1 variant: 0:00-7:00 | variant | – | – | – | TO7MIN **+0.40** | TO7MIN | – |
+| Army production gap [loops] | candidate | -0.23 | -0.26 | -0.41 | – | none | – |
+| Army production gap over the game [loops] | candidate | – | – | – | GAME -0.26 | none | – |
+| P4 Group all-idle | pick | -0.17 | -0.11 | -0.18 | – | none | – |
+| Chrono wait | candidate | -0.24 | -0.15 | -0.41 | – | none | – |
+| P2 Chrono efficiency | pick | +0.06 | +0.12 | -0.39 | – | none | EARLY workerprod +0.50 |
+| P2 variant: without research | variant | +0.08 | +0.05 | -0.08 | – | none | – |
+| P5 Production capacity (ratio) | pick | -0.35 | -0.26 | -0.08 | – | none | EARLY workerprod -0.66 |
+| P5 variant: army only (ratio) | variant | -0.32 | -0.22 | -0.03 | – | none | EARLY workerprod -0.62 |
+| P5 distance from 100% | pick | +0.15 | -0.25 | -0.08 | – | none | – |
+| P5 distance from the pro median | variant | **-0.42** | -0.25 | -0.38 | – | EARLY | EARLY workerprod -0.71 |
+| P5 army only, distance from 100% | variant | +0.31 | -0.07 | -0.14 | – | none | EARLY workerprod +0.60 |
+| P5 army only, distance from the pro median | variant | **-0.43** | -0.21 | -0.30 | – | EARLY | EARLY workerprod -0.71 |
+| P1 variant: pauses >= 1 s, 0:00-6:00 | variant | – | – | – | TO6MIN +0.12 | none | – |
+| P1 variant: pauses >= 2 s, 0:00-6:00 | variant | – | – | – | TO6MIN +0.07 | none | – |
+| P1 variant: pauses >= 5 s, 0:00-6:00 | variant | – | – | – | TO6MIN +0.02 | none | – |
+| Spending quotient | candidate | **+0.54** | **+0.48** | +0.15 | – | EARLY, MID | EARLY workerprod +0.81 (repeats) |
+| Unspent resources | candidate | **-0.51** | **-0.37** | -0.42 | – | EARLY, MID | EARLY workerprod -0.77 |
+| Third townhall time [loops] | candidate | – | – | – | GAME **-0.33** | GAME | – |
+| Townhalls at 6:00 | candidate | – | – | – | GAME +0.28 | none | – |
+| Army supply at 6:00 | candidate | – | – | – | GAME +0.20 | none | – |
+| Army supply at 8:00 | candidate | – | – | – | GAME **+0.33** | GAME | – |
+| Army supply at 10:00 | candidate | – | – | – | GAME +0.25 | none | – |
 
 ## Production capacity (P5): the ratio per league
 
@@ -208,16 +208,16 @@ Median and the middle half (25th-75th percentile) of capacity / income; 100% spe
 
 | Race | Variant | Window | silver | gold | plat | dia | masters | GM | pro |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| Terran | with townhalls | EARLY | 76% (63–111) | 78% (70–92) | 78% (70–103) | 68% (62–84) | 67% (61–75) | 65% (60–71) | 67% (61–71) |
-| Terran | with townhalls | MID | 138% (115–179) | 135% (120–155) | 133% (106–167) | 116% (106–146) | 102% (94–122) | 100% (86–114) | 91% (83–103) |
-| Terran | with townhalls | LATE | – | – | – | 143% (124–168) | 143% (119–169) | 128% (106–161) | 143% (119–168) |
-| Terran | army only | EARLY | 47% (32–83) | 46% (40–62) | 49% (40–76) | 38% (33–55) | 39% (33–44) | 35% (32–42) | 37% (32–41) |
-| Terran | army only | MID | 111% (89–144) | 106% (96–121) | 101% (79–135) | 92% (79–114) | 80% (70–96) | 75% (63–89) | 68% (59–79) |
-| Terran | army only | LATE | – | – | – | 111% (88–131) | 110% (91–134) | 103% (83–130) | 113% (93–131) |
-| Protoss | with townhalls | EARLY | 90% (72–122) | 84% (68–103) | 72% (60–91) | 66% (60–76) | 65% (62–84) | 64% (60–70) | 63% (61–66) |
-| Protoss | with townhalls | MID | – | 167% (112–200) | 143% (122–171) | 128% (108–156) | 120% (95–144) | 102% (91–134) | 100% (90–116) |
-| Protoss | with townhalls | LATE | – | – | – | – | 153% (130–162) | 149% (131–173) | 153% (138–177) |
-| Protoss | army only | EARLY | 57% (40–84) | 49% (36–71) | 43% (29–61) | 35% (29–43) | 34% (30–50) | 32% (30–37) | 32% (30–35) |
-| Protoss | army only | MID | – | 137% (86–161) | 112% (94–144) | 103% (82–131) | 96% (69–117) | 78% (63–109) | 72% (64–91) |
-| Protoss | army only | LATE | – | – | – | – | 126% (100–136) | 123% (108–142) | 126% (113–150) |
+| Terran | with townhalls | EARLY | 97% (77–128) | 90% (72–120) | 78% (68–100) | 70% (64–85) | 70% (65–77) | 68% (64–74) | 64% (59–69) |
+| Terran | with townhalls | MID | 159% (121–201) | 133% (110–175) | 124% (102–166) | 118% (99–146) | 95% (84–108) | 91% (83–106) | 90% (84–101) |
+| Terran | with townhalls | LATE | – | – | – | 140% (113–156) | 157% (127–206) | 150% (121–193) | 140% (114–162) |
+| Terran | army only | EARLY | 72% (50–94) | 58% (41–90) | 50% (38–72) | 39% (34–56) | 40% (35–46) | 37% (34–43) | 34% (29–40) |
+| Terran | army only | MID | 126% (93–163) | 103% (82–144) | 95% (77–134) | 92% (75–115) | 71% (61–84) | 68% (60–81) | 66% (59–78) |
+| Terran | army only | LATE | – | – | – | 108% (87–128) | 124% (101–154) | 120% (97–148) | 110% (90–131) |
+| Protoss | with townhalls | EARLY | 100% (72–126) | 77% (68–100) | 72% (60–92) | 67% (63–80) | 68% (62–75) | 65% (62–71) | 64% (62–67) |
+| Protoss | with townhalls | MID | 147% (129–181) | 152% (115–181) | 134% (103–166) | 124% (105–157) | 119% (101–137) | 96% (90–112) | 103% (93–123) |
+| Protoss | with townhalls | LATE | – | – | – | – | 159% (139–203) | – | 148% (133–176) |
+| Protoss | army only | EARLY | 62% (40–92) | 45% (37–68) | 39% (28–61) | 35% (30–46) | 34% (31–42) | 32% (30–35) | 33% (31–35) |
+| Protoss | army only | MID | 117% (100–144) | 118% (88–144) | 103% (69–136) | 101% (80–133) | 92% (75–110) | 69% (62–88) | 77% (67–98) |
+| Protoss | army only | LATE | – | – | – | – | 131% (111–168) | – | 122% (108–146) |
 
