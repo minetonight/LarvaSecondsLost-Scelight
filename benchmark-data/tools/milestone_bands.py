@@ -103,7 +103,7 @@ def opponent_lines(snapshot: dict) -> list:
 
 def write_list(output: Path) -> int:
     """Epic 27, S03: every counted Zerg player-game of the corpus index (both players of a ZvZ, each in its own cell) as primary;
-    stops when a cell fails (OQ-11)."""
+    warns about failing cells (OQ-11)."""
     snapshot = bb.load_snapshot()
     cw.tool_weights(bb.ZERG)
     rows = cw.tool_rows(bb.ZERG)
@@ -336,8 +336,8 @@ def main(argv: list) -> int:
     bands.add_argument("--tp-times", type=Path, default=None, help="LarvaMilestoneDumpCli CSV of the T/P list (TVZ, PVZ buckets)")
     args = parser.parse_args(argv)
     if args.command == "list":
-        return cw.run_checked(lambda: write_list(args.output))
-    return cw.run_checked(lambda: write_bands(args.times_csv, args.properties, args.report, args.tp_times))
+        return write_list(args.output)
+    return write_bands(args.times_csv, args.properties, args.report, args.tp_times)
 
 
 if __name__ == "__main__":

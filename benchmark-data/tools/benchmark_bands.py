@@ -8,7 +8,7 @@ The method is the one of the maintainer's spreadsheet (benchmark-data/scelight m
    the player's ladder MMR (read from the replay) against the 1v1 league limits of the player's server from MMR-Ranges
    (https://burnysc2.github.io/MMR-Ranges/). An MMR above Master 1 counts as GrandMaster. Pro tier: Serral, Reynor, Lambo and Solar.
    Every game has a weight in its league and matchup (equal tiers, a player at most 10 %, a server at most 65 %, the pros a quarter
-   each); a league or pro cell that fails the rules stops list and bands with the list of failing cells (OQ-11).
+   each); a league or pro cell that fails the rules is listed as a warning (OQ-11, revised 2026-12-30).
 2. Take the weighted median rate of each league per metric and phase.
 3. A tier starts halfway between its league median and the median of the league below. The lowest tier starts half a step below
    its own median.
@@ -208,7 +208,7 @@ def cohort_entries(snapshot: dict) -> tuple:
 
 
 def write_list(output: Path) -> int:
-    """Epic 27, S03: the Zerg player-games of the corpus index that count (corpus_weights); stops when a cell fails (OQ-11)."""
+    """Epic 27, S03: the Zerg player-games of the corpus index that count (corpus_weights); warns about failing cells (OQ-11)."""
     import corpus_weights as cw  # here: corpus_index imports this module
     snapshot = load_snapshot()
     cw.tool_weights(ZERG)
@@ -411,8 +411,8 @@ def main(argv: list) -> int:
         return fetch_mmr_ranges(args.output)
     import corpus_weights as cw
     if args.command == "list":
-        return cw.run_checked(lambda: write_list(args.output))
-    return cw.run_checked(lambda: write_bands(args.rate_csv, args.properties, args.report))
+        return write_list(args.output)
+    return write_bands(args.rate_csv, args.properties, args.report)
 
 
 if __name__ == "__main__":

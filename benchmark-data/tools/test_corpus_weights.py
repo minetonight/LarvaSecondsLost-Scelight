@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Unit tests of corpus_weights (Epic 27, S03): python3 -m unittest test_corpus_weights (in benchmark-data/tools)."""
 
+import io
 import unittest
 
 import corpus_weights as cw
@@ -88,16 +89,18 @@ class RowsTest(unittest.TestCase):
         self.assertFalse(cw.is_pro_row("Zerg", "Dark"))
         self.assertTrue(cw.is_pro_row("Terran", "Cure"))
 
-    def test_weigh_and_require(self):
+    def test_weigh_and_failing(self):
         good = [row("p%d" % i, server="Europe" if i % 2 else "Americas") for i in range(30)]
         bad = [dict(row("q%d" % i), matchup="ZvZ") for i in range(5)]
         weights, problems = cw.weigh(good + bad, lambda r: (r["matchup"], r["cohort"]))
         self.assertEqual(35, len(weights))
         self.assertEqual([("ZvZ", "Diamond")], list(problems))
-        cw.require(problems, [("ZvT", "Diamond")])
-        with self.assertRaises(cw.CellError) as raised:
-            cw.require(problems, [("ZvT", "Diamond"), ("ZvZ", "Diamond")])
-        self.assertIn("('ZvZ', 'Diamond'): effective size 5.0", str(raised.exception))
+        self.assertEqual([], cw.failing(problems, [("ZvT", "Diamond")]))
+        failures = cw.failing(problems, [("ZvT", "Diamond"), ("ZvZ", "Diamond")])
+        self.assertEqual([("ZvZ", "Diamond")], [cell for cell, _ in failures])
+        out = io.StringIO()
+        cw.warn_failing(failures, out)
+        self.assertIn("('ZvZ', 'Diamond'): effective size 5.0", out.getvalue())
 
 
 class MedianTest(unittest.TestCase):

@@ -166,7 +166,7 @@ def write_report(bands: list, snapshot: dict, dumps: list, games: list, left_out
 def write_bands(dumps: list, properties: Path, report: Path) -> int:
     import corpus_weights as cw
     snapshot = bb.load_snapshot()
-    weights = cw.tool_weights(bb.ZERG)  # Epic 27: stops when a cell fails (OQ-11)
+    weights = cw.tool_weights(bb.ZERG)  # Epic 27: warns about failing cells (OQ-11)
     if len(dumps) > 1:
         weights.update(cw.tool_weights(("Terran", "Protoss")))
     games = [game for dump in dumps for game in read_dump(dump)]
@@ -192,7 +192,7 @@ def main(argv: list) -> int:
     bands.add_argument("--report", type=Path, default=REPORT_FILE)
     args = parser.parse_args(argv)
     import corpus_weights as cw
-    return cw.run_checked(lambda: write_bands([args.dump_csv] + ([args.tp] if args.tp else []), args.properties, args.report))
+    return write_bands([args.dump_csv] + ([args.tp] if args.tp else []), args.properties, args.report)
 
 
 if __name__ == "__main__":

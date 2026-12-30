@@ -250,7 +250,7 @@ def values_per_bucket(games: list) -> dict:
 
 def run(dump: Path, properties: Path, report: Path) -> int:
     import corpus_weights as cw
-    weights = cw.tool_weights(("Terran", "Protoss"))  # Epic 27: stops when a cell fails (OQ-11)
+    weights = cw.tool_weights(("Terran", "Protoss"))  # Epic 27: warns about failing cells (OQ-11)
     games, left_out = pd.kept(pd.load(dump))
     counted = [game for game in games if (cw.stem(game.file), game.player) in weights]
     left_out += len(games) - len(counted)

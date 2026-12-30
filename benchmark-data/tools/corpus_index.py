@@ -215,7 +215,9 @@ def build(output: Path) -> int:
                                   "failed": failed}, ensure_ascii=False) + "\n", encoding="utf-8")
     print("%d replays read, %d same content skipped, %d failed -> %s" % (len(games), len(jobs) - len(games) - len(failed),
                                                                        len(failed), output.relative_to(ROOT)))
-    return 1 if failed else 0
+    for entry in failed:  # listed in the index and in the report's "unreadable" row; the bands go on without them
+        sys.stderr.write("WARNING: unreadable, left out: %s (%s)\n" % (entry["file"], entry["error"].strip().splitlines()[-1][:120]))
+    return 0
 
 
 def _safe_read(job: tuple):

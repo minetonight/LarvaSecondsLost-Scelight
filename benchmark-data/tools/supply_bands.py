@@ -232,7 +232,7 @@ def write_report(bands: dict, acc: dict, snapshot: dict, dump_csv: Path, output:
 
 def write_bands(dump_csv: Path, properties: Path, report: Path, tp_blocks: Path = None) -> int:
     snapshot = bb.load_snapshot()
-    weights = cw.tool_weights(bb.ZERG)  # Epic 27: stops when a cell fails (OQ-11)
+    weights = cw.tool_weights(bb.ZERG)  # Epic 27: warns about failing cells (OQ-11)
     if tp_blocks is not None:
         weights.update(cw.tool_weights(mb.TP_RACES))
     rows = [row for row in read_players(dump_csv) + (read_players(tp_blocks) if tp_blocks is not None else [])
@@ -263,8 +263,8 @@ def main(argv: list) -> int:
     bands.add_argument("--tp-blocks", type=Path, default=None, help="LarvaSupplyBlockDumpCli --with-terran-protoss output of the T/P list")
     args = parser.parse_args(argv)
     if args.command == "list":
-        return cw.run_checked(lambda: mb.write_list(args.output))
-    return cw.run_checked(lambda: write_bands(args.dump_csv, args.properties, args.report, args.tp_blocks))
+        return mb.write_list(args.output)
+    return write_bands(args.dump_csv, args.properties, args.report, args.tp_blocks)
 
 
 if __name__ == "__main__":

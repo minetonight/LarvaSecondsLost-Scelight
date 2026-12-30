@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Epic 27, S03: the eligible player-games of the corpus index, their weights, weighted medians and the failing-cell error.
+"""Epic 27, S03: the eligible player-games of the corpus index, their weights, weighted medians and the failing-cell warning.
 
 Shared by the five band tools. The rules (prompts/epic27-clean-corpus-bands.md 3.1, 3.2, OQ-4 to OQ-6, OQ-9, OQ-11):
 
@@ -8,8 +8,9 @@ Shared by the five band tools. The rules (prompts/epic27-clean-corpus-bands.md 3
   Serral, Reynor, Lambo and Solar; the Terran and Protoss pro tier is every T/P player of the elite corpus (as in 4.3).
 - Weights, per cell of the tool (a tool chooses its cell: league and matchup, league only, ...): every league tier present counts the
   same (GM has no tiers), one player at most 10 %, one server at most 65 %; in the Zerg pro cell each of the four pros a quarter.
-- A cell is usable when its effective sample size ``(sum w)^2 / sum w^2`` is at least 20 and the caps hold. Otherwise the band tool
-  stops and lists every failing cell (OQ-11: no merging, no n/a).
+- A cell passes when its effective sample size ``(sum w)^2 / sum w^2`` is at least 20 and the caps hold. A failing cell is listed
+  as a warning and its games keep their weights (OQ-11 as revised by the maintainer on 2026-12-30: "work with what we have";
+  the band tools' own minimum counts still drop a key's league that is too thin).
 
 No identities in the output of this module: rows carry the player name only to join the dumps, which already hold it.
 """
@@ -33,15 +34,6 @@ ZERG_PROS = ("Serral", "Reynor", "Lambo", "Solar")   # OQ-9: a quarter each
 CLAN_PREFIXES = ("Liquid", "Falcons", "VIT", "ENCE", "Team", "BASILISK", "Shopify", "DPG", "Gen.G", "ONSYDE")
 ROUNDS = 200
 TOLERANCE = 1e-6
-
-
-class CellError(Exception):
-    """One or more cells fail the rules; the message lists every one of them (OQ-11)."""
-
-    def __init__(self, failures: list):
-        self.failures = failures
-        super().__init__("%d cell(s) fail the corpus rules, no bands written:\n%s" % (
-            len(failures), "\n".join("  %s: %s" % (cell, reason) for cell, reason in failures)))
 
 
 # ---------------------------------------------------------------------------------------------------------------- rows
@@ -191,11 +183,16 @@ def weigh(rows: list, cell_of) -> tuple:
     return weights, problems
 
 
-def require(problems: dict, cells: list) -> None:
-    """Raises CellError listing every cell of ``cells`` with a problem (OQ-11: stop, do not proceed)."""
-    failures = [(cell, problems[cell]) for cell in cells if cell in problems]
+def failing(problems: dict, cells: list) -> list:
+    """[(cell, problem)] for every cell of ``cells`` that fails the rules, in the order of ``cells``."""
+    return [(cell, problems[cell]) for cell in cells if cell in problems]
+
+
+def warn_failing(failures: list, out=sys.stderr) -> None:
+    """Lists the failing cells; the tool goes on with them (OQ-11 revised 2026-12-30)."""
     if failures:
-        raise CellError(failures)
+        out.write("WARNING: %d cell(s) fail the corpus rules; their games are used as weighted:\n%s\n" % (
+            len(failures), "\n".join("  %s: %s" % (cell, reason) for cell, reason in failures)))
 
 
 def stem(file: str) -> str:
@@ -245,9 +242,9 @@ def tool_rows(races: tuple, index: Path = ci.INDEX) -> list:
 
 
 def tool_weights(races: tuple, index: Path = ci.INDEX) -> dict:
-    """{(file stem, player name): weight in its (matchup, league) cell}; raises CellError when a required cell fails (OQ-11)."""
+    """{(file stem, player name): weight in its (matchup, league) cell}; warns about every failing required cell (OQ-11)."""
     weights, problems = weigh(tool_rows(races, index), lambda row: (row["matchup"], row["cohort"]))
-    require(problems, required_cells(races))
+    warn_failing(failing(problems, required_cells(races)))
     return weights
 
 
@@ -255,11 +252,3 @@ def list_line(row: dict) -> str:
     """The list format of the dump CLIs: replay, player, cohort, matchup."""
     return "${REPO}/%s\t%s\t%s\t%s" % (row["file"], row["name"], row["cohort"], row["matchup"])
 
-
-def run_checked(command) -> int:
-    """Runs a band tool command; a CellError is printed and exits 2 (the tool stops, OQ-11)."""
-    try:
-        return command()
-    except CellError as error:
-        sys.stderr.write("ERROR: %s\n" % error)
-        return 2

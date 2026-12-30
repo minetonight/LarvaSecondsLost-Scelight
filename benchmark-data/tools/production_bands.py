@@ -136,7 +136,7 @@ def matchup_lines() -> list:
 
 def write_list(output: Path) -> int:
     """Epic 27, S03: every counted Terran or Protoss player-game of the corpus index, by name, in its league (or pro) and matchup;
-    the build column is the replay's release. Stops when a cell fails (OQ-11)."""
+    the build column is the replay's release. Warns about failing cells (OQ-11)."""
     import corpus_weights as cw
     snapshot = bb.load_snapshot()
     cw.tool_weights(TP_RACES)
@@ -184,9 +184,9 @@ def main(argv: list) -> int:
     args = parser.parse_args(argv)
     import corpus_weights as cw
     if args.command == "bands":
-        return cw.run_checked(lambda: production_band_writer.run(args.dump, args.properties, args.report))
+        return production_band_writer.run(args.dump, args.properties, args.report)
     if args.command == "list":
-        return cw.run_checked(lambda: write_list(args.output))
+        return write_list(args.output)
     if args.command == "research":
         return production_research.run(args.dump, args.output)
     return 1
