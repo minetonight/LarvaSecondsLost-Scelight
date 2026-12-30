@@ -42,6 +42,9 @@ public final class LarvaAggregatedPhaseCell {
     /** Epic 30: the pooled Zerg production capacity (1.0 = 100%), or null. */
     private final Double productionCapacity;
 
+    /** Epic 30 in 5.0: the ranking of the pooled capacity's distance from its target, or null. */
+    private final LarvaRanking productionCapacityRanking;
+
     LarvaAggregatedPhaseCell( final LarvaGamePhase phase, final LarvaPhaseStats pooled, final LarvaRanking spawnedRanking,
             final LarvaRanking missedRanking, final Long meanEndMs, final int reachedCount, final int gameCount ) {
         this( phase, pooled, spawnedRanking, missedRanking, meanEndMs, reachedCount, gameCount, null, null, null, null );
@@ -54,11 +57,23 @@ public final class LarvaAggregatedPhaseCell {
                 larvaWaitLoops, null );
     }
 
-    /** @param productionCapacity Epic 30: summed capacity / summed money for larva, or null */
     LarvaAggregatedPhaseCell( final LarvaGamePhase phase, final LarvaPhaseStats pooled, final LarvaRanking spawnedRanking,
             final LarvaRanking missedRanking, final Long meanEndMs, final int reachedCount, final int gameCount, final Double spendingGapLoops,
             final Double meanRounds, final LarvaRanking spendingGapRanking, final Double larvaWaitLoops, final Double productionCapacity ) {
+        this( phase, pooled, spawnedRanking, missedRanking, meanEndMs, reachedCount, gameCount, spendingGapLoops, meanRounds, spendingGapRanking,
+                larvaWaitLoops, productionCapacity, null );
+    }
+
+    /**
+     * @param productionCapacity Epic 30: summed capacity / summed money for larva, or null
+     * @param productionCapacityRanking its ranking (Epic 30 in 5.0), or null
+     */
+    LarvaAggregatedPhaseCell( final LarvaGamePhase phase, final LarvaPhaseStats pooled, final LarvaRanking spawnedRanking,
+            final LarvaRanking missedRanking, final Long meanEndMs, final int reachedCount, final int gameCount, final Double spendingGapLoops,
+            final Double meanRounds, final LarvaRanking spendingGapRanking, final Double larvaWaitLoops, final Double productionCapacity,
+            final LarvaRanking productionCapacityRanking ) {
         this.productionCapacity = productionCapacity;
+        this.productionCapacityRanking = productionCapacityRanking;
         this.spendingGapLoops = spendingGapLoops;
         this.meanRounds = meanRounds;
         this.spendingGapRanking = spendingGapRanking;
@@ -172,12 +187,17 @@ public final class LarvaAggregatedPhaseCell {
         return larvaWaitLoops;
     }
 
-    /** @return the pooled larva wait in seconds with one decimal, or {@code n/a} */
     /** @return the pooled Zerg production capacity, summed capacity over summed money for larva (Epic 30); null without it */
     public Double getProductionCapacity() {
         return productionCapacity;
     }
 
+    /** @return the ranking of the pooled capacity (Epic 30 in 5.0), or null */
+    public LarvaRanking getProductionCapacityRankingValue() {
+        return productionCapacityRanking;
+    }
+
+    /** @return the pooled larva wait in seconds with one decimal, or {@code n/a} */
     public String getLarvaWaitText() {
         return larvaWaitLoops == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaGameClock.formatSecondsTenths( larvaWaitLoops );
     }

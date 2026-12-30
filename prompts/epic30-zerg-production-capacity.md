@@ -5,7 +5,7 @@
 | **Branch** | `epic30-zerg-production` (from `main`; Epic 27 waits on `epic27-clean-corpus`) |
 | **Asked** | 2026-12-26, the maintainer, on the proposal to add a Zerg production capacity row: "yes. use the real larva generation for the player from their own game and calculate if they have more income than the units and drones they are producing. like hydra ling bane, or roach hydra or whatever. make two things: heatmap row with +-5 stages above and below 100%. thus zergs and i can learn when their productions falls behind their droning and income. make a row in the metrics table. that will be new release 4.6 and the new bands rankings will move for 4.7 once we complete the replays collection process (slow as we are throttled by the websites). ask me open questions, make a new epic about the zerg production." |
 | **Release** | **4.6** (maintainer, 2026-12-26). Epic 27's new bands move to **4.7**. |
-| **Status** | Done. Released as 4.6 on 2026-12-26 (pushed by the maintainer, smoke check OK). Decisions made while building: §7; the measured flicker of the 60 s lane: §8. |
+| **Status** | 4.6 released on 2026-12-26 (pushed by the maintainer, smoke check OK). The 4.7 ranking (§9): S10–S13 done on `epic30-capacity-ranking`, S14 waits for Epic 27. Decisions made while building: §7; the measured flicker of the 60 s lane: §8. |
 
 Written for the agents who implement the epic and for the maintainer who reviews it.
 
@@ -131,3 +131,36 @@ Over about 160 sample Zerg games (14,881 windows, silver to pro):
 - The noise comes mostly from the bank term: saving for a building or tech grows the bank and reads as under for that minute. A variant with the bank only flickers the same. Capacity ÷ raw income halves it (47%, median 7 points) but is not OQ-3's measure.
 - The phase values separate the leagues: Early medians silver 88%, gold 94%, plat 91%, dia 97%, masters 98%, GM 98%, pro 102%; Mid medians from silver 82% to pro 96%. So the table row carries signal for the 4.7 bands.
 - Options: keep 60 s (each minute's truth, noisy); 120 s (calmer, slower to show a change); wider shade limits; or both. The span is one constant (`ZergCapacityLane.TRAILING_LOOPS`).
+
+## 9. The ranking for 4.7 (maintainer, 2026-12-26: "add production capacity for zerg as rated metric for 4.7")
+
+Measured on the current band corpus (`benchmark-data/tmp/bands-replays.tsv`, 1,630 Zerg player-games, silver to pro; `LarvaPhaseRateDumpCli` now writes `capacity,moneyForLarva` per phase; spike `knowhow/epic30-zerg-spike/zcap_rank.py.txt`). Distance = |ratio − pro median| per mille, lower is better (as Terran and Protoss):
+
+| Matchups | Phase | Pro median | Distance medians silver, gold, plat, dia, masters, GM, pro | Steps not improving | rho with MMR |
+|---|---|---|---|---|---|
+| All | Early | 99% | 97, 76, 65, 58, 58, 44, 34 | 1 | −0.23 |
+| All | Mid | 96% | 152, 82, 73, 76, 63, 60, 52 | 1 | −0.19 |
+| All | Late | 102% | 253, 138, 125, 72, 74, 65, 41 | 1 | −0.21 |
+| ZvT | Early / Mid | 100% / 95% | 108 … 34 / 158 … 50 | 1 / 0 | −0.20 / −0.24 |
+| ZvP | Early / Mid | 99% / 95% | 103 … 27 / 171 … 45 | 1 / 1 | −0.27 / −0.23 |
+| ZvZ | Early / Mid | 97% / 101% | 93 … 40 / dia 65 … 37 | 1 / 1 | −0.22 / −0.25 |
+
+- The league medians separate cleanly, but the correlation with MMR stays under the 0.30 of the Terran and Protoss rule (OQ-17 of Epic 23) everywhere. The ranked Zerg metrics reach −0.40 to −0.75 (larva missed, larva gap) and +0.25 to +0.75 (larva generated) on the same games.
+- Other forms correlate less: the shortfall alone (−0.04 to −0.25), the plain ratio (0.00 to +0.23). The two-sided distance is the best form.
+- The target barely matters: the pro median and 100% give the same picture.
+- **Decided (maintainer, 2026-12-26):**
+  - **Keep the rule:** a phase is ranked only where it passes Epic 23's rated-set rule (medians with at most one step not improving over 3+ leagues, rho with MMR ≤ −0.30). The band tool decides at each regeneration, so Epic 27's corpus may rank phases that today's does not.
+  - **One band per phase** over all Zerg matchups (keys `capacitydist.<PHASE>`, `capacitytarget.<PHASE>` in `larva-benchmark-bands.properties`).
+  - **Phases Early, Mid and Late.**
+
+| Id | Story | Status |
+|---|---|---|
+| E30-S10 | `LarvaPhaseRateDumpCli` writes `capacity,moneyForLarva` per phase | done |
+| E30-S11 | `capacity_bands.py` (target, distance medians, the rule, band lines, report section), called by `benchmark_bands.py bands`; weights ready for Epic 27 (`read(rate_csv, weight_of)`, Epic 27's `weighted_stats` when present); `test_capacity_bands.py` | done |
+| E30-S12 | `LarvaPhaseBenchmarkRatingFormatter` parses the capacity keys (a band without its target is rejected) and ranks the distance; the Zerg phase table and the multi page get a *capacity ranking* row after *Production capacity [%]* only when the band file has a capacity band (the multi page ranks the pooled value); tests | done |
+| E30-S13 | Module help: the row and the rule | done |
+| E30-S14 | With Epic 27 (5.0): merge, pass the corpus weights and MMR, regenerate the bands; the 8-worker rule (Epic 27 S08) blanks the new row too; if a phase passes, look at the row in Scelight and regenerate the pixel and view goldens with 12 rows | done 2026-12-30: merged into `epic27-clean-corpus`; no phase passes (below) |
+
+Today's corpus rates no phase (the band tool's run on 2026-12-26: rho −0.23 Early, −0.19 Mid, −0.21 Late), so the packaged band file has no capacity key and both tables keep their 11 rows: nothing visible changes until the bands are regenerated.
+
+**E30-S14 result (2026-12-30, merged into Epic 27 for 5.0).** The rank is read from the MMR curve `larva.capacitydist.<PHASE>` like every 5.0 rank (`LarvaPhaseBenchmarkRatingFormatter.rankProductionCapacity(phase, ratio, rater)`; the multi page ranks the pooled value in the aggregator at the pool's level); `capacity_bands.py` takes Epic 27's corpus weights and each ladder player-game's own MMR from the corpus index (`corpus_mmr`), keyed by (file, player) so both players of a ZvZ count; `curve_inputs.py` adds `capacitydist.<PHASE>` for every phase the band file targets. The phase-rate dump was rebuilt with the capacity columns (4,900 of 7,680 rows; the other columns unchanged). **On Epic 27's corpus no phase passes the rule:** rho with MMR −0.18 (Early, 1 step not improving), −0.11 (Mid, 1), −0.18 (Late, 2), against the bar of −0.30. So the band file gets no capacity keys, the tables keep 11 rows and nothing shows; the band tool decides again at each regeneration. Goldens and pixel references unchanged.

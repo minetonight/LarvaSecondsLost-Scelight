@@ -400,8 +400,10 @@ public final class LarvaAggregator {
                 final LarvaRanking gapRanking = gapLoops == null ? null : RATINGS.rankSpendingGap( phase, gapLoops, rater );
                 // Epic 30: pooled as the Terran and Protoss capacity: summed capacity / summed money for larva
                 final Double capacity = sums.moneyForLarva <= 0.0d ? null : Double.valueOf( sums.capacity / sums.moneyForLarva );
+                final LarvaRanking capacityRanking = capacity == null ? null : RATINGS.rankProductionCapacity( phase, capacity, rater );
                 cells.put( phase, new LarvaAggregatedPhaseCell( phase, pooled, spawnedRanking, missedRanking,
-                        meanHalfUp( sums.endMsSum, sums.reached ), sums.reached, games, gapLoops, meanRounds, gapRanking, waitLoops, capacity ) );
+                        meanHalfUp( sums.endMsSum, sums.reached ), sums.reached, games, gapLoops, meanRounds, gapRanking, waitLoops, capacity,
+                        capacityRanking ) );
             }
             return cells;
         }

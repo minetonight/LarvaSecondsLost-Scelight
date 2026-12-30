@@ -296,7 +296,7 @@ def compute_bands(values: dict) -> dict:
     return result
 
 
-def write_properties(bands: dict, snapshot: dict, rate_csv: Path, output: Path) -> None:
+def write_properties(bands: dict, snapshot: dict, rate_csv: Path, output: Path, extra_lines: list = ()) -> None:
     lines = [
         "# Benchmark bands of the phase table rankings. Written by benchmark-data/tools/benchmark_bands.py; do not edit by hand.",
         "# Rates: %s. Leagues: MMR-Ranges 1v1 season %s (start %s), by the player's region; pro: elite corpus." % (
@@ -312,6 +312,7 @@ def write_properties(bands: dict, snapshot: dict, rate_csv: Path, output: Path) 
             if band["starts"]:
                 lines.append("%s.%s=%s" % (prefix, phase, ",".join(
                     ("%s:" + value_format) % (label(cohort), start) for (cohort, _, _), start in zip(band["kept"], band["starts"]))))
+    lines += list(extra_lines)  # Epic 30: the Zerg production capacity (capacity_bands.py)
     output.write_text("\n".join(lines) + "\n", encoding="ascii")
 
 
@@ -334,7 +335,7 @@ def mmr_cell(snapshot: dict, cohort: str, region: str) -> str:
     return "%d-%d" % (leagues[rows[-1]][region][0], leagues[rows[0]][region][1])
 
 
-def write_report(bands: dict, snapshot: dict, replays: dict, skipped: list, rate_csv: Path, output: Path) -> None:
+def write_report(bands: dict, snapshot: dict, replays: dict, skipped: list, rate_csv: Path, output: Path, extra_lines: list = ()) -> None:
     out = ["# Benchmark bands", "",
            "Written by `benchmark-data/tools/benchmark_bands.py` (`ant BENCHMARK_BANDS`) on %s. Do not edit by hand." %
            datetime.date.today().isoformat(), "",
@@ -375,6 +376,7 @@ def write_report(bands: dict, snapshot: dict, replays: dict, skipped: list, rate
             if band["dropped"]:
                 line += ". Dropped: " + "; ".join("%s, %s" % (label(cohort), reason) for cohort, reason in band["dropped"])
             out.append(line + ".")
+    out += list(extra_lines)  # Epic 30: the Zerg production capacity (capacity_bands.py)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(out) + "\n", encoding="utf-8")
 
@@ -382,11 +384,18 @@ def write_report(bands: dict, snapshot: dict, replays: dict, skipped: list, rate
 def write_bands(rate_csv: Path, properties: Path, report: Path) -> int:
     import corpus_weights as cw
     snapshot = load_snapshot()
-    values, replays = read_rates(rate_csv, cw.tool_weights(ZERG))
+    weights = cw.tool_weights(ZERG)
+    values, replays = read_rates(rate_csv, weights)
     skipped = []  # Epic 27: the left-out games and their reasons are in benchmark-data/exports/corpus-index.md
     bands = compute_bands(values)
-    write_properties(bands, snapshot, rate_csv, properties)
-    write_report(bands, snapshot, replays, skipped, rate_csv, report)
+    import capacity_bands as cb  # here: capacity_bands imports this module
+    capacity = cb.compute(cb.read(rate_csv, lambda row: weights.get((Path(row["file"]).name.split(".")[0], row["player"]))),
+                          cb.corpus_mmr())  # Epic 27: the corpus weights and each player-game's own MMR
+    write_properties(bands, snapshot, rate_csv, properties, cb.property_lines(capacity))
+    write_report(bands, snapshot, replays, skipped, rate_csv, report, cb.report_lines(capacity))
+    for phase, cell in capacity.items():
+        print("%-31s %-5s %s" % ("capacity (distance)", phase, "rated" if cell["rated"] else "not rated (rho %s, %d steps not improving)" % (
+            "-" if cell["rho"] is None else "%+.2f" % cell["rho"], cell["bad"])))
     for (metric, phase), band in bands.items():
         tiers = " ".join("%s=%.4f" % (label(cohort), start) for (cohort, _, _), start in zip(band["kept"], band["starts"]))
         print("%-31s %-5s %s%s" % (metric, phase, tiers or "not rated",

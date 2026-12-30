@@ -14,8 +14,9 @@
 |---|---|---|
 | Games that start with 8 workers show without rankings | 27 (S08) | `epic27-clean-corpus` |
 | New league bands from the clean 2026 corpus | 27 (S04–S07, S09) | not done |
+| Zerg production capacity ranked in the phases that pass the rated-set rule (the band tool decides; possibly none) | 30 (S10–S13) | branch `epic30-capacity-ranking` |
 
-Merging `epic27-clean-corpus` into `main` has one known conflict, in `LarvaResourceLanesModelBuilder.build(report)`: keep both Epic 27's ranked-only bucket line and Epic 28's `withIncomeDelta` loop. Epic 28's second part (supply and army value lanes) touches `LarvaTimelineModelBuilder.buildPlayerSupplyRailMap` and the supply rail; check that merge too. Epic 29 (4.5) touches `LarvaTimelinePreviewComp` and `StructureTimeline`; Epic 27 does not, as far as known. Epic 30 (4.6) adds the Zerg row *Production capacity [%]* (11th row of the Zerg phase table, unranked): Epic 27's band work can rank it in 4.7 from `capacity=` in the multi dump.
+Merging `epic27-clean-corpus` into `main` has one known conflict, in `LarvaResourceLanesModelBuilder.build(report)`: keep both Epic 27's ranked-only bucket line and Epic 28's `withIncomeDelta` loop. Epic 28's second part (supply and army value lanes) touches `LarvaTimelineModelBuilder.buildPlayerSupplyRailMap` and the supply rail; check that merge too. Epic 29 (4.5) touches `LarvaTimelinePreviewComp` and `StructureTimeline`; Epic 27 does not, as far as known. Epic 30 (4.6) adds the Zerg row *Production capacity [%]*; its 4.7 ranking is on `epic30-capacity-ranking` (merge it with Epic 27): `capacity_bands.py` is called from `benchmark_bands.write_bands`, so keep that call and pass Epic 27's weights to `cb.read(rate_csv, weight_of)` and the corpus index's MMR to `cb.compute`; Epic 27 S08's 8-worker rule must blank the new *capacity ranking* row too. With today's corpus no phase passes the rule (rho −0.19 to −0.23).
 
 ## Changes line (landing page)
 

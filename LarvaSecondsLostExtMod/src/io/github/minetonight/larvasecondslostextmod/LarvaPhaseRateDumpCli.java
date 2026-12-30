@@ -2,6 +2,8 @@ package io.github.minetonight.larvasecondslostextmod;
 
 import io.github.minetonight.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis;
 import io.github.minetonight.larvasecondslostextmod.rhythm.RhythmPhaseStats;
+import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergCapacityWindow;
+import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergProductionCapacity;
 
 import hu.scelightapi.sc2.rep.repproc.IRepProcessor;
 
@@ -41,7 +43,7 @@ public final class LarvaPhaseRateDumpCli {
             final ReflectiveScelightRepParserEngine engine = new ReflectiveScelightRepParserEngine();
             final LarvaReplayAnalyzer analyzer = new LarvaReplayAnalyzer( new ReflectiveScelightFactory().createFactory() );
             csv.println( "file,cohort,matchup,player,phase,startLoop,endLoop,hatchEligibleLoops,spawnedLarvaPerHatchPerMinute,larvaMissedPerHatchPerMinute,"
-                    + "spendingGapLoops,keptGaps,rounds,larvaWaitLoops,waitedLarva" );
+                    + "spendingGapLoops,keptGaps,rounds,larvaWaitLoops,waitedLarva,capacity,moneyForLarva" );
             for ( final String line : Files.readAllLines( list, StandardCharsets.UTF_8 ) ) {
                 final String[] parts = line.split( "\t" );
                 if ( line.trim().length() == 0 || line.startsWith( "#" ) || parts.length < 4 )
@@ -67,12 +69,13 @@ public final class LarvaPhaseRateDumpCli {
                 return;
             }
             final PlayerRhythmAnalysis rhythm = report.getRhythmAnalysisByPlayerName().get( player );
+            final ZergProductionCapacity capacity = report.getZergProductionByPlayerName().get( player );
             for ( final LarvaPhaseStats stats : table.getPhaseStatsMap().values() ) {
                 final RhythmPhaseStats rhythmStats = rhythm == null ? null : rhythm.getPhaseStats( stats.getPhase() );
                 csv.println( replay.getFileName() + "," + cohort + "," + matchup + "," + player.replace( ",", " " ) + "," + stats.getPhase() + ","
                         + stats.getInterval().getStartLoop() + "," + stats.getInterval().getEndLoop() + "," + stats.getHatchEligibleLoops() + ","
                         + rate( stats.getSpawnedLarvaPerHatchPerMinute() ) + "," + rate( stats.getMissedLarvaPerHatchPerMinute() ) + ","
-                        + rhythm( rhythmStats ) );
+                        + rhythm( rhythmStats ) + "," + capacity( capacity, stats.getInterval() ) );
             }
         } catch ( final RuntimeException e ) {
             csv.println( "# ERROR " + replay.getFileName() + ": " + e );
@@ -85,6 +88,14 @@ public final class LarvaPhaseRateDumpCli {
             return ",,,,";
         return rate( stats.getSpendingGapLoops() ) + "," + stats.getKeptGaps() + "," + stats.getRounds() + "," + rate( stats.getLarvaWaitLoops() ) + ","
                 + stats.getWaitedLarva();
+    }
+
+    /** @return Epic 30 columns: capacity (larva born x cost per larva) and moneyForLarva of the phase, empty without the analysis or the phase */
+    private static String capacity( final ZergProductionCapacity capacity, final LarvaPhaseInterval interval ) {
+        if ( capacity == null || interval == null || interval.getEndLoop() <= interval.getStartLoop() )
+            return ",";
+        final ZergCapacityWindow window = LarvaZergCapacity.phaseWindow( capacity, interval );
+        return rate( Double.valueOf( window.getCapacity() ) ) + "," + rate( Double.valueOf( window.getMoneyForLarva() ) );
     }
 
     private static String rate( final Double value ) {

@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import benchmark_bands as bb  # noqa: E402
+import capacity_bands as cb  # noqa: E402
 import corpus_index as ci  # noqa: E402
 import corpus_weights as cw  # noqa: E402
 import milestone_bands as mb  # noqa: E402
@@ -66,7 +67,8 @@ def rated_keys(band_file: Path) -> list:
     """The keys of a band file in file order (comments and the capacity targets are not bands)."""
     keys = []
     for line in band_file.read_text(encoding="utf-8").splitlines():
-        if line and not line.startswith("#") and "=" in line and not line.startswith(pbw.TARGET_KEY + "."):
+        if line and not line.startswith("#") and "=" in line and not line.startswith(pbw.TARGET_KEY + ".") \
+                and not line.startswith(cb.TARGET + "."):
             keys.append(line.split("=", 1)[0])
     return keys
 
@@ -80,12 +82,35 @@ def _from_tagged(pairs: list) -> list:
 
 
 def larva_values(weights: dict) -> dict:
-    values, _ = bb.read_rates(DUMPS["larva"][0], tagged(weights))
+    tags = tagged(weights)
+    values, _ = bb.read_rates(DUMPS["larva"][0], tags)
     out = {}
     for metric, (prefix, higher) in bb.METRICS.items():
         for phase in bb.PHASES:
             pairs = [pair for cohort, _ in bb.COHORTS for pair in values.get((metric, phase, cohort), [])]
             out["%s.%s" % (prefix, phase)] = (higher, _from_tagged(pairs))
+    out.update(capacity_values(tags))
+    return out
+
+
+def capacity_targets(band_file: Path) -> dict:
+    """phase -> the capacity target of the band file, per mille (Epic 30): only phases that pass the rated-set rule have one."""
+    targets = {}
+    for line in band_file.read_text(encoding="utf-8").splitlines():
+        if line.startswith(cb.TARGET + "."):
+            key, value = line.split("=", 1)
+            targets[key.split(".", 1)[1]] = float(value)
+    return targets
+
+
+def capacity_values(tags: dict) -> dict:
+    """Epic 30: ``capacitydist.<PHASE>``, the distance from the band file's target per mille (lower is better), as the module reads it."""
+    targets = capacity_targets(bb.BANDS_FILE)
+    rows = cb.read(DUMPS["larva"][0], lambda row: tags.get((Path(row["file"]).name.split(".")[0], row["player"])))
+    out = {}
+    for phase, target in targets.items():
+        out["%s.%s" % (cb.DISTANCE, phase)] = (False, [(abs(ratio * 1000.0 - target), weight.game, float(weight))
+                                                      for _, _, ratio, weight in rows.get(phase, [])])
     return out
 
 

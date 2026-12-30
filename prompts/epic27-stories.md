@@ -112,6 +112,10 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 
 **Effect** (old against new curves, same corpus). At each MMR of a curve, the old median sits at the 50th percentile ± 0.3 points of the new curve (median over the 139 keys; at most 5.7 points: `milestone.SUPPLY_200.ZVT`), below the 10-point steps of the text. Larva keys within 0.5 points, SQ within 2.1. The pro tier starts move under 1 %; `production.workerprod.TVP.MID` lost its pro tier start (the pros' median no longer beats the GM curve's best). Goldens: two ranks moved, nothing else: reactor slots on `epic24-multi-nozerg` `like GM` → `like Master` (the S12 report's one-league overshoot), and one pro's minerals SQ on `epic24-resources` `like pro` → `like GM`. The ladder corpus was already close to even, so the balance matters most for the pros.
 
+### OQ-15 The Zerg capacity ranking in 5.0 (done 2026-12-30)
+
+`epic30-capacity-ranking` merged into this branch and ported to the curves (E30-S14 in `epic30-zerg-production-capacity.md`). On this corpus no phase passes Epic 30's rated-set rule (rho −0.11 to −0.18 against −0.30), so no capacity ranking row shows in 5.0; the band tool decides again at each regeneration. 1025 tests, the eight goldens unchanged.
+
 ### S11 The player's MMR in the module
 
 **Goal.** Every ladder player's MMR, server, and league and tier of that MMR, known to the analysis.

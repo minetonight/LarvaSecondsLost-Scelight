@@ -330,7 +330,7 @@
     <target name="CORPUS_INDEX" depends="BENCHMARK_MMR_RANGES"
             description="Epic 27: tests the corpus rules, reads every corpus and inbox replay into benchmark-data/tmp/corpus-index.json, writes benchmark-data/exports/corpus-index.md and the age and server test corpus-drift.md.">
         <exec executable="python3" dir="${repoFolder}/benchmark-data/tools" failonerror="true">
-            <arg line="-m unittest test_corpus_index test_corpus_weights" />
+            <arg line="-m unittest test_corpus_index test_corpus_weights test_capacity_bands" />
         </exec>
         <exec executable="python3" dir="${repoFolder}" failonerror="true">
             <arg line="benchmark-data/tools/corpus_index.py build" />
