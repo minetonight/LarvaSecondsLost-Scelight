@@ -5,7 +5,7 @@
 | **Epic** | [epic27-clean-corpus-bands.md](epic27-clean-corpus-bands.md) (decisions in §0.2, F-*, OQ-*) |
 | **Replays to find** | [epic27-replay-targets.md](epic27-replay-targets.md) |
 | **Created** | 2026-12-22 |
-| **Status** | S01, S02, S03 and S08 done. S04 to S07 wait for the corpus (the maintainer collects more replays from 2026-12-23). |
+| **Status** | S01, S02, S03 and S08 done. S04 first run on 2026-12-30 (the maintainer: work with the corpus as it is). S07 curve built. Redirected to release 5.0 on 2026-12-30: rating at the player's own MMR (epic §0.3), stories S11 to S16. |
 
 Written for the agents that implement Epic 27 and for the maintainer who reviews them.
 
@@ -23,12 +23,19 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S01 | Corpus index | done 2026-12-22: `ant CORPUS_INDEX` |
 | S02 | Age and server test, all rated metrics | done 2026-12-22: `corpus_drift.py`, report `benchmark-data/exports/corpus-drift.md`; the 5.0.17 comparison follows S03 |
 | S03 | Eligible player-games, weights, weighted medians in the five band tools | done 2026-12-22: `corpus_weights.py`; every band target stops on failing cells (all fail today) |
-| S04 | First bands, before-and-after report | blocked: the band tool stops while cells fail (OQ-11) |
+| S04 | First bands, before-and-after report | first run 2026-12-30: `benchmark-data/exports/epic27-first-bands.md`; failing cells are warnings (OQ-11 revised) |
 | S05 | More replays (sc2replaystats, by hand with the agent's help) | in work by the maintainer |
 | S06 | Outlier players | waits for S04 |
-| S07 | Final bands, stability check | waits for S05, S06 |
+| S07 | Final bands from one MMR curve per key, stability check | in work: the curve (maintainer, 2026-12-30) |
 | S08 | 8-worker games: no ranks; train times of 98310 and 98745 | done 2026-12-22 |
-| S09 | Goldens, help, docs, release 4.4 | waits for S07 |
+| S09 | Goldens, help, docs, release | replaced by S16 (release 5.0) |
+| S10 | Wins and losses weigh half each where the outcome moves a value (statistical review F5) | open |
+| S11 | The player's MMR in the module | open (spike done 2026-12-30) |
+| S12 | Percentile curves over MMR for every rated key | open, after S07 |
+| S13 | Rating at the player's MMR in the module | open, after S11, S12 |
+| S14 | Hub setting: league and tier | open |
+| S15 | Replay page: league and tier combos | open, after S13, S14 |
+| S16 | Help, legends, goldens, release 5.0 | last |
 
 ### S01 Corpus index
 
@@ -53,6 +60,32 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 
 **Result:** age shifts only the LATE larva values and the LATE worker uptime (3 to 5 cells each); milestones, SQ, supply and the early and mid production values do not move. The window from 5.0.14 (OQ-1 B) loses nothing that matters. Server: a few values differ, each on 1 to 9 cells only; no reason for bands per server. 5.0.17 is not in the dumps yet; S03's lists from the index bring it in, then the test runs again.
 
+### S04 First bands (first run 2026-12-30)
+
+- **Rule change** (maintainer, 2026-12-30): `corpus_weights.failing` and `warn_failing` replace `require` and `CellError`; the band tools warn about failing cells and go on. `corpus_index.py build` warns about unreadable replays (games with observers crash sc2reader) instead of exiting 1; they stay listed in the index and the report.
+- **Run:** `ant BENCHMARK_BANDS MILESTONE_BANDS SUPPLY_BANDS PRODUCTION_BANDS SQ_BANDS` (22 min). All five band files rewritten in this branch.
+- **Report:** `benchmark-data/exports/epic27-first-bands.md`, from `benchmark-data/tools/s04/` (released against new, key by key; a player bootstrap of every league median, 300 rounds; reach and win shares; tier 1 against tier 3 inside each league).
+- **Findings:** below GM a league median's 95 % range spans 1.2 to 4 league steps (pro 0.7, GM 1.4); none is under half a step (statistical review F3). Milestone keys per matchup keep fewer leagues (217 to 153 tier labels): a league needs an effective size of 20 among the games that reached the milestone. Diamond 1 plays 1.5 to 2.3 league steps better than diamond 3 on most keys; gold and plat show no steady tier order.
+- **Decided (maintainer, 2026-12-30):** the final bands come from a monotone curve over MMR (S07), not from league medians.
+
+### S07 Final bands from one MMR curve per key
+
+**Goal.** Steadier tier starts from the same corpus: every game informs its MMR neighbours, so thin leagues borrow from the next ones, and a wide league (diamond, 1,000 MMR) gets the value at its own start instead of one median for all three tiers.
+
+**Files.** `benchmark-data/tools/mmr_curve.py` (pure functions), `test_mmr_curve.py`, `benchmark-data/tools/s04/curve_report.py` (curves of the main keys, bootstrap, chart data). Then the five band tools take their league tier starts from the curve.
+
+**Do.**
+
+1. **One MMR scale.** Americas MMR is mapped onto the Europe scale piecewise linearly between the two servers' tier limits (Bronze 3 start to Master 1 top; above and below shifted by the end offsets). League starts are then one number each: the Europe limits.
+2. **Curve.** Over the weighted ladder games of a key (corpus weights as S03: equal tiers, player at most 10 %, server at most 65 %), on a grid every 25 MMR: the weighted median of the games with a Gaussian kernel around the grid point. The kernel width is 150 MMR, widened (up to 400) until the games within one width have an effective size of 30; under 10 the point has no value. (The effective size of the kernel weights alone does not work: a far cluster down-weighted evenly keeps its full size.) Then weighted isotonic regression (pool adjacent violators) makes the curve improve with MMR. Only games that reached the value count (as today).
+3. **Tier starts.** A league's tier starts at the curve's value at the league's lowest MMR (silver 3, gold 3, ..., master 3; GM at the top of master 1). The weakest kept league starts there too: below it is "aim for" or "top 100 %" as today. Pro stays a separate reference: the weighted pro median; its tier starts halfway between the curve at the GM games' median MMR and the pro median, and only when pro is better.
+4. **Range.** The curve is drawn only where the data reaches: a league whose start lies outside the MMR range of the key's games (or with less than an effective size of 10 within a kernel width) is not rated for that key.
+5. **Stability.** Bootstrap by players (resample players inside each cell, refit, 300 rounds): the 95 % range of every tier start in league steps. Compared with the S04 league medians.
+
+**Result (2026-12-30).** `mmr_curve.py` with 12 tests; `s04/curve_report.py` (63 keys, 200 bootstrap rounds, 10 s on 18 processes) and `s04/curve_chart.py` (the chart). The curve gives a gold start on 50 keys (league medians: 26) and a start at every league's own lowest MMR. It is not surer: the median 95 % range of a tier start is 3.0 league steps at gold, 2.6 plat, 2.2 dia, 1.3 masters, 1.0 GM, 0.6 pro (league medians 2.7, 2.9, 2.0, 1.4, 1.1, 0.6). Tried on 15 keys: kernels of 300 and 500 MMR, local linear fits, linear splines with 0 to 5 knots. The 500 MMR kernel narrows the ranges by about a third (dia 1.3) but moves the curve up to 0.7 league steps off the league medians (silver); a straight line narrows them most (dia 1.3, gold 1.9) and fits worst (dia 1.1 steps off). No method reaches half a league step below masters with this corpus. Kept: the 150 MMR kernel (least bias). Next: the maintainer reviews the chart; then the band tools switch to the curve.
+
+**Done when.** Unit tests for the server mapping, the kernel median, the isotonic fit and the tier starts; a chart of the main keys for the maintainer (curve, game values, tier starts, pro); the bootstrap table. The band tools are switched over only after the maintainer has seen the curve.
+
 ### S08 8-worker games and 5.0.17 train times (done 2026-12-22)
 
 - **Rule** (`LarvaStartingWorkers`): a player whose first `PlayerStats` sample shows fewer than 12 active workers gets no ranks; unknown (no samples) stays ranked. Per player, not per build (custom games on 97563 start with 12).
@@ -69,3 +102,54 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 - **Today:** 1,914 counted player-games; 6 of the 63 required cells (54 league cells, 9 pro cells) pass: PvT GM, TvP GM, ZvZ plat, PvT, PvZ and TvT pro. The Zerg pro cells lack Lambo or Solar games in their matchup. Smoke run with the check off (scratch wrapper): every tool writes its files; most leagues drop out on the effective size.
 - **Not done:** the capacity targets (`production_band_writer.targets`) stay unweighted pro medians; the S02 test on 5.0.17 games waits for dumps over the new lists (S04).
 
+
+
+### S11 The player's MMR in the module
+
+**Goal.** Every ladder player's MMR, server, and league and tier of that MMR, known to the analysis.
+
+**Files.** `LarvaPlayerMmr` (new: reads `IUserInitData.get("scaledRating")` per player, matched to the player as `LarvaStartingWorkers` matches its samples), `LarvaLeagueLimits` (new: the MMR-Ranges 1v1 limits of the season used by the curves, shipped as `larva-league-limits.properties`, written by `benchmark_bands.py`), the overview line.
+
+**Do.** MMR null or 0 (customs, vs AI, tournaments): no MMR. The server from the player's toon region. The Europe scale (`mmr_curve.europe_scale`) in Java, with the same limits; league and tier of an MMR on its own server, GM above master 1. The overview line ends with ", 3,450 MMR (plat 2)".
+
+**Done when.** Unit tests for the scale (equal to the Python function on a table of cases), the league of an MMR, null and 0; the spike's 4 replays give the index's MMR.
+
+### S12 Percentile curves over MMR
+
+**Goal.** For every rated key, the value at the 10th, 20th, ..., 90th percentile at every MMR, from the weighted corpus (S03 weights; failing cells warned, OQ-11 revised).
+
+**Files.** `mmr_curve.py` (weighted kernel quantiles; every percentile monotone over MMR; percentiles kept in order at each MMR), `mmr_curve_writer.py` (new: one band file `larva-mmr-curves.properties` for the keys of all five tools; a grid every 100 MMR on the Europe scale; the pro percentiles apart), the five tools' `bands` commands feed it, `ant MMR_CURVES`.
+
+**Do.** The keys and their rating rules stay those of today's files (the T/P rule on ρ with MMR, the monotone checks): a key not rated today stays unrated. Range: an MMR without an effective size of 10 near it is outside the curve. The report: per key, the curve, the percentiles' 95 % range at league starts (bootstrap by players), and the old against the new rank of the corpus games.
+
+**Done when.** Tests for the quantiles, their order and monotony; the file round-trips through the Java reader (S13); `benchmark-data/exports/mmr-curves.md` written.
+
+### S13 Rating at the player's MMR
+
+**Goal.** Every rank in the module from the player's percentile at the player's MMR.
+
+**Files.** `LarvaMmrCurves` (new reader), `LarvaMmrRating` (new: value, Europe-scale MMR → percentile, interpolated between the grid and the percentiles), the five `*BenchmarkRatingFormatter` classes, `LarvaRanking`, `LarvaBenchmarkTiers` (retired where nothing reads it), the aggregated cells of the multi page.
+
+**Do.** Text `top 30% plat 2` (OQ-16, OQ-17): the percent counts from the best, in steps of 10, the label the league and tier of the MMR used. Tooltip: "Faster than 70 % of players at 3,450 MMR (plat 2, Europe); median there 5:57". A tournament game is rated among the pros (`top 30% pro`). n/a: no MMR and no setting; an MMR outside the curve; a key not rated; 8 starting workers (S08). Multi page: the median of the games' percentiles; a game without MMR uses the hub setting (OQ-14).
+
+**Done when.** Unit tests per formatter; goldens regenerated and every rank change explained in the before-and-after report.
+
+### S14 Hub setting: league and tier
+
+**Files.** `LarvaHubPageComp` (a collapsible section like the existing ones: `▸`/`▾`), the hub's settings store (as the font size).
+
+**Do.** Two combos `league [icon ▾] tier [N ▾]`: bronze to GM and pro; tier 1 to 3, off for GM and pro. Expanded while empty, collapsed once both are set (the collapsed title shows the choice: "League: plat 2"). Icons from `ILeague.getRicon()` (Scelight's own), the league's name when missing. Impersonal texts ("the player's league").
+
+**Done when.** A hub test for empty → expanded, set → collapsed, and the setting surviving a restart.
+
+### S15 Replay page: league and tier combos
+
+**Files.** `LarvaReplayPageComp` and its controller, the dev command `page-league` (sets the combos from the dev channel).
+
+**Do.** One pair at the top of the page, the same component as S14, prefilled from the hub setting. Shown only when a player of the page has no MMR; it rates those players only. A change re-rates the page at once (all tables, the milestone and supply rails, the SQ lanes, the T/P tables). It never changes the hub setting.
+
+**Done when.** A page test: a custom game with the setting gold 2 rates at gold 2; switching to dia 1 changes the ranks; a ladder game shows no combos. Checked in a running Scelight in both themes.
+
+### S16 Help, legends, goldens, release 5.0
+
+Replaces S09. The help page explains the percentile in plain words, the MMR source (the replay, or the page's league and tier), and that a rank below masters compares with players of the same level, not with the league lines. Release notes for 5.0: every rank changes meaning; the before-and-after table.

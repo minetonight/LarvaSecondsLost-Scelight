@@ -2,7 +2,7 @@
 
 **Status:** all questions decided (0.2; 2026-12-22). S01–S03 and S08 done on `epic27-clean-corpus`; S04–S07 and S09 wait for corpus replays. Created 2026-12-21.
 
-**Release: 4.6** (maintainer, 2026-12-23). This epic was planned as 4.4; the corpus takes longer to fill, so Epic 28's difference lanes shipped first as 4.4 (2026-12-22) and Epic 29's gap histograms take 4.5 (2026-12-23). Notes draft: `prompts/release-4.6-notes.md` (on `main`).
+**Release: 5.0** (maintainer, 2026-12-30: the epic now also rates each player against players at the player's own MMR, §0.3; an unreleased Epic 27 until then is fine). Earlier: **4.6** (maintainer, 2026-12-23). This epic was planned as 4.4; the corpus takes longer to fill, so Epic 28's difference lanes shipped first as 4.4 (2026-12-22) and Epic 29's gap histograms take 4.5 (2026-12-23). Notes draft: `prompts/release-4.6-notes.md` (on `main`).
 
 Written for the maintainer, who decides §4, and for the agents that will write and implement the stories. Earlier findings: [knowhow/corpus-coverage.md](../knowhow/corpus-coverage.md).
 
@@ -38,10 +38,30 @@ Written for the maintainer, who decides §4, and for the agents that will write 
 | OQ-5 to 8, 12, 13 | **The recommended defaults:** one server at most 65%; Korean ladder out, Korean pros in; SC2Pulse lookup for corpus players only; an outlier needs 2 leagues plus other evidence; league limits per season; before-and-after table, then 4.6 (was 4.4, then 4.5; swapped with Epic 28 on 2026-12-22, after Epic 29 on 2026-12-23; first swap on 2026-12-22). |
 | Pro tier | Four Zerg pros, a quarter each (the 10% rule cannot hold with four). |
 | Replay source | The maintainer downloads from sc2replaystats by hand (the site blocks bots); the agent sorts the folder into cells and says which cells still need games. |
+| OQ-11 revised (2026-12-30) | **Work with what we have.** After 67 more replays 49 of 54 league cells and 7 of 9 pro cells pass. The tools list the failing cells as a warning and go on: silver is not critical for exact numbers, the pro tier is good enough as it is. The tools' own minimum (an effective size of 20 games that reached the value) still drops a league from a key. |
 
 **What these rules leave today (F-15):** 1,606 player-games from 5.0.14 on (the 161 measured 5.0.17 ones included), and **11 of 54 cells pass**: ZvT plat and dia, ZvZ gold and plat, TvZ plat, TvT gold and plat, TvP plat, PvZ gold and plat, PvT gold. Masters and GM have at most 8 players per cell from 5.0.14 on, often 0 to 5. So the band tool stops until S05 brings replays for the other 43 cells. The rule on lopsided games costs 8 cells (19 without it, 13 at 500).
 
 A **cell** is one league in one matchup from one race's side: silver to GM (6) × ZvT, ZvP, ZvZ, TvZ, TvT, TvP, PvZ, PvT, PvP (9) = 54 cells. Pro is counted apart.
+
+### 0.3 Redirect to 5.0: rate at the player's own MMR (2026-12-30)
+
+**Why.** S04 and S07 measured how sure the league lines are. With about 20 players per league, the line between two leagues below masters moves by about one league up or down when other players are drawn (95 % range 2 to 3 league steps; masters 1.3, GM 1.0, pro 0.6). League medians, one curve over MMR, wider curves and splines all land there; halving it would need about 4 times as many players per league. So "this value plays like plat" cannot be told apart from gold or diamond below masters.
+
+**What instead.** The replay holds every ladder player's MMR (`scaledRating`, readable through the mod API's generic `get`; spike 2026-12-30: equal to the corpus index on 4 replays). Each key gets curves of its percentiles over MMR, and a player's value is rated among the players at the player's own MMR: a real percentile ("faster than 70 % of players at 3,450 MMR"), not a guess of a league. It answers the coaching question (where is this player weak for the player's level) and does not depend on where one league ends.
+
+**The maintainer's decisions (2026-12-30)**
+
+| Topic | Decision |
+|---|---|
+| Scope | Rating at the player's MMR is part of Epic 27, release **5.0**. |
+| Failing cells | Warnings, not a stop (OQ-11 revised; §0.2). |
+| Games without MMR (customs, vs AI, tournaments) | **One setting only:** the player's league and tier on the Larva hub, no MMR field (league and tier need no server). |
+| Hub section | A collapsible section "league, tier": expanded while empty, collapsed once set. |
+| Replay page | **One pair of combos per page**, at the top: `league [icon ▾] tier [N ▾]`, prefilled from the hub setting, changeable; the page's ranks follow every change. Shown **only when a player of the page has no MMR**; ladder players are rated at their own MMR. |
+| League icons | **Scelight's own icons**: `ILeague.getRicon()` of the mod API (the icons Scelight paints); the league's name when an icon is missing. |
+
+**What this means for the numbers.** A percentile at one MMR rests on the games near it (an effective size of 30 within about 150 MMR), so it is itself only sure to about 10 to 15 points: the text rounds it (OQ-16).
 
 ## 1. What we know (measured 2026-12-21)
 
@@ -146,6 +166,15 @@ The first three shape the epic. The rest can take the default.
 | OQ-11 | A cell that fails the rules? | `n/a`, or merge with the neighbor league (`plat/dia`). | Merge when both together pass, else `n/a`. |
 | OQ-12 | League limits of the season the game was played in (F-14)? | Keep season 69 for all, or limits per season. | Per season, if OQ-7's site has them. Else keep 69. |
 | OQ-13 | Release? | One release with all new bands, or trial bands first. | A before-and-after table for the maintainer, then one release (4.6; planned as 4.4 until Epic 28 took that number, 2026-12-22, then 4.5 until Epic 29 took it, 2026-12-23). Players' ranks will move, so the changelog says why. |
+
+### 4.1 Open questions of the redirect (2026-12-30)
+
+| # | Question | Options | Recommendation |
+|---|---|---|---|
+| OQ-14 | Multi page: a game in the pool without MMR? | The hub setting; the page's combos as on the replay page; leave the game unrated. | The hub setting: the pool mixes games, one pair of combos would rate all of them. |
+| OQ-15 | The Zerg capacity ranking (branch `epic30-capacity-ranking`, waiting for this epic): in 5.0? | In 5.0, rated the same way; later. | In 5.0: it waits for these bands anyway, and one release changes all ranks once. |
+| OQ-16 | How exact is the percent? | Steps of 5; steps of 10; words (low, middle, high). | Steps of 10 ("top 30 %"): the estimate is about ±10 to 15 points. |
+| OQ-17 | The rank text. | Keep `top 30% plat 2` (percent real, label = the player's own league and tier); `30% at 3,450`; words. | Keep the shape the players know: `top 30% plat 2`; the tooltip names the MMR, the server and the median there. |
 
 ## 5. Plan
 
