@@ -159,5 +159,39 @@ class PercentileTest(unittest.TestCase):
         self.assertIsNone(mc.values_at(curves, 900.0))
 
 
+
+class OutcomeBalanceTest(unittest.TestCase):
+    """S10: wins and losses weigh half each inside a key's cohort."""
+
+    @staticmethod
+    def game(weight, cohort="Gold"):
+        import curve_inputs as cin
+        return cin.Obs(None, 1.0, weight, "p", ("ZvT", cohort), cohort)
+
+    def test_three_wins_and_one_loss_weigh_half_each_and_keep_the_total(self):
+        import curve_inputs as cin
+        games = [self.game(1.0), self.game(1.0), self.game(1.0), self.game(1.0)]
+        out = cin.balance_outcomes(games, [cin.WIN, cin.WIN, cin.WIN, cin.LOSS])
+        self.assertAlmostEqual(sum(g.weight for g in out[:3]), 2.0)
+        self.assertAlmostEqual(out[3].weight, 2.0)
+
+    def test_ratios_inside_an_outcome_stay(self):
+        import curve_inputs as cin
+        out = cin.balance_outcomes([self.game(1.0), self.game(3.0), self.game(2.0)], [cin.WIN, cin.WIN, cin.LOSS])
+        self.assertAlmostEqual(out[1].weight / out[0].weight, 3.0)
+        self.assertAlmostEqual(sum(g.weight for g in out), 6.0)
+
+    def test_cohorts_balance_apart_and_a_one_sided_cohort_keeps_its_weights(self):
+        import curve_inputs as cin
+        games = [self.game(1.0), self.game(3.0), self.game(5.0, "pro"), self.game(7.0, "pro")]
+        out = cin.balance_outcomes(games, [cin.WIN, cin.LOSS, cin.WIN, cin.WIN])
+        self.assertEqual([g.weight for g in out], [2.0, 2.0, 5.0, 7.0])
+
+    def test_ties_and_unknown_results_keep_their_weights(self):
+        import curve_inputs as cin
+        out = cin.balance_outcomes([self.game(1.0), self.game(3.0), self.game(4.0)], [cin.WIN, cin.LOSS, "Tie"])
+        self.assertEqual([g.weight for g in out], [2.0, 2.0, 4.0])
+
+
 if __name__ == "__main__":
     unittest.main()

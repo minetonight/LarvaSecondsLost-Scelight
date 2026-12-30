@@ -29,7 +29,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S07 | Final bands from one MMR curve per key, stability check | in work: the curve (maintainer, 2026-12-30) |
 | S08 | 8-worker games: no ranks; train times of 98310 and 98745 | done 2026-12-22 |
 | S09 | Goldens, help, docs, release | replaced by S16 (release 5.0) |
-| S10 | Wins and losses weigh half each where the outcome moves a value (statistical review F5) | open |
+| S10 | Wins and losses weigh half each where the outcome moves a value (statistical review F5) | done 2026-12-30: in the curves |
 | S11 | The player's MMR in the module | done 2026-12-30 |
 | S12 | Percentile curves over MMR for every rated key | done 2026-12-30: `ant MMR_CURVES` |
 | S13 | Rating at the player's MMR in the module | done 2026-12-30 |
@@ -103,6 +103,14 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 - **Not done:** the capacity targets (`production_band_writer.targets`) stay unweighted pro medians; the S02 test on 5.0.17 games waits for dumps over the new lists (S04).
 
 
+
+### S10 Wins and losses weigh half each (done 2026-12-30)
+
+**Why.** The statistical review's F5: the outcome moves some values (Late larva: winners float larva while ahead; SQ: winners +1.5 to +11), and the corpus is not even (ladder Zerg rows 47 % wins, pro rows 65 %).
+
+**Done.** `curve_inputs.balance_outcomes`: inside every key's league cohort and the pro cohort, the wins and the losses each get half of the cohort's weight; ratios inside an outcome stay; ties, unknown results and a cohort with only one outcome keep their weights. The result comes from the milestone dumps (`result`, every player-game). Applied to every key: where the outcome does not move a value it changes nothing that matters. Tests: `test_mmr_curve.OutcomeBalanceTest` (4), run by `ant MMR_CURVES`.
+
+**Effect** (old against new curves, same corpus). At each MMR of a curve, the old median sits at the 50th percentile ± 0.3 points of the new curve (median over the 139 keys; at most 5.7 points: `milestone.SUPPLY_200.ZVT`), below the 10-point steps of the text. Larva keys within 0.5 points, SQ within 2.1. The pro tier starts move under 1 %; `production.workerprod.TVP.MID` lost its pro tier start (the pros' median no longer beats the GM curve's best). Goldens: two ranks moved, nothing else: reactor slots on `epic24-multi-nozerg` `like GM` → `like Master` (the S12 report's one-league overshoot), and one pro's minerals SQ on `epic24-resources` `like pro` → `like GM`. The ladder corpus was already close to even, so the balance matters most for the pros.
 
 ### S11 The player's MMR in the module
 

@@ -657,7 +657,7 @@ segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAS,17600,18400,EMPTY,29
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAS,18400,21563,YELLOW,310
 sq,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,-,-,-,LiquidMaNa,PROTOSS,PVZ,18753,18677,117,580,2425,134,373,1859,122,206,565,81,134
 label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,RESOURCES,Resources available (134 SQ) like pro
-label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,MINERALS,Minerals available (122 SQ) like pro
+label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,MINERALS,Minerals available (122 SQ) like GM
 label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,GAS,Gas available (81 SQ)
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,RESOURCES,1,1920,EMPTY,267
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,RESOURCES,1920,2240,YELLOW,392

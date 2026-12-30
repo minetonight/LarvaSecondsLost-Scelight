@@ -5,14 +5,20 @@ reader over the tool's own dump, with the corpus weights of S03, so a curve sees
 tool's bands. The larva and milestone readers keep only (value, weight): they get weights that remember their player-game
 (``GameWeight``), so the game of every value is known without a second reader.
 
+S10 (statistical review F5): the game's outcome moves some values (Late larva, SQ; winners float larva while ahead), and the
+corpus is not even (ladder Zerg 47 % wins, pro rows 65 %). Inside every key's league cohort and the pro cohort, wins and losses
+therefore weigh half each (``balance_outcomes``); a cohort with only wins or only losses, and ties or unknown results, keep their
+weights. It is applied to every key: where the outcome does not move a value, the balance changes nothing that matters.
+
 Keys carry their tool's prefix: ``larva.spawned.EARLY``, ``milestone.DRONES_44.ALL``, ``supply.PREVENTIVE_OVERLORDS.ZVP``,
 ``production.workerprod.TVZ.EARLY``, ``sq.sq.ZVP``. Values are in the band file's unit (supply and production shares per mille).
 """
 from __future__ import annotations
 
+import csv
 import json
 import sys
-from collections import namedtuple
+from collections import defaultdict, namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -135,6 +141,41 @@ def sq_values(weights: dict) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------------------------------------------- outcomes
+
+WIN, LOSS = "Victory", "Defeat"
+
+
+def outcomes() -> dict:
+    """(file stem, player) -> "Victory", "Defeat", "Tie" or "Unknown", from the milestone dumps (they hold every player-game)."""
+    out = {}
+    for dump in DUMPS["milestone"]:
+        with dump.open(encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                out[(cw.stem(row["file"]), row["player"])] = row["result"]
+    return out
+
+
+def balance_outcomes(games: list, results: list) -> list:
+    """S10: the weights of one key's games with wins and losses at half each inside every cohort; the cohort's total stays.
+
+    ``results`` holds each game's outcome in the same order. Ties, unknown results and a cohort without both outcomes keep their
+    weights; the balanced rows share what the others leave of the cohort's total.
+    """
+    totals = defaultdict(lambda: defaultdict(float))
+    for game, result in zip(games, results):
+        totals[game.cohort][result if result in (WIN, LOSS) else None] += game.weight
+    out = []
+    for game, result in zip(games, results):
+        cohort = totals[game.cohort]
+        if result not in (WIN, LOSS) or cohort[WIN] <= 0 or cohort[LOSS] <= 0:
+            out.append(game)
+            continue
+        half = (cohort[WIN] + cohort[LOSS]) / 2.0
+        out.append(game._replace(weight=game.weight * half / cohort[result]))
+    return out
+
+
 # ---------------------------------------------------------------------------------------------------------------- all keys
 
 
@@ -165,6 +206,7 @@ def all_series(leagues: dict) -> list:
     readers = [("larva", larva_values, zerg), ("milestone", milestone_values, both), ("supply", supply_values, both),
                ("production", production_values, tp), ("sq", sq_values, both)]
     facts = index_facts(leagues)
+    results = outcomes()
     out = []
     for tool, reader, weights in readers:
         values = reader(weights)
@@ -176,5 +218,6 @@ def all_series(leagues: dict) -> list:
             for value, game, weight in triples:
                 x, person, cell, cohort = facts[game]
                 games.append(Obs(x, float(value), weight, person, cell, cohort))
-            out.append(Series("%s.%s" % (tool, key), higher, games))
+            balanced = balance_outcomes(games, [results.get(game, "Unknown") for _, game, _ in triples])
+            out.append(Series("%s.%s" % (tool, key), higher, balanced))
     return out
