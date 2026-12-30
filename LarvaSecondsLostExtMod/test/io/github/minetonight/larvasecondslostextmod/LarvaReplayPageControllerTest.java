@@ -85,8 +85,26 @@ public class LarvaReplayPageControllerTest {
         controller.attach( view );
         controller.requestAnalysis( "x" );
         controller.onAnalysisSucceeded( queue.lastId(), LarvaPageLeagueFixture.summaryOf( report ) );
+        drainEdt();
         view.calls.clear();
         return view;
+    }
+
+    /**
+     * Runs what the EDT has queued: a hub league set off the EDT posts the page's re-rating there, and without this it may
+     * arrive after the test cleared the view's calls.
+     */
+    private static void drainEdt() {
+        try {
+            javax.swing.SwingUtilities.invokeAndWait( new Runnable() {
+                @Override
+                public void run() {
+                    // nothing: only waits for the events queued before it
+                }
+            } );
+        } catch ( final Exception e ) {
+            throw new AssertionError( "the EDT did not drain: " + e );
+        }
     }
 
     private String tooltips() {
