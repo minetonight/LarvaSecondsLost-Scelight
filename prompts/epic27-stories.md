@@ -5,7 +5,7 @@
 | **Epic** | [epic27-clean-corpus-bands.md](epic27-clean-corpus-bands.md) (decisions in §0.2, F-*, OQ-*) |
 | **Replays to find** | [epic27-replay-targets.md](epic27-replay-targets.md) |
 | **Created** | 2026-12-22 |
-| **Status** | S01, S02, S03 and S08 done. S04 first run on 2026-12-30 (the maintainer: work with the corpus as it is). S07 curve built. Redirected to release 5.0 on 2026-12-30: rating at the player's own MMR (epic §0.3), stories S11 to S16. |
+| **Status** | **Done 2026-12-30: released as 5.0.** Every story done or closed (S05 stays open as the maintainer's own replay hunting; S07's bands became S12's curves; S09 became S16). Redirected to release 5.0 on 2026-12-30: rating at the player's own MMR (epic §0.3), stories S11 to S18. |
 
 Written for the agents that implement Epic 27 and for the maintainer who reviews them.
 
@@ -23,10 +23,10 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S01 | Corpus index | done 2026-12-22: `ant CORPUS_INDEX` |
 | S02 | Age and server test, all rated metrics | done 2026-12-22: `corpus_drift.py`, report `benchmark-data/exports/corpus-drift.md`; the 5.0.17 comparison follows S03 |
 | S03 | Eligible player-games, weights, weighted medians in the five band tools | done 2026-12-22: `corpus_weights.py`; every band target stops on failing cells (all fail today) |
-| S04 | First bands, before-and-after report | first run 2026-12-30: `benchmark-data/exports/epic27-first-bands.md`; failing cells are warnings (OQ-11 revised) |
-| S05 | More replays (sc2replaystats, by hand with the agent's help) | in work by the maintainer |
+| S04 | First bands, before-and-after report | done 2026-12-30: `benchmark-data/exports/epic27-first-bands.md`; failing cells are warnings (OQ-11 revised) |
+| S05 | More replays (sc2replaystats, by hand with the agent's help) | closed for 5.0; more replays feed a later refit (`ant MMR_CURVES`) |
 | S06 | Outlier player-games down-weighted, an alternative corpus and its curves (maintainer, 2026-12-30) | done 2026-12-30: adopted |
-| S07 | Final bands from one MMR curve per key, stability check | in work: the curve (maintainer, 2026-12-30) |
+| S07 | Final bands from one MMR curve per key, stability check | done 2026-12-30: the curve; the module reads S12's curves instead of bands |
 | S08 | 8-worker games: no ranks; train times of 98310 and 98745 | done 2026-12-22 |
 | S09 | Goldens, help, docs, release | replaced by S16 (release 5.0) |
 | S10 | Wins and losses weigh half each where the outcome moves a value (statistical review F5) | done 2026-12-30: in the curves |
@@ -35,7 +35,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S13 | Rating at the player's MMR in the module | done 2026-12-30 |
 | S14 | Hub setting: league and tier | done |
 | S15 | Replay page: league and tier combos | done |
-| S16 | Help, legends, goldens, release 5.0 | texts done 2026-12-30; the release waits for the maintainer's OK |
+| S16 | Help, legends, goldens, release 5.0 | done 2026-12-30: released as 5.0 |
 | S17 | Replay page: one row for the buttons, the league boxes and the timelines' title, now *Macro timelines* (maintainer, 2026-12-30) | done |
 | S18 | Ladder replay page: the league boxes show the MMR's league and tier, locked (maintainer, 2026-12-30) | done |
 
@@ -237,6 +237,10 @@ Replaces S09. The help page explains the percentile in plain words, the MMR sour
 - **Release notes:** `prompts/release-5.0-notes.md` (was the 4.7 draft): steps, contents, before-and-after, the Changes line.
 - **Goldens:** regenerated in S13 and S10; unchanged by S14, S15 and the capacity merge.
 - **Left:** the release by RELEASING.md (version 5.0.0; the maintainer pushes).
+
+**Release (2026-12-30, maintainer: "Release, commit and finish the epic 27").** Version 5.0.0 (Scelight folder `5.0`); the Changes line, the manifest's benchmark line (the MMR in the replay, or the league set on the hub or the page) and a new Zerg screenshot on the landing page (pro ZvP at Diamond 3, `like Diamond` to `like pro`, green and red). `ant TEST` 1027 OK, the 8 golden targets pass, `BUILD_RELEASE` and `CHECK_RELEASE` pass; installed locally, the ladder ZvZ of 2026-04-03 opens ranked with the locked `3,132 MMR: League [Platinum] tier [2]`. `PUBLISH_RELEASE` committed `Larva Seconds Lost 5.0` in the Pages clone; the maintainer pushes, then `ant SMOKE_CHECK_RELEASE`. Screenshots for the knowhow: `knowhow/epic27-screenshots/`.
+- **Found on the way:** `LarvaReplayPageControllerTest.aCustomGameRatesAtTheHubsLeagueThenAtThePagesChoice` failed about one run in three: the hub's league set off the EDT posts the page's re-rating there, and it could land after the test cleared the view's calls. `showGame` now drains the EDT first (6 of 6 runs OK).
+- **Golden runs need Scelight stopped:** with a Scelight JVM running, the golden runs write empty dumps and every golden target fails.
 
 ### S17 One header row (maintainer, 2026-12-30)
 

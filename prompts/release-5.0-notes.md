@@ -1,6 +1,6 @@
 # Release notes draft: 5.0
 
-**Status:** draft, Epic 27 done except S06 (outlier players, waiting for the maintainer's decision) and the publish. Release **5.0** (a major version: every rank changes meaning). It was planned as 4.4, 4.5, 4.6 and 4.7 before; the maintainer redirected Epic 27 to 5.0 on 2026-12-30 ("the end goal is a major release 5.0").
+**Status:** released 2026-12-30 (version 5.0.0, Scelight folder `5.0`; committed in the Pages clone, the maintainer pushes). Release **5.0** (a major version: every rank changes meaning). It was planned as 4.4, 4.5, 4.6 and 4.7 before; the maintainer redirected Epic 27 to 5.0 on 2026-12-30 ("the end goal is a major release 5.0").
 
 ## On release (RELEASING.md, step 2)
 

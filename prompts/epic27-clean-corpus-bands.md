@@ -1,6 +1,6 @@
 # Epic 27 — A clean, balanced replay corpus and new bands
 
-**Status:** all questions decided (0.2; 2026-12-22). S01–S03 and S08 done on `epic27-clean-corpus`; S04–S07 and S09 wait for corpus replays. Created 2026-12-21.
+**Status:** **done, released as 5.0 on 2026-12-30.** All questions decided (0.2; 2026-12-22). Stories and results: [epic27-stories.md](epic27-stories.md); screenshots: `knowhow/epic27-screenshots/`. Created 2026-12-21.
 
 **Release: 5.0** (maintainer, 2026-12-30: the epic now also rates each player against players at the player's own MMR, §0.3; an unreleased Epic 27 until then is fine). Earlier: **4.6** (maintainer, 2026-12-23). This epic was planned as 4.4; the corpus takes longer to fill, so Epic 28's difference lanes shipped first as 4.4 (2026-12-22) and Epic 29's gap histograms take 4.5 (2026-12-23). Notes draft: `prompts/release-4.6-notes.md` (on `main`).
 
