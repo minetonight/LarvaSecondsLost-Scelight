@@ -26,6 +26,7 @@ import java.util.List;
  * click there (Epic 31: the time lines' mouse handling without a mouse)</li>
  * <li>{@code page-scroll <label> <y>}: scrolls that page's view to the y, as the scroll bar does (Epic 31: the time boxes follow the
  * visible top)</li>
+ * <li>{@code page-marks <label>}: logs each player's axis ticks, their labels, times, label rows and tooltips (Epic 33)</li>
  * </ul>
  */
 final class LarvaDevReplayCommands {
@@ -46,6 +47,7 @@ final class LarvaDevReplayCommands {
         registry.register( c.pageGroups() );
         registry.register( c.pageGaps() );
         registry.register( c.pageLines() );
+        registry.register( c.pageMarks() );
         registry.register( c.pagePress() );
         registry.register( c.pageScroll() );
     }
@@ -94,6 +96,21 @@ final class LarvaDevReplayCommands {
                 final LarvaTimeLines lines = timeline.getTimeLines();
                 return LarvaDevCommandResult.ok( "lines " + text( lines.get( LarvaTimeLines.FIRST ) ) + " " + text( lines.get( LarvaTimeLines.SECOND ) )
                         + ( lines.spanText() == null ? "" : ", span " + lines.spanText() ) );
+            }
+        };
+    }
+
+    private LarvaDevCommand pageMarks() {
+        return new EdtCommand( "page-marks" ) {
+            @Override
+            LarvaDevCommandResult run( final List< String > args ) {
+                if ( args.size() != 1 )
+                    return LarvaDevCommandResult.fail( "usage: page-marks <label>" );
+                final LarvaReplayPageController controller = controllerOf( args.get( 0 ) );
+                if ( controller == null || !( controller.getView() instanceof LarvaReplayPageComp ) )
+                    return LarvaDevCommandResult.fail( "no shown single-replay page '" + args.get( 0 ) + "'" );
+                final List< String > lines = ( (LarvaReplayPageComp) controller.getView() ).getTimelinePreviewComp().describeAxisMarks();
+                return LarvaDevCommandResult.ok( "axis marks of " + args.get( 0 ), lines );
             }
         };
     }
