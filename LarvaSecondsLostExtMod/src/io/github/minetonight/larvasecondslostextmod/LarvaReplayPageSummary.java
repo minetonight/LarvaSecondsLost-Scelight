@@ -71,4 +71,16 @@ public class LarvaReplayPageSummary {
         return larvaAnalysisReport;
     }
 
+    /**
+     * @return this replay's summary with its timeline model built again from the same report, so every rank reads the report's
+     *         current league (Epic 27, S15); this summary without a report. Cheap next to the analysis: no replay is read.
+     */
+    LarvaReplayPageSummary rerated() {
+        if ( larvaAnalysisReport == null )
+            return this;
+        final LarvaTimelineModel model = new LarvaTimelineModelBuilder().build( replaySummary, integrationMode, larvaAnalysisReport,
+                previewWindowStartMs, previewWindowEndMs );
+        return new LarvaReplayPageSummary( replaySummary, integrationMode, model, previewWindowStartMs, previewWindowEndMs, larvaAnalysisReport );
+    }
+
 }

@@ -34,7 +34,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S12 | Percentile curves over MMR for every rated key | done 2026-12-30: `ant MMR_CURVES` |
 | S13 | Rating at the player's MMR in the module | done 2026-12-30 |
 | S14 | Hub setting: league and tier | done |
-| S15 | Replay page: league and tier combos | open, after S13, S14 |
+| S15 | Replay page: league and tier combos | done |
 | S16 | Help, legends, goldens, release 5.0 | last |
 
 ### S01 Corpus index
@@ -183,6 +183,15 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 **Do.** One pair at the top of the page, the same component as S14, prefilled from the hub setting. Shown only when a player of the page has no MMR; it rates those players only. A change re-rates the page at once (all tables, the milestone and supply rails, the SQ lanes, the T/P tables). It never changes the hub setting.
 
 **Done when.** A page test: a custom game with the setting gold 2 rates at gold 2; switching to dia 1 changes the ranks; a ladder game shows no combos. Checked in a running Scelight in both themes.
+
+**Result (2026-12-30).**
+- **Page.** Below the page's buttons: `Players without an MMR:  League: [icon Gold ▾] tier [2 ▾]` (`LarvaPageLeagueBar`, the S14 picker), with the hint "Ranks the players without an MMR (customs, vs AI, tournaments) at this league, on this page only. The league on the Larva hub stays as it is." Hidden when every player has an MMR, and while the page is busy or failed. Prefilled with the page's choice, else the hub's league, else empty (the ranks then read the level only, no colour).
+- **Re-rate.** A complete choice (a league and its tier) goes to `LarvaReplayPageController.choosePageLeague`: the report's `LarvaPageLeague` takes it, and `LarvaReplayPageSummary.rerated()` builds the timeline model again from the same report (no replay is read), so the tables, the milestone and supply rails, the SQ lanes and the T/P tables all read it. `LarvaTimelinePreviewComp.setReratedTimelineModel` swaps the model and keeps the time lines, the gap choices and the open groups. An incomplete choice keeps the ranks.
+- **The hub.** A page without its own choice follows the hub: each controller listens to `LarvaHubLeague` and re-rates a page with a player without an MMR (`followHub`). A page with its own choice keeps it; the page never changes the hub. The page's choice survives Refresh (a new report gets it before it is shown).
+- **Dev command** `page-league <label> [<league> [<tier>]|hub]`: logs `page=… hub=… combos=shown '…'|hidden` and each player's level.
+- **Tests.** `LarvaPageLeagueBarTest` (5: hidden for a ladder game, the hub's league prefilled, empty without it, the page's choice first, only a complete choice re-rates) and six controller tests on a small report (`LarvaPageLeagueFixture`): gold 2 from the hub, then diamond 1 from the page changes every tooltip; a hub change re-rates a page that follows it, not one with its own choice, not a ladder game; the choice survives Refresh. 1021 tests.
+- **Checked live** (dark and light) on a game vs the AI: the hub's Gold 2 showed and coloured the ranks; diamond 1 on the page re-rated it (the phase table's `▲ like Master`/`▲ like Diamond` turned plain), the hub stayed Gold 2 and the time lines stayed; `hub` went back to the hub's league; clearing the hub emptied the combos (level only). A ladder game showed no combos.
+- **Not done:** the multi page reads the hub's league when it aggregates; a later hub change does not re-rate an open multi page (its Refresh does).
 
 ### S16 Help, legends, goldens, release 5.0
 

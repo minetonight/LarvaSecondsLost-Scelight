@@ -328,6 +328,19 @@ public class LarvaTimelinePreviewComp extends JPanel {
         repaint();
     }
 
+    /**
+     * The same replay's model with new ranks (Epic 27, S15): unlike {@link #setTimelineModel} the time lines, the gap choices and the open
+     * groups stay, as the replay is the same.
+     *
+     * @param timelineModel the re-rated model of the replay shown
+     */
+    void setReratedTimelineModel( final LarvaTimelineModel timelineModel ) {
+        this.timelineModel = timelineModel;
+        updatePreferredHeight();
+        revalidate();
+        repaint();
+    }
+
     @Override
     protected void paintComponent( final Graphics g_ ) {
         super.paintComponent( g_ );

@@ -27,6 +27,8 @@ import java.util.List;
  * <li>{@code page-scroll <label> <y>}: scrolls that page's view to the y, as the scroll bar does (Epic 31: the time boxes follow the
  * visible top)</li>
  * <li>{@code page-marks <label>}: logs each player's axis ticks, their labels, times, label rows and tooltips (Epic 33)</li>
+ * <li>{@code page-league <label> [<league> [<tier>]|hub]}: chooses the page's league and tier as its combos do, or makes the page follow
+ * the hub again; logs the page's league, whether the combos show, and each player's level (Epic 27, S15)</li>
  * </ul>
  */
 final class LarvaDevReplayCommands {
@@ -50,6 +52,7 @@ final class LarvaDevReplayCommands {
         registry.register( c.pageMarks() );
         registry.register( c.pagePress() );
         registry.register( c.pageScroll() );
+        registry.register( c.pageLeague() );
     }
 
     private LarvaDevCommand pageScroll() {
@@ -300,6 +303,40 @@ final class LarvaDevReplayCommands {
                     lines.add( "legend " + LarvaTimelineLegend.labelOf( race ).toLowerCase( java.util.Locale.ROOT ) + ": "
                             + LarvaTimelineLegend.text( module.getLegendContent( race ) ) );
                 return LarvaDevCommandResult.ok( "state=" + controller.getState() + " replay=" + controller.getReplayFile() + " lines=" + lines.size(), lines );
+            }
+        };
+    }
+
+    private LarvaDevCommand pageLeague() {
+        return new EdtCommand( "page-league" ) {
+            @Override
+            LarvaDevCommandResult run( final List< String > args ) {
+                if ( args.isEmpty() )
+                    return LarvaDevCommandResult.fail( "usage: page-league <label> [bronze..master 1-3 | gm | pro | hub]" );
+                final LarvaReplayPageController controller = controllerOf( args.get( 0 ) );
+                if ( controller == null || !( controller.getView() instanceof LarvaReplayPageComp ) )
+                    return LarvaDevCommandResult.fail( "no shown single-replay page '" + args.get( 0 ) + "'" );
+                final LarvaPageLeagueBar bar = ( (LarvaReplayPageComp) controller.getView() ).getLeagueBar();
+                final List< String > choice = args.subList( 1, args.size() );
+                if ( choice.size() == 1 && "hub".equals( choice.get( 0 ) ) ) {
+                    controller.choosePageLeague( null );
+                } else if ( !choice.isEmpty() ) {
+                    final LarvaLeagueTier tier = LarvaDevHubCommands.parseLeague( choice );
+                    if ( tier == null )
+                        return LarvaDevCommandResult.fail( "usage: page-league <label> [bronze..master 1-3 | gm | pro | hub]" );
+                    bar.getPicker().setChoice( tier ); // the combos show it, then the page re-rates as after a pick
+                    controller.choosePageLeague( tier );
+                }
+                final LarvaReplayPageSummary summary = controller.getSummary();
+                final LarvaAnalysisReport report = summary == null ? null : summary.getLarvaAnalysisReport();
+                final List< String > lines = new ArrayList< String >();
+                if ( report != null )
+                    for ( final String player : report.getRaceByPlayerName().keySet() ) {
+                        final LarvaRater rater = report.getRater( player );
+                        lines.add( player + ": " + ( !rater.isRanked() ? "not ranked" : rater.hasLevel() ? rater.getDescription() : "level only" ) );
+                    }
+                return LarvaDevCommandResult.ok( "page=" + controller.getPageLeague() + " hub=" + LarvaHubLeague.get() + " combos="
+                        + ( bar.isVisible() ? "shown '" + bar.getPicker().getChoice() + "'" : "hidden" ), lines );
             }
         };
     }

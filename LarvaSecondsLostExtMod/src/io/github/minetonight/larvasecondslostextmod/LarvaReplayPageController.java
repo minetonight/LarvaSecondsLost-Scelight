@@ -4,6 +4,8 @@ import hu.scelightapibase.service.log.ILogger;
 
 import java.nio.file.Path;
 
+import javax.swing.SwingUtilities;
+
 /**
  * State of one single-replay sub-page, bound to exactly one replay. It lives as long as the page, independent of the
  * page component: Scelight creates the component lazily on first selection (S01), so a page that was added without
@@ -37,6 +39,25 @@ final class LarvaReplayPageController {
     private LarvaReplayPageView view;
     private volatile boolean disposed;
 
+    /** The page's league (Epic 27, S15); kept for Refresh, which makes a new report. Null: the page follows the hub. */
+    private LarvaLeagueTier pageLeague;
+
+    /** Re-rates a page that follows the hub when the hub's league changes (S15). */
+    private final LarvaHubLeague.Listener hubListener = new LarvaHubLeague.Listener() {
+        @Override
+        public void hubLeagueChanged( final LarvaLeagueTier tier ) {
+            if ( SwingUtilities.isEventDispatchThread() )
+                followHub();
+            else
+                SwingUtilities.invokeLater( new Runnable() {
+                    @Override
+                    public void run() {
+                        followHub();
+                    }
+                } );
+        }
+    };
+
     /**
      * Creates the controller in the BUSY state; call {@link #requestAnalysis} to start the first analysis.
      *
@@ -48,6 +69,7 @@ final class LarvaReplayPageController {
         this.replayFile = replayFile;
         this.queue = queue;
         this.logger = logger;
+        LarvaHubLeague.addListener( hubListener );
     }
 
     /** @return the replay this page is bound to; never changes */
@@ -110,7 +132,7 @@ final class LarvaReplayPageController {
         if ( disposed )
             return;
         lastSourceDescription = sourceDescription;
-        summary = result;
+        summary = withPageLeague( result );
         errorMessage = result == null ? failureMessage : null;
         state = result == null ? State.ERROR : State.READY;
     }
@@ -137,10 +159,10 @@ final class LarvaReplayPageController {
         if ( isStale( requestId ) )
             return;
         state = State.READY;
-        summary = result;
+        summary = withPageLeague( result );
         errorMessage = null;
         if ( view != null )
-            view.showSummary( result );
+            view.showSummary( summary );
     }
 
     /** Called on the EDT with a failed analysis. Results of disposed pages and superseded requests are dropped. */
@@ -159,9 +181,53 @@ final class LarvaReplayPageController {
         if ( disposed )
             return;
         disposed = true;
+        LarvaHubLeague.removeListener( hubListener );
         view = null;
         summary = null;
         logger.debug( "[larva-replay] page disposed, pending results are dropped: " + replayFile );
+    }
+
+    /** @return the page's own league (Epic 27, S15); null while the page follows the hub */
+    LarvaLeagueTier getPageLeague() {
+        return pageLeague;
+    }
+
+    /**
+     * The page's league and tier (Epic 27, S15): the players without an MMR are ranked at it from now on, also after Refresh. The
+     * hub's setting stays. Ignored without a finished analysis.
+     *
+     * @param tier the page's choice; null follows the hub again
+     */
+    void choosePageLeague( final LarvaLeagueTier tier ) {
+        final LarvaAnalysisReport report = summary == null ? null : summary.getLarvaAnalysisReport();
+        if ( disposed || state != State.READY || report == null )
+            return;
+        pageLeague = tier;
+        report.getPageLeague().choose( tier );
+        rerate();
+    }
+
+    /** The hub's league changed: a page that follows it and has a player without an MMR is ranked again. */
+    void followHub() {
+        final LarvaAnalysisReport report = summary == null ? null : summary.getLarvaAnalysisReport();
+        if ( disposed || state != State.READY || report == null || pageLeague != null || !report.hasPlayerWithoutMmr() )
+            return;
+        rerate();
+    }
+
+    private void rerate() {
+        summary = summary.rerated();
+        if ( view != null )
+            view.showRerated( summary );
+    }
+
+    /** @return a new result ranked at the page's league, if the page has one (Refresh makes a new report) */
+    private LarvaReplayPageSummary withPageLeague( final LarvaReplayPageSummary result ) {
+        final LarvaAnalysisReport report = result == null ? null : result.getLarvaAnalysisReport();
+        if ( pageLeague == null || report == null || !report.hasPlayerWithoutMmr() )
+            return result;
+        report.getPageLeague().choose( pageLeague );
+        return result.rerated();
     }
 
     private boolean isStale( final long requestId ) {

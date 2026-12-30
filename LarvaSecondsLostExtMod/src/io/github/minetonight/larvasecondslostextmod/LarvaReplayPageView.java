@@ -14,6 +14,12 @@ interface LarvaReplayPageView {
     /** Shows the finished analysis. */
     void showSummary( LarvaReplayPageSummary summary );
 
+    /**
+     * Shows the same analysis with new ranks (Epic 27, S15: the page's or the hub's league changed): the time lines, the gap choices
+     * and the open groups stay.
+     */
+    void showRerated( LarvaReplayPageSummary summary );
+
     /** Shows the error state of a failed analysis. */
     void showError( Path replayFile, String sourceDescription, String errorMessage );
 

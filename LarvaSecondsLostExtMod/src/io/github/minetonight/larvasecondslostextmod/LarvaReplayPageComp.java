@@ -44,6 +44,9 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
 
     private java.util.List< LarvaRace > legendRaces = java.util.Collections.emptyList();
 
+    /** The page's league and tier for the players without an MMR (Epic 27, S15); hidden for a ladder game. */
+    private final LarvaPageLeagueBar leagueBar;
+
 
     /**
      * Creates the component and renders the controller's current state (the component is created lazily, so the
@@ -62,6 +65,12 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
 
         statusLabel = new JLabel( LarvaReplayHeaderText.READY, module.getLarvaIcon().get(), SwingConstants.LEADING );
         timelinePreviewComp = new LarvaTimelinePreviewComp();
+        leagueBar = new LarvaPageLeagueBar( new LarvaScelightLeagueIcons(), new LarvaPageLeagueBar.Listener() {
+            @Override
+            public void pageLeagueChosen( final LarvaLeagueTier tier ) {
+                controller.choosePageLeague( tier );
+            }
+        } );
 
         buildGui();
         controller.attach( this );
@@ -104,7 +113,8 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
 
         final JPanel northPanel = new JPanel( new BorderLayout( 0, 8 ) );
         northPanel.add( headerPanel, BorderLayout.NORTH );
-        northPanel.add( buttonPanel, BorderLayout.SOUTH );
+        northPanel.add( buttonPanel, BorderLayout.CENTER );
+        northPanel.add( leagueBar, BorderLayout.SOUTH ); // Epic 27, S15: only for a game with a player without an MMR
 
         // E23-S28: the title row above the painted timeline; a legend per race of the replay behind its tip icon (maintainer 2026-12-16)
         setLegendRaces( java.util.Collections.< LarvaRace >emptyList() );
@@ -180,6 +190,7 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
             return;
         setStatus( LarvaReplayHeaderText.busy( replayFile ), null );
         timelinePreviewComp.setTimelineModel( null );
+        leagueBar.showFor( null );
     }
 
     /**
@@ -195,6 +206,20 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
         timelinePreviewComp.setTimelineModel( summary.getTimelineModel() );
         final LarvaAnalysisReport report = summary.getTimelineModel() == null ? null : summary.getTimelineModel().getLarvaAnalysisReport();
         setLegendRaces( LarvaTimelineLegend.racesOf( report == null ? null : report.getRaceByPlayerName().values() ) );
+        leagueBar.showFor( summary.getLarvaAnalysisReport() );
+    }
+
+    /**
+     * Shows the same replay with new ranks (Epic 27, S15): the page's or the hub's league changed.
+     *
+     * @param summary the re-rated summary
+     */
+    @Override
+    public void showRerated( final LarvaReplayPageSummary summary ) {
+        if ( !requireEdt( "showRerated" ) )
+            return;
+        timelinePreviewComp.setReratedTimelineModel( summary.getTimelineModel() );
+        leagueBar.showFor( summary.getLarvaAnalysisReport() );
     }
 
     /** Shows the title, then a legend tip icon and the race's name for each race (Zerg, Terran, Protoss order). */
@@ -233,6 +258,7 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
         // the details pane was the error's only place: the line shows the reason cut short, the tooltip all of it
         setStatus( LarvaReplayHeaderText.error( errorMessage ), LarvaReplayHeaderText.errorTooltip( replayFile, errorMessage ) );
         timelinePreviewComp.setTimelineModel( null );
+        leagueBar.showFor( null );
     }
 
     /** Component methods must only run on the EDT (AC-9); a violation is logged and the update skipped. */
@@ -241,6 +267,11 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
             return true;
         module.logger.error( "[larva-replay] " + operation + " called off the EDT on thread '" + Thread.currentThread().getName() + "'; ignored" );
         return false;
+    }
+
+    /** @return the page's league bar (dev command {@code page-league}, Epic 27) */
+    LarvaPageLeagueBar getLeagueBar() {
+        return leagueBar;
     }
 
     /** @return the timeline component (dev snapshots, Epic 21) */

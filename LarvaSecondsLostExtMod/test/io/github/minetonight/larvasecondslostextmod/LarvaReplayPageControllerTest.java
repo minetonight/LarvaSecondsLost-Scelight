@@ -11,6 +11,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -49,6 +50,11 @@ public class LarvaReplayPageControllerTest {
         }
 
         @Override
+        public void showRerated( final LarvaReplayPageSummary summary ) {
+            calls.add( "rerated" );
+        }
+
+        @Override
         public void showError( final Path replayFile, final String sourceDescription, final String errorMessage ) {
             calls.add( "error:" + errorMessage );
         }
@@ -61,6 +67,94 @@ public class LarvaReplayPageControllerTest {
     public void setUp() {
         queue = new FakeQueue();
         controller = new LarvaReplayPageController( FILE, queue, new StdErrLogger( false, false ) );
+        LarvaHubLeague.load( null );
+    }
+
+    @After
+    public void tearDown() {
+        controller.dispose();
+        LarvaHubLeague.load( null );
+    }
+
+    private static final LarvaLeagueTier GOLD_2 = LarvaLeagueTier.of( LarvaLeague.GOLD, 2 );
+    private static final LarvaLeagueTier DIAMOND_1 = LarvaLeagueTier.of( LarvaLeague.DIAMOND, 1 );
+
+    /** Analyzes the report's game on a page with a view attached; @return the view */
+    private FakeView showGame( final LarvaAnalysisReport report ) {
+        final FakeView view = new FakeView();
+        controller.attach( view );
+        controller.requestAnalysis( "x" );
+        controller.onAnalysisSucceeded( queue.lastId(), LarvaPageLeagueFixture.summaryOf( report ) );
+        view.calls.clear();
+        return view;
+    }
+
+    private String tooltips() {
+        return LarvaPageLeagueFixture.phaseTooltips( controller.getSummary() );
+    }
+
+    @Test
+    public void aCustomGameRatesAtTheHubsLeagueThenAtThePagesChoice() {
+        LarvaHubLeague.set( GOLD_2 );
+        final FakeView view = showGame( LarvaPageLeagueFixture.customGame() );
+        final String atGold = tooltips();
+        assertTrue( atGold, atGold.contains( "Gold 2 (" + LarvaHubLeague.SOURCE + ")" ) );
+
+        controller.choosePageLeague( DIAMOND_1 );
+        final String atDiamond = tooltips();
+        assertTrue( atDiamond, atDiamond.contains( "Diamond 1 (" + LarvaPageLeague.PAGE_SOURCE + ")" ) );
+        assertFalse( atDiamond.contains( "Gold 2" ) );
+        assertEquals( java.util.Arrays.asList( "rerated" ), view.calls );
+        assertEquals( DIAMOND_1, controller.getPageLeague() );
+        assertEquals( "the hub stays", GOLD_2, LarvaHubLeague.get() );
+    }
+
+    @Test
+    public void aHubChangeReratesAPageThatFollowsTheHub() {
+        LarvaHubLeague.set( GOLD_2 );
+        final FakeView view = showGame( LarvaPageLeagueFixture.customGame() );
+        LarvaHubLeague.set( DIAMOND_1 ); // off the EDT in the test: the listener posts to it
+        controller.followHub();
+        assertTrue( view.calls.contains( "rerated" ) );
+        assertTrue( tooltips().contains( "Diamond 1 (" + LarvaHubLeague.SOURCE + ")" ) );
+    }
+
+    @Test
+    public void aHubChangeLeavesAPageWithItsOwnChoice() {
+        LarvaHubLeague.set( GOLD_2 );
+        final FakeView view = showGame( LarvaPageLeagueFixture.customGame() );
+        controller.choosePageLeague( DIAMOND_1 );
+        view.calls.clear();
+        LarvaHubLeague.set( LarvaLeagueTier.of( LarvaLeague.MASTER, 3 ) );
+        controller.followHub();
+        assertTrue( view.calls.isEmpty() );
+        assertTrue( tooltips().contains( "Diamond 1" ) );
+    }
+
+    @Test
+    public void aLadderGameIsNotReratedByTheHub() {
+        final FakeView view = showGame( LarvaPageLeagueFixture.ladderGame() );
+        LarvaHubLeague.set( GOLD_2 );
+        controller.followHub();
+        assertTrue( view.calls.isEmpty() );
+        assertFalse( tooltips().contains( "Gold 2" ) );
+    }
+
+    @Test
+    public void thePagesLeagueSurvivesRefresh() {
+        LarvaHubLeague.set( GOLD_2 );
+        showGame( LarvaPageLeagueFixture.customGame() );
+        controller.choosePageLeague( DIAMOND_1 );
+        controller.requestAnalysis( LarvaModuleHubActions.SOURCE_REFRESH );
+        controller.onAnalysisSucceeded( queue.lastId(), LarvaPageLeagueFixture.summaryOf( LarvaPageLeagueFixture.customGame() ) );
+        assertTrue( tooltips().contains( "Diamond 1 (" + LarvaPageLeague.PAGE_SOURCE + ")" ) );
+    }
+
+    @Test
+    public void choosingWithoutAFinishedAnalysisIsIgnored() {
+        controller.requestAnalysis( "x" );
+        controller.choosePageLeague( DIAMOND_1 );
+        assertNull( controller.getPageLeague() );
     }
 
     @Test
