@@ -6,7 +6,7 @@
 | **Asked** | 2026-12-30, the maintainer: "make ticks on the time line that is currently with only start time 00:00 and end time xx:yy. make colored ticks with EG, MG, LG, EG for the four game phases for each player, some good color, same color. then add colored tick for the milestones reached, colored by group: worker milestones (tool icon x NN), supply milestones (x/200), queens (NxQ). all the labels below the ticks must be short. hover on the short texts tell the full milestone name and the time. feature version 4.6.3" |
 | **Release** | **4.6.3** (maintainer), published only after the maintainer confirms |
 | **Stories** | [epic33-stories.md](epic33-stories.md) |
-| **Status** | S01–S07 done; S08 built (`BUILD_RELEASE` passed), waiting for the maintainer to confirm publishing |
+| **Status** | Done: 4.6.3 released 2026-12-30 (pushed, smoke check OK) |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
 

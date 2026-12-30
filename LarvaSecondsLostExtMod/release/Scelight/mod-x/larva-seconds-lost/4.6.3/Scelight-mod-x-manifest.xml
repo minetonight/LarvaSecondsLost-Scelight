@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <extModManifestBean v="1">
     <name>Larva Seconds Lost</name>
-    <version major="4" minor="6" revision="2" v="1"/>
+    <version major="4" minor="6" revision="3" v="1"/>
     <buildInfo v="1">
-        <buildNumber>339</buildNumber>
-        <date>2026-12-30T01:27:39.568+02:00</date>
+        <buildNumber>347</buildNumber>
+        <date>2026-12-30T02:28:11.010+02:00</date>
     </buildInfo>
     <apiVersion major="1" minor="5" revision="2" v="1"/>
     <folder>larva-seconds-lost</folder>
@@ -38,6 +38,7 @@
                 <li><b>Multi analysis:</b> pooled tables for All games and each matchup, for one or two target races and up to two tracked players; games without a Zerg count too.</li>
                 <li><b>Milestones:</b> when you reached 44, 55, 66 and 80 drones and 100, 150 and 200 supply, ranked per matchup against league bands, for one replay and as your median over many.</li>
                 <li><b>Time lines:</b> a left and a right click on the replay page's rails set two dotted time lines with their times and the time between them, as the markers of Scelight's charts. A replay opens with them at the starts of mid and late game.</li>
+                <li><b>Axis ticks:</b> each player's time axis marks the starts of mid, late and end game and the milestones reached, with short colored labels and the full name and time on hover.</li>
                 <li><b>Dark theme and font size:</b> the Larva pages are dark by default; a check box on the Larva hub switches them to light, and a dropdown sets the font size of the replay and multi replay pages, both remembered after a restart.</li>
                 <li><b>Updates:</b> the module checks its home page for new versions and can install them for you (restart Scelight to use the new version).</li>
             </ul>

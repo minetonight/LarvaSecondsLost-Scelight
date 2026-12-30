@@ -4,7 +4,8 @@
 |---|---|
 | **Epic** | [prompts/epic33-axis-marks.md](epic33-axis-marks.md) (D-01 to D-08) |
 | **Created** | 2026-12-30 |
-| **Status** | S01–S07 done; S08 built, waiting for the maintainer to confirm publishing |
+| **Status** | Done: 4.6.3 released 2026-12-30 |
+| **Commits** | 8058692 (S01 to S04), 86ec96f (S05, S06), 749d49a (S07, S08 notes), then the "released" commit |
 | **Precedence** | 1. the maintainer's decisions (epic §2) → 2. this file → 3. the rest of the epic |
 
 Written for the agents that implement Epic 33 and for the maintainer who reviews them afterwards.
@@ -121,3 +122,5 @@ Written for the agents that implement Epic 33 and for the maintainer who reviews
 **Files:** `release/release.properties`, `release/site/index-template.html`, `release/resources/Scelight-mod-x-manifest-template.xml`.
 
 **Do:** version 4.6.3, changelog line, manifest bullet; `BUILD_RELEASE`; after the maintainer confirms `PUBLISH_RELEASE` and a commit in the Pages clone; the maintainer pushes; `SMOKE_CHECK_RELEASE`; the "released" commit.
+
+**Done:** pushed 2026-12-30, smoke check OK, merged into `main`.
