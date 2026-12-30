@@ -11,11 +11,16 @@ rated (curve_inputs.py). Run `limits` and `curves` after the band tools: `ant MM
 Usage:
     python3 benchmark-data/tools/mmr_curve_writer.py limits [--output <file>]
     python3 benchmark-data/tools/mmr_curve_writer.py curves [--output <file>] [--report <file>] [--rounds N]
+                                                            [--outliers <flags.json> | --no-outliers]
+
+Outliers (Epic 27, S06): the player-games of the flag file (corpus_outliers.py; by default the committed
+benchmark-data/exports/corpus-outlier-flags.json) weigh a quarter. --no-outliers builds the curves of the uncleaned corpus.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import random
 import sys
 from collections import defaultdict
@@ -32,6 +37,7 @@ MODULE = ROOT / "LarvaSecondsLostExtMod/src/io/github/minetonight/larvasecondslo
 LIMITS_FILE = MODULE / "larva-league-limits.properties"
 CURVES_FILE = MODULE / "larva-mmr-curves.properties"
 REPORT_FILE = ROOT / "benchmark-data/exports/mmr-curves.md"
+OUTLIER_FILE = ROOT / "benchmark-data/exports/corpus-outlier-flags.json"
 STEP = 100.0                 # grid of the module's curves, Europe-scale MMR
 ROUNDS = 200                 # bootstrap rounds of the median's 95 % range
 LEAGUES = ("Silver", "Gold", "Platinum", "Diamond", "Master", "GrandMaster")
@@ -147,7 +153,7 @@ def curve_lines(fit: dict) -> list:
     return lines
 
 
-def curves_text(fits: list, snapshot: dict) -> str:
+def curves_text(fits: list, snapshot: dict, outliers: int = 0) -> str:
     import mmr_curve as mc
     lines = ["# MMR curves of the rated keys (Epic 27, S12). Written by benchmark-data/tools/mmr_curve_writer.py curves; do not edit by hand.",
              "# Corpus: the five band tools' dumps and weights (S03). Scale: Europe MMR of MMR-Ranges season %s; other servers map onto it"
@@ -157,21 +163,28 @@ def curves_text(fits: list, snapshot: dict) -> str:
              "# <key>.x: grid MMR. <key>.pNN: the value that beats NN %% of the games at that MMR (curves never cross). medianWorse,",
              "# medianBetter: the 95 %% range of the median (bootstrap by players, %d rounds). pro: the pros' p10..p90. proStart:" % ROUNDS,
              "# halfway between the median at the GM games' MMR and the pro median, only when pro is better. Values in the band file's unit."]
+    if outliers:
+        lines.append("# Outliers (S06): %d flagged player-games (short, idle or one-sided games, provisional or smurf accounts, macro far above the"
+                     " own MMR) weigh a quarter." % outliers)
     lines = [line.replace("%%", "%") for line in lines]
     for fit in fits:
         lines += curve_lines(fit)
     return "\n".join(lines) + "\n"
 
 
-def write_curves(output: Path, report: Path, rounds: int) -> int:
+def write_curves(output: Path, report: Path, rounds: int, outliers: Path = None) -> int:
     import curve_inputs
     import mmr_curve as mc
     import mmr_curve_report
     snapshot = bb.load_snapshot()
-    series = curve_inputs.all_series(snapshot["leagues"])
+    factors = None
+    if outliers is not None:
+        import corpus_outliers
+        factors = {tuple(key.split("|", 1)): corpus_outliers.FACTOR for key in json.loads(outliers.read_text(encoding="utf-8"))}
+    series = curve_inputs.all_series(snapshot["leagues"], factors=factors)
     with ProcessPoolExecutor() as pool:
         fits = list(pool.map(fit_key, [(one, rounds, mc.league_starts(snapshot["leagues"])) for one in series]))
-    output.write_text(curves_text(fits, snapshot), encoding="ascii")
+    output.write_text(curves_text(fits, snapshot, len(factors or {})), encoding="ascii")
     mmr_curve_report.write(fits, series, snapshot, report)
     print("Wrote %s (%d keys) and %s" % (bb.rel(output), sum(1 for fit in fits if fit["curves"].xs), bb.rel(report)))
     return 0
@@ -186,11 +199,13 @@ def main(argv: list) -> int:
     curves.add_argument("--output", type=Path, default=CURVES_FILE)
     curves.add_argument("--report", type=Path, default=REPORT_FILE)
     curves.add_argument("--rounds", type=int, default=ROUNDS)
+    curves.add_argument("--outliers", type=Path, default=OUTLIER_FILE)
+    curves.add_argument("--no-outliers", dest="outliers", action="store_const", const=None)
     args = parser.parse_args(argv)
     if args.command == "limits":
         return write_limits(args.output)
     if args.command == "curves":
-        return write_curves(args.output, args.report, args.rounds)
+        return write_curves(args.output, args.report, args.rounds, args.outliers)
     return 2
 
 

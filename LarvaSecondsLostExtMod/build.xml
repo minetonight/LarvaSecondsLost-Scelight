@@ -317,13 +317,26 @@
     <target name="MMR_CURVES" depends="CORPUS_INDEX"
             description="Epic 27 S11/S12: tests the curves, writes larva-league-limits.properties and larva-mmr-curves.properties from the five band tools' dumps (run the *_BANDS targets first), and benchmark-data/exports/mmr-curves.md.">
         <exec executable="python3" dir="${repoFolder}/benchmark-data/tools" failonerror="true">
-            <arg line="-m unittest test_mmr_curve" />
+            <arg line="-m unittest test_mmr_curve test_corpus_outliers" />
         </exec>
         <exec executable="python3" dir="${repoFolder}" failonerror="true">
             <arg line="benchmark-data/tools/mmr_curve_writer.py limits" />
         </exec>
         <exec executable="python3" dir="${repoFolder}" failonerror="true">
             <arg line="benchmark-data/tools/mmr_curve_writer.py curves" />
+        </exec>
+    </target>
+
+    <target name="CORPUS_OUTLIERS"
+            description="Epic 27 S06: asks SC2Pulse (sc2pulse.nephest.com, network) for the corpus players' season teams, then rewrites benchmark-data/exports/corpus-outlier-flags.json, the player-games that weigh a quarter in MMR_CURVES. Run MMR_CURVES afterwards.">
+        <exec executable="python3" dir="${repoFolder}/benchmark-data/tools" failonerror="true">
+            <arg line="-m unittest test_corpus_outliers" />
+        </exec>
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg line="benchmark-data/tools/sc2pulse_history.py fetch" />
+        </exec>
+        <exec executable="python3" dir="${repoFolder}" failonerror="true">
+            <arg line="benchmark-data/tools/corpus_outliers.py" />
         </exec>
     </target>
 

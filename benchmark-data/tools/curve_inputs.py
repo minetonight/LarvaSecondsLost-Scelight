@@ -47,7 +47,7 @@ TP = ("Terran", "Protoss")
 
 # One player-game of a key: its index row's facts and its value. x: Europe-scale MMR (ladder games), None for pro games.
 Obs = namedtuple("Obs", "x value weight person cell cohort")
-Series = namedtuple("Series", "key higher games")
+Series = namedtuple("Series", "key higher games ids", defaults=(None,))  # ids: each game's (file stem, player), when asked
 
 
 class GameWeight(float):
@@ -222,8 +222,12 @@ def index_facts(leagues: dict) -> dict:
     return facts
 
 
-def all_series(leagues: dict) -> list:
-    """[Series] of every rated key of the five tools, in band-file order."""
+def all_series(leagues: dict, with_ids: bool = False, factors: dict = None) -> list:
+    """[Series] of every rated key of the five tools, in band-file order.
+
+    with_ids: each Series also lists its games' (file stem, player). factors: (file stem, player) -> a factor on that game's weight
+    (S06: the outlier games of the alternative corpus weigh a quarter), applied before the outcome balance.
+    """
     zerg = cw.tool_weights(bb.ZERG)
     tp = cw.tool_weights(TP)
     both = dict(zerg)
@@ -242,7 +246,8 @@ def all_series(leagues: dict) -> list:
             games = []
             for value, game, weight in triples:
                 x, person, cell, cohort = facts[game]
-                games.append(Obs(x, float(value), weight, person, cell, cohort))
+                factor = factors.get(game, 1.0) if factors else 1.0
+                games.append(Obs(x, float(value), weight * factor, person, cell, cohort))
             balanced = balance_outcomes(games, [results.get(game, "Unknown") for _, game, _ in triples])
-            out.append(Series("%s.%s" % (tool, key), higher, balanced))
+            out.append(Series("%s.%s" % (tool, key), higher, balanced, [game for _, game, _ in triples] if with_ids else None))
     return out
