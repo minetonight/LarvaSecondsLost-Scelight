@@ -192,6 +192,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
         final String[] headers = new String[ phases.length ];
         final String[][] cells = new String[ PHASE_ROW_LABELS.length ][ phases.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ PHASE_ROW_LABELS.length ][ phases.length ];
+        final String[][] tooltips = new String[ PHASE_ROW_LABELS.length ][ phases.length ];
         for ( int column = 0; column < phases.length; column++ ) {
             final LarvaAggregatedPhaseCell cell = player.getPhaseCell( bucket, phases[ column ] );
             headers[ column ] = LarvaPhaseHeaderLabels.resolve( phases[ column ] );
@@ -201,19 +202,22 @@ final class LarvaMultiAnalysisViewModelBuilder {
             cells[ 3 ][ column ] = LarvaStatFormat.formatRate( cell.getSpawnedPerHatchPerMinute() );
             cells[ 4 ][ column ] = textOrNotAvailable( cell.getSpawnedRanking() );
             bold[ 4 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpawnedRankingValue() ); // E20-S12: league inside the bands
+            tooltips[ 4 ][ column ] = LarvaTableViewModel.tooltipOf( cell.getSpawnedRankingValue() );
             cells[ 5 ][ column ] = LarvaStatFormat.formatRate( cell.getMissedPerHatchPerMinute() );
             cells[ 6 ][ column ] = textOrNotAvailable( cell.getMissedRanking() );
             bold[ 6 ][ column ] = LarvaTableViewModel.boldLabel( cell.getMissedRankingValue() );
+            tooltips[ 6 ][ column ] = LarvaTableViewModel.tooltipOf( cell.getMissedRankingValue() );
             // Epic 22: pooled larva gap with mean rounds per game, its ranking, pooled larva wait (not rated: OQ-10)
             cells[ 7 ][ column ] = larvaGapText( cell );
             cells[ 8 ][ column ] = textOrNotAvailable( cell.getSpendingGapRanking() );
             bold[ 8 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpendingGapRankingValue() );
+            tooltips[ 8 ][ column ] = LarvaTableViewModel.tooltipOf( cell.getSpendingGapRankingValue() );
             cells[ 9 ][ column ] = LarvaStatFormat.formatSeconds( cell.getLarvaWaitLoops() );
             cells[ 10 ][ column ] = LarvaTerranProtossTableViewModels.capacity( cell.getProductionCapacity() );
         }
         final int games = player.getGameCount( bucket );
         return new LarvaTableViewModel( bucketTitle( bucket, games ), LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, PHASE_ROW_LABELS, cells,
-                bold );
+                bold ).withCellTooltips( tooltips );
     }
 
     /** @return {@code 15.7s (42 rounds)}: the pooled larva gap and the mean rounds per game, rounded; {@code n/a} without a kept gap */
@@ -230,6 +234,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
         final String[] rowLabels = new String[ 2 * milestones.length ];
         final String[][] cells = new String[ 2 * milestones.length ][ buckets.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ 2 * milestones.length ][ buckets.length ];
+        final String[][] tooltips = new String[ 2 * milestones.length ][ buckets.length ];
         for ( int column = 0; column < buckets.length; column++ )
             headers[ column ] = buckets[ column ].getLabel();
         for ( int m = 0; m < milestones.length; m++ ) {
@@ -244,9 +249,10 @@ final class LarvaMultiAnalysisViewModelBuilder {
                     bold[ row ][ column ] = LarvaTableViewModel.bold( 0, LarvaGameClock.format( cell.getMedianLoop().intValue() ).length() );
                 cells[ row + 1 ][ column ] = cell.getRanking();
                 bold[ row + 1 ][ column ] = LarvaTableViewModel.boldLabel( cell.getRankingValue() ); // E20-S12: league inside the bands
+                tooltips[ row + 1 ][ column ] = LarvaTableViewModel.tooltipOf( cell.getRankingValue() );
             }
         }
-        return new LarvaTableViewModel( MILESTONE_TITLE, MILESTONE_CORNER_LABEL, headers, rowLabels, cells, bold );
+        return new LarvaTableViewModel( MILESTONE_TITLE, MILESTONE_CORNER_LABEL, headers, rowLabels, cells, bold ).withCellTooltips( tooltips );
     }
 
     /** Epic 21: per bucket the pooled preventive share (percent bold), its ranking, blocks per game and the median blocked time. */
@@ -255,20 +261,23 @@ final class LarvaMultiAnalysisViewModelBuilder {
         final String[] headers = new String[ buckets.length ];
         final String[][] cells = new String[ SUPPLY_ROW_LABELS.length ][ buckets.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ SUPPLY_ROW_LABELS.length ][ buckets.length ];
+        final String[][] tooltips = new String[ SUPPLY_ROW_LABELS.length ][ buckets.length ];
         for ( int column = 0; column < buckets.length; column++ ) {
             headers[ column ] = buckets[ column ].getLabel();
-            supplyColumn( player.getSupplyCell( buckets[ column ] ), cells, bold, column );
+            supplyColumn( player.getSupplyCell( buckets[ column ] ), cells, bold, tooltips, column );
         }
-        return new LarvaTableViewModel( SUPPLY_TITLE, SUPPLY_CORNER_LABEL, headers, SUPPLY_ROW_LABELS, cells, bold );
+        return new LarvaTableViewModel( SUPPLY_TITLE, SUPPLY_CORNER_LABEL, headers, SUPPLY_ROW_LABELS, cells, bold ).withCellTooltips( tooltips );
     }
 
     /** Fills one bucket's column of a Supply Management table: the share (percent bold), its ranking, blocks per game, blocked time. */
-    static void supplyColumn( final LarvaAggregatedSupplyCell cell, final String[][] cells, final LarvaTableViewModel.Bold[][] bold, final int column ) {
+    static void supplyColumn( final LarvaAggregatedSupplyCell cell, final String[][] cells, final LarvaTableViewModel.Bold[][] bold,
+            final String[][] tooltips, final int column ) {
         cells[ 0 ][ column ] = cell.getShareText();
         if ( cell.getBlockEndingProviders() > 0 )
             bold[ 0 ][ column ] = LarvaTableViewModel.bold( 0, cell.getShareText().indexOf( ' ' ) );
         cells[ 1 ][ column ] = textOrNotAvailable( cell.getRanking().getText() );
         bold[ 1 ][ column ] = LarvaTableViewModel.boldLabel( cell.getRanking() );
+        tooltips[ 1 ][ column ] = LarvaTableViewModel.tooltipOf( cell.getRanking() );
         cells[ 2 ][ column ] = cell.getBlocksPerGameText();
         cells[ 3 ][ column ] = cell.getBlockedText();
     }

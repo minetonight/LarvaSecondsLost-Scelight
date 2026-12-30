@@ -1060,13 +1060,14 @@ public class LarvaTimelineModelBuilder {
             return laneMap;
         for ( final Map.Entry< String, io.github.minetonight.larvasecondslostextmod.production.TerranProtossPlayerAnalysis > entry : larvaAnalysisReport
                 .getTerranProtossByPlayerName().entrySet() ) {
-            final LarvaProductionLaneModel section = new LarvaProductionLaneModelBuilder().build( entry.getKey(), entry.getValue() );
+            final LarvaProductionLaneModel section = new LarvaProductionLaneModelBuilder().build( entry.getKey(), entry.getValue(),
+                    larvaAnalysisReport.getRater( entry.getKey() ) );
             final LarvaPlayerMilestones milestones = milestonesMap == null ? null : milestonesMap.get( entry.getKey() );
             if ( milestones != null )
                 section.milestoneTable = LarvaTerranProtossTableViewModels.milestoneTable( milestones, entry.getValue() );
             section.overview = LarvaProductionLaneModelBuilder.overviewLine( entry.getValue() )
                     + LarvaPlayerMmr.overviewSuffix( larvaAnalysisReport.getPlayerMmr( entry.getKey() ) ); // Epic 27, S11
-            section.phaseTable = LarvaTerranProtossTableViewModels.phaseTable( entry.getValue() );
+            section.phaseTable = LarvaTerranProtossTableViewModels.phaseTable( entry.getValue(), larvaAnalysisReport.getRater( entry.getKey() ) );
             addReadouts( section, larvaAnalysisReport.getResourceSnapshotsByPlayerName().get( entry.getKey() ) );
             laneMap.put( entry.getKey(), section );
         }
@@ -1137,7 +1138,7 @@ public class LarvaTimelineModelBuilder {
             final List< LarvaPlayerResourceSnapshot > snapshots = larvaAnalysisReport.getResourceSnapshotsByPlayerName().get( playerName );
             final LarvaMatchupBucket matchup = replaySummary == null ? null : replaySummary.getPlayerMatchup( playerName );
             milestonesMap.put( playerName, new LarvaPlayerMilestones( matchup, LarvaMilestoneCalculator.compute( snapshots,
-                    larvaAnalysisReport.getQueenBirthLoopsByPlayerName().get( playerName ) ), larvaAnalysisReport.isRanked( playerName ) ) );
+                    larvaAnalysisReport.getQueenBirthLoopsByPlayerName().get( playerName ) ), larvaAnalysisReport.getRater( playerName ) ) );
         }
         return milestonesMap;
     }

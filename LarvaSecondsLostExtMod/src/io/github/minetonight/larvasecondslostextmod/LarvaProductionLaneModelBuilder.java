@@ -61,6 +61,11 @@ final class LarvaProductionLaneModelBuilder {
 
     /** @return the section of the player */
     LarvaProductionLaneModel build( final String playerName, final TerranProtossPlayerAnalysis playerAnalysis ) {
+        return build( playerName, playerAnalysis, LarvaRater.LEVEL_ONLY );
+    }
+
+    /** @return the section of the player, the uptime ranked at the player's level (Epic 27, S13) */
+    LarvaProductionLaneModel build( final String playerName, final TerranProtossPlayerAnalysis playerAnalysis, final LarvaRater rater ) {
         analysis = playerAnalysis;
         structures = playerAnalysis.getStructures();
         production = playerAnalysis.getProduction();
@@ -69,7 +74,7 @@ final class LarvaProductionLaneModelBuilder {
         final ProductionGroup townhalls = playerAnalysis.getRace() == LarvaRace.TERRAN ? ProductionGroup.TOWNHALLS : ProductionGroup.NEXUSES;
         final List< StructureLife > townhallLives = structures.getLives( townhalls );
         final String uptimeLine = townhallUptimeLine( playerAnalysis.getRace(), playerAnalysis.getSkillMetrics(),
-                LarvaTerranProtossTableViewModels.townhallUptimeRanking( playerAnalysis ) );
+                LarvaTerranProtossTableViewModels.townhallUptimeRanking( playerAnalysis, rater ) );
         if ( uptimeLine != null )
             rows.add( new Row( RowKind.TEXT, uptimeLine, null, 0, 0 ) );
         for ( int i = 0; i < townhallLives.size(); i++ )
@@ -109,7 +114,7 @@ final class LarvaProductionLaneModelBuilder {
 
     /**
      * @param ranking the uptime's rank, or null / {@code n/a} for none
-     * @return {@code CC uptime until 6:00: 93% (top 30% dia) · 3 pauses} (P1, 3.8), or null for a game that did not reach 6:00
+     * @return {@code CC uptime until 6:00: 93% (▲ like Diamond) · 3 pauses} (P1, 3.8), or null for a game that did not reach 6:00
      */
     static String townhallUptimeLine( final LarvaRace race, final PlayerSkillMetrics skill, final LarvaRanking ranking ) {
         final WindowSkillMetrics window = skill == null ? null : skill.getWindow( PlayerSkillMetrics.TO6MIN );

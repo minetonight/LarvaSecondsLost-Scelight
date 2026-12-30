@@ -19,6 +19,8 @@ import org.junit.Test;
 /** Epic 24 (E24-S06): the lanes of a player: titles, SQ per kind, segment times and the hover text (window time and bank). */
 public class LarvaResourceLanesModelBuilderTest {
 
+    private static final LarvaRater PLAT_2 = LarvaRater.ofEuropeMmr( 3450, "this player's 3,450 MMR (Platinum 2, Europe)" );
+
     /** One sample per game minute (1344 loops): banks 50, 800 (700 + 100), 2,500 (all minerals), then the end. */
     private static final List< ResourceSample > SAMPLES = Arrays.asList( new ResourceSample( 1, 50, 0, 0, 0 ),
             new ResourceSample( 1344, 700, 100, 900, 200 ), new ResourceSample( 2688, 2500, 0, 1000, 300 ), new ResourceSample( 4032, 0, 0, 0, 0 ) );
@@ -26,7 +28,7 @@ public class LarvaResourceLanesModelBuilderTest {
     @Test
     public void threeLanesInTheMaintainersOrderWithTheirSq() {
         final SpendingQuotient sq = SpendingQuotient.of( SAMPLES, 5000 );
-        final LarvaResourceLanesModel model = LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ZVT, 0 );
+        final LarvaResourceLanesModel model = LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ZVT, 0, PLAT_2 );
         assertEquals( "P", model.playerName );
         assertEquals( 3, model.lanes.size() );
         final String[] titles = { "Resources available", "Minerals available", "Gas available" };
@@ -49,22 +51,24 @@ public class LarvaResourceLanesModelBuilderTest {
         final SpendingQuotient sq = SpendingQuotient.of( SAMPLES, 5000 );
         assertEquals( Integer.valueOf( 133 ), sq.get( ResourceKind.GAS ) ); // a small gas bank on a good gas income
         final int fourMinutes = LarvaSqBenchmarkRatingFormatter.RANKED_FROM_LOOP;
-        final LarvaResourceLanesModel.Lane gas = LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ZVT, fourMinutes ).lanes
+        final LarvaResourceLanesModel.Lane gas = LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ZVT, fourMinutes, PLAT_2 ).lanes
                 .get( 2 );
         assertTrue( gas.isRanked() );
-        assertEquals( "pro", gas.ranking.getText().substring( gas.ranking.getLabelStart(), gas.ranking.getLabelEnd() ) );
+        assertEquals( LarvaMmrRating.rank( "sq.sqgas.ZVT", Double.valueOf( 133 ), PLAT_2 ).getText(), gas.ranking.getText() );
+        assertEquals( LarvaRanking.Direction.UP, gas.ranking.getDirection() );
         assertEquals( "Gas available (133 SQ) " + gas.ranking.getText(), gas.labelText() );
-        final LarvaResourceLanesModel zvz = LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ZVZ, fourMinutes );
-        assertEquals( "top 100% silver/gold", zvz.lanes.get( 1 ).ranking.getText() ); // 28 lies below the weakest tier: no bold league
+        final LarvaResourceLanesModel zvz = LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ZVZ, fourMinutes, PLAT_2 );
+        assertEquals( LarvaMmrRating.rank( "sq.sqminerals.ZVZ", Double.valueOf( zvz.lanes.get( 1 ).sq.intValue() ), PLAT_2 ).getText(),
+                zvz.lanes.get( 1 ).ranking.getText() );
         assertFalse( zvz.lanes.get( 2 ).isRanked() );
         assertEquals( "Gas available (133 SQ)", zvz.lanes.get( 2 ).labelText() );
-        assertFalse( LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ZVT, fourMinutes - 1 ).lanes.get( 2 ).isRanked() );
-        assertFalse( LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ALL, fourMinutes ).lanes.get( 2 ).isRanked() );
+        assertFalse( LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ZVT, fourMinutes - 1, PLAT_2 ).lanes.get( 2 ).isRanked() );
+        assertFalse( LarvaResourceLanesModelBuilder.build( "P", SAMPLES, sq, LarvaMatchupBucket.ALL, fourMinutes, PLAT_2 ).lanes.get( 2 ).isRanked() );
     }
 
     @Test
     public void segmentsCarryTheirGameClockTimesAndAHoverPerSampleWindow() {
-        final LarvaResourceLanesModel model = LarvaResourceLanesModelBuilder.build( "P", SAMPLES, null, null, 0 );
+        final LarvaResourceLanesModel model = LarvaResourceLanesModelBuilder.build( "P", SAMPLES, null, null, 0, PLAT_2 );
         final List< LarvaResourceLanesModel.Segment > total = model.lanes.get( 0 ).segments;
         assertEquals( 3, total.size() );
         assertEquals( LarvaGameClock.loopToMs( 1 ), total.get( 0 ).startMs );

@@ -1,7 +1,6 @@
 package io.github.minetonight.larvasecondslostextmod;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import java.io.InputStream;
@@ -12,42 +11,41 @@ import java.util.Properties;
 
 import org.junit.Test;
 
-/** The fixture bands (test/resources/larva-supply-bands-fixture.properties): ALL silver 220, gold 330, ..., GM 630, pro 750. */
+/**
+ * The Supply Management rank: since 5.0 (Epic 27, S13) the curve {@code supply.<band key>} of the share per mille at the player's level;
+ * the fixture bands (test/resources/larva-supply-bands-fixture.properties) decide the rated buckets.
+ */
 public class LarvaSupplyBenchmarkRatingFormatterTest {
+
+    private static final LarvaRater PLAT_2 = LarvaRater.ofEuropeMmr( 3450, "this player's 3,450 MMR (Platinum 2, Europe)" );
 
     private final LarvaSupplyBenchmarkRatingFormatter formatter = new LarvaSupplyBenchmarkRatingFormatter();
 
-    @Test
-    public void aShareInsideTheBandsGetsATopPercentAndABoldLeague() {
-        final LarvaRanking ranking = formatter.rank( LarvaMatchupBucket.ALL, 1, 2, 2 );
-        // 500 per mille in dia (480 to 570): 22% of the way, top 80%
-        assertEquals( "top 80% dia", ranking.getText() );
-        assertTrue( ranking.hasLabel() );
-        assertEquals( "dia", ranking.getText().substring( ranking.getLabelStart(), ranking.getLabelEnd() ) );
+    private LarvaRanking rank( final LarvaMatchupBucket bucket, final int preventive, final int blockEnding, final int blocks ) {
+        return formatter.rank( bucket, preventive, blockEnding, blocks, PLAT_2 );
     }
 
     @Test
-    public void theBestTierIsCappedAtTopFivePercent() {
-        assertEquals( "top 5% pro", formatter.rank( LarvaMatchupBucket.ALL, 4, 4, 3 ).getText() );
-    }
-
-    @Test
-    public void belowTheWeakestTierGivesAGoal() {
-        final LarvaRanking ranking = formatter.rank( LarvaMatchupBucket.ALL, 0, 3, 3 );
-        assertEquals( "aim for 22%", ranking.getText() );
-        assertFalse( ranking.hasLabel() );
+    public void theShareIsRankedPerMilleOnTheCurveOfItsBucket() {
+        assertEquals( LarvaMmrRating.rank( "supply.PREVENTIVE_OVERLORDS.ALL", Double.valueOf( 500 ), PLAT_2 ).getText(),
+                rank( LarvaMatchupBucket.ALL, 1, 2, 2 ).getText() );
+        assertEquals( LarvaMmrRating.rank( "supply.PREVENTIVE_OVERLORDS.ZVP", Double.valueOf( 650 ), PLAT_2 ).getText(),
+                rank( LarvaMatchupBucket.ZVP, 13, 20, 9 ).getText() );
+        assertEquals( LarvaRanking.Direction.UP, rank( LarvaMatchupBucket.ALL, 4, 4, 3 ).getDirection() );
+        assertEquals( LarvaRanking.Direction.DOWN, rank( LarvaMatchupBucket.ALL, 0, 3, 3 ).getDirection() );
     }
 
     @Test
     public void noBlocksAndNoOverlordsHaveTheirOwnTexts() {
-        assertEquals( LarvaSupplyBenchmarkRatingFormatter.NO_BLOCKS, formatter.rank( LarvaMatchupBucket.ALL, 0, 0, 0 ).getText() );
-        assertEquals( LarvaStatFormat.NOT_AVAILABLE, formatter.rank( LarvaMatchupBucket.ALL, 0, 0, 2 ).getText() );
+        assertEquals( LarvaSupplyBenchmarkRatingFormatter.NO_BLOCKS, rank( LarvaMatchupBucket.ALL, 0, 0, 0 ).getText() );
+        assertEquals( LarvaStatFormat.NOT_AVAILABLE, rank( LarvaMatchupBucket.ALL, 0, 0, 2 ).getText() );
     }
 
     @Test
-    public void mergedLabelsAndMatchupBuckets() {
-        assertEquals( "top 50% masters/GM", formatter.rank( LarvaMatchupBucket.ZVP, 13, 20, 9 ).getText() );
-        assertEquals( LarvaStatFormat.NOT_AVAILABLE, formatter.rank( null, 1, 2, 2 ).getText() );
+    public void unratedBucketsAndRatersAreNotAvailable() {
+        assertEquals( LarvaStatFormat.NOT_AVAILABLE, rank( null, 1, 2, 2 ).getText() );
+        assertEquals( LarvaStatFormat.NOT_AVAILABLE, rank( LarvaMatchupBucket.TVZ, 1, 2, 2 ).getText() ); // no TvZ band in the fixture
+        assertEquals( LarvaStatFormat.NOT_AVAILABLE, formatter.rank( LarvaMatchupBucket.ALL, 1, 2, 2, LarvaRater.UNRANKED ).getText() );
     }
 
     @Test
@@ -62,12 +60,10 @@ public class LarvaSupplyBenchmarkRatingFormatterTest {
         properties.setProperty( "PREVENTIVE_DEPOTS.TVZ", "silver:200,pro:700" );
         properties.setProperty( "PREVENTIVE_PYLONS.PVZ", "silver:250,pro:650" );
         properties.setProperty( "PREVENTIVE_PYLONS.PVT", "silver:300,pro:600" ); // Epic 24
-        final java.util.Map< LarvaMatchupBucket, LarvaBenchmarkTiers > bands = LarvaSupplyBenchmarkRatingFormatter.parse( properties );
+        final Map< LarvaMatchupBucket, String > bands = LarvaSupplyBenchmarkRatingFormatter.parse( properties );
         assertEquals( 3, bands.size() );
-        assertTrue( bands.containsKey( LarvaMatchupBucket.PVT ) );
-        final LarvaRanking best = LarvaSupplyBenchmarkRatingFormatter.rankShare( bands.get( LarvaMatchupBucket.TVZ ), 1000 );
-        assertEquals( "pro", best.getText().substring( best.getLabelStart(), best.getLabelEnd() ) );
-        assertEquals( "aim for 25%", LarvaSupplyBenchmarkRatingFormatter.rankShare( bands.get( LarvaMatchupBucket.PVZ ), 100 ).getText() );
+        assertEquals( "PREVENTIVE_PYLONS.PVT", bands.get( LarvaMatchupBucket.PVT ) );
+        assertEquals( "PREVENTIVE_DEPOTS.TVZ", bands.get( LarvaMatchupBucket.TVZ ) );
     }
 
     @Test( expected = IllegalArgumentException.class )
@@ -92,7 +88,7 @@ public class LarvaSupplyBenchmarkRatingFormatterTest {
             generated.load( in );
         }
         // the four Zerg buckets, TvZ and PvZ (epic 23, E23-S20), and of the new matchups only TvT, which passes the rule (Epic 24, S04)
-        final Map< LarvaMatchupBucket, LarvaBenchmarkTiers > bands = LarvaSupplyBenchmarkRatingFormatter.parse( generated );
+        final Map< LarvaMatchupBucket, String > bands = LarvaSupplyBenchmarkRatingFormatter.parse( generated );
         assertEquals( 7, bands.size() );
         assertTrue( bands.containsKey( LarvaMatchupBucket.TVZ ) && bands.containsKey( LarvaMatchupBucket.PVZ ) );
         assertTrue( bands.containsKey( LarvaMatchupBucket.TVT ) );

@@ -27,39 +27,45 @@ public class LarvaSqBenchmarkRatingFormatterTest {
         assertEquals( "sqgas", LarvaSqBenchmarkRatingFormatter.keyPrefix( ResourceKind.GAS ) );
     }
 
+    private static final LarvaRater PLAT_2 = LarvaRater.ofEuropeMmr( 3450, "this player's 3,450 MMR (Platinum 2, Europe)" );
+
+    private static final LarvaSqBenchmarkRatingFormatter FORMATTER = new LarvaSqBenchmarkRatingFormatter();
+
+    private static LarvaRanking rank( final ResourceKind kind, final LarvaMatchupBucket bucket, final Integer sq, final int gameLoops ) {
+        return FORMATTER.rank( kind, bucket, sq, gameLoops, PLAT_2 );
+    }
+
+    /** Epic 27, S13: the rank is the curve {@code sq.<kind prefix>.<matchup>} at the player's level (fixture bands and curves). */
     @Test
-    public void aValueInsideTheTiersIsRankedWithItsLeagueMarked() {
-        final Map< String, LarvaBenchmarkTiers > bands = bands( "sq.ZVT", "silver:60,gold:70,plat:80" );
-        final LarvaRanking ranking = LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, 75, LONG_GAME );
-        assertEquals( LarvaBenchmarkTiers.parse( "sq.ZVT", "silver:60,gold:70,plat:80", true ).rankTopPercent( 75, true ).getText(), ranking.getText() );
-        assertTrue( ranking.hasLabel() );
-        assertEquals( "gold", ranking.getText().substring( ranking.getLabelStart(), ranking.getLabelEnd() ) );
+    public void aValueIsRankedOnTheCurveOfItsKindAndMatchup() {
+        assertEquals( LarvaMmrRating.rank( "sq.sq.ZVT", Double.valueOf( 75 ), PLAT_2 ).getText(),
+                rank( ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, Integer.valueOf( 75 ), LONG_GAME ).getText() );
+        assertEquals( LarvaRanking.Direction.UP, rank( ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, Integer.valueOf( 130 ), LONG_GAME )
+                .getDirection() );
+        assertEquals( LarvaRanking.Direction.DOWN, rank( ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, Integer.valueOf( 50 ), LONG_GAME )
+                .getDirection() );
     }
 
     @Test
     public void eachKindAndMatchupHasItsOwnBand() {
-        final Map< String, LarvaBenchmarkTiers > bands = bands( "sqminerals.TVP", "silver:50,gold:60", "sqgas.PVP", "gold:40,dia:50" );
-        assertEquals( LarvaStatFormat.NOT_AVAILABLE,
-                LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.RESOURCES, LarvaMatchupBucket.TVP, 55, LONG_GAME ).getText() );
-        assertTrue( LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.MINERALS, LarvaMatchupBucket.TVP, 55, LONG_GAME ).hasLabel() );
-        assertEquals( LarvaStatFormat.NOT_AVAILABLE,
-                LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.MINERALS, LarvaMatchupBucket.TVT, 55, LONG_GAME ).getText() );
-        assertTrue( LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.GAS, LarvaMatchupBucket.PVP, 45, LONG_GAME ).hasLabel() );
+        assertEquals( LarvaStatFormat.NOT_AVAILABLE, rank( ResourceKind.RESOURCES, LarvaMatchupBucket.PVP, Integer.valueOf( 55 ), LONG_GAME ).getText() );
+        assertEquals( LarvaStatFormat.NOT_AVAILABLE, rank( ResourceKind.GAS, LarvaMatchupBucket.ZVZ, Integer.valueOf( 55 ), LONG_GAME ).getText() );
+        assertEquals( LarvaMmrRating.rank( "sq.sqminerals.PVP", Double.valueOf( 100 ), PLAT_2 ).getText(),
+                rank( ResourceKind.MINERALS, LarvaMatchupBucket.PVP, Integer.valueOf( 100 ), LONG_GAME ).getText() );
+        assertEquals( LarvaMmrRating.rank( "sq.sqgas.PVP", Double.valueOf( 60 ), PLAT_2 ).getText(),
+                rank( ResourceKind.GAS, LarvaMatchupBucket.PVP, Integer.valueOf( 60 ), LONG_GAME ).getText() );
     }
 
     /** OQ-5: no kind, no matchup (team games, random), the All bucket, no SQ, or a game under 4:00 read n/a. */
     @Test
     public void missingInputsAndShortGamesReadNotAvailable() {
-        final Map< String, LarvaBenchmarkTiers > bands = bands( "sq.ZVT", "silver:60,gold:70" );
-        assertSame( LarvaRanking.NOT_AVAILABLE, LarvaSqBenchmarkRatingFormatter.rank( bands, null, LarvaMatchupBucket.ZVT, 75, LONG_GAME ) );
-        assertSame( LarvaRanking.NOT_AVAILABLE, LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.RESOURCES, null, 75, LONG_GAME ) );
-        assertSame( LarvaRanking.NOT_AVAILABLE,
-                LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.RESOURCES, LarvaMatchupBucket.ALL, 75, LONG_GAME ) );
-        assertSame( LarvaRanking.NOT_AVAILABLE,
-                LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, null, LONG_GAME ) );
-        assertSame( LarvaRanking.NOT_AVAILABLE,
-                LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, 75, LONG_GAME - 1 ) );
-        assertTrue( LarvaSqBenchmarkRatingFormatter.rank( bands, ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, 75, LONG_GAME ).hasLabel() );
+        final Integer sq = Integer.valueOf( 75 );
+        assertSame( LarvaRanking.NOT_AVAILABLE, rank( null, LarvaMatchupBucket.ZVT, sq, LONG_GAME ) );
+        assertSame( LarvaRanking.NOT_AVAILABLE, rank( ResourceKind.RESOURCES, null, sq, LONG_GAME ) );
+        assertSame( LarvaRanking.NOT_AVAILABLE, rank( ResourceKind.RESOURCES, LarvaMatchupBucket.ALL, sq, LONG_GAME ) );
+        assertSame( LarvaRanking.NOT_AVAILABLE, rank( ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, null, LONG_GAME ) );
+        assertSame( LarvaRanking.NOT_AVAILABLE, rank( ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, sq, LONG_GAME - 1 ) );
+        assertTrue( rank( ResourceKind.RESOURCES, LarvaMatchupBucket.ZVT, sq, LONG_GAME ) != LarvaRanking.NOT_AVAILABLE );
     }
 
     @Test

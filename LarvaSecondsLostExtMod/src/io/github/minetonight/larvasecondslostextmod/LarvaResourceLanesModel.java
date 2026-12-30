@@ -54,7 +54,7 @@ final class LarvaResourceLanesModel {
         }
     }
 
-    /** One lane: {@code Resources available (85 SQ) top 30% dia} and its segments. */
+    /** One lane: {@code Resources available (85 SQ) like Diamond} and its segments. */
     static final class Lane {
 
         final ResourceKind kind;
@@ -88,7 +88,7 @@ final class LarvaResourceLanesModel {
             return !LarvaStatFormat.NOT_AVAILABLE.equals( ranking.getText() );
         }
 
-        /** @return the whole label as plain text, for the dumps: {@code Resources available (85 SQ) top 30% dia} */
+        /** @return the whole label as plain text, for the dumps: {@code Resources available (85 SQ) like Diamond} */
         String labelText() {
             final StringBuilder text = new StringBuilder( title );
             if ( sq != null )

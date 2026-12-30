@@ -1,5 +1,6 @@
 package io.github.minetonight.larvasecondslostextmod;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -145,6 +146,52 @@ final class LarvaTablePainter {
         return bounds;
     }
 
+    /** A cell's bounds and its tooltip. Immutable. */
+    static final class CellTooltip {
+
+        final java.awt.Rectangle bounds;
+
+        final String text;
+
+        CellTooltip( final java.awt.Rectangle bounds, final String text ) {
+            this.bounds = bounds;
+            this.text = text;
+        }
+    }
+
+    /**
+     * @return the bounds and tooltip of every cell with a tooltip (Epic 27, S13: the ranks), as {@link #paint} lays it out
+     */
+    java.util.List< CellTooltip > cellTooltips( final FontMetrics fm, final LarvaTableViewModel model, final int left, final int top ) {
+        final java.util.List< CellTooltip > out = new java.util.ArrayList<>();
+        if ( !model.hasCellTooltips() )
+            return out;
+        final int[] columnWidths = resolveColumnWidths( fm, model );
+        final int[] rowTops = rowTops( model );
+        final int tableTop = top + titleOffset( model );
+        final int cellsLeft = left + resolveMetricColumnWidth( fm, model );
+        int cellsWidth = 0;
+        for ( final int columnWidth : columnWidths )
+            cellsWidth += columnWidth;
+        for ( int row = 0; row < model.getRowCount(); row++ ) {
+            final int rowTop = tableTop + rowTops[ row ];
+            final int rowHeight = rowTops[ row + 1 ] - rowTops[ row ];
+            if ( model.isMergedRow( row ) ) {
+                if ( model.getMergedTooltip( row ) != null )
+                    out.add( new CellTooltip( new java.awt.Rectangle( cellsLeft, rowTop, cellsWidth, rowHeight ), model.getMergedTooltip( row ) ) );
+                continue;
+            }
+            int x = cellsLeft;
+            for ( int column = 0; column < columnWidths.length; column++ ) {
+                final String tooltip = model.getCellTooltip( row, column );
+                if ( tooltip != null )
+                    out.add( new CellTooltip( new java.awt.Rectangle( x, rowTop, columnWidths[ column ], rowHeight ), tooltip ) );
+                x += columnWidths[ column ];
+            }
+        }
+        return out;
+    }
+
     private void paintBackground( final Graphics2D g, final LarvaTableViewModel model, final int[] rowTops, final int left, final int top,
             final int tableWidth ) {
         g.setColor( palette.tableRow );
@@ -206,7 +253,8 @@ final class LarvaTablePainter {
                 final String cell = model.getCell( row, column );
                 final LarvaTableViewModel.Bold bold = model.getBold( row, column );
                 final int x = columnX[ column + 1 ] + columnWidths[ column ] / 2 - textWidth( fm, cell, bold ) / 2;
-                drawCell( g, fm, cell, bold, x, baseline );
+                drawCell( g, fm, cell, bold, x, baseline, rankColor( bold ) );
+                g.setColor( palette.tableText );
             }
         }
     }
@@ -215,9 +263,14 @@ final class LarvaTablePainter {
         return columnLeft + columnWidth / 2 - fm.stringWidth( text ) / 2;
     }
 
-    /** Draws a cell text, its bold part (if any) in the bold variant of the font. */
+    /** @return the color of a bold part's direction (Epic 27, S13), or null for the table's text color */
+    private Color rankColor( final LarvaTableViewModel.Bold bold ) {
+        return bold == null ? null : palette.rankColor( bold.direction );
+    }
+
+    /** Draws a cell text, its bold part (if any) in the bold variant of the font, in its color when given. */
     private static void drawCell( final Graphics2D g, final FontMetrics fm, final String text, final LarvaTableViewModel.Bold bold,
-            final int x, final int baseline ) {
+            final int x, final int baseline, final Color boldColor ) {
         if ( bold == null ) {
             g.drawString( text, x, baseline );
             return;
@@ -226,9 +279,13 @@ final class LarvaTablePainter {
         final String before = text.substring( 0, bold.start );
         final String boldPart = text.substring( bold.start, bold.end );
         final int boldX = x + fm.stringWidth( before );
+        final Color textColor = g.getColor();
         g.drawString( before, x, baseline );
         g.setFont( LarvaFonts.bold( regular ) );
+        if ( boldColor != null )
+            g.setColor( boldColor );
         g.drawString( boldPart, boldX, baseline );
+        g.setColor( textColor );
         g.setFont( regular );
         g.drawString( text.substring( bold.end ), boldX + boldWidth( fm, boldPart ), baseline );
     }

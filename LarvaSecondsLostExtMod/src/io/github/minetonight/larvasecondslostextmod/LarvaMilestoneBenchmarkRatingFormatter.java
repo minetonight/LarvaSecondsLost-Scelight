@@ -16,21 +16,14 @@ import java.util.Properties;
  * earlier loop is better. A tier starts halfway between its league median and the median of the league below, over the games that
  * reached the milestone. A label names every league of its tier ({@code plat/dia}: plat reaches it as early as dia, E20-S10).</p>
  *
- * <p>Texts: {@code top p% <label>} inside the tiers; {@code <label> pace m:ss} at or before the start of a band with a single tier
- * (only one league has enough games, E20-S10); {@code aim for m:ss} for a time later than the weakest tier, the time where it starts
- * (E20-S12; OQ-5: no percentage there, it would read like praise); {@code n/a} without a band or without a time. Inside the bands the
- * league label is marked, so the tables paint it bold.</p>
+ * <p>Since 5.0 (Epic 27, S13) the rank is read from the MMR curve of the key ({@link LarvaMmrRating}, curve key
+ * {@code milestone.<LarvaMilestone>.<LarvaMatchupBucket>}) against the player's level ({@link LarvaRater}): {@code like Diamond}, with a
+ * green ▲ or red ▼. The band file still decides which keys are rated; {@code n/a} without a band, a curve or a time.</p>
  */
 class LarvaMilestoneBenchmarkRatingFormatter {
 
     /** Band file next to this class, generated; see {@code benchmark-data/exports/milestone-bands.md}. */
     static final String BANDS_RESOURCE = "larva-milestone-bands.properties";
-
-    /** Prefix of the text for a time later than the weakest tier, before the time where that tier starts. */
-    static final String AIM_FOR = "aim for ";
-
-    /** Between label and time of a single-tier band: {@code GM/pro pace 6:47}. */
-    static final String PACE = " pace ";
 
     /** Bands by key {@code <LarvaMilestone>.<LarvaMatchupBucket>}. */
     private static final Map< String, LarvaBenchmarkTiers > BANDS = loadBands();
@@ -42,32 +35,14 @@ class LarvaMilestoneBenchmarkRatingFormatter {
      * @return ranking text, never null
      */
     String format( final LarvaMilestone milestone, final LarvaMatchupBucket bucket, final Integer loop ) {
-        return rank( milestone, bucket, loop ).getText();
+        return rank( milestone, bucket, loop, LarvaRater.LEVEL_ONLY ).getText();
     }
 
-    /** @return as {@link #format(LarvaMilestone, LarvaMatchupBucket, Integer)}, with the league label marked inside the bands */
-    LarvaRanking rank( final LarvaMilestone milestone, final LarvaMatchupBucket bucket, final Integer loop ) {
-        if ( milestone == null || bucket == null )
+    /** @return the rank of a milestone loop at the player's level; n/a without a band, a curve or a loop */
+    LarvaRanking rank( final LarvaMilestone milestone, final LarvaMatchupBucket bucket, final Integer loop, final LarvaRater rater ) {
+        if ( milestone == null || bucket == null || loop == null || !BANDS.containsKey( key( milestone, bucket ) ) )
             return LarvaRanking.NOT_AVAILABLE;
-        return rankLoop( BANDS.get( key( milestone, bucket ) ), loop );
-    }
-
-    /** @return the ranking text of a loop against the tiers (lower is better) */
-    static String formatRanking( final LarvaBenchmarkTiers tiers, final Integer loop ) {
-        return rankLoop( tiers, loop ).getText();
-    }
-
-    /** @return the ranking of a loop against the tiers (lower is better), the league label marked inside the bands */
-    static LarvaRanking rankLoop( final LarvaBenchmarkTiers tiers, final Integer loop ) {
-        if ( tiers == null || loop == null )
-            return LarvaRanking.NOT_AVAILABLE;
-        final double value = loop.doubleValue();
-        final String weakestStart = LarvaGameClock.format( (int) Math.round( tiers.weakestStart() ) );
-        if ( tiers.isWorseThanWeakest( value, false ) )
-            return LarvaRanking.plain( AIM_FOR + weakestStart );
-        if ( !tiers.hasScale() )
-            return LarvaRanking.withLabel( "", tiers.weakestLabel(), PACE + weakestStart );
-        return tiers.rankTopPercent( value, false );
+        return LarvaMmrRating.rank( "milestone." + key( milestone, bucket ), Double.valueOf( loop.doubleValue() ), rater );
     }
 
     /** @return true if the packaged band file was read and holds at least one band */

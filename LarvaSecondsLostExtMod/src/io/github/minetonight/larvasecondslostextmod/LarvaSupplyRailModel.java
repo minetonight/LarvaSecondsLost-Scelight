@@ -94,7 +94,7 @@ final class LarvaSupplyRailModel {
         return new LarvaSupplyRailModel( rank, blocksLabel, extraLabel, railEndMs, zones, lines, laneLabel, lanes );
     }
 
-    /** @return the label lines under the title: the rank line is painted with its bold league */
+    /** @return the label lines under the title: the rank line is painted with its mark bold, in its direction's color */
     List< String > getTextLines() {
         final List< String > texts = new ArrayList<>();
         texts.add( TITLE );

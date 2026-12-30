@@ -13,7 +13,8 @@ import java.util.Properties;
  * The league rankings of the spending quotients (Epic 24, 3.7): per race and matchup, against league medians
  * ({@code larva-sq-bands.properties}, written by {@code ant SQ_BANDS}). Keys are {@code sq.<bucket>} (minerals and gas),
  * {@code sqminerals.<bucket>} and {@code sqgas.<bucket>}; higher is better. A game shorter than 4:00, a game without a matchup (team
- * games, a random opponent) and a key without a band read {@code n/a} (OQ-5).
+ * games, a random opponent) and a key without a band read {@code n/a} (OQ-5). Since 5.0 (Epic 27, S13) the rank is read from the MMR
+ * curve of the key ({@link LarvaMmrRating}, curve key {@code sq.<band key>}) against the player's level.
  */
 class LarvaSqBenchmarkRatingFormatter {
 
@@ -39,18 +40,16 @@ class LarvaSqBenchmarkRatingFormatter {
 
     /**
      * @param gameLoops the game's length in loops
-     * @return {@code top 30% dia} (bold label), {@code top 100% silver} below the weakest tier, or {@code n/a}
+     * @param rater the player's level
+     * @return {@code ▲ like Diamond}, or {@code n/a}
      */
-    LarvaRanking rank( final ResourceKind kind, final LarvaMatchupBucket bucket, final Integer sq, final int gameLoops ) {
-        return rank( BANDS, kind, bucket, sq, gameLoops );
-    }
-
-    static LarvaRanking rank( final Map< String, LarvaBenchmarkTiers > bands, final ResourceKind kind, final LarvaMatchupBucket bucket,
-            final Integer sq, final int gameLoops ) {
+    LarvaRanking rank( final ResourceKind kind, final LarvaMatchupBucket bucket, final Integer sq, final int gameLoops, final LarvaRater rater ) {
         if ( kind == null || bucket == null || bucket == LarvaMatchupBucket.ALL || sq == null || gameLoops < RANKED_FROM_LOOP )
             return LarvaRanking.NOT_AVAILABLE;
-        final LarvaBenchmarkTiers tiers = bands.get( keyPrefix( kind ) + '.' + bucket.name() );
-        return tiers == null ? LarvaRanking.NOT_AVAILABLE : tiers.rankTopPercent( sq.doubleValue(), true );
+        final String key = keyPrefix( kind ) + '.' + bucket.name();
+        if ( !BANDS.containsKey( key ) )
+            return LarvaRanking.NOT_AVAILABLE;
+        return LarvaMmrRating.rank( "sq." + key, Double.valueOf( sq.doubleValue() ), rater );
     }
 
     static boolean hasBands() {

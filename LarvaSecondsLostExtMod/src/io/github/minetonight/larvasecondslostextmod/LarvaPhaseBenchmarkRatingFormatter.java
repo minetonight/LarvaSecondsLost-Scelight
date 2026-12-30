@@ -10,18 +10,15 @@ import java.util.Properties;
 /**
  * Formats player-facing benchmark rankings for phase-table metrics.
  *
- * <p>The tiers come from {@value #BANDS_RESOURCE}, written by {@code benchmark-data/tools/benchmark_bands.py} ({@code ant
- * BENCHMARK_BANDS}): per metric and phase, league labels with the value where each tier starts, weakest tier first. Replays are put
- * into leagues by MMR with the MMR-Ranges table; a tier starts halfway between its league median and the median of the league below.
- * A phase without bands shows {@code n/a}.</p>
+ * <p>The rated metrics and phases are those of {@value #BANDS_RESOURCE}, written by {@code benchmark-data/tools/benchmark_bands.py}
+ * ({@code ant BENCHMARK_BANDS}); since 5.0 (Epic 27, S13) the rank is read from the MMR curve of the key ({@link LarvaMmrRating},
+ * curve key {@code larva.<metric>.<PHASE>}) against the player's level ({@link LarvaRater}). A phase without a band or a curve shows
+ * {@code n/a}.</p>
  */
 public class LarvaPhaseBenchmarkRatingFormatter {
 
     /** Band file next to this class, generated; see {@code benchmark-data/exports/benchmark-bands.md}. */
     static final String BANDS_RESOURCE = "larva-benchmark-bands.properties";
-
-    /** Stable no-data label used by the phase table. */
-    private static final String NOT_AVAILABLE = "n/a";
 
     /** Band key prefix of larva generated per hatchery per minute (higher is better). */
     static final String SPAWNED = "spawned";
@@ -54,12 +51,12 @@ public class LarvaPhaseBenchmarkRatingFormatter {
      * @return compact ranking label
      */
     public String formatSpawnedLarvaRanking( final LarvaGamePhase phase, final Double value ) {
-        return rankSpawnedLarva( phase, value ).getText();
+        return rankSpawnedLarva( phase, value, LarvaRater.LEVEL_ONLY ).getText();
     }
 
-    /** @return the spawned-larva ranking with its league label marked when inside the bands (E20-S12) */
-    LarvaRanking rankSpawnedLarva( final LarvaGamePhase phase, final Double value ) {
-        return rank( phase == null ? null : BANDS.get( SPAWNED + '.' + phase.name() ), value, true );
+    /** @return the spawned-larva ranking at the player's level */
+    LarvaRanking rankSpawnedLarva( final LarvaGamePhase phase, final Double value, final LarvaRater rater ) {
+        return rank( SPAWNED, phase, value, rater );
     }
 
     /**
@@ -70,12 +67,12 @@ public class LarvaPhaseBenchmarkRatingFormatter {
      * @return compact ranking label
      */
     public String formatMissedLarvaRanking( final LarvaGamePhase phase, final Double value ) {
-        return rankMissedLarva( phase, value ).getText();
+        return rankMissedLarva( phase, value, LarvaRater.LEVEL_ONLY ).getText();
     }
 
-    /** @return the larva-missed ranking with its league label marked when inside the bands (E20-S12) */
-    LarvaRanking rankMissedLarva( final LarvaGamePhase phase, final Double value ) {
-        return rank( phase == null ? null : BANDS.get( MISSED + '.' + phase.name() ), value, false );
+    /** @return the larva-missed ranking at the player's level */
+    LarvaRanking rankMissedLarva( final LarvaGamePhase phase, final Double value, final LarvaRater rater ) {
+        return rank( MISSED, phase, value, rater );
     }
 
     /**
@@ -83,8 +80,15 @@ public class LarvaPhaseBenchmarkRatingFormatter {
      * @param loops the spending gap (mean of the kept gaps) in game loops
      * @return the spending-gap ranking (Epic 22), lower is better; {@code n/a} for a phase without bands
      */
-    LarvaRanking rankSpendingGap( final LarvaGamePhase phase, final Double loops ) {
-        return rank( phase == null ? null : BANDS.get( GAP + '.' + phase.name() ), loops, false );
+    LarvaRanking rankSpendingGap( final LarvaGamePhase phase, final Double loops, final LarvaRater rater ) {
+        return rank( GAP, phase, loops, rater );
+    }
+
+    /** @return the rank of a metric's value in a phase: n/a without a band of the key, else from its MMR curve */
+    private static LarvaRanking rank( final String metric, final LarvaGamePhase phase, final Double value, final LarvaRater rater ) {
+        if ( phase == null || !BANDS.containsKey( metric + '.' + phase.name() ) )
+            return LarvaRanking.NOT_AVAILABLE;
+        return LarvaMmrRating.rank( "larva." + metric + '.' + phase.name(), value, rater );
     }
 
     /** @return true if the packaged band file was read and holds at least one band */
@@ -127,18 +131,5 @@ public class LarvaPhaseBenchmarkRatingFormatter {
         return Collections.unmodifiableMap( bands );
     }
 
-    /**
-     * Formats one phase benchmark rating: {@code top p% <label>}; a value worse than the weakest tier reads {@code top 100%} of it.
-     */
-    String formatRanking( final Bands bands, final Double value, final boolean higherIsBetter ) {
-        return rank( bands, value, higherIsBetter ).getText();
-    }
-
-    /** @return as {@link #formatRanking(Bands, Double, boolean)}, with the league label marked when the value is inside the bands */
-    LarvaRanking rank( final Bands bands, final Double value, final boolean higherIsBetter ) {
-        if ( bands == null || value == null )
-            return LarvaRanking.plain( NOT_AVAILABLE );
-        return bands.rankTopPercent( value.doubleValue(), higherIsBetter );
-    }
 
 }

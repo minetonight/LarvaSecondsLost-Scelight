@@ -25,7 +25,7 @@ public class LarvaTerranProtossTableViewModelsTest {
 
     @Test
     public void terranRowsHaveReactorSlotsAndTheMuleWait() {
-        final LarvaTableViewModel table = LarvaTerranProtossTableViewModels.phaseTable( TerranProtossTestPlayers.terran() );
+        final LarvaTableViewModel table = LarvaTerranProtossTableViewModels.phaseTable( TerranProtossTestPlayers.terran(), LarvaRater.LEVEL_ONLY );
         // 2026-12-19: a Terran's army production gap replaces army production, which it repeats and ranks better
         assertEquals( Arrays.asList( "Phase span", "Worker production [%]", "worker production ranking", "Army production gap [s]",
                 "army production gap ranking", "Third base timing:", "Army supply at 8:00:", "Reactor slots [%]", "reactor slots ranking",
@@ -77,7 +77,7 @@ public class LarvaTerranProtossTableViewModelsTest {
     public void anUptimeWithoutSkillMetricsIsNotRanked() {
         // the synthetic player has no skill metrics (and the rank waits for 6:12 anyway: TO6MIN_RANKED_FROM_LOOP)
         assertEquals( 8333, LarvaProductionBenchmarkRatingFormatter.TO6MIN_RANKED_FROM_LOOP );
-        assertEquals( LarvaStatFormat.NOT_AVAILABLE, LarvaTerranProtossTableViewModels.townhallUptimeRanking( TerranProtossTestPlayers.terran() ).getText() );
+        assertEquals( LarvaStatFormat.NOT_AVAILABLE, LarvaTerranProtossTableViewModels.townhallUptimeRanking( TerranProtossTestPlayers.terran(), LarvaRater.LEVEL_ONLY ).getText() );
     }
 
     @Test
@@ -141,7 +141,8 @@ public class LarvaTerranProtossTableViewModelsTest {
                 TerranProtossTestPlayers.terranVs( LarvaRace.TERRAN ) );
         assertEquals( "44 SCVs", table.getColumnHeader( 0 ) );
         assertEquals( "ranking (TvT)", table.getRowLabel( 1 ) );
-        assertEquals( new LarvaMilestoneBenchmarkRatingFormatter().rank( LarvaMilestone.of( LarvaRace.TERRAN )[ 0 ], LarvaMatchupBucket.TVT, loop ).getText(),
+        assertEquals( new LarvaMilestoneBenchmarkRatingFormatter().rank( LarvaMilestone.of( LarvaRace.TERRAN )[ 0 ], LarvaMatchupBucket.TVT, loop,
+                LarvaRater.LEVEL_ONLY ).getText(),
                 table.getCell( 1, 0 ) );
     }
 

@@ -45,6 +45,7 @@ final class LarvaMultiTerranProtossTables {
         final String[] headers = new String[ phases.length ];
         final String[][] cells = new String[ labels.length ][ phases.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ labels.length ][ phases.length ];
+        final String[][] tooltips = new String[ labels.length ][ phases.length ];
         for ( int column = 0; column < phases.length; column++ ) {
             headers[ column ] = LarvaPhaseHeaderLabels.resolve( phases[ column ] );
             final LarvaAggregatedPhaseCell phaseCell = player.getPhaseCell( bucket, phases[ column ] );
@@ -59,19 +60,18 @@ final class LarvaMultiTerranProtossTables {
                     continue;
                 }
                 final LarvaRanking ranking = cell == null ? LarvaRanking.NOT_AVAILABLE : cell.getRanking( metric );
-                cells[ row ][ column ] = ranking.getText();
-                bold[ row ][ column ] = LarvaTableViewModel.boldLabel( ranking );
+                LarvaPhaseTableViewModels.setRanking( cells, bold, tooltips, row, column, ranking );
             }
         }
         return gameLine( player.getProductionCell( bucket, PlayerSkillMetrics.GAME ) ).applyTo( new LarvaTableViewModel(
                 LarvaMultiAnalysisViewModelBuilder.bucketTitle( bucket, player.getGameCount( bucket ) ), LarvaTableViewModel.DEFAULT_CORNER_LABEL,
-                headers, labels, cells, bold ), labels );
+                headers, labels, cells, bold ).withCellTooltips( tooltips ), labels );
     }
 
     /**
      * @param game the bucket's whole-game window, or null
      * @return the span line: the mean third townhall time and the mean army supply at 8:00 over the games that have them, with their
-     *         counts and rankings: {@code Third base: 4:12 (9/12), top 30% GM · Army supply at 8:00: 54 (11/12), top 40% dia}
+     *         counts and rankings: {@code Third base: 4:12 (9/12), like GM · Army supply at 8:00: 54 (11/12), ▼ like Gold}
      */
     static LarvaTerranProtossTableViewModels.GameLine gameLine( final LarvaAggregatedProductionCell game ) {
         final WindowSums pooled = game == null ? null : game.getPooled();
@@ -98,6 +98,7 @@ final class LarvaMultiTerranProtossTables {
         final String[] rowLabels = new String[ rows ];
         final String[][] cells = new String[ rows ][ buckets.size() ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ rows ][ buckets.size() ];
+        final String[][] tooltips = new String[ rows ][ buckets.size() ];
         for ( int m = 0; m < milestones.length; m++ ) {
             rowLabels[ 2 * m ] = LarvaMultiAnalysisViewModelBuilder.milestoneRowLabel( milestones[ m ], race );
             rowLabels[ 2 * m + 1 ] = LarvaMultiAnalysisViewModelBuilder.MILESTONE_RANKING_ROW_LABEL;
@@ -116,13 +117,13 @@ final class LarvaMultiTerranProtossTables {
                         cell.getGameCount() );
                 if ( cell.getMedianLoop() != null )
                     bold[ 2 * m ][ column ] = LarvaTableViewModel.bold( 0, LarvaGameClock.format( cell.getMedianLoop().intValue() ).length() );
-                cells[ 2 * m + 1 ][ column ] = cell.getRanking();
-                bold[ 2 * m + 1 ][ column ] = LarvaTableViewModel.boldLabel( cell.getRankingValue() );
+                LarvaPhaseTableViewModels.setRanking( cells, bold, tooltips, 2 * m + 1, column, cell.getRankingValue() );
             }
-            uptimeRows( cells, bold, uptimes, column, player.getProductionCell( bucket, PlayerSkillMetrics.TO6MIN ), Metric.WORKER_PRODUCTION );
-            uptimeRows( cells, bold, uptimes + 2, column, player.getProductionCell( bucket, PlayerSkillMetrics.GAME ), armyMetric( race ) );
+            uptimeRows( cells, bold, tooltips, uptimes, column, player.getProductionCell( bucket, PlayerSkillMetrics.TO6MIN ), Metric.WORKER_PRODUCTION );
+            uptimeRows( cells, bold, tooltips, uptimes + 2, column, player.getProductionCell( bucket, PlayerSkillMetrics.GAME ), armyMetric( race ) );
         }
-        return new LarvaTableViewModel( MILESTONE_TITLE, LarvaMultiAnalysisViewModelBuilder.MILESTONE_CORNER_LABEL, headers, rowLabels, cells, bold );
+        return new LarvaTableViewModel( MILESTONE_TITLE, LarvaMultiAnalysisViewModelBuilder.MILESTONE_CORNER_LABEL, headers, rowLabels, cells, bold )
+                .withCellTooltips( tooltips );
     }
 
     /** @return the army metric of the milestones table: the production gap for a Terran (2026-12-19), army production for a Protoss */
@@ -136,7 +137,8 @@ final class LarvaMultiTerranProtossTables {
     }
 
     /** The uptime row ({@code 92% (11/12)}, the percent bold as a milestone's time) and its ranking row. */
-    private static void uptimeRows( final String[][] cells, final LarvaTableViewModel.Bold[][] bold, final int row, final int column,
+    private static void uptimeRows( final String[][] cells, final LarvaTableViewModel.Bold[][] bold, final String[][] tooltips, final int row,
+            final int column,
             final LarvaAggregatedProductionCell cell, final Metric metric ) {
         final Double share = cell == null ? null : LarvaAggregatedProductionCell.value( metric, cell.getPooled() );
         final String percent = valueText( metric, share );
@@ -144,8 +146,7 @@ final class LarvaMultiTerranProtossTables {
         if ( share != null )
             bold[ row ][ column ] = LarvaTableViewModel.bold( 0, percent.length() );
         final LarvaRanking ranking = cell == null ? LarvaRanking.NOT_AVAILABLE : cell.getRanking( metric );
-        cells[ row + 1 ][ column ] = ranking.getText();
-        bold[ row + 1 ][ column ] = LarvaTableViewModel.boldLabel( ranking );
+        LarvaPhaseTableViewModels.setRanking( cells, bold, tooltips, row + 1, column, ranking );
     }
 
     /** @return {@code 92% (11/12)}: the pooled share and the games pooled of the bucket's games; {@code n/a (0/0)} without data */
@@ -164,11 +165,12 @@ final class LarvaMultiTerranProtossTables {
         final String[] headers = new String[ buckets.size() ];
         final String[][] cells = new String[ rowLabels.length ][ buckets.size() ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ rowLabels.length ][ buckets.size() ];
+        final String[][] tooltips = new String[ rowLabels.length ][ buckets.size() ];
         for ( int column = 0; column < buckets.size(); column++ ) {
             headers[ column ] = buckets.get( column ).getLabel();
-            LarvaMultiAnalysisViewModelBuilder.supplyColumn( player.getSupplyCell( buckets.get( column ) ), cells, bold, column );
+            LarvaMultiAnalysisViewModelBuilder.supplyColumn( player.getSupplyCell( buckets.get( column ) ), cells, bold, tooltips, column );
         }
         return new LarvaTableViewModel( "Supply Management (preventive " + providers + " pooled over the games)",
-                LarvaMultiAnalysisViewModelBuilder.SUPPLY_CORNER_LABEL, headers, rowLabels, cells, bold );
+                LarvaMultiAnalysisViewModelBuilder.SUPPLY_CORNER_LABEL, headers, rowLabels, cells, bold ).withCellTooltips( tooltips );
     }
 }

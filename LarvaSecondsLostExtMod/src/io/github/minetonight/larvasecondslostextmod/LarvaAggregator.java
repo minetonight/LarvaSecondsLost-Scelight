@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -275,10 +276,37 @@ public final class LarvaAggregator {
                 milestoneLoops.put( milestone, new ArrayList< Integer >() );
         }
 
+        /** Epic 27, S13: the Europe-scale MMR of every game with one. */
+        private final List< Double > europeMmrs = new ArrayList<>();
+
+        /** @return the pool's level: the median MMR of its games, a game without one at the hub's league (OQ-14); n/a with an unranked game */
+        LarvaRater rater() {
+            if ( unrankedGames > 0 )
+                return LarvaRater.UNRANKED;
+            final LarvaRater hub = LarvaRater.ofLeagueTier( LarvaHubLeague.get(), LarvaHubLeague.SOURCE, LarvaLeagueLimits.get() );
+            final int withoutMmr = games - europeMmrs.size();
+            if ( europeMmrs.isEmpty() && hub.isPro() )
+                return hub;
+            final List< Double > all = new ArrayList<>( europeMmrs );
+            if ( withoutMmr > 0 && !Double.isNaN( hub.getEuropeMmr() ) )
+                for ( int i = 0; i < withoutMmr; i++ )
+                    all.add( Double.valueOf( hub.getEuropeMmr() ) );
+            if ( all.isEmpty() )
+                return LarvaRater.LEVEL_ONLY;
+            Collections.sort( all );
+            final double median = all.size() % 2 == 1 ? all.get( all.size() / 2 ).doubleValue()
+                    : ( all.get( all.size() / 2 - 1 ).doubleValue() + all.get( all.size() / 2 ).doubleValue() ) / 2.0d;
+            return LarvaRater.ofEuropeMmr( median, String.format( Locale.ROOT, "this player's level in these %d games (median %,d MMR, Europe scale%s)",
+                    Integer.valueOf( all.size() ), Long.valueOf( Math.round( median ) ),
+                    all.size() > europeMmrs.size() ? "; games without an MMR at " + LarvaHubLeague.get() + ", the hub's league" : "" ) );
+        }
+
         void add( final LarvaAggregationPlayerRecord record ) {
             games++;
             if ( !record.isRanked() )
                 unrankedGames++;
+            if ( record.getEuropeMmr() != null )
+                europeMmrs.add( record.getEuropeMmr() );
             for ( final LarvaGamePhase phase : LarvaGamePhase.values() ) {
                 final PhaseSums sums = phaseSums.get( phase );
                 final LarvaPhaseStats stats = record.getPhaseStats().get( phase );
@@ -332,12 +360,14 @@ public final class LarvaAggregator {
         /** Epic 23: the pooled windows, each ranked against the production bands of the rating bucket. */
         Map< String, LarvaAggregatedProductionCell > buildProductionCells() {
             final Map< String, LarvaAggregatedProductionCell > cells = new LinkedHashMap<>();
+            final LarvaRater rater = rater();
             for ( final String window : ProductionGameSums.WINDOWS ) {
                 final WindowSums pooled = productionSums.get( window );
                 final Map< Metric, LarvaRanking > rankings = new EnumMap<>( Metric.class );
                 if ( pooled != null )
                     for ( final Metric metric : Metric.values() )
-                        rankings.put( metric, PRODUCTION_RATINGS.rank( metric, rankingBucket(), window, LarvaAggregatedProductionCell.value( metric, pooled ) ) );
+                        rankings.put( metric, PRODUCTION_RATINGS.rank( metric, rankingBucket(), window, LarvaAggregatedProductionCell.value( metric, pooled ),
+                                rater ) );
                 final Integer windowGames = productionGames.get( window );
                 cells.put( window, new LarvaAggregatedProductionCell( window, pooled, windowGames == null ? 0 : windowGames.intValue(), games, rankings ) );
             }
@@ -347,27 +377,27 @@ public final class LarvaAggregator {
         /** Epic 21: the preventive share pooled over the games (as the larva rows), rated against the supply bands of the bucket. */
         LarvaAggregatedSupplyCell buildSupplyCell() {
             final LarvaRanking ranking = supplyGames == 0 || unrankedGames > 0 ? LarvaRanking.NOT_AVAILABLE
-                    : SUPPLY_RATINGS.rank( ratingBucket, preventiveProviders, blockEndingProviders, supplyBlocks );
+                    : SUPPLY_RATINGS.rank( ratingBucket, preventiveProviders, blockEndingProviders, supplyBlocks, rater() );
             return new LarvaAggregatedSupplyCell( preventiveProviders, blockEndingProviders, supplyBlocks, supplyGames, medianHalfUp( blockedLoops ),
                     ranking );
         }
 
         Map< LarvaGamePhase, LarvaAggregatedPhaseCell > buildPhaseCells() {
             final Map< LarvaGamePhase, LarvaAggregatedPhaseCell > cells = new EnumMap<>( LarvaGamePhase.class );
+            final LarvaRater rater = rater(); // Epic 27: the pool's level (S13); n/a with an unranked game (OQ-2)
             for ( final LarvaGamePhase phase : LarvaGamePhase.values() ) {
                 final PhaseSums sums = phaseSums.get( phase );
                 final LarvaPhaseStats pooled = sums.pool( phase, bucket );
                 final Double spawned = pooled == null ? null : pooled.getSpawnedLarvaPerHatchPerMinute();
                 final Double missed = pooled == null ? null : pooled.getMissedLarvaPerHatchPerMinute();
                 // END has no benchmark anchors, so the formatter itself answers n/a (D-3).
-                final boolean ranked = unrankedGames == 0; // Epic 27, OQ-2
-                final LarvaRanking spawnedRanking = spawned == null ? null : ranked ? RATINGS.rankSpawnedLarva( phase, spawned ) : LarvaRanking.NOT_AVAILABLE;
-                final LarvaRanking missedRanking = missed == null ? null : ranked ? RATINGS.rankMissedLarva( phase, missed ) : LarvaRanking.NOT_AVAILABLE;
+                final LarvaRanking spawnedRanking = spawned == null ? null : RATINGS.rankSpawnedLarva( phase, spawned, rater );
+                final LarvaRanking missedRanking = missed == null ? null : RATINGS.rankMissedLarva( phase, missed, rater );
                 // Epic 22: pooled as the larva rows: summed kept-gap loops / kept gaps, summed wait loops / waited larva
                 final Double gapLoops = sums.keptGaps == 0 ? null : Double.valueOf( (double) sums.keptGapLoops / sums.keptGaps );
                 final Double meanRounds = sums.rhythmGames == 0 ? null : Double.valueOf( (double) sums.rounds / sums.rhythmGames );
                 final Double waitLoops = sums.waitedLarva == 0 ? null : Double.valueOf( (double) sums.waitLoops / sums.waitedLarva );
-                final LarvaRanking gapRanking = gapLoops == null ? null : ranked ? RATINGS.rankSpendingGap( phase, gapLoops ) : LarvaRanking.NOT_AVAILABLE;
+                final LarvaRanking gapRanking = gapLoops == null ? null : RATINGS.rankSpendingGap( phase, gapLoops, rater );
                 // Epic 30: pooled as the Terran and Protoss capacity: summed capacity / summed money for larva
                 final Double capacity = sums.moneyForLarva <= 0.0d ? null : Double.valueOf( sums.capacity / sums.moneyForLarva );
                 cells.put( phase, new LarvaAggregatedPhaseCell( phase, pooled, spawnedRanking, missedRanking,
@@ -378,11 +408,12 @@ public final class LarvaAggregator {
 
         Map< LarvaMilestone, LarvaAggregatedMilestoneCell > buildMilestoneCells() {
             final Map< LarvaMilestone, LarvaAggregatedMilestoneCell > cells = new EnumMap<>( LarvaMilestone.class );
+            final LarvaRater rater = rater();
             for ( final LarvaMilestone milestone : LarvaMilestone.values() ) {
                 final List< Integer > loops = milestoneLoops.get( milestone );
                 final Integer median = medianHalfUp( loops );
                 cells.put( milestone, new LarvaAggregatedMilestoneCell( milestone, median, loops.size(), games,
-                        MILESTONE_RATINGS.rank( milestone, rankingBucket(), median ) ) );
+                        MILESTONE_RATINGS.rank( milestone, rankingBucket(), median, rater ) ) );
             }
             return cells;
         }

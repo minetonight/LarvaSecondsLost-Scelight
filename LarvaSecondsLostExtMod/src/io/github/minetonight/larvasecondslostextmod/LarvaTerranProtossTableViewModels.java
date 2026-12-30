@@ -174,13 +174,17 @@ final class LarvaTerranProtossTableViewModels {
         return LarvaMatchupBucket.of( analysis.getRace(), analysis.getOpponentRace() );
     }
 
-    /** @return the phase table: a column per phase, {@code n/a} where the player did not reach a phase or a value is not defined */
-    static LarvaTableViewModel phaseTable( final TerranProtossPlayerAnalysis analysis ) {
+    /**
+     * @param rater the player's level (Epic 27, S13)
+     * @return the phase table: a column per phase, {@code n/a} where the player did not reach a phase or a value is not defined
+     */
+    static LarvaTableViewModel phaseTable( final TerranProtossPlayerAnalysis analysis, final LarvaRater rater ) {
         final LarvaGamePhase[] phases = LarvaGamePhase.values();
         final String[] labels = phaseRowLabels( analysis.getRace() );
         final String[] headers = new String[ phases.length ];
         final String[][] cells = new String[ labels.length ][ phases.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ labels.length ][ phases.length ];
+        final String[][] tooltips = new String[ labels.length ][ phases.length ];
         final PlayerSkillMetrics skill = analysis.getSkillMetrics();
         final LarvaMatchupBucket bucket = bucket( analysis );
         for ( int column = 0; column < phases.length; column++ ) {
@@ -194,13 +198,12 @@ final class LarvaTerranProtossTableViewModels {
                     continue;
                 }
                 final LarvaRanking ranking = window == null ? LarvaRanking.NOT_AVAILABLE
-                        : RATINGS.rank( metric, bucket, phases[ column ].name(), rankedValue( metric, window ) );
-                cells[ row ][ column ] = ranking.getText();
-                bold[ row ][ column ] = LarvaTableViewModel.boldLabel( ranking ); // the league inside the bands is bold, as for larva
+                        : RATINGS.rank( metric, bucket, phases[ column ].name(), rankedValue( metric, window ), rater );
+                LarvaPhaseTableViewModels.setRanking( cells, bold, tooltips, row, column, ranking ); // as for larva (S13)
             }
         }
-        return gameLine( analysis ).applyTo( new LarvaTableViewModel( null, LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, labels, cells, bold ),
-                labels );
+        return gameLine( analysis, rater ).applyTo( new LarvaTableViewModel( null, LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, labels, cells,
+                bold ).withCellTooltips( tooltips ), labels );
     }
 
     private static String cell( final String row, final LarvaPhaseInterval interval, final WindowSkillMetrics window, final PlayerEnergyAnalysis energy ) {
@@ -275,10 +278,10 @@ final class LarvaTerranProtossTableViewModels {
         return value + "%" + ( value > 100 ? " (over)" : value < 100 ? " (under)" : "" );
     }
 
-    /** The merged cells of {@link #THIRD_BASE} and {@link #ARMY_SUPPLY_8}, with their bold league labels. */
+    /** The merged cells of {@link #THIRD_BASE} and {@link #ARMY_SUPPLY_8}, with their rank marks (Epic 27: a direction, bold in its color). */
     static final class GameLine {
 
-        /** both on one line, for the dumps: {@code Third base: 3:45, top 30% GM  ·  Army supply at 8:00: 62, top 40% dia} */
+        /** both on one line, for the dumps: {@code Third base: 3:45, like GM  ·  Army supply at 8:00: 62, ▲ like Diamond} */
         final String text;
 
         final String third;
@@ -289,8 +292,15 @@ final class LarvaTerranProtossTableViewModels {
 
         final LarvaTableViewModel.Bold[] armyBold;
 
+        /** the two rankings' tooltips, or null for none (Epic 27, S13) */
+        final String thirdTooltip;
+
+        final String armyTooltip;
+
         private GameLine( final String third, final List< LarvaTableViewModel.Bold > thirdBold, final String army,
-                final List< LarvaTableViewModel.Bold > armyBold ) {
+                final List< LarvaTableViewModel.Bold > armyBold, final String thirdTooltip, final String armyTooltip ) {
+            this.thirdTooltip = thirdTooltip;
+            this.armyTooltip = armyTooltip;
             this.text = "Third base: " + third + "  ·  Army supply at 8:00: " + army;
             this.third = third;
             this.thirdBold = thirdBold.toArray( new LarvaTableViewModel.Bold[ thirdBold.size() ] );
@@ -302,9 +312,9 @@ final class LarvaTerranProtossTableViewModels {
         LarvaTableViewModel applyTo( final LarvaTableViewModel table, final String[] rowLabels ) {
             for ( int row = 0; row < rowLabels.length; row++ )
                 if ( THIRD_BASE.equals( rowLabels[ row ] ) )
-                    table.withMergedRow( row, third, thirdBold );
+                    table.withMergedRow( row, third, thirdBold ).withMergedRowTooltip( row, thirdTooltip );
                 else if ( ARMY_SUPPLY_8.equals( rowLabels[ row ] ) )
-                    table.withMergedRow( row, army, armyBold );
+                    table.withMergedRow( row, army, armyBold ).withMergedRowTooltip( row, armyTooltip );
             return table;
         }
     }
@@ -318,7 +328,7 @@ final class LarvaTerranProtossTableViewModels {
      * @param third the third base's time ({@code 3:45}, {@code 4:12 (9/12)}), or null for none
      * @param army the army supply at 8:00 ({@code 62}, {@code 54 (11/12)}), or null for none
      * @param armyMissing what stands for a missing army supply
-     * @return {@code 3:45, top 30% GM} and {@code 62, top 40% dia}, the league labels bold
+     * @return {@code 3:45, like GM} and {@code 62, ▲ like Diamond}, a rank with a direction in its color
      */
     static GameLine gameLine( final String third, final LarvaRanking thirdRanking, final String army, final String armyMissing,
             final LarvaRanking armyRanking ) {
@@ -328,7 +338,8 @@ final class LarvaTerranProtossTableViewModels {
         final StringBuilder armyText = new StringBuilder();
         final List< LarvaTableViewModel.Bold > armyBold = new ArrayList<>();
         appendValue( armyText, armyBold, army, armyMissing, armyRanking );
-        return new GameLine( thirdText.toString(), thirdBold, armyText.toString(), armyBold );
+        return new GameLine( thirdText.toString(), thirdBold, armyText.toString(), armyBold, third == null ? null : thirdRanking.getTooltip(),
+                army == null ? null : armyRanking.getTooltip() );
     }
 
     private static void appendValue( final StringBuilder text, final List< LarvaTableViewModel.Bold > bold, final String value, final String missing,
@@ -342,21 +353,22 @@ final class LarvaTerranProtossTableViewModels {
             return; // no bands (TvP, TvT, PvP) or no value to rank: the value alone
         text.append( ", " );
         if ( ranking.hasLabel() )
-            bold.add( LarvaTableViewModel.bold( text.length() + ranking.getLabelStart(), text.length() + ranking.getLabelEnd() ) );
+            bold.add( LarvaTableViewModel.bold( text.length() + ranking.getLabelStart(), text.length() + ranking.getLabelEnd(), ranking.getDirection() ) );
         text.append( ranking.getText() );
     }
 
     /** @return the replay page's {@link #THIRD_BASE} and {@link #ARMY_SUPPLY_8}: the player's third townhall and army supply at 8:00, ranked */
-    static GameLine gameLine( final TerranProtossPlayerAnalysis analysis ) {
+    static GameLine gameLine( final TerranProtossPlayerAnalysis analysis, final LarvaRater rater ) {
         final PlayerSkillMetrics skill = analysis.getSkillMetrics();
         final Integer third = skill == null ? null : skill.getThirdTownhallLoop();
         final Integer army = skill == null ? null : skill.getArmySupply( 1 );
         final LarvaMatchupBucket bucket = bucket( analysis );
         final LarvaRanking thirdRanking = third == null ? LarvaRanking.NOT_AVAILABLE
-                : RATINGS.rank( Metric.THIRD_TOWNHALL, bucket, LarvaProductionBenchmarkRatingFormatter.GAME, Double.valueOf( third.doubleValue() ) );
+                : RATINGS.rank( Metric.THIRD_TOWNHALL, bucket, LarvaProductionBenchmarkRatingFormatter.GAME, Double.valueOf( third.doubleValue() ),
+                        rater );
         final LarvaRanking armyRanking = army == null ? LarvaRanking.NOT_AVAILABLE
                 : RATINGS.rank( Metric.ARMY_SUPPLY_8, bucket, LarvaProductionBenchmarkRatingFormatter.GAME,
-                        Double.valueOf( army.doubleValue() / SupplyUnits.ONE ) );
+                        Double.valueOf( army.doubleValue() / SupplyUnits.ONE ), rater );
         return gameLine( third == null ? null : LarvaGameClock.format( third.intValue() ), thirdRanking,
                 army == null ? null : SupplyUnits.format( army.intValue() ), "n/a (the game ended before 8:00)", armyRanking );
     }
@@ -374,13 +386,16 @@ final class LarvaTerranProtossTableViewModels {
         final String[] headers = new String[ count + 2 ];
         final String[][] cells = new String[ base.getRowCount() ][ count + 2 ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ base.getRowCount() ][ count + 2 ];
+        final String[][] cellTooltips = new String[ base.getRowCount() ][ count + 2 ];
         for ( int column = 0; column < count; column++ ) {
             headers[ column ] = base.getColumnHeader( column );
             for ( int row = 0; row < base.getRowCount(); row++ ) {
                 cells[ row ][ column ] = base.getCell( row, column );
                 bold[ row ][ column ] = base.getBold( row, column );
+                cellTooltips[ row ][ column ] = base.getCellTooltip( row, column );
             }
         }
+        final LarvaRater rater = milestones.getRater();
         final boolean terran = analysis.getRace() == LarvaRace.TERRAN;
         final PlayerSkillMetrics skill = analysis.getSkillMetrics();
         headers[ count ] = terran ? CC_UPTIME : NEXUS_UPTIME;
@@ -388,13 +403,11 @@ final class LarvaTerranProtossTableViewModels {
         cells[ 0 ][ count ] = percent( skill == null ? null : skill.getTownhallUptimeTo6Min() );
         final Double armyGame = skill == null ? null : terran ? skill.getArmyGapGame() : skill.getArmyUptimeGame();
         cells[ 0 ][ count + 1 ] = terran ? LarvaStatFormat.formatSeconds( armyGame ) : percent( armyGame );
-        final LarvaRanking townhallRanking = townhallUptimeRanking( analysis );
+        final LarvaRanking townhallRanking = townhallUptimeRanking( analysis, rater );
         final LarvaRanking armyRanking = RATINGS.rank( terran ? Metric.ARMY_GAP : Metric.ARMY_PRODUCTION, bucket( analysis ),
-                LarvaProductionBenchmarkRatingFormatter.GAME, armyGame );
-        cells[ 1 ][ count ] = townhallRanking.getText();
-        bold[ 1 ][ count ] = LarvaTableViewModel.boldLabel( townhallRanking );
-        cells[ 1 ][ count + 1 ] = armyRanking.getText();
-        bold[ 1 ][ count + 1 ] = LarvaTableViewModel.boldLabel( armyRanking );
+                LarvaProductionBenchmarkRatingFormatter.GAME, armyGame, rater );
+        LarvaPhaseTableViewModels.setRanking( cells, bold, cellTooltips, 1, count, townhallRanking );
+        LarvaPhaseTableViewModels.setRanking( cells, bold, cellTooltips, 1, count + 1, armyRanking );
         for ( int row = 2; row < base.getRowCount(); row++ ) {
             cells[ row ][ count ] = LarvaStatFormat.NOT_AVAILABLE;
             cells[ row ][ count + 1 ] = LarvaStatFormat.NOT_AVAILABLE;
@@ -405,19 +418,20 @@ final class LarvaTerranProtossTableViewModels {
         final String[] tooltips = new String[ count + 2 ];
         tooltips[ count ] = townhallUptimeTooltip( terran );
         tooltips[ count + 1 ] = terran ? ARMY_GAP_TOOLTIP : ARMY_UPTIME_TOOLTIP;
-        return new LarvaTableViewModel( null, base.getCornerLabel(), headers, rowLabels, cells, bold ).withHeaderTooltips( tooltips );
+        return new LarvaTableViewModel( null, base.getCornerLabel(), headers, rowLabels, cells, bold ).withHeaderTooltips( tooltips )
+                .withCellTooltips( cellTooltips );
     }
 
     /**
      * @return the rank of the CC/Nexus uptime until 6:00 (P1); {@code n/a} for a game that ends before 6:12, where a worker in training
      *         at 6:00 has no birth (as in the bands, S14)
      */
-    static LarvaRanking townhallUptimeRanking( final TerranProtossPlayerAnalysis analysis ) {
+    static LarvaRanking townhallUptimeRanking( final TerranProtossPlayerAnalysis analysis, final LarvaRater rater ) {
         final PlayerSkillMetrics skill = analysis.getSkillMetrics();
         if ( skill == null || analysis.getEndLoop() < LarvaProductionBenchmarkRatingFormatter.TO6MIN_RANKED_FROM_LOOP )
             return LarvaRanking.NOT_AVAILABLE;
         return RATINGS.rank( Metric.WORKER_PRODUCTION, bucket( analysis ), LarvaProductionBenchmarkRatingFormatter.TO6MIN,
-                skill.getTownhallUptimeTo6Min() );
+                skill.getTownhallUptimeTo6Min(), rater );
     }
 
     static final String ARMY_UPTIME_TOOLTIP = "<html><b>Army uptime</b> over the whole game<br/>The production buildings' busy time (units, morphs,"

@@ -6,6 +6,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.awt.event.MouseEvent;
 
 import javax.swing.JComponent;
 
@@ -21,6 +22,24 @@ final class LarvaTableComp extends JComponent {
     LarvaTableComp( final LarvaTableViewModel model ) {
         setOpaque( false );
         this.model = model;
+        updateTooltipRegistration();
+    }
+
+    /** Registers with the tooltip manager only while some cell has a rank tooltip (Epic 27). */
+    private void updateTooltipRegistration() {
+        setToolTipText( model != null && model.hasCellTooltips() ? "" : null );
+    }
+
+    /** The rank sentence of the cell under the mouse, if it has one (Epic 27). */
+    @Override
+    public String getToolTipText( final MouseEvent event ) {
+        if ( model == null || !model.hasCellTooltips() )
+            return null;
+        final Insets insets = getInsets();
+        for ( final LarvaTablePainter.CellTooltip tip : painter.cellTooltips( getFontMetrics( getFont() ), model, insets.left, insets.top ) )
+            if ( tip.bounds.contains( event.getPoint() ) )
+                return LarvaRanking.tooltipHtml( tip.text );
+        return null;
     }
 
     /** Paints with the palette from now on (EDT only, Epic 25). */
@@ -45,6 +64,7 @@ final class LarvaTableComp extends JComponent {
     /** Replaces the shown model (EDT only). */
     void setModel( final LarvaTableViewModel model ) {
         this.model = model;
+        updateTooltipRegistration();
         revalidate();
         repaint();
     }

@@ -32,64 +32,61 @@ public class LarvaProductionBenchmarkRatingFormatterTest {
         return LarvaProductionBenchmarkRatingFormatter.parse( properties );
     }
 
+    private static final LarvaRater PLAT_2 = LarvaRater.ofEuropeMmr( 3450, "this player's 3,450 MMR (Platinum 2, Europe)" );
+
+    private static String rank( final Metric metric, final LarvaMatchupBucket bucket, final String window, final Double value ) {
+        return LarvaProductionBenchmarkRatingFormatter.rank( bands(), metric, bucket, window, value, PLAT_2 ).getText();
+    }
+
+    private static String curve( final String key, final double value ) {
+        return LarvaMmrRating.rank( "production." + key, Double.valueOf( value ), PLAT_2 ).getText();
+    }
+
     /** Epic 24 (3.2): keys of the new matchups are read and rank their own bucket only. */
     @Test
     public void everyTerranAndProtossMatchupHasItsOwnBands() {
-        assertEquals( "top 100% dia", rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVT, "EARLY", 0.70 ) );
+        assertEquals( curve( "workerprod.TVT.EARLY", 700 ), rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVT, "EARLY", 0.70 ) );
         assertEquals( "n/a", rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVP, "EARLY", 0.70 ) );
-        assertTrue( rank( Metric.CHRONO_GAP, LarvaMatchupBucket.PVP, "MID", 300.0 ).endsWith( "pro" ) );
-        assertEquals( "n/a", rank( Metric.CHRONO_GAP, LarvaMatchupBucket.PVT, "MID", 300.0 ) );
+        // a band without a curve (dropped by the coverage rule) does not rate
+        assertEquals( "n/a", rank( Metric.CHRONO_GAP, LarvaMatchupBucket.PVP, "MID", 300.0 ) );
         assertEquals( "n/a", rank( Metric.CHRONO_GAP, null, "MID", 300.0 ) );
     }
 
-    private static String rank( final Metric metric, final LarvaMatchupBucket bucket, final String window, final Double value ) {
-        return LarvaProductionBenchmarkRatingFormatter.rank( bands(), metric, bucket, window, value ).getText();
-    }
-
+    /** Epic 27, S13: the curve key is {@code production.<metric>.<bucket>.<window>}; shares in per mille, as the band file. */
     @Test
-    public void higherIsBetterSharesArePerMille() {
-        assertEquals( "top 100% dia", rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVZ, "EARLY", 0.75 ) );
-        assertEquals( "top 45% pro", rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVZ, "EARLY", 0.99 ) );
-    }
-
-    @Test
-    public void lowerIsBetterWaitsAreLoops() {
-        assertEquals( "top 100% dia", rank( Metric.MULE_GAP, LarvaMatchupBucket.TVZ, "MID", 700.0 ) );
-        assertEquals( "top 100% pro", rank( Metric.MULE_GAP, LarvaMatchupBucket.TVZ, "MID", 400.0 ) );
+    public void sharesArePerMilleAndWaitsAreLoops() {
+        assertEquals( curve( "workerprod.TVZ.EARLY", 750 ), rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVZ, "EARLY", 0.75 ) );
+        assertEquals( curve( "mulewait.TVZ.MID", 700 ), rank( Metric.MULE_GAP, LarvaMatchupBucket.TVZ, "MID", 700.0 ) );
+        assertFalse( LarvaMmrCurves.get().curve( "production.mulewait.TVZ.MID" ).higherIsBetter );
+        assertTrue( LarvaMmrCurves.get().curve( "production.workerprod.TVZ.EARLY" ).higherIsBetter );
     }
 
     @Test
     public void theThirdBaseIsLowerIsBetterLoopsTheArmySupplyHigherIsBetterSupply() {
-        // pro starts at 4380 loops (3:15), masters at 6070 (4:31)
-        assertTrue( rank( Metric.THIRD_TOWNHALL, LarvaMatchupBucket.TVZ, "GAME", 4300.0 ).endsWith( "pro" ) );
-        assertTrue( rank( Metric.THIRD_TOWNHALL, LarvaMatchupBucket.TVZ, "GAME", 6000.0 ).endsWith( "masters" ) );
-        assertTrue( rank( Metric.ARMY_SUPPLY_8, LarvaMatchupBucket.PVZ, "GAME", 50.5 ).endsWith( "pro" ) );
-        assertTrue( rank( Metric.ARMY_SUPPLY_8, LarvaMatchupBucket.PVZ, "GAME", 37.0 ).endsWith( "plat" ) );
+        assertFalse( LarvaMmrCurves.get().curve( "production.third.TVZ.GAME" ).higherIsBetter );
+        assertTrue( LarvaMmrCurves.get().curve( "production.army8.PVZ.GAME" ).higherIsBetter );
+        assertEquals( curve( "third.TVZ.GAME", 4300 ), rank( Metric.THIRD_TOWNHALL, LarvaMatchupBucket.TVZ, "GAME", 4300.0 ) );
+        assertEquals( curve( "army8.PVZ.GAME", 37 ), rank( Metric.ARMY_SUPPLY_8, LarvaMatchupBucket.PVZ, "GAME", 37.0 ) );
         assertEquals( "n/a", rank( Metric.ARMY_SUPPLY_8, LarvaMatchupBucket.PVZ, "EARLY", 37.0 ) );
     }
 
     @Test
-    public void belowTheWeakestTierCountsAsIt() {
-        final LarvaRanking ranking = LarvaProductionBenchmarkRatingFormatter.rank( bands(), Metric.MULE_GAP, LarvaMatchupBucket.TVZ, "MID", 2000.0 );
-        assertEquals( "top 100% silver", ranking.getText() );
-        assertFalse( ranking.hasLabel() );
-    }
-
-    @Test
     public void capacityIsRankedByItsDistanceFromTheProMedian() {
-        // target 1000 per mille: 0.9 and 1.1 are both 100 away, inside the pro tier; 1.5 is 500 away, between gold and dia
+        // target 1000 per mille: 0.9 and 1.1 are both 100 away
         assertEquals( rank( Metric.CAPACITY_DISTANCE, LarvaMatchupBucket.PVZ, "MID", 0.9 ), rank( Metric.CAPACITY_DISTANCE, LarvaMatchupBucket.PVZ,
                 "MID", 1.1 ) );
-        assertTrue( rank( Metric.CAPACITY_DISTANCE, LarvaMatchupBucket.PVZ, "MID", 0.9 ).endsWith( "pro" ) );
-        assertTrue( rank( Metric.CAPACITY_DISTANCE, LarvaMatchupBucket.PVZ, "MID", 1.5 ).endsWith( "gold" ) );
+        assertEquals( curve( "capacitydist.PVZ.MID", 100 ), rank( Metric.CAPACITY_DISTANCE, LarvaMatchupBucket.PVZ, "MID", 0.9 ) );
+        assertEquals( curve( "capacitydist.PVZ.MID", 500 ), rank( Metric.CAPACITY_DISTANCE, LarvaMatchupBucket.PVZ, "MID", 1.5 ) );
     }
 
     @Test
-    public void missingBandOrValueIsNotAvailable() {
+    public void missingBandValueOrRaterIsNotAvailable() {
         assertEquals( "n/a", rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVZ, "LATE", 0.5 ) );
         assertEquals( "n/a", rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.PVZ, "EARLY", 0.5 ) );
         assertEquals( "n/a", rank( Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVZ, "EARLY", null ) );
         assertEquals( "n/a", rank( Metric.WORKER_PRODUCTION, null, "EARLY", 0.5 ) );
+        assertEquals( "n/a", LarvaProductionBenchmarkRatingFormatter.rank( bands(), Metric.WORKER_PRODUCTION, LarvaMatchupBucket.TVZ, "EARLY",
+                Double.valueOf( 0.75 ), LarvaRater.UNRANKED ).getText() );
     }
 
     @Test( expected = IllegalArgumentException.class )

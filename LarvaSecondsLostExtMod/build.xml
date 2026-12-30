@@ -89,6 +89,8 @@
               tofile="${testBinFolder}/io/github/minetonight/larvasecondslostextmod/larva-production-bands.properties" />
         <copy file="${testFolder}/resources/larva-sq-bands-fixture.properties"
               tofile="${testBinFolder}/io/github/minetonight/larvasecondslostextmod/larva-sq-bands.properties" />
+        <copy file="${testFolder}/resources/larva-mmr-curves-fixture.properties"
+              tofile="${testBinFolder}/io/github/minetonight/larvasecondslostextmod/larva-mmr-curves.properties" />
     </target>
 
     <target name="TEST" depends="COMPILE_TESTS" description="Compiles and runs all *Test classes with JUnit 4; fails the build on any failure.">

@@ -115,9 +115,9 @@ public class LarvaAggregatorTest {
         assertEquals( Integer.valueOf( 9501 ), supply.getMedianLoop() ); // (9000 + 10001) / 2, half up
         assertEquals( 2, supply.getReachedCount() );
         assertEquals( 3, supply.getGameCount() );
-        assertEquals( "top 50% masters", supply.getRanking() ); // fixture SUPPLY_100.ALL: masters 9760, GM 9280
-        // ZvZ has its own band (masters from 10600): the one ZvZ game, 10001 loops, is rated against it
-        assertEquals( "top 20% masters", r.getMilestoneCell( LarvaMatchupBucket.ZVZ, LarvaMilestone.SUPPLY_100 ).getRanking() );
+        assertEquals( "like Diamond", supply.getRanking() ); // the fixture curve milestone.SUPPLY_100.ALL: about 3,900 MMR (Epic 27, S13)
+        // ZvZ has its own band and curve: the one ZvZ game, 10001 loops, is rated against it
+        assertEquals( "like Diamond", r.getMilestoneCell( LarvaMatchupBucket.ZVZ, LarvaMilestone.SUPPLY_100 ).getRanking() );
         // ZvP has no band in the fixture
         assertEquals( "n/a", r.getMilestoneCell( LarvaMatchupBucket.ZVP, LarvaMilestone.SUPPLY_100 ).getRanking() );
     }
@@ -222,7 +222,7 @@ public class LarvaAggregatorTest {
         assertEquals( Integer.valueOf( 16000 ), cell.getMedianLoop() );
         assertEquals( 2, cell.getGameCount() );
         assertEquals( "n/a", cell.getRanking() );
-        assertEquals( "top 75% GM", supply200( 16000, 40000, 15600, 0 ).getRanking() ); // the same pool of 12-worker games is ranked
+        assertEquals( "like Master", supply200( 16000, 40000, 15600, 0 ).getRanking() ); // the same pool of 12-worker games is ranked
     }
 
     /** AC 5 (AC-13.1, E20-S04): 2 of 4 games reach 200 supply; even count: the mean of the two middle loops, with 2/4. */
@@ -232,7 +232,7 @@ public class LarvaAggregatorTest {
         assertEquals( Integer.valueOf( 16800 ), cell.getMedianLoop() );
         assertEquals( 2, cell.getReachedCount() );
         assertEquals( 4, cell.getGameCount() );
-        assertEquals( "aim for 12:12", cell.getRanking() ); // fixture SUPPLY_200.ALL starts at masters 16400 (OQ-5, E20-S12)
+        assertEquals( "like Master", cell.getRanking() ); // the fixture curve: about 4,500 MMR
     }
 
     /** E20-S04: odd count, the middle loop; a late outlier does not move it (the reason for the median, F-4). */
@@ -242,14 +242,14 @@ public class LarvaAggregatorTest {
         assertEquals( Integer.valueOf( 16000 ), cell.getMedianLoop() );
         assertEquals( 3, cell.getReachedCount() );
         assertEquals( 4, cell.getGameCount() );
-        assertEquals( "top 75% GM", cell.getRanking() ); // GM 16240 .. pro 15280
+        assertEquals( "like Master", cell.getRanking() ); // the fixture curve: about 4,600 MMR
     }
 
     /** E20-S04: one reached game is its own median; none reached gives null, n/a and 0/n. */
     @Test
     public void milestoneMedianOfOneGameAndOfNone() {
         assertEquals( Integer.valueOf( 15000 ), supply200( 0, 15000 ).getMedianLoop() );
-        assertEquals( "top 70% pro", supply200( 0, 15000 ).getRanking() ); // best tier: width of the GM tier
+        assertEquals( "like GM", supply200( 0, 15000 ).getRanking() ); // the fixture curve: about 5,300 MMR
         final LarvaAggregatedMilestoneCell none = supply200( 0, 0, 0 );
         assertNull( none.getMedianLoop() );
         assertEquals( 0, none.getReachedCount() );
@@ -300,7 +300,7 @@ public class LarvaAggregatorTest {
             assertEquals( formatter.formatSpawnedLarvaRanking( phase, Double.valueOf( 60.0 ) ), c.getSpawnedRanking() );
             assertEquals( formatter.formatMissedLarvaRanking( phase, Double.valueOf( 6.0 ) ), c.getMissedRanking() );
             // the fixture bands (test/resources) have no early larva gen band
-            assertTrue( c.getSpawnedRanking(), phase == LarvaGamePhase.EARLY ? "n/a".equals( c.getSpawnedRanking() ) : c.getSpawnedRanking().startsWith( "top " ) );
+            assertTrue( c.getSpawnedRanking(), phase == LarvaGamePhase.EARLY ? "n/a".equals( c.getSpawnedRanking() ) : c.getSpawnedRanking().startsWith( "like " ) );
         }
     }
 
@@ -467,7 +467,7 @@ public class LarvaAggregatorTest {
         assertEquals( 3, all.getSupplyGames() );
         assertEquals( "1.7", all.getBlocksPerGameText() );
         assertEquals( Integer.valueOf( 300 ), all.getMedianBlockedLoops() );
-        assertEquals( "top 80% dia", all.getRanking().getText() ); // fixture bands: dia 480 to 570
+        assertEquals( "like Diamond", all.getRanking().getText() ); // the fixture curve supply.PREVENTIVE_OVERLORDS.ALL at 500 per mille
         final LarvaAggregatedSupplyCell zvt = r.getSupplyCell( LarvaMatchupBucket.ZVT );
         assertEquals( "n/a (0/0)", zvt.getShareText() );
         assertEquals( LarvaSupplyBenchmarkRatingFormatter.NO_BLOCKS, zvt.getRanking().getText() );

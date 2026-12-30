@@ -9,7 +9,7 @@ import java.awt.Rectangle;
 /**
  * Paints the resource lanes of a player block (Epic 24, 3.6) between the phase table and the block's time axis: three thin lanes, each
  * a heat map of one bank (bordered rectangles in the level's color over the gray track), with its label in the label column:
- * {@code Resources available (85 SQ) top 30% dia}, the league bold. Every sample window is a tooltip hotspot. In a 1v1 the income delta lanes
+ * {@code Resources available (85 SQ) ▲ like Diamond}, the rank in its direction's color. Every sample window is a tooltip hotspot. In a 1v1 the income delta lanes
  * follow ({@link LarvaIncomeDeltaLanePainter}, Epic 28).
  */
 final class LarvaResourceLanePainter {
@@ -80,6 +80,9 @@ final class LarvaResourceLanePainter {
         int rowTop = top + text.px( TOP_GAP );
         for ( final LarvaResourceLanesModel.Lane lane : model.lanes ) {
             paintLabel( g, fm, lane, labelX, railLeft - text.px( LABEL_GAP ) - labelX, rowTop + ( rowStep + fm.getAscent() - fm.getDescent() ) / 2 );
+            if ( hotspots != null && lane.ranking != null && lane.ranking.getTooltip() != null ) // Epic 27, S13: the rank explained
+                hotspots.add( new Rectangle( labelX, rowTop, Math.max( 1, railLeft - text.px( LABEL_GAP ) - labelX ), rowStep ),
+                        LarvaRanking.tooltipHtml( lane.ranking.getTooltip() ) );
             paintLane( g, lane, railLeft, railWidth, rowTop + ( rowStep - LANE_HEIGHT ) / 2, replayLengthMs, hotspots );
             rowTop += rowStep;
         }
@@ -108,7 +111,7 @@ final class LarvaResourceLanePainter {
         }
     }
 
-    /** Paints the longest label form that fits the width, the ranking's league bold. */
+    /** Paints the longest label form that fits the width, a rank with a direction bold in its color. */
     void paintLabel( final Graphics2D g, final FontMetrics fm, final LarvaResourceLanesModel.Lane lane, final int x, final int width, final int baseline ) {
         final Label label = fit( fm, g.getFontMetrics( LarvaFonts.bold( g.getFont() ) ), lane, width );
         g.setColor( palette.subtleText );
@@ -129,7 +132,11 @@ final class LarvaResourceLanePainter {
         final Font regular = g.getFont();
         final Font bold = LarvaFonts.bold( regular );
         g.setFont( bold );
+        final java.awt.Color textColor = g.getColor();
+        if ( palette.rankColor( ranking.getDirection() ) != null )
+            g.setColor( palette.rankColor( ranking.getDirection() ) );
         g.drawString( league, rankX, baseline );
+        g.setColor( textColor );
         rankX += g.getFontMetrics( bold ).stringWidth( league );
         g.setFont( regular );
         g.drawString( text.substring( ranking.getLabelEnd() ), rankX, baseline );
@@ -149,7 +156,7 @@ final class LarvaResourceLanePainter {
     }
 
     /**
-     * @return the longest form that fits (3.6): {@code Resources available (85 SQ) top 30% dia}, then without {@code available}, then
+     * @return the longest form that fits (3.6): {@code Resources available (85 SQ) like Diamond}, then without {@code available}, then
      *         without the ranking, then the title alone
      */
     static Label fit( final FontMetrics fm, final FontMetrics boldMetrics, final LarvaResourceLanesModel.Lane lane, final int width ) {

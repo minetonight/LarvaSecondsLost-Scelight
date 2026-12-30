@@ -55,6 +55,11 @@ final class LarvaPlayerMmr {
         return server;
     }
 
+    /** @return {@code Europe}, {@code Americas} or {@code Korea} */
+    String getServerText() {
+        return server.charAt( 0 ) + server.substring( 1 ).toLowerCase( Locale.ROOT );
+    }
+
     /** @return the league and tier of the MMR on the player's server */
     LarvaLeagueTier getLeagueTier() {
         return leagueTier;

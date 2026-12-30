@@ -7,8 +7,8 @@ import java.util.Arrays;
  *
  * <p>The cell matrix is rows x columns. A <code>null</code> cell (or a missing row) reads as {@link LarvaStatFormat#NOT_AVAILABLE}.</p>
  *
- * <p>A cell may have one bold part ({@link Bold}): the milestone times of the multi page (E20-S11) and the league label of a ranking
- * inside the bands (E20-S12).</p>
+ * <p>A cell may have one bold part ({@link Bold}): the milestone times of the multi page (E20-S11) and a ranking with a direction
+ * (Epic 27, S13), painted in the direction's color. A cell may have a tooltip: the ranks' level and percentile (S13).</p>
  */
 final class LarvaTableViewModel {
 
@@ -28,6 +28,9 @@ final class LarvaTableViewModel {
     /** Bold part per cell, rows x columns, null entries for none; null for no bold at all. */
     private final Bold[][] bold;
 
+    /** A plain-text tooltip per cell, rows x columns, null entries for none; null for none at all (Epic 27, S13). */
+    private String[][] cellTooltips;
+
     /** A tooltip per column header (HTML), null entries for none; null for no tooltips (E23-S18). */
     private String[] headerTooltips;
 
@@ -40,29 +43,41 @@ final class LarvaTableViewModel {
     /** Per merged row its bold parts, in order; null for none. */
     private Bold[][] mergedBolds;
 
-    /** The bold part {@code [start, end)} of a cell text. Immutable. */
+    /** The merged rows' tooltips (Epic 27, S13: their ranks), null entries for none; null for none at all. */
+    private String[] mergedTooltips;
+
+    /** The bold part {@code [start, end)} of a cell text, and the direction whose color it is painted in. Immutable. */
     static final class Bold {
 
         final int start;
 
         final int end;
 
-        private Bold( final int start, final int end ) {
+        /** {@link LarvaRanking.Direction#NONE}: the table's text color. */
+        final LarvaRanking.Direction direction;
+
+        private Bold( final int start, final int end, final LarvaRanking.Direction direction ) {
             if ( start < 0 || end <= start )
                 throw new IllegalArgumentException( "Bold part [" + start + ", " + end + ") is empty or negative" );
             this.start = start;
             this.end = end;
+            this.direction = direction == null ? LarvaRanking.Direction.NONE : direction;
         }
     }
 
     /** @return the bold part {@code [start, end)} of a cell text */
     static Bold bold( final int start, final int end ) {
-        return new Bold( start, end );
+        return new Bold( start, end, LarvaRanking.Direction.NONE );
     }
 
-    /** @return the league label of the ranking as the bold part, or null when it has none (outside the bands, n/a) */
+    /** @return the bold part {@code [start, end)} of a cell text in a direction's color */
+    static Bold bold( final int start, final int end, final LarvaRanking.Direction direction ) {
+        return new Bold( start, end, direction );
+    }
+
+    /** @return the marked part of the ranking as the bold part in its direction's color, or null when it has none (no direction, n/a) */
     static Bold boldLabel( final LarvaRanking ranking ) {
-        return ranking == null || !ranking.hasLabel() ? null : new Bold( ranking.getLabelStart(), ranking.getLabelEnd() );
+        return ranking == null || !ranking.hasLabel() ? null : new Bold( ranking.getLabelStart(), ranking.getLabelEnd(), ranking.getDirection() );
     }
 
     /**
@@ -156,6 +171,68 @@ final class LarvaTableViewModel {
         mergedTexts[ row ] = text;
         mergedBolds[ row ] = parts.clone();
         return this;
+    }
+
+    /**
+     * @param row a merged row (see {@link #withMergedRow})
+     * @param tooltip its plain-text tooltip, or null for none
+     * @return this model, the merged row with the tooltip
+     */
+    LarvaTableViewModel withMergedRowTooltip( final int row, final String tooltip ) {
+        if ( !isMergedRow( row ) )
+            throw new IllegalArgumentException( "Row " + row + " is not a merged row" );
+        if ( mergedTooltips == null )
+            mergedTooltips = new String[ rowLabels.length ];
+        mergedTooltips[ row ] = tooltip;
+        return this;
+    }
+
+    /** @return the merged row's tooltip, or null */
+    String getMergedTooltip( final int row ) {
+        return mergedTooltips == null ? null : mergedTooltips[ row ];
+    }
+
+    /** @return the ranking's tooltip (its level and percentile sentences), or null for none */
+    static String tooltipOf( final LarvaRanking ranking ) {
+        return ranking == null ? null : ranking.getTooltip();
+    }
+
+    /**
+     * @param tooltips a plain-text tooltip per cell, the shape of the cells, null entries for none
+     * @return this model, its cells with the tooltips
+     */
+    LarvaTableViewModel withCellTooltips( final String[][] tooltips ) {
+        if ( tooltips != null && tooltips.length != cells.length )
+            throw new IllegalArgumentException( "One tooltip row per row label is required" );
+        if ( tooltips == null ) {
+            cellTooltips = null;
+            return this;
+        }
+        cellTooltips = new String[ tooltips.length ][];
+        for ( int row = 0; row < tooltips.length; row++ )
+            cellTooltips[ row ] = tooltips[ row ] == null ? new String[ 0 ] : tooltips[ row ].clone();
+        return this;
+    }
+
+    /** @return the cell's tooltip, or null */
+    String getCellTooltip( final int row, final int column ) {
+        if ( cellTooltips == null || row >= cellTooltips.length || column >= cellTooltips[ row ].length )
+            return null;
+        return cellTooltips[ row ][ column ];
+    }
+
+    /** @return true if a cell has a tooltip */
+    boolean hasCellTooltips() {
+        if ( mergedTooltips != null )
+            for ( final String tooltip : mergedTooltips )
+                if ( tooltip != null )
+                    return true;
+        if ( cellTooltips != null )
+            for ( final String[] row : cellTooltips )
+                for ( final String tooltip : row )
+                    if ( tooltip != null )
+                        return true;
+        return false;
     }
 
     /** @return true if the row is a merged row */

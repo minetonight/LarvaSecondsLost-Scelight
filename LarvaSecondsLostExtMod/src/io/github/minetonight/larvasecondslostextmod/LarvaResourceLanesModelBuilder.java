@@ -36,10 +36,9 @@ final class LarvaResourceLanesModelBuilder {
             final List< ResourceSample > samples = entry.getValue();
             if ( samples.size() < 2 )
                 continue;
-            // Epic 27, OQ-2: no bucket, no rank, for a player who started with fewer workers than the bands' games
-            final LarvaMatchupBucket bucket = report.isRanked( entry.getKey() ) ? matchupOf( report, entry.getKey() ) : null;
-            lanes.put( entry.getKey(), build( entry.getKey(), samples, report.getSpendingQuotient( entry.getKey() ), bucket,
-                    report.getReplayLengthLoops() ).withIncomeDelta( incomeDelta.get( entry.getKey() ) ) );
+            // Epic 27: rated at the player's level (S13); no rank for fewer starting workers than the bands' games (OQ-2)
+            lanes.put( entry.getKey(), build( entry.getKey(), samples, report.getSpendingQuotient( entry.getKey() ), matchupOf( report, entry.getKey() ),
+                    report.getReplayLengthLoops(), report.getRater( entry.getKey() ) ).withIncomeDelta( incomeDelta.get( entry.getKey() ) ) );
         }
         return lanes;
     }
@@ -47,9 +46,10 @@ final class LarvaResourceLanesModelBuilder {
     /**
      * @param bucket the player's matchup, or null (not a 1v1, a random opponent): no ranking
      * @param gameLoops the game's length: games shorter than 4:00 are not ranked
+     * @param rater the player's level (Epic 27, S13)
      */
     static LarvaResourceLanesModel build( final String playerName, final List< ResourceSample > samples, final SpendingQuotient sq,
-            final LarvaMatchupBucket bucket, final int gameLoops ) {
+            final LarvaMatchupBucket bucket, final int gameLoops, final LarvaRater rater ) {
         final List< LarvaResourceLanesModel.Lane > lanes = new ArrayList<>();
         for ( final ResourceKind kind : ResourceKind.values() ) {
             final Integer value = sq == null ? null : sq.get( kind );
@@ -62,7 +62,7 @@ final class LarvaResourceLanesModelBuilder {
                 segments.add( new LarvaResourceLanesModel.Segment( LarvaGameClock.loopToMs( segment.getStartLoop() ),
                         LarvaGameClock.loopToMs( segment.getEndLoop() ), segment.getLevel(), hovers ) );
             }
-            lanes.add( new LarvaResourceLanesModel.Lane( kind, title( kind ), value, RATINGS.rank( kind, bucket, value, gameLoops ), segments ) );
+            lanes.add( new LarvaResourceLanesModel.Lane( kind, title( kind ), value, RATINGS.rank( kind, bucket, value, gameLoops, rater ), segments ) );
         }
         return new LarvaResourceLanesModel( playerName, lanes );
     }

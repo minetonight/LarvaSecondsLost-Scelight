@@ -110,7 +110,7 @@ public final class LarvaAggregatedPhaseCell {
         return spawnedRanking == null ? null : spawnedRanking.getText();
     }
 
-    /** @return the spawned ranking with its league label marked inside the bands (E20-S12), or null without a rate */
+    /** @return the spawned ranking with its mark (a direction, Epic 27), or null without a rate */
     LarvaRanking getSpawnedRankingValue() {
         return spawnedRanking;
     }
@@ -120,7 +120,7 @@ public final class LarvaAggregatedPhaseCell {
         return missedRanking == null ? null : missedRanking.getText();
     }
 
-    /** @return the missed ranking with its league label marked inside the bands (E20-S12), or null without a rate */
+    /** @return the missed ranking with its mark (a direction, Epic 27), or null without a rate */
     LarvaRanking getMissedRankingValue() {
         return missedRanking;
     }
@@ -162,7 +162,7 @@ public final class LarvaAggregatedPhaseCell {
         return spendingGapRanking == null ? null : spendingGapRanking.getText();
     }
 
-    /** @return the spending gap's ranking with its league label (bold on the page), or null */
+    /** @return the spending gap's ranking with its mark (a direction, Epic 27), or null */
     public LarvaRanking getSpendingGapRankingValue() {
         return spendingGapRanking;
     }

@@ -49,12 +49,12 @@ public final class LarvaAggregatedMilestoneCell {
         return gameCount;
     }
 
-    /** @return {@code top p% <league>}, {@code <league> pace m:ss}, {@code aim for m:ss} or {@code n/a}; never null */
+    /** @return {@code like Diamond}, {@code ▲ like GM}, {@code below Silver} or {@code n/a} (Epic 27, S13); never null */
     public String getRanking() {
         return ranking.getText();
     }
 
-    /** @return the ranking with its league label marked inside the bands (E20-S12); never null */
+    /** @return the ranking with its mark (a direction, Epic 27); never null */
     LarvaRanking getRankingValue() {
         return ranking;
     }

@@ -55,7 +55,7 @@ public class LarvaMultiAnalysisDumpFormatterTest {
         assertTrue( dump, dump.contains( "  broken.SC2Replay | " + LarvaSkippedReplay.REASON_FAILED_TO_PARSE + "\n" ) );
         assertTrue( dump, dump.contains( "player 1: name=Me key=Me games=3" ) );
         // E20-S04/S06: median loop of 6880, 7040, 7200 (ZvT, ZvT, ZvP) with its game clock time and the ranking of the bucket
-        assertTrue( dump, dump.contains( "    milestone 66 drones: 5:14 (7040 loops) (3/3) rank=top 5% pro\n" ) );
+        assertTrue( dump, dump.contains( "    milestone 66 drones: 5:14 (7040 loops) (3/3) rank=like pro\n" ) );
         assertTrue( dump, dump.contains( "    milestone 80 drones: n/a (0/3) rank=n/a\n" ) );
         assertTrue( dump, dump.contains( "    phase EARLY: missed=12 missedInject=6 spawned=180 hatchEligibleLoops=120000 injectEligibleLoops=90000 injectActiveLoops=54000 |" ) );
         assertTrue( dump, dump.contains( "    phase END: no stats | missed/h/min=n/a" ) );

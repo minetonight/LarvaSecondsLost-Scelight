@@ -33,16 +33,16 @@ final class LarvaMilestoneTableViewModels {
         final String[] headers = new String[ all.length ];
         final String[][] cells = new String[ BODY_ROW_COUNT ][ all.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ BODY_ROW_COUNT ][ all.length ];
+        final String[][] tooltips = new String[ BODY_ROW_COUNT ][ all.length ];
         for ( int column = 0; column < all.length; column++ ) {
             final Integer loop = milestones.getLoop( all[ column ] );
             headers[ column ] = all[ column ].getLabel( race ); // E23-S12: 44 SCVs, 44 probes
             cells[ 0 ][ column ] = loop == null ? LarvaStatFormat.NOT_AVAILABLE : LarvaGameClock.format( loop.intValue() );
-            final LarvaRanking ranking = RATINGS.rank( all[ column ], bucket, loop );
-            cells[ 1 ][ column ] = ranking.getText();
-            bold[ 1 ][ column ] = LarvaTableViewModel.boldLabel( ranking ); // E20-S12: the league inside the bands is bold
+            // Epic 27, S13: the level, colored against the player's level
+            LarvaPhaseTableViewModels.setRanking( cells, bold, tooltips, 1, column, RATINGS.rank( all[ column ], bucket, loop, milestones.getRater() ) );
         }
         return new LarvaTableViewModel( null, CORNER_LABEL, headers, new String[] { TIME_ROW_LABEL, rankingRowLabel( bucket ) }, cells,
-                bold );
+                bold ).withCellTooltips( tooltips );
     }
 
     /**

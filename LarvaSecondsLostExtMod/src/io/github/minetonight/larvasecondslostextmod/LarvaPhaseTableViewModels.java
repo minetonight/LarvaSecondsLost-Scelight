@@ -50,13 +50,14 @@ final class LarvaPhaseTableViewModels {
     static LarvaTableViewModel fromPlayerPhaseTable( final LarvaPlayerPhaseTable table, final PlayerRhythmAnalysis rhythm,
             final LarvaAnalysisReport report ) {
         final LarvaGamePhase[] phases = LarvaGamePhase.values();
-        // Epic 27, OQ-2: no ranks for a player who started with fewer workers than the bands' games
-        final boolean ranked = report == null || table == null || report.isRanked( table.getPlayerName() );
+        // Epic 27: the player's level (S13); no ranks for a player who started with fewer workers than the bands' games (OQ-2)
+        final LarvaRater rater = report == null || table == null ? LarvaRater.LEVEL_ONLY : report.getRater( table.getPlayerName() );
         final ZergProductionCapacity capacity = report == null || table == null ? null
                 : report.getZergProductionByPlayerName().get( table.getPlayerName() );
         final String[] headers = new String[ phases.length ];
         final String[][] cells = new String[ SINGLE_REPLAY_ROW_LABELS.length ][ phases.length ];
         final LarvaTableViewModel.Bold[][] bold = new LarvaTableViewModel.Bold[ SINGLE_REPLAY_ROW_LABELS.length ][ phases.length ];
+        final String[][] tooltips = new String[ SINGLE_REPLAY_ROW_LABELS.length ][ phases.length ];
         for ( int column = 0; column < phases.length; column++ ) {
             final LarvaGamePhase phase = phases[ column ];
             headers[ column ] = LarvaPhaseHeaderLabels.resolve( phase );
@@ -68,24 +69,29 @@ final class LarvaPhaseTableViewModels {
             // maintainer 2026-12-16: the inject-missed larva follows the inject uptime
             cells[ 2 ][ column ] = LarvaStatFormat.formatRate( stats == null ? null : stats.getMissedInjectLarvaPerHatchPerMinute() );
             cells[ 3 ][ column ] = LarvaStatFormat.formatRate( spawned );
-            final LarvaRanking spawnedRanking = ranked ? RATING_FORMATTER.rankSpawnedLarva( phase, spawned ) : LarvaRanking.NOT_AVAILABLE;
-            final LarvaRanking missedRanking = ranked ? RATING_FORMATTER.rankMissedLarva( phase, missed ) : LarvaRanking.NOT_AVAILABLE;
-            cells[ 4 ][ column ] = spawnedRanking.getText();
-            bold[ 4 ][ column ] = LarvaTableViewModel.boldLabel( spawnedRanking ); // E20-S12: the league inside the bands is bold
+            final LarvaRanking spawnedRanking = RATING_FORMATTER.rankSpawnedLarva( phase, spawned, rater );
+            final LarvaRanking missedRanking = RATING_FORMATTER.rankMissedLarva( phase, missed, rater );
+            setRanking( cells, bold, tooltips, 4, column, spawnedRanking ); // S13: the level, colored against the player's level
             cells[ 5 ][ column ] = LarvaStatFormat.formatRate( missed );
-            cells[ 6 ][ column ] = missedRanking.getText();
-            bold[ 6 ][ column ] = LarvaTableViewModel.boldLabel( missedRanking );
+            setRanking( cells, bold, tooltips, 6, column, missedRanking );
             // Epic 22: the larva gap (named spending gap until 2026-12-16) with its rounds, its ranking, and the larva wait (not rated: OQ-10)
             final RhythmPhaseStats rhythmStats = rhythm == null ? null : rhythm.getPhaseStats( phase );
             final Double gapLoops = rhythmStats == null ? null : rhythmStats.getSpendingGapLoops();
             cells[ 7 ][ column ] = formatSpendingGap( rhythmStats );
-            final LarvaRanking gapRanking = ranked ? RATING_FORMATTER.rankSpendingGap( phase, gapLoops ) : LarvaRanking.NOT_AVAILABLE;
-            cells[ 8 ][ column ] = gapRanking.getText();
-            bold[ 8 ][ column ] = LarvaTableViewModel.boldLabel( gapRanking );
+            setRanking( cells, bold, tooltips, 8, column, RATING_FORMATTER.rankSpendingGap( phase, gapLoops, rater ) );
             cells[ 9 ][ column ] = LarvaStatFormat.formatSeconds( rhythmStats == null ? null : rhythmStats.getLarvaWaitLoops() );
             cells[ 10 ][ column ] = productionCapacity( capacity, table.getPhaseInterval( phase ) );
         }
-        return new LarvaTableViewModel( null, LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, SINGLE_REPLAY_ROW_LABELS, cells, bold );
+        return new LarvaTableViewModel( null, LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, SINGLE_REPLAY_ROW_LABELS, cells, bold )
+                .withCellTooltips( tooltips );
+    }
+
+    /** Puts a ranking into a table cell: its text, its marked part and its tooltip (Epic 27, S13). */
+    static void setRanking( final String[][] cells, final LarvaTableViewModel.Bold[][] bold, final String[][] tooltips, final int row,
+            final int column, final LarvaRanking ranking ) {
+        cells[ row ][ column ] = ranking.getText();
+        bold[ row ][ column ] = LarvaTableViewModel.boldLabel( ranking );
+        tooltips[ row ][ column ] = ranking.getTooltip();
     }
 
     /** @return {@code 84% (under)}: the phase's production capacity (Epic 30); {@code n/a} without the analysis, the phase or income left for larva */

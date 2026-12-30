@@ -60,8 +60,12 @@ public final class LarvaAggregationPlayerRecord {
     /** Epic 27, OQ-2: the active workers of the player's first {@code PlayerStats} sample; null when unknown. */
     private final Integer startingWorkers;
 
+    /** Epic 27, S13: the player's MMR on the Europe scale of the curves in this game; null without one (custom games). */
+    private final Double europeMmr;
+
     private LarvaAggregationPlayerRecord( final Builder b ) {
         startingWorkers = b.startingWorkers;
+        europeMmr = b.europeMmr;
         production = b.production;
         identityKey = b.identityKey;
         toonString = b.toonString;
@@ -181,6 +185,11 @@ public final class LarvaAggregationPlayerRecord {
         return LarvaStartingWorkers.isRanked( startingWorkers );
     }
 
+    /** @return the player's MMR on the Europe scale in this game (Epic 27, S13), or null without one */
+    public Double getEuropeMmr() {
+        return europeMmr;
+    }
+
     /** @return the Zerg production capacity per reached phase (Epic 30): {capacity, money for larva}; empty without it */
     public Map< LarvaGamePhase, double[] > getZergCapacity() {
         return zergCapacity;
@@ -227,6 +236,14 @@ public final class LarvaAggregationPlayerRecord {
         private io.github.minetonight.larvasecondslostextmod.production.ProductionGameSums production;
 
         private Integer startingWorkers;
+
+        private Double europeMmr;
+
+        /** Epic 27, S13: the player's MMR on the Europe scale in this game; null without one. */
+        public Builder europeMmr( final Double europeMmr ) {
+            this.europeMmr = europeMmr;
+            return this;
+        }
 
         /** Epic 27, OQ-2: the active workers of the player's first {@code PlayerStats} sample; null when unknown. */
         public Builder startingWorkers( final Integer startingWorkers ) {

@@ -479,7 +479,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
                 final LarvaPlayerMilestones milestones = timelineModel.getPlayerMilestones( groupLabel );
                 if ( milestones != null ) {
                     final int tableTop = y + px( PHASE_TABLE_TOP_GAP );
-                    phaseTablePainter.paint( g, fm, LarvaMilestoneTableViewModels.fromPlayerMilestones( milestones ), LEFT_PAD, tableTop,
+                    paintTable( g, fm, LarvaMilestoneTableViewModels.fromPlayerMilestones( milestones ), LEFT_PAD, tableTop,
                             width - LEFT_PAD - RIGHT_PAD );
                     y = tableTop + milestoneTableHeight() + px( TEXT_BASELINE_BELOW_TABLE );
                 }
@@ -496,7 +496,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
                 if ( playerPhaseTable != null ) {
                     y += px( PHASE_TABLE_TOP_GAP );
                     final LarvaTableViewModel tableModel = zergPhaseTableModel( playerPhaseTable );
-                    phaseTablePainter.paint( g, fm, tableModel, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
+                    paintTable( g, fm, tableModel, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
                     final int below = gapHistograms.paint( g, fm, groupLabel, phaseTablePainter, tableModel, LEFT_PAD, y, phaseTableHeight(),
                             width - RIGHT_PAD, tooltipSink() );
                     y += phaseTableHeight() + below + px( PHASE_TABLE_GAP );
@@ -595,6 +595,16 @@ public class LarvaTimelinePreviewComp extends JPanel {
         return y + px( PLAYER_NAME_EXTRA ) + px( 14 );
     }
 
+
+    /** Paints a table and makes its cell tooltips (the ranks' level and percentile, Epic 27 S13) hoverable. */
+    private int paintTable( final Graphics2D g, final FontMetrics fm, final LarvaTableViewModel model, final int left, final int top,
+            final int maxWidth ) {
+        final int height = phaseTablePainter.paint( g, fm, model, left, top, maxWidth );
+        for ( final LarvaTablePainter.CellTooltip tip : phaseTablePainter.cellTooltips( fm, model, left, top ) )
+            tooltipHotspotList.add( new TooltipHotspot( tip.bounds, LarvaRanking.tooltipHtml( tip.text ) ) );
+        return height;
+    }
+
     /**
      * Paints a T/P player's section (E23-S18): the name, the milestones table with its two uptime columns, the bold line, the phase table,
      * the Supply Management rail, then the townhalls and production groups.
@@ -607,7 +617,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         y = drawPlayerName( g, production.playerName, resolveGroupColor( production.playerName, groupColorMap ), y );
         if ( production.milestoneTable != null ) {
             final int tableTop = y + px( PHASE_TABLE_TOP_GAP );
-            phaseTablePainter.paint( g, fm, production.milestoneTable, LEFT_PAD, tableTop, width - LEFT_PAD - RIGHT_PAD );
+            paintTable( g, fm, production.milestoneTable, LEFT_PAD, tableTop, width - LEFT_PAD - RIGHT_PAD );
             final java.util.List< Rectangle > headers = phaseTablePainter.headerBounds( fm, production.milestoneTable, LEFT_PAD, tableTop );
             for ( int column = 0; column < headers.size(); column++ )
                 if ( production.milestoneTable.getHeaderTooltip( column ) != null )
@@ -624,7 +634,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
         }
         if ( production.phaseTable != null ) {
             y += px( PHASE_TABLE_TOP_GAP );
-            phaseTablePainter.paint( g, fm, production.phaseTable, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
+            paintTable( g, fm, production.phaseTable, LEFT_PAD, y, width - LEFT_PAD - RIGHT_PAD );
             final int below = gapHistograms.paint( g, fm, production.playerName, phaseTablePainter, production.phaseTable, LEFT_PAD, y,
                     phaseTablePainter.tableHeight( production.phaseTable ), width - RIGHT_PAD, tooltipSink() );
             y += phaseTablePainter.tableHeight( production.phaseTable ) + below + px( PHASE_TABLE_GAP );

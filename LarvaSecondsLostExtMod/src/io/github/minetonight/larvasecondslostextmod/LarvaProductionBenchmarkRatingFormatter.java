@@ -16,6 +16,9 @@ import java.util.Properties;
  * <p>Keys are {@code <metric>.<bucket>.<window>}: the window is a {@link LarvaGamePhase} name, {@link #TO6MIN} (CC/Nexus uptime until
  * 6:00) or {@link #GAME} (army uptime over the game). Production capacity is two-sided: it is ranked by its distance from
  * {@code capacitytarget.<bucket>.<window>}, the pro median (lower is better).</p>
+ *
+ * <p>Since 5.0 (Epic 27, S13) the rank is read from the MMR curve of the key ({@link LarvaMmrRating}, curve key
+ * {@code production.<band key>}) against the player's level; the band file still decides the rated set and holds the targets.</p>
  */
 class LarvaProductionBenchmarkRatingFormatter {
 
@@ -85,13 +88,15 @@ class LarvaProductionBenchmarkRatingFormatter {
      * @param window a phase name, {@link #TO6MIN} or {@link #GAME}
      * @param value the plain value: a share 0..1, a gap or the third townhall in loops, army supply, or production capacity / income (not
      *        the distance); null for none
-     * @return {@code top 30% dia} (bold label), {@code top 100% silver} below the weakest tier, or {@code n/a} without a band or value
+     * @param rater the player's level
+     * @return {@code ▲ like Diamond}, or {@code n/a} without a band, a curve or a value
      */
-    LarvaRanking rank( final Metric metric, final LarvaMatchupBucket bucket, final String window, final Double value ) {
-        return rank( BANDS, metric, bucket, window, value );
+    LarvaRanking rank( final Metric metric, final LarvaMatchupBucket bucket, final String window, final Double value, final LarvaRater rater ) {
+        return rank( BANDS, metric, bucket, window, value, rater );
     }
 
-    static LarvaRanking rank( final Bands bands, final Metric metric, final LarvaMatchupBucket bucket, final String window, final Double value ) {
+    static LarvaRanking rank( final Bands bands, final Metric metric, final LarvaMatchupBucket bucket, final String window, final Double value,
+            final LarvaRater rater ) {
         if ( metric == null || bucket == null || window == null || value == null )
             return LarvaRanking.NOT_AVAILABLE;
         final String suffix = '.' + bucket.name() + '.' + window;
@@ -105,7 +110,7 @@ class LarvaProductionBenchmarkRatingFormatter {
                 return LarvaRanking.NOT_AVAILABLE;
             banded = Math.abs( banded - target.doubleValue() );
         }
-        return tiers.rankTopPercent( banded, metric.higherIsBetter );
+        return LarvaMmrRating.rank( "production." + metric.key + suffix, Double.valueOf( banded ), rater );
     }
 
     /** @return true if the metric has a band in the bucket and window: the phase table shows a ranking there */

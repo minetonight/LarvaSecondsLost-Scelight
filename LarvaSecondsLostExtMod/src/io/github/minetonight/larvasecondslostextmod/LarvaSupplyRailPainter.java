@@ -110,6 +110,9 @@ final class LarvaSupplyRailPainter {
     int paint( final Graphics2D g, final FontMetrics fm, final LarvaSupplyRailModel model, final int labelX, final int railLeft, final int railWidth,
             final int y, final long replayLengthMs, final Hotspots hotspots ) {
         paintLabels( g, fm, model, labelX, y );
+        if ( hotspots != null && model.rank.getTooltip() != null ) // Epic 27, S13: the rank line explains its level and percentile
+            hotspots.add( new Rectangle( labelX, y + 2 + text.px( LINE_STEP ) - fm.getAscent(), Math.max( 1, railLeft - labelX ), text.px( LINE_STEP ) ),
+                    LarvaRanking.tooltipHtml( model.rank.getTooltip() ) );
         final int width = Math.max( 6, scale( model.railEndMs <= 0L ? replayLengthMs : model.railEndMs, replayLengthMs, railWidth ) );
         final int laneY = y + LANE_TOP;
         final int railY = y + RAIL_TOP;
@@ -155,13 +158,14 @@ final class LarvaSupplyRailPainter {
         g.setColor( palette.outline );
         g.drawString( texts.get( 0 ), x, y + 2 );
         g.setColor( palette.subtleText );
-        paintRank( g, fm, model.rank, x, y + 2 + text.px( LINE_STEP ) );
+        paintRank( g, fm, model.rank, x, y + 2 + text.px( LINE_STEP ), palette.rankColor( model.rank.getDirection() ) );
         for ( int i = 2; i < texts.size(); i++ )
             g.drawString( texts.get( i ), x, y + 2 + text.px( LINE_STEP ) * i );
     }
 
-    /** Paints the rank line with its league label in bold (as the ranking cells, E20-S12). */
-    private static void paintRank( final Graphics2D g, final FontMetrics fm, final LarvaRanking rank, final int x, final int baseline ) {
+    /** Paints the rank line with its marked part in bold, in its direction's color (as the ranking cells, Epic 27 S13). */
+    private static void paintRank( final Graphics2D g, final FontMetrics fm, final LarvaRanking rank, final int x, final int baseline,
+            final java.awt.Color markColor ) {
         final String text = rank.getText();
         if ( !rank.hasLabel() ) {
             g.drawString( text, x, baseline );
@@ -173,8 +177,12 @@ final class LarvaSupplyRailPainter {
         final Font regular = g.getFont();
         final Font bold = LarvaFonts.bold( regular );
         final int labelX = x + fm.stringWidth( before );
+        final java.awt.Color textColor = g.getColor();
         g.setFont( bold );
+        if ( markColor != null )
+            g.setColor( markColor );
         g.drawString( label, labelX, baseline );
+        g.setColor( textColor );
         final int afterX = labelX + g.getFontMetrics( bold ).stringWidth( label );
         g.setFont( regular );
         g.drawString( text.substring( rank.getLabelEnd() ), afterX, baseline );

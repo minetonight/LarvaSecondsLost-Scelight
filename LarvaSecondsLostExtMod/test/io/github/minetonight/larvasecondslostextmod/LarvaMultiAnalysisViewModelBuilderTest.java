@@ -145,11 +145,12 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
         assertEquals( "11:18 (1/1)", milestones.getCell( 8, 2 ) );
         assertEquals( "n/a (0/1)", milestones.getCell( 10, 3 ) );
         assertEquals( "n/a (0/0)", milestones.getCell( 8, 1 ) );
-        assertEquals( "aim for 8:45", milestones.getCell( 9, 0 ) ); // fixture SUPPLY_100.ALL weakest tier: gold 11760
-        assertEquals( "aim for 9:26", milestones.getCell( 9, 2 ) ); // ZvT has its own band: silver 12680
+        // Epic 27, S13: 11:18 is slower than the fixture curves' weakest point, in All and in ZvT's own curve
+        assertEquals( "below Silver", milestones.getCell( 9, 0 ) );
+        assertEquals( "below Silver", milestones.getCell( 9, 2 ) );
         assertEquals( "n/a", milestones.getCell( 9, 1 ) ); // no ZvP band, no games
         assertEquals( "n/a", milestones.getCell( 11, 3 ) ); // not reached
-        // E20-S11: only the time is bold, not the count, not n/a; E20-S12: no bold in a ranking outside the bands
+        // E20-S11: only the time is bold, not the count, not n/a; Epic 27: a ranking is marked only with a direction (no MMR here)
         assertEquals( "11:18", milestones.getBoldText( 8, 0 ) );
         assertEquals( "", milestones.getBoldText( 10, 3 ) );
         assertEquals( "", milestones.getBoldText( 9, 0 ) );

@@ -11,6 +11,8 @@ import org.junit.Test;
 /** Milestone table of the single-replay page (E20-S09): one column per milestone, time and ranking of the game's matchup. */
 public class LarvaMilestoneTableViewModelsTest {
 
+    private static final LarvaRater PLAT_2 = LarvaRater.ofEuropeMmr( 3450, "this player's 3,450 MMR (Platinum 2, Europe)" );
+
     private static Map< LarvaMilestone, Integer > loops() {
         final Map< LarvaMilestone, Integer > loops = new EnumMap<>( LarvaMilestone.class );
         loops.put( LarvaMilestone.DRONES_44, Integer.valueOf( 6720 ) ); // 5:00
@@ -37,17 +39,22 @@ public class LarvaMilestoneTableViewModelsTest {
 
     @Test
     public void timesUseTheGameClockAndRankingsTheMatchupBand() {
-        final LarvaTableViewModel table = LarvaMilestoneTableViewModels.fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVZ, loops() ) );
+        final LarvaTableViewModel table = LarvaMilestoneTableViewModels
+                .fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVZ, loops(), PLAT_2 ) );
         assertEquals( "5:00", table.getCell( 0, col( LarvaMilestone.DRONES_44 ) ) );
         assertEquals( "n/a", table.getCell( 0, col( LarvaMilestone.DRONES_55 ) ) ); // 55 drones not reached
         assertEquals( "7:37", table.getCell( 0, col( LarvaMilestone.SUPPLY_100 ) ) );
-        // fixture DRONES_44.ZVZ: masters 8280, GM 7280, pro 6840
-        assertEquals( "top 75% pro", table.getCell( 1, col( LarvaMilestone.DRONES_44 ) ) );
-        assertEquals( "pro", table.getBoldText( 1, col( LarvaMilestone.DRONES_44 ) ) ); // E20-S12: the league is bold, the time row is not
+        // the fixture curve milestone.DRONES_44.ZVZ: 5:00 is at the pros' level, better than 80 % at Plat 2 (Epic 27, S13)
+        assertEquals( "▲ like pro", table.getCell( 1, col( LarvaMilestone.DRONES_44 ) ) );
+        assertEquals( "▲ like pro", table.getBoldText( 1, col( LarvaMilestone.DRONES_44 ) ) ); // the colored mark; the time row has none
+        assertEquals( "At the level of the pros. Better than 80 % of players at this player's 3,450 MMR (Platinum 2, Europe).",
+                table.getCellTooltip( 1, col( LarvaMilestone.DRONES_44 ) ) );
+        assertNull( table.getCellTooltip( 0, col( LarvaMilestone.DRONES_44 ) ) );
         assertEquals( "", table.getBoldText( 0, col( LarvaMilestone.DRONES_44 ) ) );
         assertEquals( "n/a", table.getCell( 1, col( LarvaMilestone.DRONES_55 ) ) );
-        // fixture SUPPLY_100.ZVZ: masters 10600, GM 9880
-        assertEquals( "top 55% masters", table.getCell( 1, col( LarvaMilestone.SUPPLY_100 ) ) );
+        // the fixture curve milestone.SUPPLY_100.ZVZ: 7:37 is typical of diamond, the middle at Plat 2: no color
+        assertEquals( "like Diamond", table.getCell( 1, col( LarvaMilestone.SUPPLY_100 ) ) );
+        assertEquals( "", table.getBoldText( 1, col( LarvaMilestone.SUPPLY_100 ) ) );
         assertEquals( "n/a", table.getCell( 1, col( LarvaMilestone.DRONES_66 ) ) ); // 66 drones: not reached, and ZvZ has no band
     }
 
@@ -55,7 +62,7 @@ public class LarvaMilestoneTableViewModelsTest {
     @Test
     public void fewerStartingWorkersKeepTheTimesWithoutRanks() {
         final LarvaTableViewModel table = LarvaMilestoneTableViewModels
-                .fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVZ, loops(), false ) );
+                .fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVZ, loops(), LarvaRater.UNRANKED ) );
         assertEquals( "ranking (ZvZ)", table.getRowLabel( 1 ) );
         assertEquals( "5:00", table.getCell( 0, col( LarvaMilestone.DRONES_44 ) ) );
         for ( int column = 0; column < table.getColumnCount(); column++ ) {
@@ -70,23 +77,19 @@ public class LarvaMilestoneTableViewModelsTest {
         assertEquals( LarvaMatchupBucket.ALL, milestones.getRatingBucket() );
         final LarvaTableViewModel table = LarvaMilestoneTableViewModels.fromPlayerMilestones( milestones );
         assertEquals( "ranking (All)", table.getRowLabel( 1 ) );
-        // fixture DRONES_44.ALL: masters 6960, GM 6560
-        assertEquals( "top 45% masters", table.getCell( 1, col( LarvaMilestone.DRONES_44 ) ) );
+        assertEquals( "like Master", table.getCell( 1, col( LarvaMilestone.DRONES_44 ) ) ); // the fixture curve milestone.DRONES_44.ALL
     }
 
-    /** E20-S10: a one-tier band reads as a pace on the single-replay page too. */
+    /** Epic 27, S12: a band whose curve was dropped (200 supply ZvZ, too few league starts) shows the time without a ranking. */
     @Test
-    public void aOneTierBandReadsAsAPace() {
+    public void aBandWithoutACurveIsNotRanked() {
         final Map< LarvaMilestone, Integer > loops = loops();
         loops.put( LarvaMilestone.SUPPLY_200, Integer.valueOf( 12800 ) ); // 9:31
-        final LarvaTableViewModel table = LarvaMilestoneTableViewModels.fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVZ, loops ) );
-        // fixture SUPPLY_200.ZVZ: GM/pro pace 13120
-        assertEquals( "GM/pro pace 9:45", table.getCell( 1, col( LarvaMilestone.SUPPLY_200 ) ) );
-        assertEquals( "GM/pro", table.getBoldText( 1, col( LarvaMilestone.SUPPLY_200 ) ) );
-        loops.put( LarvaMilestone.SUPPLY_200, Integer.valueOf( 13280 ) );
-        final LarvaTableViewModel slower = LarvaMilestoneTableViewModels.fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVZ, loops ) );
-        assertEquals( "aim for 9:45", slower.getCell( 1, col( LarvaMilestone.SUPPLY_200 ) ) );
-        assertEquals( "", slower.getBoldText( 1, col( LarvaMilestone.SUPPLY_200 ) ) );
+        final LarvaTableViewModel table = LarvaMilestoneTableViewModels
+                .fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVZ, loops, PLAT_2 ) );
+        assertEquals( "9:31", table.getCell( 0, col( LarvaMilestone.SUPPLY_200 ) ) );
+        assertEquals( "n/a", table.getCell( 1, col( LarvaMilestone.SUPPLY_200 ) ) );
+        assertNull( table.getCellTooltip( 1, col( LarvaMilestone.SUPPLY_200 ) ) );
     }
 
     @Test( expected = IllegalArgumentException.class )
@@ -115,8 +118,7 @@ public class LarvaMilestoneTableViewModelsTest {
         loops.put( LarvaMilestone.QUEENS_4, Integer.valueOf( 5600 ) ); // 4:10
         final LarvaTableViewModel zvt = LarvaMilestoneTableViewModels.fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVT, loops ) );
         assertEquals( "4:10", zvt.getCell( 0, col( LarvaMilestone.QUEENS_4 ) ) );
-        // fixture QUEENS_4.ZVT: dia 6000, masters 5640, GM 5400
-        assertEquals( "masters", zvt.getBoldText( 1, col( LarvaMilestone.QUEENS_4 ) ) );
+        assertEquals( "like GM", zvt.getCell( 1, col( LarvaMilestone.QUEENS_4 ) ) ); // the fixture curve milestone.QUEENS_4.ZVT
         final LarvaTableViewModel zvz = LarvaMilestoneTableViewModels.fromPlayerMilestones( new LarvaPlayerMilestones( LarvaMatchupBucket.ZVZ, loops ) );
         assertEquals( "4:10", zvz.getCell( 0, col( LarvaMilestone.QUEENS_4 ) ) );
         assertEquals( "n/a", zvz.getCell( 1, col( LarvaMilestone.QUEENS_4 ) ) );

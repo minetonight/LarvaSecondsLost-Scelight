@@ -132,6 +132,9 @@ public class LarvaAnalysisReport {
     /** Epic 27 (S11): every ladder player's MMR, by player name; players without one are absent */
     private final Map< String, LarvaPlayerMmr > mmrByPlayerName;
 
+    /** Epic 27 (S15): the league the page rates its players without an MMR at; the only state a page may change. */
+    private final LarvaPageLeague pageLeague = new LarvaPageLeague();
+
     /**
      * Creates a new larva analysis report.
      *
@@ -454,7 +457,7 @@ public class LarvaAnalysisReport {
         for ( final Map.Entry< String, TerranProtossPlayerAnalysis > entry : terranProtossByPlayerName.entrySet() ) {
             final LarvaMatchupBucket matchup = LarvaMatchupBucket.of( entry.getValue().getRace(), entry.getValue().getOpponentRace() );
             byName.put( entry.getKey(), new LarvaPlayerMilestones( matchup,
-                    LarvaMilestoneCalculator.compute( resourceSnapshotsByPlayerName.get( entry.getKey() ) ), isRanked( entry.getKey() ) ) );
+                    LarvaMilestoneCalculator.compute( resourceSnapshotsByPlayerName.get( entry.getKey() ) ), getRater( entry.getKey() ) ) );
         }
         return byName;
     }
@@ -505,6 +508,30 @@ public class LarvaAnalysisReport {
     /** @return the player's ladder MMR in this replay (Epic 27, S11); null for custom games and unknown players */
     LarvaPlayerMmr getPlayerMmr( final String playerName ) {
         return playerName == null ? null : mmrByPlayerName.get( playerName );
+    }
+
+    /** @return the page's league for the players without an MMR (Epic 27, S15) */
+    LarvaPageLeague getPageLeague() {
+        return pageLeague;
+    }
+
+    /**
+     * @return the level the player's stats are compared with (Epic 27, S13): not ranked for fewer starting workers (S08); the replay's
+     *         MMR; else the page's or the hub's league; else the stat's level only
+     */
+    LarvaRater getRater( final String playerName ) {
+        if ( !isRanked( playerName ) )
+            return LarvaRater.UNRANKED;
+        final LarvaPlayerMmr mmr = getPlayerMmr( playerName );
+        return mmr != null ? LarvaRater.ofPlayerMmr( mmr ) : pageLeague.rater();
+    }
+
+    /** @return true if a player of the report has no MMR: the page shows its league combos (S15) */
+    boolean hasPlayerWithoutMmr() {
+        for ( final String name : raceByPlayerName.keySet() )
+            if ( !mmrByPlayerName.containsKey( name ) )
+                return true;
+        return false;
     }
 
     /** @return false if the player started with fewer workers than the bands' games ({@link LarvaStartingWorkers}): no ranks */

@@ -415,8 +415,8 @@ segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,MINERALS
 segment,2026-07-03 - (T)CookieMan VS (Z)Scorpion.SC2Replay,ScorpionБГ,GAS,1,10587,EMPTY,194
 sq,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,-,-,-,ShoWTimE,PROTOSS,PVP,21781,21552,135,975,2243,107,654,1890,104,321,353,55,107
 label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,RESOURCES,Resources available (107 SQ)
-label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,MINERALS,Minerals available (104 SQ) top 45% dia
-label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,GAS,Gas available (55 SQ) top 60% silver
+label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,MINERALS,Minerals available (104 SQ) like Diamond
+label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,GAS,Gas available (55 SQ) like Gold
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,RESOURCES,1,2400,EMPTY,165
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,RESOURCES,2400,2720,YELLOW,402
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,RESOURCES,2720,3040,EMPTY,252
@@ -539,8 +539,8 @@ segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,GAS,18240,20800,YELL
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,GAS,20800,21563,EMPTY,250
 sq,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,-,-,-,Zoun,PROTOSS,PVP,21781,21540,135,440,1813,114,215,1456,122,225,357,68,114
 label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,RESOURCES,Resources available (114 SQ)
-label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,MINERALS,Minerals available (122 SQ) top 5% pro
-label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAS,Gas available (68 SQ) top 20% gold
+label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,MINERALS,Minerals available (122 SQ) like pro
+label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAS,Gas available (68 SQ) like Platinum
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,RESOURCES,1,2560,EMPTY,247
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,RESOURCES,2560,2720,YELLOW,336
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,RESOURCES,2720,4000,EMPTY,226
@@ -656,8 +656,8 @@ segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAS,17440,17600,YELLOW,3
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAS,17600,18400,EMPTY,298
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAS,18400,21563,YELLOW,310
 sq,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,-,-,-,LiquidMaNa,PROTOSS,PVZ,18753,18677,117,580,2425,134,373,1859,122,206,565,81,134
-label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,RESOURCES,Resources available (134 SQ) top 15% pro
-label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,MINERALS,Minerals available (122 SQ) top 20% GM
+label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,RESOURCES,Resources available (134 SQ) like pro
+label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,MINERALS,Minerals available (122 SQ) like pro
 label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,GAS,Gas available (81 SQ)
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,RESOURCES,1,1920,EMPTY,267
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,RESOURCES,1920,2240,YELLOW,392
@@ -782,9 +782,9 @@ segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,GAS,17920,1840
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,GAS,18400,18720,EMPTY,213
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,LiquidMaNa,GAS,18720,18723,YELLOW,325
 sq,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,-,-,-,Reynor,ZERG,ZVP,18753,18705,117,514,2632,148,400,2092,131,113,540,100,148
-label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,Resources available (148 SQ) top 10% pro
-label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,MINERALS,Minerals available (131 SQ) top 70% pro
-label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,GAS,Gas available (100 SQ) top 5% pro
+label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,Resources available (148 SQ) like pro
+label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,MINERALS,Minerals available (131 SQ) like GM
+label,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,GAS,Gas available (100 SQ) like pro
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,1,2720,EMPTY,259
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,2720,3200,YELLOW,539
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,3200,3520,EMPTY,255
@@ -897,8 +897,8 @@ segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,GAS,17920,18240,YE
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,GAS,18240,18560,EMPTY,287
 segment,pvz-pro - (P)LiquidMaNa VS (Z)Reynor.SC2Replay,Reynor,GAS,18560,18723,YELLOW,443
 sq,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,-,-,-,herO,PROTOSS,PVZ,23598,23555,148,535,2878,158,309,2121,141,226,757,87,158
-label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,RESOURCES,Resources available (158 SQ) top 5% pro
-label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,MINERALS,Minerals available (141 SQ) top 5% pro
+label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,RESOURCES,Resources available (158 SQ) like pro
+label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,MINERALS,Minerals available (141 SQ) like pro
 label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,GAS,Gas available (87 SQ)
 segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,RESOURCES,1,1760,EMPTY,244
 segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,RESOURCES,1760,1920,YELLOW,361
@@ -1081,9 +1081,9 @@ segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,GAS,22720,23040,EMPTY
 segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,GAS,23040,23520,YELLOW,402
 segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,herO,GAS,23520,23598,EMPTY,76
 sq,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,-,-,-,Reynor,ZERG,ZVP,23598,23551,148,541,2874,158,319,2130,140,222,743,87,158
-label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,Resources available (158 SQ) top 5% pro
-label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,MINERALS,Minerals available (140 SQ) top 15% pro
-label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,GAS,Gas available (87 SQ) top 45% pro
+label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,Resources available (158 SQ) like pro
+label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,MINERALS,Minerals available (140 SQ) like pro
+label,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,GAS,Gas available (87 SQ) like pro
 segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,1,2400,EMPTY,250
 segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,2400,2720,YELLOW,452
 segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,RESOURCES,2720,6080,EMPTY,266
@@ -1222,9 +1222,9 @@ segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,GAS,21760,22560,YEL
 segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,GAS,22560,22720,ORANGE,602
 segment,pvz-pro-late - (P)herO VS (Z)Reynor.SC2Replay,Reynor,GAS,22720,23598,YELLOW,518
 sq,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,-,-,-,ShoWTimE,PROTOSS,PVT,17619,17440,109,594,2584,140,280,2135,145,314,449,60,140
-label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,RESOURCES,Resources available (140 SQ) top 5% pro
-label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,MINERALS,Minerals available (145 SQ) top 5% pro
-label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,GAS,Gas available (60 SQ) top 20% gold
+label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,RESOURCES,Resources available (140 SQ) like pro
+label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,MINERALS,Minerals available (145 SQ) like pro
+label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,GAS,Gas available (60 SQ) like Diamond
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,RESOURCES,1,1760,EMPTY,274
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,RESOURCES,1760,2080,YELLOW,396
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,RESOURCES,2080,4480,EMPTY,257
@@ -1320,9 +1320,9 @@ segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,GAS,16960,1712
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,GAS,17120,17440,RED_ORANGE,1031
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,ShoWTimE,GAS,17440,17473,ORANGE,823
 sq,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,-,-,-,HeroMarine,TERRAN,TVP,17619,17440,109,404,2181,135,178,1736,142,225,445,72,135
-label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,RESOURCES,Resources available (135 SQ) top 5% pro
-label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,MINERALS,Minerals available (142 SQ) top 5% pro
-label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,GAS,Gas available (72 SQ) top 25% dia
+label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,RESOURCES,Resources available (135 SQ) like pro
+label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,MINERALS,Minerals available (142 SQ) like pro
+label,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,GAS,Gas available (72 SQ) like Master
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,RESOURCES,1,1920,EMPTY,262
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,RESOURCES,1920,2080,YELLOW,382
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,RESOURCES,2080,2240,EMPTY,257
@@ -1399,9 +1399,9 @@ segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,GAS,16160,16
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,GAS,16320,17280,EMPTY,243
 segment,tvp-pro - (T)HeroMarine VS (P)ShoWTimE.SC2Replay,HeroMarine,GAS,17280,17473,YELLOW,449
 sq,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,-,-,-,Percival,TERRAN,TVT,18694,18506,116,536,2470,138,288,1920,134,248,549,73,138
-label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,RESOURCES,Resources available (138 SQ) top 5% pro
-label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,MINERALS,Minerals available (134 SQ) top 5% pro
-label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAS,Gas available (73 SQ) top 15% dia
+label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,RESOURCES,Resources available (138 SQ) like pro
+label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,MINERALS,Minerals available (134 SQ) like pro
+label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAS,Gas available (73 SQ) like Diamond
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,RESOURCES,1,1920,EMPTY,243
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,RESOURCES,1920,2080,YELLOW,350
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,RESOURCES,2080,3040,EMPTY,271
@@ -1514,9 +1514,9 @@ segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAS,16480,16960,
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAS,16960,18400,RED_ORANGE,1201
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAS,18400,18525,ORANGE,863
 sq,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,-,-,-,Vindicta,TERRAN,TVT,18694,18503,116,685,2058,110,128,1545,144,556,512,43,110
-label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,RESOURCES,Resources available (110 SQ) top 60% masters
-label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,MINERALS,Minerals available (144 SQ) top 5% pro
-label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,GAS,Gas available (43 SQ) top 100% silver
+label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,RESOURCES,Resources available (110 SQ) like Master
+label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,MINERALS,Minerals available (144 SQ) like pro
+label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,GAS,Gas available (43 SQ) below Silver
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,RESOURCES,1,1920,EMPTY,223
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,RESOURCES,1920,2080,YELLOW,333
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,RESOURCES,2080,3040,EMPTY,248

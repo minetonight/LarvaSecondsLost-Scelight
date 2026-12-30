@@ -39,7 +39,7 @@ public class LarvaTablePainterTest {
         assertEquals( "2.35", model.getCell( 3, 0 ) );
         assertEquals( "n/a", model.getCell( 4, 0 ) ); // fixture bands: no early larva gen band
         assertEquals( "0.50", model.getCell( 5, 0 ) );
-        assertEquals( "top 50% masters", model.getCell( 6, 0 ) ); // fixture bands (test/resources)
+        assertEquals( "like Master", model.getCell( 6, 0 ) ); // fixture curve larva.missed.EARLY (test/resources)
         assertEquals( "n/a", model.getCell( 7, 0 ) ); // no report: no spending rhythm
         assertEquals( "n/a", model.getCell( 9, 0 ) );
         assertEquals( "n/a", model.getCell( 10, 0 ) ); // Epic 30: no report, no production capacity
@@ -62,7 +62,7 @@ public class LarvaTablePainterTest {
                 java.util.Collections.< io.github.minetonight.larvasecondslostextmod.rhythm.RoundSnapshot >emptyList(), gaps, stats, 0, 0 );
         final LarvaTableViewModel model = LarvaPhaseTableViewModels.fromPlayerPhaseTable( LarvaPhaseTableRenderFixture.fullTable( "A" ), rhythm, null );
         assertEquals( "15.0s (3 rounds)", model.getCell( 7, 1 ) ); // mean of 300 and 372 loops = 336 loops = 15.0 s
-        assertTrue( model.getCell( 8, 1 ), model.getCell( 8, 1 ).endsWith( "plat" ) ); // 336 loops: between the plat (375) and dia (320) starts
+        assertEquals( "like Diamond", model.getCell( 8, 1 ) ); // 336 loops on the fixture curve larva.gap.MID
         assertEquals( "6.7s", model.getCell( 9, 1 ) ); // 150 loops
         assertEquals( "n/a", model.getCell( 7, 0 ) ); // no stats in Early
     }

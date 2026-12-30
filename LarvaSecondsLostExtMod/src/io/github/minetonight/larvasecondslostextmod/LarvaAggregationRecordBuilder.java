@@ -55,6 +55,9 @@ final class LarvaAggregationRecordBuilder {
 
         IRace opponentRace;
 
+        /** Epic 27, S13: the player's MMR on the Europe scale; null without one. */
+        Double europeMmr;
+
         /** <code>null</code> if the analysis produced no phase table for the player. */
         LarvaPlayerPhaseTable phaseTable;
 
@@ -92,6 +95,12 @@ final class LarvaAggregationRecordBuilder {
         return regionId + "-" + programId + "-" + realmId + "-" + id;
     }
 
+    /** @return the player's MMR on the Europe scale (Epic 27, S13), or null without one */
+    static Double europeMmr( final LarvaAnalysisReport report, final String name ) {
+        final LarvaPlayerMmr mmr = report == null ? null : report.getPlayerMmr( name );
+        return mmr == null ? null : Double.valueOf( mmr.getEuropeMmr() );
+    }
+
     /**
      * Builds one player record. Phases with duration 0 or a missing interval count as "not reached" (D-9); reached phases carry their end time (CR-1.1). Milestones
      * keep the calculator's loops unconverted (E20-S04): the aggregator takes their median and the band file is in loops.
@@ -106,6 +115,7 @@ final class LarvaAggregationRecordBuilder {
             addPhaseData( builder, input.phaseTable, converter );
         builder.milestoneLoops( LarvaMilestoneCalculator.compute( input.snapshots, input.queenBirthLoops ) );
         builder.startingWorkers( input.snapshots == null || input.snapshots.isEmpty() ? null : input.snapshots.get( 0 ).getWorkersActiveCount() );
+        builder.europeMmr( input.europeMmr );
         if ( input.supply != null )
             builder.supply( input.supply.getBlockCount(), input.supply.getBlockedLoops(), input.supply.getPreventiveProviders(),
                     input.supply.getBlockEndingProviders() );
@@ -164,6 +174,7 @@ final class LarvaAggregationRecordBuilder {
             input.supply = report.getSupplyAnalysisByPlayerName().get( name );
             input.rhythm = report.getRhythmAnalysisByPlayerName().get( name );
             input.zergProduction = report.getZergProductionByPlayerName().get( name );
+            input.europeMmr = europeMmr( report, name );
             game.addZergPlayer( buildPlayerRecord( input, converter ) );
         }
         addTerranProtossPlayers( game, details, report, converter );
@@ -188,7 +199,8 @@ final class LarvaAggregationRecordBuilder {
             if ( matchup == null )
                 continue;
             final LarvaAggregationPlayerRecord.Builder builder = new LarvaAggregationPlayerRecord.Builder().identityKey( input.identityKey )
-                    .toonString( input.toonString ).name( input.name ).race( input.race ).opponentRace( input.opponentRace ).matchup( matchup );
+                    .toonString( input.toonString ).name( input.name ).race( input.race ).opponentRace( input.opponentRace ).matchup( matchup )
+                    .europeMmr( europeMmr( report, input.name ) );
             final TerranProtossPlayerAnalysis analysis = report == null ? null : report.getTerranProtossByPlayerName().get( input.name );
             final ProductionGameSums production = ProductionGameSums.of( analysis );
             if ( production == null )

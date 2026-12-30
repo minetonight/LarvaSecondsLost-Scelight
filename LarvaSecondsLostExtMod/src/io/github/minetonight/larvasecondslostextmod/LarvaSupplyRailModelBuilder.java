@@ -54,21 +54,17 @@ final class LarvaSupplyRailModelBuilder {
                 lines.add( new LarvaSupplyRailModel.Line( LarvaGameClock.loopToMs( line.getStartLoop() ), LarvaGameClock.loopToMs( line.getEndLoop() ),
                         line.isPreventive(), line.isKilled() ) );
         }
-        // Epic 27, OQ-2: no rank for a player who started with fewer workers than the bands' games
-        final LarvaRanking ranking = report != null && !report.isRanked( playerName ) ? LarvaRanking.NOT_AVAILABLE
-                : ratingFormatter.rank( bucket, analysis.getPreventiveProviders(), analysis.getBlockEndingProviders(), analysis.getBlockCount() );
+        // Epic 27: rated at the player's level (S13); no rank for fewer starting workers than the bands' games (OQ-2)
+        final LarvaRanking ranking = ratingFormatter.rank( bucket, analysis.getPreventiveProviders(), analysis.getBlockEndingProviders(),
+                analysis.getBlockCount(), report == null ? LarvaRater.LEVEL_ONLY : report.getRater( playerName ) );
         return new LarvaSupplyRailModel( rankLine( ranking ), blocksLabel( analysis.getBlockCount(), analysis.getBlockedLoops() ),
                 extraLabel( analysis.getOpeningLoops(), analysis.getMaxedLoops() ), LarvaGameClock.loopToMs( analysis.getLastLiveLoop() ), zones, lines,
                 words.laneLabel );
     }
 
-    /** @return {@code Rank: } before the ranking, keeping its bold league */
+    /** @return {@code Rank: } before the ranking, keeping its marked part, direction and tooltip */
     static LarvaRanking rankLine( final LarvaRanking ranking ) {
-        final String text = ranking.getText();
-        if ( !ranking.hasLabel() )
-            return LarvaRanking.plain( RANK_PREFIX + text );
-        return LarvaRanking.withLabel( RANK_PREFIX + text.substring( 0, ranking.getLabelStart() ), text.substring( ranking.getLabelStart(),
-                ranking.getLabelEnd() ), text.substring( ranking.getLabelEnd() ) );
+        return ranking.prefixed( RANK_PREFIX );
     }
 
     /** @return {@code 3 supply blocks (41 s)}, {@code 1 supply block (9 s)} or {@code no supply blocks} */

@@ -37,21 +37,26 @@ public class LarvaPhaseBenchmarkRatingFormatterTest {
         assertFalse( LarvaPhaseBenchmarkRatingFormatter.parse( properties ).isEmpty() );
     }
 
+    private static final LarvaRater PLAT_2 = LarvaRater.ofEuropeMmr( 3450, "this player's 3,450 MMR (Platinum 2, Europe)" );
+
+    /** Epic 27, S13: the rank is the curve {@code larva.<metric>.<phase>} at the player's level, where the band file rates the key. */
     @Test
-    public void tiersAreRatedFromTheWeakestUp() {
-        final LarvaPhaseBenchmarkRatingFormatter.Bands bands = parse( "spawned.MID", "gold:4.0,plat:5.0,pro:6.0" ).get( "spawned.MID" );
+    public void ranksComeFromTheCurveOfTheMetricAndPhase() {
         final LarvaPhaseBenchmarkRatingFormatter formatter = new LarvaPhaseBenchmarkRatingFormatter();
-        assertEquals( "top 100% gold", formatter.formatRanking( bands, Double.valueOf( 3.0d ), true ) );
-        assertEquals( "top 55% gold", formatter.formatRanking( bands, Double.valueOf( 4.5d ), true ) );
-        assertEquals( "top 100% plat", formatter.formatRanking( bands, Double.valueOf( 5.0d ), true ) );
-        assertEquals( "top 5% pro", formatter.formatRanking( bands, Double.valueOf( 9.0d ), true ) );
-        assertEquals( "n/a", formatter.formatRanking( null, Double.valueOf( 5.0d ), true ) );
+        assertEquals( LarvaMmrRating.rank( "larva.spawned.MID", Double.valueOf( 7.0d ), PLAT_2 ).getText(),
+                formatter.rankSpawnedLarva( LarvaGamePhase.MID, Double.valueOf( 7.0d ), PLAT_2 ).getText() );
+        assertEquals( LarvaMmrRating.rank( "larva.missed.LATE", Double.valueOf( 2.0d ), PLAT_2 ).getText(),
+                formatter.rankMissedLarva( LarvaGamePhase.LATE, Double.valueOf( 2.0d ), PLAT_2 ).getText() );
+        assertTrue( formatter.formatSpawnedLarvaRanking( LarvaGamePhase.MID, Double.valueOf( 7.0d ) ).startsWith( "like " ) );
     }
 
+    /** No band for the key (spawned Early in the fixture), no value or no rater: n/a. */
     @Test
-    public void lowerIsBetterForMissedLarva() {
-        final LarvaPhaseBenchmarkRatingFormatter.Bands bands = parse( "missed.LATE", "silver:3.0,GM:1.0" ).get( "missed.LATE" );
-        assertEquals( "top 55% silver", new LarvaPhaseBenchmarkRatingFormatter().formatRanking( bands, Double.valueOf( 2.0d ), false ) );
+    public void withoutBandValueOrRaterTheRankIsNotAvailable() {
+        final LarvaPhaseBenchmarkRatingFormatter formatter = new LarvaPhaseBenchmarkRatingFormatter();
+        assertEquals( "n/a", formatter.rankSpawnedLarva( LarvaGamePhase.EARLY, Double.valueOf( 7.0d ), PLAT_2 ).getText() );
+        assertEquals( "n/a", formatter.rankSpawnedLarva( LarvaGamePhase.MID, null, PLAT_2 ).getText() );
+        assertEquals( "n/a", formatter.rankSpawnedLarva( LarvaGamePhase.MID, Double.valueOf( 7.0d ), LarvaRater.UNRANKED ).getText() );
     }
 
     @Test( expected = IllegalArgumentException.class )
@@ -69,15 +74,17 @@ public class LarvaPhaseBenchmarkRatingFormatterTest {
         parse( "missed.LATER", "gold:2.0,plat:1.0" );
     }
 
-    /** Epic 22: the spending gap is rated lower-is-better from the fixture's gap.MID (loops); no band in Early reads n/a. */
+    /** Epic 22: the spending gap is rated lower-is-better (loops); no band in Early reads n/a. */
     @Test
     public void spendingGapIsLowerIsBetterInLoops() {
         final LarvaPhaseBenchmarkRatingFormatter formatter = new LarvaPhaseBenchmarkRatingFormatter();
-        assertEquals( "top 100% silver", formatter.rankSpendingGap( LarvaGamePhase.MID, Double.valueOf( 600 ) ).getText() );
-        assertEquals( "top 5% pro", formatter.rankSpendingGap( LarvaGamePhase.MID, Double.valueOf( 100 ) ).getText() );
-        assertTrue( formatter.rankSpendingGap( LarvaGamePhase.MID, Double.valueOf( 300 ) ).getText().endsWith( "dia" ) );
-        assertEquals( "n/a", formatter.rankSpendingGap( LarvaGamePhase.EARLY, Double.valueOf( 300 ) ).getText() );
-        assertEquals( "n/a", formatter.rankSpendingGap( LarvaGamePhase.MID, null ).getText() );
+        final LarvaMmrCurves.Curve curve = LarvaMmrCurves.get().curve( "larva.gap.MID" );
+        assertFalse( curve.higherIsBetter );
+        final LarvaRanking fast = formatter.rankSpendingGap( LarvaGamePhase.MID, Double.valueOf( 100 ), PLAT_2 );
+        assertEquals( LarvaRanking.Direction.UP, fast.getDirection() );
+        assertEquals( LarvaRanking.Direction.DOWN, formatter.rankSpendingGap( LarvaGamePhase.MID, Double.valueOf( 900 ), PLAT_2 ).getDirection() );
+        assertEquals( "n/a", formatter.rankSpendingGap( LarvaGamePhase.EARLY, Double.valueOf( 300 ), PLAT_2 ).getText() );
+        assertEquals( "n/a", formatter.rankSpendingGap( LarvaGamePhase.MID, null, PLAT_2 ).getText() );
     }
 
     /** The parser accepts the Epic 22 keys (gap and wait) next to spawned and missed. */

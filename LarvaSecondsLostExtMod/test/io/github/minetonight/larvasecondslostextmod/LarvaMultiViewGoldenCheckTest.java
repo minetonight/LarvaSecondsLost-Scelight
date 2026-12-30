@@ -59,10 +59,10 @@ public class LarvaMultiViewGoldenCheckTest {
 
     @Test
     public void aChangedMilestoneRankingIsReported() {
-        assertTrue( golden().contains( "rank=aim for 8:45" ) );
-        final List< String > problems = LarvaMultiViewGoldenCheck.compare( golden(), view().replace( "| aim for 8:45 |", "| top 5% pro |" ) );
+        assertTrue( golden().contains( "rank=below Silver" ) );
+        final List< String > problems = LarvaMultiViewGoldenCheck.compare( golden(), view().replace( "| below Silver |", "| like pro |" ) );
         assertFalse( problems.isEmpty() );
-        assertTrue( problems.get( 0 ), problems.get( 0 ).contains( "golden 'aim for 8:45'" ) );
+        assertTrue( problems.get( 0 ), problems.get( 0 ).contains( "golden 'below Silver'" ) );
     }
 
     @Test

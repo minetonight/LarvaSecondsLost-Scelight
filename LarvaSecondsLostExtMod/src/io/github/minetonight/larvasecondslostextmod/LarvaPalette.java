@@ -94,6 +94,12 @@ final class LarvaPalette {
 
     final Color tableText;
 
+    /** A rank that beats 70 % of the games at the player's level: green ▲ (Epic 27, S13); text contrast 5.2 (light), 7.7 (dark). */
+    final Color rankUp;
+
+    /** A rank that beats 30 % or fewer: red ▼; text contrast 5.6 (light), 5.9 (dark). */
+    final Color rankDown;
+
     // ---- rails
 
     /** Outer fill of a track. */
@@ -240,6 +246,8 @@ final class LarvaPalette {
         tableHeader = dark ? new Color( 48, 55, 66 ) : new Color( 235, 241, 248 );
         tableGrid = dark ? new Color( 66, 72, 80 ) : new Color( 207, 214, 222 );
         tableText = dark ? new Color( 214, 219, 225 ) : new Color( 90, 90, 90 );
+        rankUp = dark ? new Color( 108, 206, 128 ) : new Color( 27, 122, 52 );
+        rankDown = dark ? new Color( 255, 122, 122 ) : new Color( 192, 40, 40 );
 
         rail = dark ? new Color( 64, 69, 77 ) : new Color( 214, 219, 226 );
         lifetimeRail = dark ? new Color( 80, 86, 95 ) : new Color( 194, 201, 210 );
@@ -361,6 +369,13 @@ final class LarvaPalette {
     static final double MIN_DARK_NAME_LUMINANCE = 0.22;
 
     /** @return {@code a} moved by {@code share} towards {@code b} */
+    /** @return the color of a ranking's direction (Epic 27, S13): green up, red down; null for none (the text's own color) */
+    Color rankColor( final LarvaRanking.Direction direction ) {
+        if ( direction == LarvaRanking.Direction.UP )
+            return rankUp;
+        return direction == LarvaRanking.Direction.DOWN ? rankDown : null;
+    }
+
     static Color mix( final Color a, final Color b, final double share ) {
         return new Color( (int) Math.round( a.getRed() + ( b.getRed() - a.getRed() ) * share ),
                 (int) Math.round( a.getGreen() + ( b.getGreen() - a.getGreen() ) * share ),

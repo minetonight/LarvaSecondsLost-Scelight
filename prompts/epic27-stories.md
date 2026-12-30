@@ -32,7 +32,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S10 | Wins and losses weigh half each where the outcome moves a value (statistical review F5) | open |
 | S11 | The player's MMR in the module | done 2026-12-30 |
 | S12 | Percentile curves over MMR for every rated key | done 2026-12-30: `ant MMR_CURVES` |
-| S13 | Rating at the player's MMR in the module | open, after S11, S12 |
+| S13 | Rating at the player's MMR in the module | done 2026-12-30 |
 | S14 | Hub setting: league and tier | open |
 | S15 | Replay page: league and tier combos | open, after S13, S14 |
 | S16 | Help, legends, goldens, release 5.0 | last |
@@ -149,6 +149,16 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 - **Multi page:** the level and the percentile of the median of the games (the milestones already use medians); a game without MMR uses the hub setting (OQ-14).
 
 **Done when.** Unit tests per formatter and for the level and percentile; goldens regenerated and every rank change explained in the before-and-after report.
+
+**Result (2026-12-30).**
+- **Core.** `LarvaMmrCurves` reads the curve file; `Curve.level` and `Curve.beatenShare` port `mmr_curve.level_mmr` and `beaten_share` (`LarvaMmrCurvesTest` checks them against Python on the fixture). `LarvaRater` is the player's level: the replay's MMR (`ofPlayerMmr`), a chosen league and tier (`ofLeagueTier`: the tier's middle on the Europe scale, GM 300 above its start, pro the pros' percentiles), `LEVEL_ONLY` (no level: no colour) or `UNRANKED` (8 workers: n/a). `LarvaMmrRating.rank(key, value, rater)` gives the text, the direction and the tooltip. `LarvaPageLeague` (per report) and `LarvaHubLeague` (a stub until S14) feed the rater of a player without MMR.
+- **Curve keys** `<tool>.<band key>`: `larva.spawned.MID`, `milestone.SUPPLY_100.ZVT`, `supply.PREVENTIVE_OVERLORDS.ALL`, `production.workerprod.TVZ.EARLY`, `sq.sqgas.PVP`. The band files still decide which keys are rated and are still validated as they load; `LarvaBenchmarkTiers` keeps only the parser. A band whose curve S12 dropped reads n/a.
+- **Text.** `like Diamond`, `like GM`, `like pro`, `below Silver` (also for a level in the bronze range: the corpus has no bronze games), `above <league>` where a curve ends below GM. With a direction the whole text is the mark: `▲ like GM` in green, `▼ below Silver` in red (`LarvaPalette.rankUp`/`rankDown`, contrast at least 5.17 on both themes' rows), in the tables, the merged T/P game line, the supply rail and the SQ lanes.
+- **Tooltip** on every ranked cell, merged row, rail rank line and lane label: "Typical of Gold (about 2,800 MMR; could be Silver to Diamond). Better than 50 % of players at this player's 3,450 MMR (Platinum 2, Europe)." The percent is rounded in steps of 10 toward 50 %, so "70 %" or more always comes with green and "30 %" or less with red; under 5 %: "Worse than 90 % of …". The multi page has the same tooltips (`LarvaTableComp.getToolTipText`).
+- **Multi page.** The rater of a bucket is the median Europe MMR of its games (games without MMR at the hub's league); any 8-worker game leaves the pool unranked (S08).
+- **Tests.** `LarvaMmrCurvesTest` (10), `LarvaMmrRatingTest` (10); the formatter, view model, aggregator and painter tests moved to the curves. The test classpath gets a frozen copy of the S12 curves (`test/resources/larva-mmr-curves-fixture.properties`), as for the bands. Pixel references regenerated (Java 17). 997 tests.
+- **Goldens.** Three changed, rank texts only (checked with the ranks masked): `epic23-multi-tp`, `epic24-multi-nozerg`, `epic24-resources`; the five others hold no rank or only unranked players. 98 ranks: 54 the same league, 29 one league apart, 8 two apart, 7 that had no league now have one. The goldens' games have no MMR (pro and tournament replays) or are unranked, so no golden shows a direction; the unit tests cover it. The larger changes: values at the bottom of an old tier (`top 95% pro`, `top 100% masters`) read one league lower, because the pro tier now starts halfway to the pro median and a level is where the value is the median; T/P milestones slower than their weakest band (`aim for 6:57`) now get a level (Gold to Diamond); a third base at `top 45% GM` reads `like Diamond` and reactor slots at `top 15% dia` read `like GM` (the S12 report's "within one league" misses, 3 %).
+- **Left for S16:** the help page and the three legends still describe "top p%".
 
 ### S14 Hub setting: league and tier
 
