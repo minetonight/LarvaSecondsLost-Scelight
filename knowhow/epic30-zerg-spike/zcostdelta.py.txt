@@ -1,0 +1,113 @@
+"""Zerg unit and morph costs per game version from the probe output (Epic 30, S01).
+
+Per PlayerStats sample pair (a, b]: the charges are the eggs started (Larva -> Egg, typed by the unit born from the egg) and the
+morphs started (X -> Cocoon, typed by the finished morph). A pair counts when all its charges are of one type, no UnitInit,
+no cancelled morph and no queen or research command lie in it or the 60 s before, and no charge lies within 2 loops of a or b.
+The cost is the change of army + economy (current + in progress + lost) over the charges; the mode per version is reported.
+Usage: python3 -I zcostdelta.py <probe tsv>
+"""
+import sys, collections
+
+VERS = [(60321, '4.1'), (71523, '4.8'), (74456, '4.9'), (75800, '4.10'), (77379, '4.11'), (79998, '4.12'), (81102, '5.0.2'), (82893, '5.0.5'),
+        (83830, '5.0.6'), (84643, '5.0.7'), (86383, '5.0.8'), (87702, '5.0.9'), (88500, '5.0.10'), (89634, '5.0.11'), (91115, '5.0.12'),
+        (92028, '5.0.13'), (93272, '5.0.14'), (95248, '5.0.15')]
+COCOON = {'BanelingCocoon': 'Baneling', 'RavagerCocoon': 'Ravager', 'LurkerMPEgg': 'LurkerMP', 'OverlordCocoon': 'Overseer',
+          'BroodLordCocoon': 'BroodLord', 'TransportOverlordCocoon': 'OverlordTransport'}
+
+
+def ver(b):
+    v = '?'
+    for x, n in VERS:
+        if b >= x:
+            v = n
+    return v
+
+
+def spent(s):
+    f = [int(x) for x in s[9:21]]
+    return sum(f[0:3]) + sum(f[6:9]), sum(f[3:6]) + sum(f[9:12])
+
+
+est = collections.defaultdict(collections.Counter)
+
+
+def process(g, base):
+    S = [(int(x[1]), spent(x)) for x in g if x[0] == 'S']
+    eggs = {}
+    born = collections.defaultdict(list)
+    morph = {}
+    done_morph = {}
+    cancelled = []
+    inits = []
+    quiet = []
+    for x in g:
+        k = x[0]
+        if k == 'T':
+            loop, tag, old, new = int(x[1]), x[2], x[3], x[4]
+            if old == 'Larva' and new == 'Egg':
+                eggs[tag] = loop
+            elif new in COCOON:
+                morph[(tag, loop)] = new
+            elif old in COCOON:
+                if new == COCOON[old]:
+                    done_morph[tag] = done_morph.get(tag, []) + [(loop, new)]
+                else:
+                    cancelled.append(loop)
+        elif k == 'B' and x[6] == 'LarvaTrain':
+            born[x[4]].append(x[3])
+        elif k == 'I':
+            inits.append(int(x[1]))
+        elif k == 'C':
+            if 'Queen' in x[2] or 'Research' in x[2] or 'Upgrade' in x[2] or 'Evolve' in x[2]:
+                quiet.append(int(x[1]))
+    charges = []
+    for tag, loop in eggs.items():
+        types = born.get(tag)
+        if types:
+            charges.append((loop, types[0]))
+    for (tag, loop), cocoon in morph.items():
+        fin = [n for l, n in done_morph.get(tag, []) if l > loop]
+        if fin:
+            charges.append((loop, fin[0]))
+    charges.sort()
+    for (a, va), (b, vb) in zip(S, S[1:]):
+        inside = [t for l, t in charges if a < l <= b]
+        if not inside or len(set(inside)) != 1:
+            continue
+        if any(abs(l - a) <= 2 or abs(l - b) <= 2 for l, t in charges):
+            continue
+        if any(a < l <= b for l in inits) or any(a - 1344 < l <= b for l in quiet) or any(a < l <= b + 1344 for l in cancelled):
+            continue
+        dm, dg = vb[0] - va[0], vb[1] - va[1]
+        n = len(inside)
+        if dm % n or dg % n:
+            continue
+        est[(inside[0], ver(base))][(dm // n, dg // n)] += 1
+
+
+def main():
+    g = []
+    base = 0
+    with open(sys.argv[1], encoding='utf-8', errors='replace') as f:
+        for line in f:
+            x = line.rstrip('\n').split('\t')
+            if x[0] == 'G':
+                if g:
+                    process(g, base)
+                g = []
+                try:
+                    base = int(x[7])
+                except ValueError:
+                    base = 0
+            elif x[0] in 'STBIC' and len(x[0]) == 1:
+                g.append(x)
+    if g:
+        process(g, base)
+    for (t, v), c in sorted(est.items(), key=lambda kv: (kv[0][0], [n for x, n in VERS].index(kv[0][1]) if kv[0][1] in [n for x, n in VERS] else 99)):
+        total = sum(c.values())
+        (m, gas), top = c.most_common(1)[0]
+        second = c.most_common(2)[1] if len(c) > 1 else None
+        print(f"{t}\t{v}\t{m}/{gas}\t{top}/{total}\t{'' if not second else str(second[0][0]) + '/' + str(second[0][1]) + ' x' + str(second[1])}")
+
+
+main()

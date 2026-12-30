@@ -9,7 +9,8 @@ import java.awt.Rectangle;
 /**
  * Paints the resource lanes of a player block (Epic 24, 3.6) between the phase table and the block's time axis: three thin lanes, each
  * a heat map of one bank (bordered rectangles in the level's color over the gray track), with its label in the label column:
- * {@code Resources available (85 SQ) top 30% dia}, the league bold. Every segment is a tooltip hotspot.
+ * {@code Resources available (85 SQ) top 30% dia}, the league bold. Every sample window is a tooltip hotspot. In a 1v1 the income delta lanes
+ * follow ({@link LarvaIncomeDeltaLanePainter}, Epic 28).
  */
 final class LarvaResourceLanePainter {
 
@@ -36,14 +37,33 @@ final class LarvaResourceLanePainter {
     /** The colors to paint with (Epic 25); the light theme until the page sets its own. */
     private LarvaPalette palette = LarvaPalette.LIGHT;
 
+    /** Paints the income delta lanes under the bank lanes (Epic 28). */
+    private final LarvaIncomeDeltaLanePainter incomeDeltaPainter = new LarvaIncomeDeltaLanePainter();
+
+    /** The font size choice (Epic 31): the row step grows with the label text; {@link LarvaTextScale#ONE} by default. */
+    private LarvaTextScale text = LarvaTextScale.ONE;
+
     /** Sets the colors of the next paint. */
     void setPalette( final LarvaPalette palette ) {
         this.palette = palette;
+        incomeDeltaPainter.setPalette( palette );
     }
 
-    /** @return the height the lanes take below the phase table: 0 without lanes */
+    /** Sets the text scale of the next paint (Epic 31). */
+    void setTextScale( final LarvaTextScale text ) {
+        this.text = text;
+        incomeDeltaPainter.setTextScale( text );
+    }
+
+    /** @return the height the lanes take below the phase table, the income delta lanes included: 0 without lanes */
     static int heightOf( final LarvaResourceLanesModel model ) {
-        return model == null || model.lanes.isEmpty() ? 0 : TOP_GAP + model.lanes.size() * ROW_STEP;
+        return heightOf( model, LarvaTextScale.ONE );
+    }
+
+    /** @return {@link #heightOf(LarvaResourceLanesModel)} at the text scale (Epic 31) */
+    static int heightOf( final LarvaResourceLanesModel model, final LarvaTextScale text ) {
+        return model == null || model.lanes.isEmpty() ? 0
+                : text.px( TOP_GAP ) + model.lanes.size() * text.atLeast( ROW_STEP ) + LarvaIncomeDeltaLanePainter.heightOf( model.incomeDelta, text );
     }
 
     /**
@@ -56,13 +76,15 @@ final class LarvaResourceLanePainter {
             final int top, final long replayLengthMs, final Hotspots hotspots ) {
         if ( model == null || model.lanes.isEmpty() )
             return 0;
-        int rowTop = top + TOP_GAP;
+        final int rowStep = text.atLeast( ROW_STEP );
+        int rowTop = top + text.px( TOP_GAP );
         for ( final LarvaResourceLanesModel.Lane lane : model.lanes ) {
-            paintLabel( g, fm, lane, labelX, railLeft - LABEL_GAP - labelX, rowTop + ( ROW_STEP + fm.getAscent() - fm.getDescent() ) / 2 );
-            paintLane( g, lane, railLeft, railWidth, rowTop + ( ROW_STEP - LANE_HEIGHT ) / 2, replayLengthMs, hotspots );
-            rowTop += ROW_STEP;
+            paintLabel( g, fm, lane, labelX, railLeft - text.px( LABEL_GAP ) - labelX, rowTop + ( rowStep + fm.getAscent() - fm.getDescent() ) / 2 );
+            paintLane( g, lane, railLeft, railWidth, rowTop + ( rowStep - LANE_HEIGHT ) / 2, replayLengthMs, hotspots );
+            rowTop += rowStep;
         }
-        return heightOf( model );
+        incomeDeltaPainter.paint( g, fm, model.incomeDelta, labelX, railLeft, railWidth, rowTop, replayLengthMs, hotspots );
+        return heightOf( model, text );
     }
 
     private void paintLane( final Graphics2D g, final LarvaResourceLanesModel.Lane lane, final int railLeft, final int railWidth, final int laneY,
@@ -76,8 +98,13 @@ final class LarvaResourceLanePainter {
             final int width = Math.max( 1, railLeft + x( segment.endMs, replayLengthMs, railWidth ) - startX );
             if ( segment.level.isFilled() )
                 LarvaRailStyle.paintBar( g, palette, startX, laneY, width, LANE_HEIGHT, 0, palette.resourceLevelColor( segment.level ) );
-            if ( hotspots != null )
-                hotspots.add( new Rectangle( startX, laneY - HOVER_PAD, width, LANE_HEIGHT + 2 * HOVER_PAD ), segment.tooltip );
+            if ( hotspots == null )
+                continue;
+            for ( final LarvaResourceLanesModel.Hover hover : segment.hovers ) {
+                final int hoverX = railLeft + x( hover.startMs, replayLengthMs, railWidth );
+                final int hoverWidth = Math.max( 1, railLeft + x( hover.endMs, replayLengthMs, railWidth ) - hoverX );
+                hotspots.add( new Rectangle( hoverX, laneY - HOVER_PAD, hoverWidth, LANE_HEIGHT + 2 * HOVER_PAD ), hover.tooltip );
+            }
         }
     }
 

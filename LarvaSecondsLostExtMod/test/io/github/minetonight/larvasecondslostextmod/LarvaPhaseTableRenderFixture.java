@@ -77,7 +77,9 @@ final class LarvaPhaseTableRenderFixture {
     static BufferedImage render( final LarvaTimelineModel model, final int width ) {
         final LarvaTimelinePreviewComp comp = new LarvaTimelinePreviewComp();
         comp.setFont( new Font( FIXTURE_FONT_FAMILY, Font.PLAIN, FIXTURE_FONT_SIZE ) );
+        comp.setSize( width, 1 ); // the width first, as on a laid out page: the axes' label rows depend on it (Epic 33)
         comp.setTimelineModel( model );
+        comp.getTimeLines().clear(); // the references show the tables, not the time lines a replay opens with (Epic 32)
         final int height = comp.getPreferredSize().height;
         comp.setSize( width, height );
         final BufferedImage image = new BufferedImage( width, height, BufferedImage.TYPE_INT_RGB );

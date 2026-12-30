@@ -127,4 +127,20 @@ public class TrainTimeTableTest {
             assertTrue( group.name(), unit != null && t.costOf( unit, 95841 ) != null && t.trainLoops( unit, 95841 ) != null );
         }
     }
+
+    /** Epic 30, S01: Zerg costs are what an egg or a morph costs when it starts (a zergling egg is the pair). */
+    @Test
+    public void packagedTableHasZergEggAndMorphCosts() {
+        final TrainTimeTable t = TrainTimeTable.packaged();
+        assertArrayEquals( new int[] { 50, 0 }, t.costOf( "Drone", 60321 ) );
+        assertArrayEquals( new int[] { 50, 0 }, t.costOf( "Zergling", 95841 ) );
+        assertArrayEquals( new int[] { 100, 0 }, t.costOf( "Overlord", 95841 ) );
+        assertArrayEquals( new int[] { 75, 25 }, t.costOf( "Roach", 95841 ) );
+        assertArrayEquals( new int[] { 25, 25 }, t.costOf( "Baneling", 95841 ) );
+        assertArrayEquals( new int[] { 25, 75 }, t.costOf( "Ravager", 95841 ) );
+        assertArrayEquals( new int[] { 50, 100 }, t.costOf( "LurkerMP", 95841 ) );
+        assertArrayEquals( new int[] { 300, 200 }, t.costOf( "Ultralisk", 91114 ) );
+        assertArrayEquals( new int[] { 275, 200 }, t.costOf( "Ultralisk", 91115 ) );
+        assertEquals( "HydraliskDen", t.researchStructureOf( "Frenzy" ) );
+    }
 }

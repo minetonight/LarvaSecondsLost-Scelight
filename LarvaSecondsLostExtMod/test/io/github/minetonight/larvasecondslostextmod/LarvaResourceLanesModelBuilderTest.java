@@ -9,12 +9,14 @@ import io.github.minetonight.larvasecondslostextmod.resources.ResourceKind;
 import io.github.minetonight.larvasecondslostextmod.resources.ResourceSample;
 import io.github.minetonight.larvasecondslostextmod.resources.SpendingQuotient;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.Test;
 
-/** Epic 24 (E24-S06): the lanes of a player: titles, SQ per kind, segment times and the hover text (window time and range). */
+/** Epic 24 (E24-S06): the lanes of a player: titles, SQ per kind, segment times and the hover text (window time and bank). */
 public class LarvaResourceLanesModelBuilderTest {
 
     /** One sample per game minute (1344 loops): banks 50, 800 (700 + 100), 2,500 (all minerals), then the end. */
@@ -61,18 +63,34 @@ public class LarvaResourceLanesModelBuilderTest {
     }
 
     @Test
-    public void segmentsCarryTheirGameClockTimesAndTheirRangeOnHover() {
+    public void segmentsCarryTheirGameClockTimesAndAHoverPerSampleWindow() {
         final LarvaResourceLanesModel model = LarvaResourceLanesModelBuilder.build( "P", SAMPLES, null, null, 0 );
         final List< LarvaResourceLanesModel.Segment > total = model.lanes.get( 0 ).segments;
         assertEquals( 3, total.size() );
         assertEquals( LarvaGameClock.loopToMs( 1 ), total.get( 0 ).startMs );
         assertEquals( 60000L, total.get( 0 ).endMs ); // 1,344 loops: one game clock minute
         assertEquals( ResourceBankLevel.EMPTY, total.get( 0 ).level );
-        assertEquals( "<html><b>Resources</b> 0:00–1:00<br/>up to 300 minerals and gas (highest 50)</html>", total.get( 0 ).tooltip );
-        assertEquals( "<html><b>Resources</b> 1:00–2:00<br/>601 to 900 minerals and gas (highest 800)</html>", total.get( 1 ).tooltip );
-        assertEquals( "<html><b>Resources</b> 2:00–3:00<br/>2,001 to 3,000 minerals and gas (highest 2,500)</html>", total.get( 2 ).tooltip );
-        assertEquals( "<html><b>Gas</b> 0:00–3:00<br/>up to 300 gas (highest 100)</html>", model.lanes.get( 2 ).segments.get( 0 ).tooltip );
+        assertEquals( Collections.singletonList( "<html><b>Resources</b> 0:00–1:00<br/>50 resources: 50 minerals, 0 gas</html>" ),
+                tooltips( total.get( 0 ) ) );
+        assertEquals( Collections.singletonList( "<html><b>Resources</b> 1:00–2:00<br/>800 resources: 700 minerals, 100 gas</html>" ),
+                tooltips( total.get( 1 ) ) );
+        assertEquals( Collections.singletonList( "<html><b>Resources</b> 2:00–3:00<br/>2,500 resources: 2,500 minerals, 0 gas</html>" ),
+                tooltips( total.get( 2 ) ) );
+        // the gas bank stays under 300: one segment, still one hover per sample window with that moment's bank
+        final LarvaResourceLanesModel.Segment gas = model.lanes.get( 2 ).segments.get( 0 );
+        assertEquals( 1, model.lanes.get( 2 ).segments.size() );
+        assertEquals( Arrays.asList( "<html><b>Gas</b> 0:00–1:00<br/>0 gas</html>", "<html><b>Gas</b> 1:00–2:00<br/>100 gas</html>",
+                "<html><b>Gas</b> 2:00–3:00<br/>0 gas</html>" ), tooltips( gas ) );
+        assertEquals( 60000L, gas.hovers.get( 1 ).startMs );
+        assertEquals( 120000L, gas.hovers.get( 1 ).endMs );
         assertEquals( null, model.lanes.get( 0 ).sq ); // no SQ given: the label is the title alone
         assertEquals( "Resources available", model.lanes.get( 0 ).labelText() );
+    }
+
+    private static List< String > tooltips( final LarvaResourceLanesModel.Segment segment ) {
+        final List< String > tooltips = new ArrayList<>();
+        for ( final LarvaResourceLanesModel.Hover hover : segment.hovers )
+            tooltips.add( hover.tooltip );
+        return tooltips;
     }
 }

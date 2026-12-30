@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * Builds the resource lanes of every player with samples (Epic 24, 3.6 and 3.7): the three heat maps, the spending quotients and their
- * league rankings for the player's race and matchup. Pure and stateless.
+ * league rankings for the player's race and matchup; in a 1v1 also the income delta lanes (Epic 28). Pure and stateless.
  */
 final class LarvaResourceLanesModelBuilder {
 
@@ -28,14 +28,18 @@ final class LarvaResourceLanesModelBuilder {
         final Map< String, LarvaResourceLanesModel > lanes = new LinkedHashMap<>();
         if ( report == null )
             return lanes;
-        for ( final Map.Entry< String, List< LarvaPlayerResourceSnapshot > > entry : report.getResourceSnapshotsByPlayerName().entrySet() ) {
-            final List< ResourceSample > samples = ResourceSample.fromSnapshots( entry.getValue() );
+        final Map< String, List< ResourceSample > > samplesByPlayerName = new LinkedHashMap<>();
+        for ( final Map.Entry< String, List< LarvaPlayerResourceSnapshot > > entry : report.getResourceSnapshotsByPlayerName().entrySet() )
+            samplesByPlayerName.put( entry.getKey(), ResourceSample.fromSnapshots( entry.getValue() ) );
+        final Map< String, LarvaIncomeDeltaLanesModel > incomeDelta = LarvaIncomeDeltaLanesModelBuilder.build( samplesByPlayerName );
+        for ( final Map.Entry< String, List< ResourceSample > > entry : samplesByPlayerName.entrySet() ) {
+            final List< ResourceSample > samples = entry.getValue();
             if ( samples.size() < 2 )
                 continue;
             // Epic 27, OQ-2: no bucket, no rank, for a player who started with fewer workers than the bands' games
             final LarvaMatchupBucket bucket = report.isRanked( entry.getKey() ) ? matchupOf( report, entry.getKey() ) : null;
             lanes.put( entry.getKey(), build( entry.getKey(), samples, report.getSpendingQuotient( entry.getKey() ), bucket,
-                    report.getReplayLengthLoops() ) );
+                    report.getReplayLengthLoops() ).withIncomeDelta( incomeDelta.get( entry.getKey() ) ) );
         }
         return lanes;
     }
@@ -50,9 +54,14 @@ final class LarvaResourceLanesModelBuilder {
         for ( final ResourceKind kind : ResourceKind.values() ) {
             final Integer value = sq == null ? null : sq.get( kind );
             final List< LarvaResourceLanesModel.Segment > segments = new ArrayList<>();
-            for ( final ResourceLane.Segment segment : ResourceLaneBuilder.build( kind, samples ).getSegments() )
+            for ( final ResourceLane.Segment segment : ResourceLaneBuilder.build( kind, samples ).getSegments() ) {
+                final List< LarvaResourceLanesModel.Hover > hovers = new ArrayList<>();
+                for ( final ResourceLane.Window window : segment.getWindows() )
+                    hovers.add( new LarvaResourceLanesModel.Hover( LarvaGameClock.loopToMs( window.getStartLoop() ),
+                            LarvaGameClock.loopToMs( window.getEndLoop() ), tooltip( kind, window ) ) );
                 segments.add( new LarvaResourceLanesModel.Segment( LarvaGameClock.loopToMs( segment.getStartLoop() ),
-                        LarvaGameClock.loopToMs( segment.getEndLoop() ), segment.getLevel(), tooltip( kind, segment ) ) );
+                        LarvaGameClock.loopToMs( segment.getEndLoop() ), segment.getLevel(), hovers ) );
+            }
             lanes.add( new LarvaResourceLanesModel.Lane( kind, title( kind ), value, RATINGS.rank( kind, bucket, value, gameLoops ), segments ) );
         }
         return new LarvaResourceLanesModel( playerName, lanes );
@@ -63,11 +72,18 @@ final class LarvaResourceLanesModelBuilder {
         return kind.getTitle() + " available";
     }
 
-    /** @return {@code <b>Minerals</b> 3:12–4:05<br/>601 to 900 minerals (highest 812)} */
-    static String tooltip( final ResourceKind kind, final ResourceLane.Segment segment ) {
-        return "<html><b>" + kind.getTitle() + "</b> " + LarvaGameClock.format( segment.getStartLoop() ) + "–" + LarvaGameClock.format( segment.getEndLoop() )
-                + "<br/>" + segment.getLevel().getRangeText() + " " + kind.getUnit() + " (highest " + ResourceBankLevel
-                        .number( segment.getHighest() ) + ")</html>";
+    /**
+     * @return the bank of one sample window, as the difference lanes: {@code <b>Minerals</b> 3:12–3:19<br/>812 minerals}; the
+     *         resources lane also splits it: {@code 1,050 resources: 812 minerals, 238 gas}
+     */
+    static String tooltip( final ResourceKind kind, final ResourceLane.Window window ) {
+        final ResourceSample sample = window.getSample();
+        final String amount = ResourceBankLevel.number( kind.bank( sample ) );
+        final String bank = kind != ResourceKind.RESOURCES ? amount + " " + kind.getUnit()
+                : amount + " resources: " + ResourceBankLevel.number( sample.getMinerals() ) + " minerals, "
+                        + ResourceBankLevel.number( sample.getGas() ) + " gas";
+        return "<html><b>" + kind.getTitle() + "</b> " + LarvaGameClock.format( window.getStartLoop() ) + "–"
+                + LarvaGameClock.format( window.getEndLoop() ) + "<br/>" + bank + "</html>";
     }
 
     /** @return the player's matchup in a 1v1 by the two players' races; null otherwise */

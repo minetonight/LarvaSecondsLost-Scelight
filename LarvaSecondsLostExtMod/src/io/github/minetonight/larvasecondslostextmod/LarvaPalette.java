@@ -1,5 +1,8 @@
 package io.github.minetonight.larvasecondslostextmod;
 
+import io.github.minetonight.larvasecondslostextmod.difference.DifferenceLevel;
+import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergCapacityLevel;
+import io.github.minetonight.larvasecondslostextmod.resources.IncomeDeltaLevel;
 import io.github.minetonight.larvasecondslostextmod.resources.ResourceBankLevel;
 
 import java.awt.Color;
@@ -57,6 +60,27 @@ final class LarvaPalette {
 
     /** Warning red inside tooltip HTML, as {@code #rrggbb}. */
     final String tooltipWarningHex;
+
+    /** The replay page's two time lines and their time boxes' text (Epic 31, D-08). */
+    final Color timeLine;
+
+    /** The background of a time line's time box (Epic 31, D-08). */
+    final Color timeLineBox;
+
+    /** The arrow between the two time lines and its time (maintainer 2026-12-29: apart from the lines, so it reads as a span). */
+    final Color timeSpan;
+
+    /** The time axes' phase ticks and labels, MG, LG and EG (Epic 33, D-06). */
+    final Color axisPhase;
+
+    /** The time axes' worker milestone ticks and labels (Epic 33, D-06). */
+    final Color axisWorkers;
+
+    /** The time axes' supply milestone ticks and labels (Epic 33, D-06). */
+    final Color axisSupply;
+
+    /** The time axes' queen milestone ticks and labels (Epic 33, D-06). */
+    final Color axisQueens;
 
     // ---- tables
 
@@ -176,6 +200,18 @@ final class LarvaPalette {
 
     private final Color[] resourceLevels;
 
+    // ---- income delta lanes (Epic 28)
+
+    private final Color[] incomeDeltaLevels;
+
+    // ---- supply and army value difference lanes (Epic 28)
+
+    private final Color[] differenceLevels;
+
+    // ---- Zerg production capacity lane (Epic 30)
+
+    private final Color[] zergCapacityLevels;
+
 
     private LarvaPalette( final boolean dark ) {
         this.dark = dark;
@@ -191,6 +227,13 @@ final class LarvaPalette {
         tooltipBackground = dark ? new Color( 48, 52, 58 ) : null;
         tooltipText = dark ? new Color( 226, 230, 236 ) : null;
         tooltipWarningHex = dark ? "#ef6c6c" : "#c62828";
+        timeLine = dark ? new Color( 150, 170, 255 ) : new Color( 40, 70, 200 );
+        timeLineBox = dark ? new Color( 48, 52, 58 ) : new Color( 238, 242, 252 );
+        timeSpan = dark ? new Color( 255, 196, 64 ) : new Color( 176, 96, 0 );
+        axisPhase = dark ? new Color( 200, 150, 255 ) : new Color( 120, 60, 190 );
+        axisWorkers = dark ? new Color( 110, 215, 130 ) : new Color( 20, 125, 50 );
+        axisSupply = dark ? new Color( 255, 140, 90 ) : new Color( 200, 70, 20 );
+        axisQueens = dark ? new Color( 255, 125, 200 ) : new Color( 185, 30, 120 );
 
         tableRow = dark ? new Color( 30, 32, 36 ) : Color.WHITE;
         tableAltRow = dark ? new Color( 36, 39, 44 ) : new Color( 248, 250, 252 );
@@ -241,6 +284,18 @@ final class LarvaPalette {
         // areas, not ticks, so they keep their hues on the dark track too.
         resourceLevels = new Color[] { rail, new Color( 247, 214, 64 ), new Color( 245, 146, 35 ), new Color( 214, 87, 32 ),
                 new Color( 183, 28, 28 ), new Color( 142, 68, 173 ), new Color( 30, 110, 220 ), new Color( 63, 33, 140 ) };
+        // Epic 28 (D-9): deep, medium and light orange for less income, the track when even, then light, medium and deep green; areas, so
+        // the same hues on both themes
+        incomeDeltaLevels = new Color[] { new Color( 230, 81, 0 ), new Color( 255, 152, 0 ), new Color( 255, 204, 128 ), rail,
+                new Color( 165, 214, 167 ), new Color( 102, 187, 106 ), new Color( 46, 125, 50 ) };
+        // Epic 28 (D-14): four oranges for less supply or army, the track when even, then four greens; areas, the same on both themes
+        differenceLevels = new Color[] { new Color( 191, 54, 12 ), new Color( 245, 124, 0 ), new Color( 255, 167, 38 ), new Color( 255, 214, 153 ),
+                rail, new Color( 190, 225, 192 ), new Color( 129, 199, 132 ), new Color( 56, 142, 60 ), new Color( 27, 94, 32 ) };
+        // Epic 30: no fill without income left for larva, five oranges from deep (under 40%) to light (85% to 95%), the track when even,
+        // then five greens from light to deep (over 200%); the difference lanes' hues with one more shade per side, the same on both themes
+        zergCapacityLevels = new Color[] { rail, new Color( 191, 54, 12 ), new Color( 230, 81, 0 ), new Color( 245, 124, 0 ),
+                new Color( 255, 167, 38 ), new Color( 255, 214, 153 ), rail, new Color( 200, 230, 201 ), new Color( 165, 214, 167 ),
+                new Color( 102, 187, 106 ), new Color( 56, 142, 60 ), new Color( 27, 94, 32 ) };
     }
 
     /** @return the palette of the theme */
@@ -256,6 +311,21 @@ final class LarvaPalette {
     /** The inject lane's green. */
     Color injectWindow() {
         return producing;
+    }
+
+    /** @return the income delta lane's color of the shade (the track when even) */
+    Color incomeDeltaColor( final IncomeDeltaLevel level ) {
+        return incomeDeltaLevels[ level.ordinal() ];
+    }
+
+    /** @return the supply or army value difference lane's color of the shade (the track when even) */
+    Color differenceColor( final DifferenceLevel level ) {
+        return differenceLevels[ level.ordinal() ];
+    }
+
+    /** @return the Production capacity lane's color of the shade (the track when even or without income left for larva) */
+    Color zergCapacityColor( final ZergCapacityLevel level ) {
+        return zergCapacityLevels[ level.ordinal() ];
     }
 
     /** @return the heat map's color of the level (the track for the lowest) */

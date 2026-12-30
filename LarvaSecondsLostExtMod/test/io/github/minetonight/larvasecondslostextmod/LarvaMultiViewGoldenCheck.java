@@ -38,8 +38,8 @@ public final class LarvaMultiViewGoldenCheck {
     private static final Pattern SUPPLY_LINE = Pattern.compile( "^\\s+supply: preventive=(\\d+)/(\\d+) share=(\\S+) rank=(.*?) blocks=\\d+ games=\\d+ "
             + "blocksPerGame=(\\S+) blocked=(.*)$" );
     private static final int SUPPLY_ROWS = 4;
-    /** Epic 22: the pooled spending rhythm of a phase: gap text, gap ranking, wait text. */
-    private static final Pattern RHYTHM_LINE = Pattern.compile( "^\\s+rhythm \\w+: .*\\| gap=(.*?) gapRank=(.*?) wait=(\\S+)$" );
+    /** Epic 22: the pooled spending rhythm of a phase: gap text, gap ranking, wait text; Epic 30: the production capacity. */
+    private static final Pattern RHYTHM_LINE = Pattern.compile( "^\\s+rhythm \\w+: .*\\| gap=(.*?) gapRank=(.*?) wait=(\\S+) capacity=(.+)$" );
     private static final Pattern PLAYER_LINE = Pattern.compile( "^player \\d+: name=.*" );
     private static final String RACE_LINE = "  race=";
     private static final Pattern TP_PHASE_LINE = Pattern.compile( "^\\s+phase (\\w+): end=(\\S+) \\(.*?\\) (\\d+)/(\\d+)$" );
@@ -48,7 +48,7 @@ public final class LarvaMultiViewGoldenCheck {
     private static final Pattern BUCKET_LINE = Pattern.compile( "^\\s+bucket (\\w+) games=(\\d+)$" );
     private static final int BUCKETS = 4;
     private static final int PHASES = 4;
-    private static final int PHASE_ROWS = 10;
+    private static final int PHASE_ROWS = 11;
     private static final int MILESTONES = LarvaMilestone.values().length;
 
     private LarvaMultiViewGoldenCheck() {
@@ -151,13 +151,13 @@ public final class LarvaMultiViewGoldenCheck {
     }
 
     /**
-     * @param r the dump's rhythm values: gap {@code 15.7 (42)}, gap ranking, wait {@code 8.9}
-     * @param index 0 gap, 1 ranking, 2 wait
+     * @param r the dump's rhythm values: gap {@code 15.7 (42)}, gap ranking, wait {@code 8.9}, capacity {@code 96% (under)}
+     * @param index 0 gap, 1 ranking, 2 wait, 3 production capacity (Epic 30, as the page writes it)
      * @return the page's form: {@code 15.7s (42 rounds)}, the ranking, {@code 8.9s}
      */
     private static String rhythmCell( final String[] r, final int index ) {
         final String value = r[ index ];
-        if ( index == 1 || value == null || "n/a".equals( value ) )
+        if ( index == 1 || index == 3 || value == null || "n/a".equals( value ) )
             return value;
         if ( index == 2 )
             return value + "s";
@@ -409,7 +409,7 @@ public final class LarvaMultiViewGoldenCheck {
         else if ( supply.matches() )
             slots.get( 2 * BUCKETS + bucket ).add( groups( supply, 6 ) );
         else if ( rhythm.matches() )
-            slots.get( 3 * BUCKETS + bucket ).add( groups( rhythm, 3 ) );
+            slots.get( 3 * BUCKETS + bucket ).add( groups( rhythm, 4 ) );
         else if ( line.trim().startsWith( "phase " ) || line.trim().startsWith( "milestone " ) || line.trim().startsWith( "supply: " )
                 || line.trim().startsWith( "rhythm " ) )
             problems.add( "unparsable golden line: " + line );

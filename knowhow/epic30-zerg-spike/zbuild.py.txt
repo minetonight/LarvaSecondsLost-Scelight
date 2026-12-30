@@ -1,0 +1,26 @@
+"""Change of all used values (army+econ+tech, current+in progress+lost) over sample pairs holding one building init only."""
+import sys, collections
+def tot(s):
+    f=[int(x) for x in s[9:27]]
+    return sum(f[0:3])+sum(f[6:9])+sum(f[12:15]), sum(f[3:6])+sum(f[9:12])+sum(f[15:18])
+def econ(s):
+    f=[int(x) for x in s[15:21]]; return sum(f[0:3])
+est=collections.defaultdict(collections.Counter)
+def process(g):
+    S=[(int(x[1]),tot(x),econ(x)) for x in g if x[0]=='S']
+    ev=[(int(x[1]),x[0],x[3] if x[0] in 'IB' else x[4] if x[0]=='T' else x[2]) for x in g if x[0] in 'IBTCU']
+    for (a,va,ea),(b,vb,eb) in zip(S,S[1:]):
+        inside=[e for e in ev if a<e[0]<=b and not (e[1]=='B' and e[2] in ('Larva','InvisibleTargetDummy','Broodling','CreepTumor','CreepTumorQueen'))]
+        if len(inside)!=1 or inside[0][1]!='I': continue
+        if any(abs(e[0]-a)<=2 or abs(e[0]-b)<=2 for e in ev): continue
+        est[inside[0][2]][(vb[0]-va[0],vb[1]-va[1],eb-ea)]+=1
+g=[]
+for line in open(sys.argv[1],encoding='utf-8',errors='replace'):
+    x=line.rstrip('\n').split('\t')
+    if x[0]=='G':
+        if g: process(g)
+        g=[]
+    elif x[0] in ('S','I','B','T','C','U'): g.append(x)
+if g: process(g)
+for t,c in sorted(est.items()):
+    print(t, sum(c.values()), c.most_common(3))

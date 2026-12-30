@@ -1,0 +1,18 @@
+"""Phase ratios of the capacity per league (phase lines of LarvaZergCapacityDumpCli)."""
+import sys, collections, statistics as st
+lg={l.split('\t')[0]:l.split('\t')[1].strip() for l in open(sys.argv[2])}
+order=['Silver','Gold','Platinum','Diamond','Master','GrandMaster','pro']
+v=collections.defaultdict(list)
+for l in open(sys.argv[1],encoding='utf-8'):
+    if not l.startswith('phase,'): continue
+    x=l.rstrip('\n').split(',')
+    f=x[1]; ph=x[-12]; r=x[-1]
+    if r=='-' or f not in lg: continue
+    v[(lg[f],ph)].append(int(r[:-1]))
+print('league        EARLY             MID               LATE')
+for L in order:
+    cells=[]
+    for ph in ('EARLY','MID','LATE'):
+        a=v.get((L,ph),[])
+        cells.append(f"{st.median(a):4.0f}% ({len(a):2d}, IQR {sorted(a)[len(a)//4]}-{sorted(a)[3*len(a)//4]})" if len(a)>=4 else "  -")
+    print(f"{L:12s} "+"  ".join(cells))

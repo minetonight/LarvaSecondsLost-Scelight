@@ -16,6 +16,11 @@ import io.github.minetonight.larvasecondslostextmod.rhythm.LarvaLifeCollector;
 import io.github.minetonight.larvasecondslostextmod.rhythm.PlayerLarvaLives;
 import io.github.minetonight.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis;
 import io.github.minetonight.larvasecondslostextmod.rhythm.RhythmAnalyzer;
+import io.github.minetonight.larvasecondslostextmod.resources.ResourceSample;
+import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergCharge;
+import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergChargeCollector;
+import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergLarvaBirths;
+import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergProductionCapacity;
 
 import hu.scelightapi.service.IFactory;
 import hu.scelightapi.sc2.balancedata.IBdUtil;
@@ -252,7 +257,8 @@ public class LarvaReplayAnalyzer {
                         addResourceSnapshot( resourceSnapshotsByPlayerName, new LarvaPlayerResourceSnapshot( playerName, event.getLoop(),
                             LarvaGameClock.format( event.getLoop() ), playerStatsEvent.getMineralsCurrent(), playerStatsEvent.getGasCurrent(),
                             playerStatsEvent.getFoodUsed(), playerStatsEvent.getFoodMade(), playerStatsEvent.getWorkersActiveCount(),
-                            playerStatsEvent.getMinsCollRate(), playerStatsEvent.getGasCollRate() ) ); // Epic 24: SQ
+                            playerStatsEvent.getMinsCollRate(), playerStatsEvent.getGasCollRate(), // Epic 24: SQ
+                            playerStatsEvent.getMinsUsedInCurrentArmy(), playerStatsEvent.getGasUsedInCurrentArmy() ) ); // Epic 28: army value
                         break;
                     }
                     case ITrackerEvents.ID_UNIT_INIT :
@@ -445,8 +451,12 @@ public class LarvaReplayAnalyzer {
             resourceSnapshotsByPlayerName, spawningPoolCompletionLoopByPlayerName, hatcheryByTag, injectTimelineList, idleInjectTimelineList );
 
         final Map< String, PlayerSupplyAnalysis > supplyAnalysisByPlayerName = buildSupplyAnalyses( repProc, trackerEventArray, gameEventArray );
-        final Map< String, PlayerRhythmAnalysis > rhythmAnalysisByPlayerName = buildRhythmAnalyses( repProc, trackerEventArray, replayEndLoop,
+        final Map< Integer, PlayerLarvaLives > larvaLivesByPlayerId = LarvaLifeCollector.collect( trackerEventArray, replayEndLoop );
+        final Map< String, PlayerRhythmAnalysis > rhythmAnalysisByPlayerName = buildRhythmAnalyses( repProc, larvaLivesByPlayerId,
                 supplyAnalysisByPlayerName, playerPhaseTableByPlayerName, resourceSnapshotsByPlayerName );
+        final Map< String, ZergProductionCapacity > zergProductionByPlayerName = buildZergProduction( repProc, trackerEventArray,
+                replay.getHeader() == null || replay.getHeader().getBaseBuild() == null ? 0 : replay.getHeader().getBaseBuild().intValue(),
+                larvaLivesByPlayerId, playerPhaseTableByPlayerName, resourceSnapshotsByPlayerName );
         final Map< String, LarvaRace > raceByPlayerName = buildRaces( repProc );
         final Map< String, TerranProtossPlayerAnalysis > terranProtossByPlayerName = !terranProtossAnalysis
                 ? new LinkedHashMap< String, TerranProtossPlayerAnalysis >()
@@ -465,7 +475,7 @@ public class LarvaReplayAnalyzer {
             !terranProtossAnalysis ? null : buildZergResearch( repProc, raceByPlayerName, trackerEventArray, gameEventArray,
                     replay.getHeader() == null || replay.getHeader().getBaseBuild() == null ? 0 : replay.getHeader().getBaseBuild().intValue(),
                     replayEndLoop ),
-            ZergQueenTrainings.of( trackerEventArray ), buildCommandInfo( repProc ), queenBirthLoopsByPlayerName );
+            ZergQueenTrainings.of( trackerEventArray ), buildCommandInfo( repProc ), queenBirthLoopsByPlayerName, zergProductionByPlayerName );
     }
 
     /** Records a queen's birth for its player (2026-12-19: the queen milestones); tracker events come in loop order. */
@@ -621,14 +631,14 @@ public class LarvaReplayAnalyzer {
     }
 
     /**
-     * @return the spending rhythm of every player with a phase table (Epic 22), by player name: one {@link LarvaLifeCollector} pass, then
-     *         {@link RhythmAnalyzer} with the player's supply zones, phase intervals and resource snapshots
+     * @return the spending rhythm of every player with a phase table (Epic 22), by player name: the {@link LarvaLifeCollector} pass's
+     *         larva, then {@link RhythmAnalyzer} with the player's supply zones, phase intervals and resource snapshots
      */
-    private Map< String, PlayerRhythmAnalysis > buildRhythmAnalyses( final IRepProcessor repProc, final IEvent[] trackerEventArray,
-            final int replayEndLoop, final Map< String, PlayerSupplyAnalysis > supplyByName, final Map< String, LarvaPlayerPhaseTable > phaseTables,
+    private Map< String, PlayerRhythmAnalysis > buildRhythmAnalyses( final IRepProcessor repProc, final Map< Integer, PlayerLarvaLives > livesById,
+            final Map< String, PlayerSupplyAnalysis > supplyByName, final Map< String, LarvaPlayerPhaseTable > phaseTables,
             final Map< String, List< LarvaPlayerResourceSnapshot > > snapshotsByName ) {
         final Map< String, PlayerRhythmAnalysis > byName = new LinkedHashMap<>();
-        for ( final Map.Entry< Integer, PlayerLarvaLives > entry : LarvaLifeCollector.collect( trackerEventArray, replayEndLoop ).entrySet() ) {
+        for ( final Map.Entry< Integer, PlayerLarvaLives > entry : livesById.entrySet() ) {
             final String name = resolvePlayerName( repProc, entry.getKey() );
             final LarvaPlayerPhaseTable table = phaseTables.get( name );
             if ( table == null )
@@ -643,6 +653,28 @@ public class LarvaReplayAnalyzer {
             byName.put( name, RhythmAnalyzer.analyzePlayer( entry.getValue(), RhythmAnalyzer.supplyIntervals( zones ),
                     RhythmAnalyzer.maxedIntervals( zones ), phases,
                     snapshots == null ? Collections.< LarvaPlayerResourceSnapshot >emptyList() : snapshots ) );
+        }
+        return byName;
+    }
+
+    /**
+     * @return the production capacity of every player with a phase table (Epic 30), by player name: the larva born, the
+     *         {@link ZergChargeCollector}'s eggs and morphs, and the player's {@code PlayerStats} samples
+     */
+    private Map< String, ZergProductionCapacity > buildZergProduction( final IRepProcessor repProc, final IEvent[] trackerEventArray,
+            final int baseBuild, final Map< Integer, PlayerLarvaLives > livesById, final Map< String, LarvaPlayerPhaseTable > phaseTables,
+            final Map< String, List< LarvaPlayerResourceSnapshot > > snapshotsByName ) {
+        final Map< Integer, List< ZergCharge > > chargesById = ZergChargeCollector.collect( trackerEventArray, TrainTimeTable.packaged(), baseBuild );
+        final Map< String, ZergProductionCapacity > byName = new LinkedHashMap<>();
+        for ( final Map.Entry< Integer, PlayerLarvaLives > entry : livesById.entrySet() ) {
+            final String name = resolvePlayerName( repProc, entry.getKey() );
+            if ( phaseTables.get( name ) == null )
+                continue;
+            final List< ZergCharge > charges = chargesById.get( entry.getKey() );
+            final List< LarvaPlayerResourceSnapshot > snapshots = snapshotsByName.get( name );
+            byName.put( name, new ZergProductionCapacity( ZergLarvaBirths.of( entry.getValue().getLives() ), entry.getValue(),
+                    charges == null ? Collections.< ZergCharge >emptyList() : charges,
+                    ResourceSample.fromSnapshots( snapshots == null ? Collections.< LarvaPlayerResourceSnapshot >emptyList() : snapshots ) ) );
         }
         return byName;
     }

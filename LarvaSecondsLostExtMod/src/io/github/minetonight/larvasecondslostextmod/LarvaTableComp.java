@@ -29,6 +29,19 @@ final class LarvaTableComp extends JComponent {
         repaint();
     }
 
+    /** Lays the table out for the font size choice from now on (EDT only, Epic 31); the font itself is set with {@link #setFont}. */
+    void setTextScale( final LarvaTextScale text ) {
+        if ( text.equals( painter.getTextScale() ) )
+            return;
+        painter.setTextScale( text );
+        revalidate();
+        repaint();
+    }
+
+    LarvaTextScale getTextScale() {
+        return painter.getTextScale();
+    }
+
     /** Replaces the shown model (EDT only). */
     void setModel( final LarvaTableViewModel model ) {
         this.model = model;

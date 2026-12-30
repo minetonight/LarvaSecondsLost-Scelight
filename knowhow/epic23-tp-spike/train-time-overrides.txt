@@ -132,6 +132,33 @@ cost.Mothership 60321 400/400
 cost.Mothership 91115 300/300
 cost.Mothership 93272 400/400
 
+# Zerg costs (Epic 30, S01): what the player pays when an egg or a morph starts. A larva unit's cost is per egg, so the zergling's
+# 50/0 is the pair one larva gives; a morph's cost is the morph's own price (a baneling 25/25 on top of its zergling). Measured per
+# PlayerStats sample pair whose eggs (typed by the unit born from the egg, LarvaTrain) or finished morphs are all of one type, without
+# a building init, a cancelled morph, or a queen or research command in or 60 s before the pair: the change of army + economy
+# (current + in progress + lost) per charge; knowhow/epic30-zerg-spike/zcostdelta.py.txt over the Zerg players of the TvZ and PvZ
+# corpus (1,079 player-games, @Zerg probe). Modes per patch, e.g. on 5.0.14: drone 4,750 of 4,984 pairs, zergling 1,957/2,197,
+# overlord 1,217/1,317, roach 513/533, hydralisk 381/399, baneling 251/260. Constant in the corpus unless two lines are given.
+cost.Drone 60321 50/0
+cost.Overlord 60321 100/0
+cost.Zergling 60321 50/0
+cost.Roach 60321 75/25
+cost.Hydralisk 60321 100/50
+cost.Mutalisk 60321 100/100
+cost.Corruptor 60321 150/100
+cost.Infestor 60321 100/150
+cost.SwarmHostMP 60321 100/75
+cost.Viper 60321 100/200
+cost.Baneling 60321 25/25
+cost.Ravager 60321 25/75
+cost.LurkerMP 60321 50/100
+cost.BroodLord 60321 150/150
+cost.Overseer 60321 50/50
+cost.OverlordTransport 60321 25/25
+# Ultralisk: 300/200 up to 5.0.11 (3 of 3 pairs), 275/200 from 5.0.12 on (27 of 28).
+cost.Ultralisk 60321 300/200
+cost.Ultralisk 91115 275/200
+
 # Default unit per group (S26, P5): the cost rate of a building that produced nothing in the game. The group's most produced unit
 # in the corpus (LarvaProductionDumpCli intervals over benchmark-data/tmp/tp-replays.tsv).
 default.TOWNHALLS 0 SCV
@@ -175,6 +202,8 @@ research.InterferenceMatrix 91115 1280
 researchAt.MicrobialShroud 0 InfestationPit
 research.MicrobialShroud 95248 1760
 researchButton.HydraliskDen.2 0 93272:Frenzy
+# Frenzy is not in Scelight's balance data, so its research structure comes from here (packaged since 4.2.3, an override since Epic 30).
+researchAt.Frenzy 0 HydraliskDen
 researchButton.FactoryTechLab.10 0 91115:HurricaneThrusters
 researchButton.FusionCore.3 0 91115:MedivacCaduceusReactor
 researchButton.StarportTechLab.17 0 91115:InterferenceMatrix

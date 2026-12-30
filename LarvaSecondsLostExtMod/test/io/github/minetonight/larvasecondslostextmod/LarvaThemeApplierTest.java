@@ -170,6 +170,29 @@ public class LarvaThemeApplierTest {
     }
 
     @Test
+    public void theHubFontSizeAndTheSettingMoveTogether() throws Exception {
+        onEdt( new Runnable() {
+            @Override
+            public void run() {
+                final LarvaThemeManager manager = new LarvaThemeManager( null );
+                final LarvaHubPageComp hub = new LarvaHubPageComp( new LarvaHubPageCompTest.FakeActions(), new JLabel( "?" ), null, null,
+                        manager );
+                final javax.swing.JComboBox< Integer > box = hub.getFontSizeBox();
+                assertNotNull( box );
+                final int scelight = hub.scelightFontSize();
+                assertEquals( "Scelight's size by default", Integer.valueOf( scelight ), box.getSelectedItem() );
+                box.setSelectedItem( 18 );
+                assertEquals( 18, manager.getFontSize() );
+                box.setSelectedItem( scelight );
+                assertEquals( "Scelight's size is stored as the default", LarvaFontSizes.DEFAULT, manager.getFontSize() );
+                manager.setFontSize( 14 );
+                assertEquals( "a size set elsewhere moves the dropdown", Integer.valueOf( 14 ), box.getSelectedItem() );
+                assertEquals( null, new LarvaHubPageComp( new LarvaHubPageCompTest.FakeActions(), new JLabel( "?" ), null ).getFontSizeBox() );
+            }
+        } );
+    }
+
+    @Test
     public void darkPaintsDarkTablesAndRails() throws Exception {
         onEdt( new Runnable() {
             @Override

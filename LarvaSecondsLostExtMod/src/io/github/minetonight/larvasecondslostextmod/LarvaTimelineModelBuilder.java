@@ -1,5 +1,6 @@
 package io.github.minetonight.larvasecondslostextmod;
 
+import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergProductionCapacity;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -1030,6 +1031,11 @@ public class LarvaTimelineModelBuilder {
             railMap.put( entry.getKey(), railBuilder.build( entry.getKey(), entry.getValue().getSupply(), matchup, larvaAnalysisReport, race,
                     workerWindowsOf( entry.getValue() ) ) );
         }
+        // Epic 28: in a 1v1, the supply and army value difference lanes under each rail
+        final Map< String, LarvaDifferenceLanesModel > difference = LarvaDifferenceLanesModelBuilder
+                .build( larvaAnalysisReport.getResourceSnapshotsByPlayerName() );
+        for ( final Map.Entry< String, LarvaSupplyRailModel > entry : railMap.entrySet() )
+            entry.setValue( entry.getValue().withDifference( difference.get( entry.getKey() ) ) );
         return railMap;
     }
 
@@ -1098,7 +1104,10 @@ public class LarvaTimelineModelBuilder {
                 row.readout = workers;
     }
 
-    /** The Larva spent lane of every player with a spending rhythm (Epic 22), same order as the phase tables. */
+    /**
+     * The Larva spent lane of every player with a spending rhythm (Epic 22), same order as the phase tables, with the Production capacity
+     * lane under it (Epic 30).
+     */
     static Map< String, LarvaSpendingLaneModel > buildPlayerSpendingLaneMap( final Map< String, LarvaPlayerPhaseTable > playerPhaseTableMap,
             final LarvaAnalysisReport larvaAnalysisReport ) {
         final Map< String, LarvaSpendingLaneModel > laneMap = new LinkedHashMap<>();
@@ -1107,8 +1116,12 @@ public class LarvaTimelineModelBuilder {
         final LarvaSpendingLaneModelBuilder laneBuilder = new LarvaSpendingLaneModelBuilder();
         for ( final String playerName : playerPhaseTableMap.keySet() ) {
             final io.github.minetonight.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis rhythm = larvaAnalysisReport.getRhythmAnalysisByPlayerName().get( playerName );
-            if ( rhythm != null && !rhythm.getRounds().isEmpty() )
-                laneMap.put( playerName, laneBuilder.build( rhythm ) );
+            if ( rhythm == null || rhythm.getRounds().isEmpty() )
+                continue;
+            final ZergProductionCapacity capacity = larvaAnalysisReport.getZergProductionByPlayerName().get( playerName );
+            final LarvaSpendingLaneModel lane = laneBuilder.build( rhythm );
+            laneMap.put( playerName, capacity == null ? lane
+                    : lane.withCapacity( LarvaZergCapacityLaneModelBuilder.build( LarvaZergCapacity.lane( capacity, playerPhaseTableMap.get( playerName ) ) ) ) );
         }
         return laneMap;
     }

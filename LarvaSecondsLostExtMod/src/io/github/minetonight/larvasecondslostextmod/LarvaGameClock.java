@@ -94,6 +94,14 @@ public final class LarvaGameClock {
     }
 
     /**
+     * @param loops a duration in game loops
+     * @return the nearest whole game clock second (Epic 29: a gap's place on the histogram's axis); 0 for no loops
+     */
+    public static int roundSeconds( final long loops ) {
+        return loops <= 0L ? 0 : (int) Math.round( loops / LOOPS_PER_SECOND );
+    }
+
+    /**
      * @param loops a duration in game loops (a mean may have a fraction), or null
      * @return game clock seconds with one decimal, such as {@code 15.7} (Epic 22 phase-table cells); null for null
      */

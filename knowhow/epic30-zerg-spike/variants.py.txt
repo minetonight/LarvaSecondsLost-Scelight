@@ -1,0 +1,35 @@
+"""Lane flicker at 60 s for formula variants (raw 7 s windows of LarvaZergCapacityDumpCli --windows)."""
+import sys, collections, statistics as st
+games=collections.defaultdict(list)
+for l in open(sys.argv[1],encoding='utf-8'):
+    if not l.startswith('window,'): continue
+    x=l.rstrip('\n').split(',')
+    games[x[1]].append([int(v) if v!='-' else 0 for v in x[-9:]])
+def level(r):
+    if r is None: return None
+    p=r*100
+    for lim,n in ((40,0),(55,1),(70,2),(85,3),(95,4)):
+        if p<lim: return n
+    for lim,n in ((105,5),(120,6),(140,7),(170,8),(200,9)):
+        if p<=lim: return n
+    return 10
+def run(name,fn,k=8):
+    ch=n=0;jumps=[]
+    for g,ws in games.items():
+        prev=None
+        for i in range(len(ws)):
+            a=ws[max(0,i-k+1):i+1]
+            before=ws[i-k][4] if i-k>=0 else 0
+            born=sum(w[2]+w[3] for w in a); eggs=sum(w[5] for w in a); spent=sum(w[6] for w in a); bank=sum(w[7] for w in a); inc=sum(w[8] for w in a)
+            r=fn(born,eggs,spent,bank,before,a[-1][4],inc)
+            lv=level(r);n+=1
+            if prev is not None and lv!=prev[0]: ch+=1
+            if prev is not None and r is not None and prev[1] is not None: jumps.append(abs(r-prev[1])*100)
+            prev=(lv,r)
+    print(f"{name:48s} median jump {st.median(jumps):5.1f}  p90 {sorted(jumps)[int(.9*len(jumps))]:5.1f}  level changes {ch/n:5.1%}")
+cpl=lambda spent,eggs: spent/eggs if eggs else 50
+def safe(c,m): return c/m if m>0 else None
+run("A born x cpl / (spent+bank)  [current]", lambda b,e,s,bk,h0,h1,inc: safe(b*cpl(s,e), s+bk))
+run("B eggs x cpl / (spent+bank)  [bank only]", lambda b,e,s,bk,h0,h1,inc: safe(s, s+bk))
+run("C (born+stock0-stock1) x cpl / (spent+bank)", lambda b,e,s,bk,h0,h1,inc: safe((b+h0-h1)*cpl(s,e), s+bk))
+run("D born x cpl / income  [no bank]", lambda b,e,s,bk,h0,h1,inc: safe(b*cpl(s,e), inc))

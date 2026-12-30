@@ -1,6 +1,7 @@
 package io.github.minetonight.larvasecondslostextmod.production;
 
 import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -37,5 +38,18 @@ public class StructureTimelineGapTest {
         assertArrayEquals( new long[] { 2, 400 + 500 }, flying.idleGapsIn( 0, 1000, 672 ) );
         final StructureTimeline detached = timeline( Arrays.asList( new int[] { 0, 200 }, new int[] { 300, 1000 } ), NONE, NONE );
         assertArrayEquals( new long[] { 2, 200 + 672 }, detached.idleGapsIn( 0, 1000, 672 ) );
+    }
+
+    /** Epic 29: the histogram's army production gaps are the same stretches, uncapped and not clipped. */
+    @Test
+    public void idleStretchesAreUncapped() {
+        final StructureTimeline t = timeline( Arrays.asList( new int[] { 0, 1000 } ), Arrays.asList( new int[] { 100, 300 }, new int[] { 400, 500 } ), NONE );
+        final List< int[] > stretches = t.idleStretches();
+        assertEquals( 3, stretches.size() );
+        assertArrayEquals( new int[] { 0, 100 }, stretches.get( 0 ) );
+        assertArrayEquals( new int[] { 300, 400 }, stretches.get( 1 ) );
+        assertArrayEquals( new int[] { 500, 1000 }, stretches.get( 2 ) );
+        final StructureTimeline detached = timeline( Arrays.asList( new int[] { 0, 200 }, new int[] { 300, 1000 } ), NONE, NONE );
+        assertEquals( 2, detached.idleStretches().size() );
     }
 }

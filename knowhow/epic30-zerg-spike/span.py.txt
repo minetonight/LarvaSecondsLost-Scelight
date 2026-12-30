@@ -1,0 +1,35 @@
+"""Flicker of the capacity lane per trailing span, from raw 7 s windows (LarvaZergCapacityDumpCli --windows)."""
+import sys, collections, statistics as st
+lg={l.split('\t')[0]:l.split('\t')[1].strip() for l in open(sys.argv[2])}
+games=collections.defaultdict(list)
+for l in open(sys.argv[1],encoding='utf-8'):
+    if not l.startswith('window,'): continue
+    x=l.rstrip('\n').split(',')
+    # window,file,player,start,end,natural,injected,onHand,eggs,spent,bank,income  (player names may hold commas: take from the end)
+    t=x[-9:]
+    games[(x[1],)].append([int(v) if v not in ('-',) else 0 for v in t])
+def level(r):
+    if r is None: return 'NONE'
+    p=r*100
+    for lim,n in ((40,'U5'),(55,'U4'),(70,'U3'),(85,'U2'),(95,'U1')):
+        if p<lim: return n
+    for lim,n in ((105,'EVEN'),(120,'O1'),(140,'O2'),(170,'O3'),(200,'O4')):
+        if p<=lim: return n
+    return 'O5'
+for span in (60,90,120,180):
+    k=round(span/7.142857)
+    jumps=[];changes=0;n=0;dist=collections.Counter()
+    for g,ws in games.items():
+        prev=None
+        for i in range(len(ws)):
+            a=ws[max(0,i-k+1):i+1]
+            born=sum(w[2]+w[3] for w in a); eggs=sum(w[5] for w in a); spent=sum(w[6] for w in a); bank=sum(w[7] for w in a)
+            cpl=spent/eggs if eggs else 50
+            money=spent+bank
+            r=born*cpl/money if money>0 else None
+            lv=level(r); dist[lv]+=1; n+=1
+            if prev is not None:
+                if lv!=prev[0]: changes+=1
+                if r is not None and prev[1] is not None: jumps.append(abs(r-prev[1])*100)
+            prev=(lv,r)
+    print(f"span {span:3d}s: median jump {st.median(jumps):5.1f} pts, p90 {sorted(jumps)[int(.9*len(jumps))]:5.1f}; level changes {changes/n:5.1%} of windows; EVEN {dist['EVEN']/n:5.1%}; deep (U4,U5,O4,O5) {(dist['U4']+dist['U5']+dist['O4']+dist['O5'])/n:5.1%}; no money {dist['NONE']/n:4.1%}")

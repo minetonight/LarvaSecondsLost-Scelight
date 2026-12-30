@@ -64,6 +64,9 @@ final class LarvaSupplyRailModel {
     /** The lane's name: {@code Overlords}, {@code Depots} or {@code Pylons} (epic 23, 3.6). */
     final String laneLabel;
 
+    /** The supply and army value difference lanes under the rail in a 1v1 (Epic 28), or null. */
+    final LarvaDifferenceLanesModel difference;
+
     LarvaSupplyRailModel( final LarvaRanking rank, final String blocksLabel, final String extraLabel, final long railEndMs, final List< Zone > zones,
             final List< Line > lines ) {
         this( rank, blocksLabel, extraLabel, railEndMs, zones, lines, LarvaSupplyVocabulary.ZERG.laneLabel );
@@ -71,6 +74,12 @@ final class LarvaSupplyRailModel {
 
     LarvaSupplyRailModel( final LarvaRanking rank, final String blocksLabel, final String extraLabel, final long railEndMs, final List< Zone > zones,
             final List< Line > lines, final String laneLabel ) {
+        this( rank, blocksLabel, extraLabel, railEndMs, zones, lines, laneLabel, null );
+    }
+
+    private LarvaSupplyRailModel( final LarvaRanking rank, final String blocksLabel, final String extraLabel, final long railEndMs,
+            final List< Zone > zones, final List< Line > lines, final String laneLabel, final LarvaDifferenceLanesModel difference ) {
+        this.difference = difference;
         this.laneLabel = laneLabel;
         this.rank = rank;
         this.blocksLabel = blocksLabel;
@@ -78,6 +87,11 @@ final class LarvaSupplyRailModel {
         this.railEndMs = railEndMs;
         this.zones = Collections.unmodifiableList( new ArrayList<>( zones ) );
         this.lines = Collections.unmodifiableList( new ArrayList<>( lines ) );
+    }
+
+    /** @return this rail with the difference lanes under it (Epic 28); null keeps none */
+    LarvaSupplyRailModel withDifference( final LarvaDifferenceLanesModel lanes ) {
+        return new LarvaSupplyRailModel( rank, blocksLabel, extraLabel, railEndMs, zones, lines, laneLabel, lanes );
     }
 
     /** @return the label lines under the title: the rank line is painted with its bold league */

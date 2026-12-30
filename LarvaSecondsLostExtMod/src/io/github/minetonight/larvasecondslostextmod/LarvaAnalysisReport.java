@@ -8,6 +8,7 @@ import io.github.minetonight.larvasecondslostextmod.production.ResearchIntervals
 import io.github.minetonight.larvasecondslostextmod.production.TerranProtossPlayerAnalysis;
 import io.github.minetonight.larvasecondslostextmod.rhythm.PlayerRhythmAnalysis;
 import io.github.minetonight.larvasecondslostextmod.supply.PlayerSupplyAnalysis;
+import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergProductionCapacity;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -122,6 +123,9 @@ public class LarvaAnalysisReport {
     /** The birth loops of every player's queens (2026-12-19: the queen milestones), by player name, ascending */
     private final Map< String, List< Integer > > queenBirthLoopsByPlayerName;
 
+    /** Every Zerg player's production capacity (Epic 30), by player name. */
+    private final Map< String, ZergProductionCapacity > zergProductionByPlayerName;
+
     /** Epic 24: each named player's last command loop and Scelight's SQ ({@code IUser}), by player name: {lastCmdLoop, sq} */
     private final Map< String, int[] > commandInfoByPlayerName;
 
@@ -151,6 +155,7 @@ public class LarvaAnalysisReport {
      * @param queenBirthsByHatcheryTag the queens every hatchery trained, see {@link ZergQueenTrainings}; may be null
      * @param commandInfoByPlayerName each player's last command loop and Scelight's SQ, {@code {lastCmdLoop, sq}} (Epic 24); may be null
      * @param queenBirthLoopsByPlayerName the birth loops of every player's queens (2026-12-19); may be null
+     * @param zergProductionByPlayerName every Zerg player's production capacity (Epic 30); may be null
      */
         public LarvaAnalysisReport( final LarvaHeuristicCalibration calibration, final List< HatcheryLarvaTimeline > timelineList,
             final List< HatcheryInjectTimeline > injectTimelineList, final String injectSignalConclusion,
@@ -170,7 +175,10 @@ public class LarvaAnalysisReport {
              final Map< String, TerranProtossPlayerAnalysis > terranProtossByPlayerName,
              final Map< String, ResearchIntervals.Result > zergResearchByPlayerName,
              final Map< Integer, List< Integer > > queenBirthsByHatcheryTag, final Map< String, int[] > commandInfoByPlayerName,
-             final Map< String, List< Integer > > queenBirthLoopsByPlayerName ) {
+             final Map< String, List< Integer > > queenBirthLoopsByPlayerName,
+             final Map< String, ZergProductionCapacity > zergProductionByPlayerName ) {
+        this.zergProductionByPlayerName = zergProductionByPlayerName == null ? Collections.< String, ZergProductionCapacity >emptyMap()
+                : Collections.unmodifiableMap( new LinkedHashMap<>( zergProductionByPlayerName ) );
         this.queenBirthLoopsByPlayerName = queenBirthLoopsByPlayerName == null ? Collections.< String, List< Integer > >emptyMap()
                 : Collections.unmodifiableMap( new LinkedHashMap<>( queenBirthLoopsByPlayerName ) );
         this.commandInfoByPlayerName = commandInfoByPlayerName == null ? Collections.< String, int[] >emptyMap()
@@ -376,6 +384,11 @@ public class LarvaAnalysisReport {
     /** @return the birth loops of every player's queens, by player name (2026-12-19: the queen milestones); never null */
     public Map< String, List< Integer > > getQueenBirthLoopsByPlayerName() {
         return queenBirthLoopsByPlayerName;
+    }
+
+    /** @return every Zerg player's production capacity (Epic 30), by player name; never null */
+    public Map< String, ZergProductionCapacity > getZergProductionByPlayerName() {
+        return zergProductionByPlayerName;
     }
 
     public Map< String, LarvaPlayerPhaseTable > getPlayerPhaseTableByPlayerName() {

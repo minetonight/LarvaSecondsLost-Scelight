@@ -21,7 +21,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
     /** Row labels of a matchup table, in display order (FR-12). */
     static final String[] PHASE_ROW_LABELS = new String[] { "Avg phase end [m:ss]", "Inject uptime [%]", "Inject-missed larva [lrv / htch / min]",
         "Larva gen [lrv / htch / min]", "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Larva gap [s]",
-        "larva gap ranking", "Larva wait [s]" };
+        "larva gap ranking", "Larva wait [s]", LarvaPhaseTableViewModels.PRODUCTION_CAPACITY };
 
     static final String HELP_LINE = "Ranking rows compare the player's averages (milestones: medians; preventive overlords and larva gap: pooled over the games) with per-game benchmark bands; they sit closer to the middle than single games.";
 
@@ -209,6 +209,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
             cells[ 8 ][ column ] = textOrNotAvailable( cell.getSpendingGapRanking() );
             bold[ 8 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpendingGapRankingValue() );
             cells[ 9 ][ column ] = LarvaStatFormat.formatSeconds( cell.getLarvaWaitLoops() );
+            cells[ 10 ][ column ] = LarvaTerranProtossTableViewModels.capacity( cell.getProductionCapacity() );
         }
         final int games = player.getGameCount( bucket );
         return new LarvaTableViewModel( bucketTitle( bucket, games ), LarvaTableViewModel.DEFAULT_CORNER_LABEL, headers, PHASE_ROW_LABELS, cells,

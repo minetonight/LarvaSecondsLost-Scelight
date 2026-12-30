@@ -152,7 +152,8 @@ final class LarvaMultiAnalysisDumpFormatter {
         sb.append( "    rhythm " ).append( cell.getPhase() ).append( ": gapLoops=" ).append( number( cell.getSpendingGapLoops() ) ).append( " rounds/game=" )
                 .append( number( cell.getMeanRounds() ) ).append( " waitLoops=" ).append( number( cell.getLarvaWaitLoops() ) ).append( " | gap=" )
                 .append( cell.getSpendingGapText() ).append( " gapRank=" ).append( text( cell.getSpendingGapRanking() ) ).append( " wait=" )
-                .append( cell.getLarvaWaitText() ).append( NL );
+                .append( cell.getLarvaWaitText() ).append( " capacity=" ).append( LarvaTerranProtossTableViewModels.capacity( cell.getProductionCapacity() ) )
+                .append( NL );
     }
 
     private static String number( final Double value ) {
