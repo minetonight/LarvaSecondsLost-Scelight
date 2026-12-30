@@ -44,6 +44,8 @@ final class LarvaLeaguePicker extends JPanel {
 
     private static final int GAP = 6;
 
+    private boolean locked;
+
     private final JComboBox< LarvaLeague > leagueBox = new JComboBox<>( LarvaLeague.values() );
 
     private final JComboBox< Integer > tierBox = new JComboBox<>( new Integer[] { Integer.valueOf( 1 ), Integer.valueOf( 2 ), Integer.valueOf( 3 ) } );
@@ -92,7 +94,18 @@ final class LarvaLeaguePicker extends JPanel {
 
     private void updateTierBox() {
         final LarvaLeague league = (LarvaLeague) leagueBox.getSelectedItem();
-        tierBox.setEnabled( league != null && league.isTiered() );
+        tierBox.setEnabled( !locked && league != null && league.isTiered() );
+    }
+
+    /** Locks the boxes (Epic 27, S18): they show a choice that cannot be changed, such as the league of the replay's MMR (EDT). */
+    void setLocked( final boolean value ) {
+        locked = value;
+        leagueBox.setEnabled( !value );
+        updateTierBox();
+    }
+
+    boolean isLocked() {
+        return locked;
     }
 
     /** @return the league and tier chosen, or null while the choice is incomplete */

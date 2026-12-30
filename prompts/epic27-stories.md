@@ -37,6 +37,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S15 | Replay page: league and tier combos | done |
 | S16 | Help, legends, goldens, release 5.0 | texts done 2026-12-30; the release waits for the maintainer's OK |
 | S17 | Replay page: one row for the buttons, the league boxes and the timelines' title, now *Macro timelines* (maintainer, 2026-12-30) | done |
+| S18 | Ladder replay page: the league boxes show the MMR's league and tier, locked (maintainer, 2026-12-30) | done |
 
 ### S01 Corpus index
 
@@ -240,3 +241,7 @@ Replaces S09. The help page explains the percentile in plain words, the MMR sour
 ### S17 One header row (maintainer, 2026-12-30)
 
 "make the three rows open replay buttons, league setting, larva pressure timeline one row. change the text to macro timelines". **Done:** `LarvaReplayPageComp` puts the three buttons, the league boxes (only for a game without an MMR) and the title with its legend icons in one left-aligned row; `LarvaTimelineModelBuilder.TITLE` is *Macro timelines*; the help says so. 1025 tests. Checked in Scelight 2026-12-30 at 1920 px: a ladder replay shows buttons and title in one row; a pro replay (no MMR) shows buttons, "Players without an MMR: League [Diamond] tier [3]" and the title in one row.
+
+### S18 Locked league boxes on ladder pages (maintainer, 2026-12-30)
+
+"on the place of the dropdowns, show disabled league and tier, not editable." **Done:** when every player has an MMR, `LarvaPageLeagueBar` shows `3,121 MMR:  League [Platinum] tier [2]` with both boxes locked (`LarvaLeaguePicker.setLocked`): the first Zerg of the page, else its first player; the tooltip lists every player's MMR, league and server. A game with a player without an MMR keeps the changeable boxes. The help's *Player's league* item says so; `page-league` reports `locked`. 1027 tests.

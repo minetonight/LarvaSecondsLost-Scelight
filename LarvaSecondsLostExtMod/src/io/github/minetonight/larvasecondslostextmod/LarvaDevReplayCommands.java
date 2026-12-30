@@ -336,7 +336,7 @@ final class LarvaDevReplayCommands {
                         lines.add( player + ": " + ( !rater.isRanked() ? "not ranked" : rater.hasLevel() ? rater.getDescription() : "level only" ) );
                     }
                 return LarvaDevCommandResult.ok( "page=" + controller.getPageLeague() + " hub=" + LarvaHubLeague.get() + " combos="
-                        + ( bar.isVisible() ? "shown '" + bar.getPicker().getChoice() + "'" : "hidden" ), lines );
+                        + ( bar.isVisible() ? "shown '" + bar.getPicker().getChoice() + "'" + ( bar.getPicker().isLocked() ? " locked" : "" ) : "hidden" ), lines );
             }
         };
     }

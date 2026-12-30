@@ -36,11 +36,40 @@ public class LarvaPageLeagueBarTest {
     }
 
     @Test
-    public void aLadderGameShowsNoCombos() {
+    public void aLadderGameShowsTheMmrsLeagueLocked() {
+        LarvaHubLeague.set( LarvaLeagueTier.of( LarvaLeague.GOLD, 2 ) );
+        final LarvaAnalysisReport report = LarvaPageLeagueFixture.ladderGame();
+        bar.showFor( report );
+        assertTrue( bar.isVisible() );
+        assertTrue( bar.getPicker().isLocked() );
+        assertFalse( bar.getPicker().getLeagueBox().isEnabled() );
+        assertFalse( bar.getPicker().getTierBox().isEnabled() );
+        assertEquals( report.getPlayerMmr( LarvaPageLeagueFixture.PLAYER ).getLeagueTier(), bar.getPicker().getChoice() );
+        assertTrue( "showing tells no one", chosen.isEmpty() );
+        assertTrue( LarvaPageLeagueBar.mmrHint( report ).contains( LarvaPageLeagueFixture.PLAYER + ": 3,450 MMR (" ) );
+    }
+
+    @Test
+    public void aCustomGameAfterALadderGameUnlocksTheBoxes() {
         bar.showFor( LarvaPageLeagueFixture.ladderGame() );
-        assertFalse( bar.isVisible() );
+        bar.showFor( LarvaPageLeagueFixture.customGame() );
+        assertFalse( bar.getPicker().isLocked() );
+        assertTrue( bar.getPicker().getLeagueBox().isEnabled() );
+        assertEquals( LarvaPageLeagueBar.LABEL, labelText() );
+    }
+
+    @Test
+    public void noReportHidesTheBar() {
+        bar.showFor( LarvaPageLeagueFixture.ladderGame() );
         bar.showFor( null );
         assertFalse( bar.isVisible() );
+    }
+
+    private String labelText() {
+        for ( final java.awt.Component child : bar.getComponents() )
+            if ( child instanceof javax.swing.JLabel )
+                return ( (javax.swing.JLabel) child ).getText();
+        return null;
     }
 
     @Test

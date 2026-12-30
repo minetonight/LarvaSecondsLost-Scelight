@@ -17,6 +17,7 @@
 | The player's MMR from the replay; the league and tier set on the hub (*Player's league*) or chosen on a replay page rank the games without one (customs, vs AI, tournaments) | 27 (S11, S14, S15) | `epic27-clean-corpus` |
 | New comparison data: ladder games of 2023 to 2026 from Europe and Americas, 12 starting workers, weighed so no player, tier or server dominates, wins and losses alike; short, idle and one-sided games, provisional and smurf accounts weigh a quarter (S06); percentile curves over MMR for 136 values | 27 (S01–S03, S06, S07, S10, S12) | `epic27-clean-corpus` |
 | Games that start with 8 workers show without rankings | 27 (S08) | `epic27-clean-corpus` |
+| Ladder replay pages show the MMR's league and tier in the same boxes, locked | 27 (S18) | `epic27-clean-corpus` |
 | Replay page: the three buttons, the league boxes and the title in one row; "Larva pressure timeline" is now "Macro timelines" | 27 (S17) | `epic27-clean-corpus` |
 | Zerg production capacity ranking: merged, but no phase passes the rated-set rule on the new corpus (rho −0.11 to −0.18, the bar −0.30), so no row shows; not in the Changes line | 30 (S10–S14) | merged into `epic27-clean-corpus` |
 
