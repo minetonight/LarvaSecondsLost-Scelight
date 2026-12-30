@@ -1,6 +1,7 @@
 package io.github.minetonight.larvasecondslostextmod;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -46,8 +47,52 @@ public class LarvaHubPageCompTest {
     @Before
     public void setUp() {
         Assume.assumeFalse( GraphicsEnvironment.isHeadless() );
+        LarvaHubLeague.load( null ); // Epic 27, S14: no league set
         actions = new FakeActions();
         comp = new LarvaHubPageComp( actions, new JLabel( "?" ), null );
+    }
+
+    @org.junit.After
+    public void tearDown() {
+        LarvaHubLeague.load( null );
+    }
+
+    /** Epic 27, S14: the player's league section is expanded while no league is set. */
+    @Test
+    public void theLeagueSectionIsExpandedWhileEmpty() {
+        assertTrue( comp.isLeagueExpanded() );
+        assertEquals( LarvaHubPageComp.EXPANDED_MARK + LarvaHubPageComp.LEAGUE_SECTION_LABEL, comp.getLeagueToggle().getText() );
+        assertTrue( comp.getLeaguePicker().getParent().isVisible() );
+    }
+
+    /** Epic 27, S14: the first complete choice sets the hub's league and collapses the section; its title shows the choice. */
+    @Test
+    public void choosingALeagueAndTierCollapsesTheSection() {
+        comp.getLeaguePicker().getLeagueBox().setSelectedItem( LarvaLeague.PLATINUM );
+        assertTrue( "the tier is still missing", comp.isLeagueExpanded() );
+        assertNull( LarvaHubLeague.get() );
+        comp.getLeaguePicker().getTierBox().setSelectedItem( Integer.valueOf( 2 ) );
+        assertEquals( LarvaLeagueTier.of( LarvaLeague.PLATINUM, 2 ), LarvaHubLeague.get() );
+        assertFalse( comp.isLeagueExpanded() );
+        assertFalse( comp.getLeaguePicker().getParent().isVisible() );
+        assertEquals( LarvaHubPageComp.COLLAPSED_MARK + "Player's league: Platinum 2", comp.getLeagueToggle().getText() );
+        comp.getLeagueToggle().doClick( 0 ); // open it again to change: a change keeps it open
+        comp.getLeaguePicker().getTierBox().setSelectedItem( Integer.valueOf( 1 ) );
+        assertTrue( comp.isLeagueExpanded() );
+        assertEquals( LarvaLeagueTier.of( LarvaLeague.PLATINUM, 1 ), LarvaHubLeague.get() );
+    }
+
+    /** Epic 27, S14: a stored league (after a restart) shows collapsed, its boxes set; a league set elsewhere moves the boxes. */
+    @Test
+    public void aStoredLeagueShowsCollapsed() {
+        LarvaHubLeague.set( LarvaLeagueTier.of( LarvaLeague.GRANDMASTER, 0 ) );
+        final LarvaHubPageComp restarted = new LarvaHubPageComp( actions, new JLabel( "?" ), null );
+        assertFalse( restarted.isLeagueExpanded() );
+        assertEquals( LarvaHubPageComp.COLLAPSED_MARK + "Player's league: GM", restarted.getLeagueToggle().getText() );
+        assertEquals( LarvaLeague.GRANDMASTER, restarted.getLeaguePicker().getLeagueBox().getSelectedItem() );
+        LarvaHubLeague.set( LarvaLeagueTier.of( LarvaLeague.GOLD, 1 ) );
+        assertEquals( LarvaLeagueTier.of( LarvaLeague.GOLD, 1 ), restarted.getLeaguePicker().getChoice() );
+        assertEquals( LarvaHubPageComp.COLLAPSED_MARK + "Player's league: Gold 1", restarted.getLeagueToggle().getText() );
     }
 
     @Test

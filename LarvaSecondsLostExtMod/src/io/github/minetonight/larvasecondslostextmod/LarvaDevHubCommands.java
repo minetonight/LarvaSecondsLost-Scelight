@@ -10,7 +10,8 @@ import hu.scelightapibase.gui.comp.IPopupIcon;
 
 /**
  * E17-S05 and E23-S21 dev commands: {@code hub-state} (buttons, races, filter, section state, tooltip), {@code set-races zerg[,terran]},
- * {@code set-filter ladder|customs|mixed} and {@code toggle-multi [expand|collapse]}. All need the hub content, which Scelight creates
+ * {@code set-filter ladder|customs|mixed}, {@code toggle-multi [expand|collapse]} and {@code hub-league [<league> [<tier>]|clear]} (Epic 27,
+ * S14: works without the hub content). All need the hub content, which Scelight creates
  * lazily when the hub is first shown ({@code select Larva}).
  */
 final class LarvaDevHubCommands {
@@ -30,6 +31,47 @@ final class LarvaDevHubCommands {
         registry.register( c.setFilter() );
         registry.register( c.toggleMulti() );
         registry.register( c.showHelp() );
+        registry.register( c.hubLeague() );
+    }
+
+    /** Epic 27, S14: shows or sets the player's league of the hub, as the hub's boxes would. */
+    private LarvaDevCommand hubLeague() {
+        return new EdtCommand( "hub-league" ) {
+            @Override
+            LarvaDevCommandResult run( final List< String > args ) {
+                if ( !args.isEmpty() ) {
+                    final boolean clear = args.size() == 1 && "clear".equals( args.get( 0 ) );
+                    final LarvaLeagueTier tier = clear ? null : parseLeague( args );
+                    if ( tier == null && !clear )
+                        return LarvaDevCommandResult.fail( "usage: hub-league [bronze..master 1-3 | gm | pro | clear]" );
+                    LarvaHubLeague.set( tier );
+                }
+                final LarvaHubPageComp comp = module.getHubComp();
+                return LarvaDevCommandResult.ok( "league=" + LarvaHubLeague.get() + ( comp == null ? ""
+                        : " section=" + ( comp.isLeagueExpanded() ? "expanded" : "collapsed" ) + " toggle='" + comp.getLeagueToggle().getText() + "'" ) );
+            }
+        };
+    }
+
+    /** @return the league and tier of {@code plat 2}, {@code diamond 1}, {@code gm}, {@code pro}; null for anything else */
+    static LarvaLeagueTier parseLeague( final List< String > args ) {
+        if ( args.isEmpty() || args.size() > 2 )
+            return null;
+        final String name = args.get( 0 ).toLowerCase( java.util.Locale.ROOT );
+        for ( final LarvaLeague league : LarvaLeague.values() ) {
+            final boolean matches = league.name().toLowerCase( java.util.Locale.ROOT ).startsWith( name ) && name.length() >= 2
+                    || league == LarvaLeague.GRANDMASTER && "gm".equals( name );
+            if ( !matches )
+                continue;
+            if ( !league.isTiered() )
+                return args.size() == 1 ? LarvaLeagueTier.of( league, 0 ) : null;
+            try {
+                return args.size() == 2 ? LarvaLeagueTier.of( league, Integer.parseInt( args.get( 1 ) ) ) : null;
+            } catch ( final IllegalArgumentException e ) { // not a tier 1 to 3
+                return null;
+            }
+        }
+        return null;
     }
 
     private LarvaDevCommand hubState() {

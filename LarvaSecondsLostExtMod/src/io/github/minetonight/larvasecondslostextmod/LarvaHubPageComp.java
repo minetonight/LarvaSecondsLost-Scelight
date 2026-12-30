@@ -42,6 +42,9 @@ import javax.swing.JRadioButton;
  *      Target race(s):  [x] Zerg  [ ] Terran  [ ] Protoss
  *      Filter:          (•) Ladder  ( ) Customs  ( ) Mixed
  *      (?) [ Multi Analyze Replays... ]
+ * ▾ Player's league                      (▸ Player's league: Platinum 2 once set)
+ *      Ranks the games without an MMR ...
+ *      League: [icon Platinum v] tier [2 v]
  *
  * [x] Dark theme
  * Font size: [12 v]
@@ -49,7 +52,8 @@ import javax.swing.JRadioButton;
  *
  * <p>Deliberately passive (AC-1.4): no page-selected or hierarchy listener, so showing the hub never starts an analysis. The
  * controls and the section state are not persisted (OQ-21, OQ-22); they live in this instance, which Scelight caches, so they survive
- * navigation and reset on restart. At most two races can be checked (the third box is disabled while two are) and the last checked
+ * navigation and reset on restart. The player's league (Epic 27, S14) is kept ({@link LarvaHubLeague}): its section is expanded while
+ * it is empty and collapses once a league and tier are chosen. At most two races can be checked (the third box is disabled while two are) and the last checked
  * box cannot be unchecked (it is disabled while it is the only one).</p>
  *
  * <p>Must be created and used on the EDT. Icons are passed in as components so the class is testable without Scelight.</p>
@@ -65,6 +69,8 @@ final class LarvaHubPageComp extends JPanel {
     static final String FILTER_LABEL = "Filter:";
     static final String DARK_THEME_LABEL = "Dark theme";
     static final String FONT_SIZE_LABEL = "Font size:";
+    static final String LEAGUE_SECTION_LABEL = "Player's league";
+    static final String LEAGUE_HINT = "Ranks the games without an MMR (customs, vs AI, tournaments) at this league.";
 
     /** The section toggle's marks, as the T/P production groups' (▸ collapsed, ▾ expanded). */
     static final String COLLAPSED_MARK = "▸ ";
@@ -111,6 +117,15 @@ final class LarvaHubPageComp extends JPanel {
 
     private boolean expanded;
 
+    /** Epic 27, S14: the player's league, for the games without an MMR. */
+    private final JButton leagueToggle = new JButton();
+    private final JPanel leagueSection = new JPanel( new GridBagLayout() );
+    private final LarvaLeaguePicker leaguePicker;
+    private boolean leagueExpanded;
+
+    /** The hub's league this section last showed: a change from none to one collapses it. */
+    private LarvaLeagueTier leagueShown;
+
     /**
      * @param actions the actions behind the buttons
      * @param tipIcon the "?" tip icon shown left of the multi analysis button
@@ -139,7 +154,17 @@ final class LarvaHubPageComp extends JPanel {
      */
     LarvaHubPageComp( final LarvaHubActions actions, final JComponent tipIcon, final JComponent helpIcon, final JComponent footer,
             final LarvaThemeManager themeManager ) {
+        this( actions, tipIcon, helpIcon, footer, themeManager, null );
+    }
+
+    /**
+     * @param leagueIcons Scelight's league icons for the player's league (Epic 27, S14); <code>null</code>: league names only
+     * @see #LarvaHubPageComp(LarvaHubActions, JComponent, JComponent, JComponent, LarvaThemeManager)
+     */
+    LarvaHubPageComp( final LarvaHubActions actions, final JComponent tipIcon, final JComponent helpIcon, final JComponent footer,
+            final LarvaThemeManager themeManager, final LarvaLeaguePicker.Icons leagueIcons ) {
         super( new BorderLayout() );
+        this.leaguePicker = new LarvaLeaguePicker( leagueIcons );
         this.actions = actions;
         this.tipIcon = tipIcon;
         this.themeManager = themeManager;
@@ -150,6 +175,7 @@ final class LarvaHubPageComp extends JPanel {
         wireListeners();
         equalizeButtonWidths();
         buildSection();
+        buildLeagueSection();
         if ( helpIcon != null ) {
             final JPanel header = new JPanel( new BorderLayout() );
             header.add( helpIcon, BorderLayout.EAST );
@@ -159,6 +185,9 @@ final class LarvaHubPageComp extends JPanel {
         if ( footer != null )
             add( footer, BorderLayout.SOUTH );
         setExpanded( false );
+        leagueShown = LarvaHubLeague.get();
+        leaguePicker.setChoice( leagueShown );
+        setLeagueExpanded( LarvaHubLeague.get() == null );
         updateRaceBoxes();
     }
 
@@ -175,12 +204,18 @@ final class LarvaHubPageComp extends JPanel {
             group.add( radio );
             filterRadios.put( filter, radio );
         }
-        sectionToggle.setBorderPainted( false );
-        sectionToggle.setContentAreaFilled( false );
-        sectionToggle.setFocusPainted( false );
-        sectionToggle.setMargin( new Insets( 0, 0, 0, 0 ) );
-        sectionToggle.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
-        sectionToggle.setFont( LarvaFonts.bold( sectionToggle.getFont() ) );
+        styleToggle( sectionToggle );
+        styleToggle( leagueToggle );
+    }
+
+    /** A section toggle: a bold flat text with a hand cursor. */
+    private static void styleToggle( final JButton toggle ) {
+        toggle.setBorderPainted( false );
+        toggle.setContentAreaFilled( false );
+        toggle.setFocusPainted( false );
+        toggle.setMargin( new Insets( 0, 0, 0, 0 ) );
+        toggle.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+        toggle.setFont( LarvaFonts.bold( toggle.getFont() ) );
     }
 
     private void wireListeners() {
@@ -222,6 +257,40 @@ final class LarvaHubPageComp extends JPanel {
             wireThemeBox();
         if ( fontSizeBox != null )
             wireFontSizeBox();
+        wireLeague();
+    }
+
+    /**
+     * Epic 27, S14: a complete choice sets the hub's league. The first league set (here or by a dev command) collapses the section, an
+     * emptied one opens it; a league set elsewhere moves the boxes. The hub lives as long as Scelight runs, so its listener is never removed.
+     */
+    private void wireLeague() {
+        leagueToggle.addActionListener( new ActionListener() {
+            @Override
+            public void actionPerformed( final ActionEvent e ) {
+                setLeagueExpanded( !leagueExpanded );
+            }
+        } );
+        leaguePicker.addListener( new LarvaLeaguePicker.Listener() {
+            @Override
+            public void leagueChosen( final LarvaLeagueTier tier ) {
+                if ( tier != null ) // null: the league without its tier yet; the stored setting stays
+                    LarvaHubLeague.set( tier );
+            }
+        } );
+        LarvaHubLeague.addListener( new LarvaHubLeague.Listener() {
+            @Override
+            public void hubLeagueChanged( final LarvaLeagueTier tier ) {
+                if ( tier == null ? leaguePicker.getChoice() != null : !tier.equals( leaguePicker.getChoice() ) )
+                    leaguePicker.setChoice( tier );
+                final boolean first = leagueShown == null;
+                leagueShown = tier;
+                if ( tier == null || first )
+                    setLeagueExpanded( tier == null ); // emptied: open; first set: collapse
+                else
+                    updateLeagueToggle(); // a change keeps the section as it is
+            }
+        } );
     }
 
     /** @return Scelight's font size, the dropdown's default (Epic 31) */
@@ -362,6 +431,17 @@ final class LarvaHubPageComp extends JPanel {
         section.add( button, c );
     }
 
+    /** Epic 27, S14: the hint, then the league and tier boxes, indented as the multi analysis section. */
+    private void buildLeagueSection() {
+        leagueSection.setOpaque( false );
+        final GridBagConstraints hint = constraints( 0, 0, new Insets( 2, SECTION_INDENT, 2, 0 ) );
+        hint.anchor = GridBagConstraints.WEST;
+        leagueSection.add( new JLabel( LEAGUE_HINT ), hint );
+        final GridBagConstraints picker = constraints( 0, 1, new Insets( 2, SECTION_INDENT, 2, 0 ) );
+        picker.anchor = GridBagConstraints.WEST;
+        leagueSection.add( leaguePicker, picker );
+    }
+
     /** A label in the first column, then one option per column, {@link #OPTION_GAP} apart. */
     private void addSectionRow( final int row, final JLabel label, final List< JComponent > options ) {
         final GridBagConstraints left = constraints( 0, row, new Insets( 2, SECTION_INDENT, 2, BUTTON_GAP ) );
@@ -386,8 +466,14 @@ final class LarvaHubPageComp extends JPanel {
         final GridBagConstraints body = constraints( 0, 3, new Insets( 0, 0, 0, 0 ) );
         body.anchor = GridBagConstraints.WEST;
         stack.add( section, body );
+        final GridBagConstraints leagueToggleAt = constraints( 0, 4, new Insets( BUTTON_GAP, 0, 0, 0 ) );
+        leagueToggleAt.anchor = GridBagConstraints.WEST;
+        stack.add( leagueToggle, leagueToggleAt );
+        final GridBagConstraints leagueBody = constraints( 0, 5, new Insets( 0, 0, 0, 0 ) );
+        leagueBody.anchor = GridBagConstraints.WEST;
+        stack.add( leagueSection, leagueBody );
         if ( themeBox != null ) {
-            final GridBagConstraints theme = constraints( 0, 4, new Insets( BUTTON_GAP * 2, 0, 0, 0 ) );
+            final GridBagConstraints theme = constraints( 0, 6, new Insets( BUTTON_GAP * 2, 0, 0, 0 ) );
             theme.anchor = GridBagConstraints.WEST;
             stack.add( themeBox, theme );
         }
@@ -396,7 +482,7 @@ final class LarvaHubPageComp extends JPanel {
             row.add( fontSizeLabel );
             row.add( Box.createHorizontalStrut( OPTION_GAP / 2 ) );
             row.add( fontSizeBox );
-            final GridBagConstraints size = constraints( 0, 5, new Insets( BUTTON_GAP / 2, 0, 0, 0 ) );
+            final GridBagConstraints size = constraints( 0, 7, new Insets( BUTTON_GAP / 2, 0, 0, 0 ) );
             size.anchor = GridBagConstraints.WEST;
             stack.add( row, size );
         }
@@ -427,6 +513,34 @@ final class LarvaHubPageComp extends JPanel {
 
     boolean isExpanded() {
         return expanded;
+    }
+
+    /** Collapses or expands the player's league section, as a click on its toggle (EDT, Epic 27, S14). */
+    void setLeagueExpanded( final boolean value ) {
+        leagueExpanded = value;
+        leagueSection.setVisible( value );
+        updateLeagueToggle();
+        revalidate();
+        repaint();
+    }
+
+    /** {@code ▾ Player's league} expanded, {@code ▸ Player's league: Platinum 2} collapsed with a league set. */
+    private void updateLeagueToggle() {
+        final LarvaLeagueTier tier = LarvaHubLeague.get();
+        leagueToggle.setText( leagueExpanded || tier == null ? ( leagueExpanded ? EXPANDED_MARK : COLLAPSED_MARK ) + LEAGUE_SECTION_LABEL
+                : COLLAPSED_MARK + LEAGUE_SECTION_LABEL + ": " + tier );
+    }
+
+    boolean isLeagueExpanded() {
+        return leagueExpanded;
+    }
+
+    JButton getLeagueToggle() {
+        return leagueToggle;
+    }
+
+    LarvaLeaguePicker getLeaguePicker() {
+        return leaguePicker;
     }
 
     /** @return the options the button passes now (any thread) */

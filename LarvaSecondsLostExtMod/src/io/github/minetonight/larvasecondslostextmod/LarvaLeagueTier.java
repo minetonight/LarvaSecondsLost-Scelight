@@ -34,6 +34,26 @@ final class LarvaLeagueTier {
         return tier;
     }
 
+    /** @return the stored form (Epic 27, S14): {@code PLATINUM 2}, {@code GRANDMASTER}, {@code PRO} */
+    String key() {
+        return league.isTiered() ? league.name() + " " + tier : league.name();
+    }
+
+    /** @return the league and tier of {@link #key()}, or null for null or a malformed key */
+    static LarvaLeagueTier ofKey( final String key ) {
+        if ( key == null )
+            return null;
+        final String[] parts = key.trim().split( " " );
+        final LarvaLeague league = LarvaLeague.ofKey( parts[ 0 ] );
+        if ( league == null || parts.length != ( league.isTiered() ? 2 : 1 ) )
+            return null;
+        try {
+            return of( league, league.isTiered() ? Integer.parseInt( parts[ 1 ] ) : 0 );
+        } catch ( final IllegalArgumentException e ) { // NumberFormatException included: not a tier
+            return null;
+        }
+    }
+
     /** @return {@code Platinum 2}, {@code GM}, {@code pro} */
     @Override
     public String toString() {

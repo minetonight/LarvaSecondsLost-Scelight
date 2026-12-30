@@ -33,7 +33,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S11 | The player's MMR in the module | done 2026-12-30 |
 | S12 | Percentile curves over MMR for every rated key | done 2026-12-30: `ant MMR_CURVES` |
 | S13 | Rating at the player's MMR in the module | done 2026-12-30 |
-| S14 | Hub setting: league and tier | open |
+| S14 | Hub setting: league and tier | done |
 | S15 | Replay page: league and tier combos | open, after S13, S14 |
 | S16 | Help, legends, goldens, release 5.0 | last |
 
@@ -167,6 +167,14 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 **Do.** Two combos `league [icon ▾] tier [N ▾]`: bronze to GM and pro; tier 1 to 3, off for GM and pro. Expanded while empty, collapsed once both are set (the collapsed title shows the choice: "League: plat 2"). Icons from `ILeague.getRicon()` (Scelight's own), the league's name when missing. Impersonal texts ("the player's league").
 
 **Done when.** A hub test for empty → expanded, set → collapsed, and the setting surviving a restart.
+
+**Result (2026-12-30).**
+- **Hub.** A section `▾ Player's league` between the multi replay section and the theme: `League: [icon name ▾] tier [N ▾]` with the hint "Ranks the games without an MMR (customs, vs AI, tournaments) at this league." Expanded while empty; once a league (and its tier) is set it collapses to `▸ Player's league: Platinum 2` (or `GM`, `pro`). The tier combo is off for GM and pro. Clicking the title opens it again.
+- **Store.** `LarvaHubLeague` holds the choice and notifies listeners; it saves `league=PLATINUM 2` to `player-league.properties` in the module's cache folder. `LarvaPropertiesFile` is the small file store it shares with `LarvaThemeStore` (read with defaults, write through a temp file, a failed save is logged and kept for the session).
+- **Picker.** `LarvaLeaguePicker` is the pair of combos S15 reuses on the replay page; `LarvaScelightLeagueIcons` gives Scelight's own icons (`ILeague.getRicon()`), the name alone for pro. `LarvaLeagueTier.key()`/`ofKey()` is the stored form.
+- **Dev command** `hub-league [<league> [<tier>]|clear]` sets the choice as the combos would and reports `league=… section=… toggle='…'`.
+- **Tests.** `LarvaHubLeagueTest` (keys, restart via a temp file, listeners), `LarvaLeaguePickerTest`, three hub tests (empty → expanded, set → collapsed, stored → collapsed). 1010 tests.
+- **Checked live** (dark and light): the icons render; Master 2 survived a restart and showed collapsed; `clear` expands, `gm` collapses.
 
 ### S15 Replay page: league and tier combos
 

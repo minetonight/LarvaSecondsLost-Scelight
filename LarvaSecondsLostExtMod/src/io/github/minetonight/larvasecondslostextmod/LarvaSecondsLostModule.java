@@ -130,6 +130,7 @@ public class LarvaSecondsLostModule extends BaseExtModule {
             startUpdateService();
             installStickyToolTips();
             themeManager = createThemeManager( modEnv );
+            loadHubLeague( modEnv );
             updateInitPhase( "installing Larva page" );
             installReplayPage();
             recordLifecycleUpdate( "initializing", "Larva page installation requested on the EDT." );
@@ -184,6 +185,22 @@ public class LarvaSecondsLostModule extends BaseExtModule {
         } catch ( final RuntimeException e ) {
             logger.error( "[larva-theme] module cache folder unavailable, the theme is not remembered", e );
             return new LarvaThemeManager( null );
+        }
+    }
+
+    /**
+     * Reads the player's league of the hub (Epic 27, S14) from the module cache folder. A cache folder problem must not break init: the
+     * setting then lives for the session only.
+     */
+    private void loadHubLeague( final IModEnv env ) {
+        updateInitPhase( "loading the player's league" );
+        try {
+            LarvaHubLeague.load( new LarvaPropertiesFile( env.getCacheFolder().resolve( LarvaHubLeague.FILE_NAME ), logger, "[larva-league]",
+                    "Larva Seconds Lost: the player's league, for the ranks of games without an MMR" ) );
+            logger.debug( "[larva-league] " + ( LarvaHubLeague.get() == null ? "not set" : LarvaHubLeague.get().toString() ) );
+        } catch ( final RuntimeException e ) {
+            logger.error( "[larva-league] module cache folder unavailable, the player's league is not remembered", e );
+            LarvaHubLeague.load( null );
         }
     }
 
@@ -349,7 +366,7 @@ public class LarvaSecondsLostModule extends BaseExtModule {
         final LarvaHubPageComp comp = new LarvaHubPageComp( hubActions,
                 LarvaThemedPopupIcon.label( guiFactory.newTipIcon( LarvaThemedHtml.of( multiTipContent, themeManager ) ), themeManager ),
                 LarvaThemedPopupIcon.label( guiFactory.newHelpIcon( LarvaThemedHtml.of( helpContent, themeManager ) ), themeManager ), createUpdatePanel(),
-                themeManager );
+                themeManager, new LarvaScelightLeagueIcons() );
         LarvaThemeBinding.bind( comp, themeManager );
         hubComp = comp;
         return comp;
