@@ -245,3 +245,5 @@ Replaces S09. The help page explains the percentile in plain words, the MMR sour
 ### S18 Locked league boxes on ladder pages (maintainer, 2026-12-30)
 
 "on the place of the dropdowns, show disabled league and tier, not editable." **Done:** when every player has an MMR, `LarvaPageLeagueBar` shows `3,121 MMR:  League [Platinum] tier [2]` with both boxes locked (`LarvaLeaguePicker.setLocked`): the first Zerg of the page, else its first player; the tooltip lists every player's MMR, league and server. A game with a player without an MMR keeps the changeable boxes. The help's *Player's league* item says so; `page-league` reports `locked`. 1027 tests.
+
+**8-worker games (maintainer, 2026-12-30):** "No worries for 8 workers games, dont rank them." The patch 5.0.16 ladder games (June to October 2026, 234 in the corpus) that start with 8 workers stay unranked as S08 has it; no correction for them is planned.
