@@ -106,21 +106,23 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
         headerPanel.add( statusLabel, BorderLayout.CENTER );
         headerPanel.add( helpLabel, BorderLayout.EAST );
 
-        final JPanel buttonPanel = new JPanel( new FlowLayout( FlowLayout.LEFT, 8, 0 ) );
-        buttonPanel.add( createOpenReplayButton() );
-        buttonPanel.add( createAnalyzeLatestReplayButton() );
-        buttonPanel.add( createRefreshButton() );
+        // one row (maintainer, 2026-12-30): the buttons, the page's league (Epic 27, S15: only for a game with a player without an MMR),
+        // then the timelines' title and a legend per race of the replay behind its tip icon (E23-S28)
+        final JPanel buttonRow = new JPanel( new FlowLayout( FlowLayout.LEFT, 8, 0 ) );
+        buttonRow.add( createOpenReplayButton() );
+        buttonRow.add( createAnalyzeLatestReplayButton() );
+        buttonRow.add( createRefreshButton() );
+        buttonRow.add( Box.createHorizontalStrut( 16 ) );
+        buttonRow.add( leagueBar );
+        buttonRow.add( Box.createHorizontalStrut( 16 ) );
+        buttonRow.add( titleRow );
+        setLegendRaces( java.util.Collections.< LarvaRace >emptyList() );
 
         final JPanel northPanel = new JPanel( new BorderLayout( 0, 8 ) );
         northPanel.add( headerPanel, BorderLayout.NORTH );
-        northPanel.add( buttonPanel, BorderLayout.CENTER );
-        northPanel.add( leagueBar, BorderLayout.SOUTH ); // Epic 27, S15: only for a game with a player without an MMR
-
-        // E23-S28: the title row above the painted timeline; a legend per race of the replay behind its tip icon (maintainer 2026-12-16)
-        setLegendRaces( java.util.Collections.< LarvaRace >emptyList() );
+        northPanel.add( buttonRow, BorderLayout.CENTER );
 
         final JPanel timelinePanel = new JPanel( new BorderLayout( 0, 4 ) );
-        timelinePanel.add( titleRow, BorderLayout.NORTH );
         timelinePanel.add( timelinePreviewComp, BorderLayout.CENTER );
 
         add( northPanel, BorderLayout.NORTH );

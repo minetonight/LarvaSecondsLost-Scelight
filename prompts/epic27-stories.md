@@ -36,6 +36,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S14 | Hub setting: league and tier | done |
 | S15 | Replay page: league and tier combos | done |
 | S16 | Help, legends, goldens, release 5.0 | texts done 2026-12-30; the release waits for S06 and the maintainer's OK |
+| S17 | Replay page: one row for the buttons, the league boxes and the timelines' title, now *Macro timelines* (maintainer, 2026-12-30) | done |
 
 ### S01 Corpus index
 
@@ -216,3 +217,7 @@ Replaces S09. The help page explains the percentile in plain words, the MMR sour
 - **Release notes:** `prompts/release-5.0-notes.md` (was the 4.7 draft): steps, contents, before-and-after, the Changes line.
 - **Goldens:** regenerated in S13 and S10; unchanged by S14, S15 and the capacity merge.
 - **Left:** S06's decision, then the release by RELEASING.md (version 5.0.0; the maintainer pushes).
+
+### S17 One header row (maintainer, 2026-12-30)
+
+"make the three rows open replay buttons, league setting, larva pressure timeline one row. change the text to macro timelines". **Done:** `LarvaReplayPageComp` puts the three buttons, the league boxes (only for a game without an MMR) and the title with its legend icons in one left-aligned row; `LarvaTimelineModelBuilder.TITLE` is *Macro timelines*; the help says so. 1025 tests. Not yet looked at in Scelight: the maintainer's own Scelight was running.

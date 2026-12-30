@@ -30,7 +30,7 @@ public class LarvaTimelineModelBuilder {
     private static final long MIN_PLACEHOLDER_WINDOW_MS = 10000L;
 
     /** Timeline title; the replay page shows it in a Swing row with the legend tip (E23-S28), the timeline no longer paints it. */
-    static final String TITLE = "Larva pressure timeline";
+    static final String TITLE = "Macro timelines";
 
     /** Empty message used when no rows are available yet. */
     private static final String EMPTY_MESSAGE = "No qualifying Zerg hatcheries were found in this replay.";
