@@ -5,6 +5,7 @@
 | **Branch** | `epic31-qol` (from `main` at ac33123, 4.6) |
 | **Asked** | 2026-12-29, the maintainer: "make a quality of life minor version: ) vertical dotted lines that act like the chart vertical lines in the original scelight: left click and right click control one line each. the lines have time stamps and are vertical across all the replay page. ) below the dark theme add a dropdown with font size, so that uses can choose and persist their preferred font size for the replay and multy page. one value in the combo, that is uses and scaled accordingly. make an epic and stories and publish after confirmation" |
 | **Release** | **4.6.1** (maintainer, 2026-12-29); 4.7 stays Epic 27's bands plus the Zerg capacity ranking |
+| **Stories** | [epic31-stories.md](epic31-stories.md) |
 | **Status** | Done: 4.6.1 released 2026-12-29 (pushed, smoke check OK) |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.

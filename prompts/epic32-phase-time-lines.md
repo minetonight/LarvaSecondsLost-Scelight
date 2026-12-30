@@ -5,6 +5,7 @@
 | **Branch** | `epic32-phase-lines` (from `main` at dfd885a, 4.6.1) |
 | **Asked** | 2026-12-30, the maintainer: "make a feature version: the marker lines must be pre-selected, pre-shown at the starts of midgame and lategame if any. if posssible 4.6.1.1, if not 4.6.2" |
 | **Release** | **4.6.2**: Scelight's module version has three parts (major, minor, revision), so 4.6.1.1 cannot exist |
+| **Stories** | [epic32-stories.md](epic32-stories.md) |
 | **Status** | Done: 4.6.2 released 2026-12-30 (pushed, smoke check OK) |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
