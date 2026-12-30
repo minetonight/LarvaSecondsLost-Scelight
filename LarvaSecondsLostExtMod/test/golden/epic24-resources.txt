@@ -540,7 +540,7 @@ segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,ShoWTimE,GAS,20800,21563,EMPT
 sq,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,-,-,-,Zoun,PROTOSS,PVP,21781,21540,135,440,1813,114,215,1456,122,225,357,68,114
 label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,RESOURCES,Resources available (114 SQ)
 label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,MINERALS,Minerals available (122 SQ) like pro
-label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAS,Gas available (68 SQ) like Platinum
+label,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,GAS,Gas available (68 SQ) like Diamond
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,RESOURCES,1,2560,EMPTY,247
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,RESOURCES,2560,2720,YELLOW,336
 segment,pvp-pro - (P)ShoWTimE VS (P)Zoun.SC2Replay,Zoun,RESOURCES,2720,4000,EMPTY,226
@@ -1514,7 +1514,7 @@ segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAS,16480,16960,
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAS,16960,18400,RED_ORANGE,1201
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Percival,GAS,18400,18525,ORANGE,863
 sq,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,-,-,-,Vindicta,TERRAN,TVT,18694,18503,116,685,2058,110,128,1545,144,556,512,43,110
-label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,RESOURCES,Resources available (110 SQ) like Master
+label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,RESOURCES,Resources available (110 SQ) like Diamond
 label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,MINERALS,Minerals available (144 SQ) like pro
 label,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,GAS,Gas available (43 SQ) below Silver
 segment,tvt-pro - (T)Percival VS (T)Vindicta.SC2Replay,Vindicta,RESOURCES,1,1920,EMPTY,223

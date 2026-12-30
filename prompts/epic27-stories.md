@@ -25,7 +25,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S03 | Eligible player-games, weights, weighted medians in the five band tools | done 2026-12-22: `corpus_weights.py`; every band target stops on failing cells (all fail today) |
 | S04 | First bands, before-and-after report | first run 2026-12-30: `benchmark-data/exports/epic27-first-bands.md`; failing cells are warnings (OQ-11 revised) |
 | S05 | More replays (sc2replaystats, by hand with the agent's help) | in work by the maintainer |
-| S06 | Outlier players | waits for S04 |
+| S06 | Outlier player-games down-weighted, an alternative corpus and its curves (maintainer, 2026-12-30) | done 2026-12-30: adopted |
 | S07 | Final bands from one MMR curve per key, stability check | in work: the curve (maintainer, 2026-12-30) |
 | S08 | 8-worker games: no ranks; train times of 98310 and 98745 | done 2026-12-22 |
 | S09 | Goldens, help, docs, release | replaced by S16 (release 5.0) |
@@ -35,7 +35,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S13 | Rating at the player's MMR in the module | done 2026-12-30 |
 | S14 | Hub setting: league and tier | done |
 | S15 | Replay page: league and tier combos | done |
-| S16 | Help, legends, goldens, release 5.0 | texts done 2026-12-30; the release waits for S06 and the maintainer's OK |
+| S16 | Help, legends, goldens, release 5.0 | texts done 2026-12-30; the release waits for the maintainer's OK |
 | S17 | Replay page: one row for the buttons, the league boxes and the timelines' title, now *Macro timelines* (maintainer, 2026-12-30) | done |
 
 ### S01 Corpus index
@@ -68,6 +68,25 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 - **Report:** `benchmark-data/exports/epic27-first-bands.md`, from `benchmark-data/tools/s04/` (released against new, key by key; a player bootstrap of every league median, 300 rounds; reach and win shares; tier 1 against tier 3 inside each league).
 - **Findings:** below GM a league median's 95 % range spans 1.2 to 4 league steps (pro 0.7, GM 1.4); none is under half a step (statistical review F3). Milestone keys per matchup keep fewer leagues (217 to 153 tier labels): a league needs an effective size of 20 among the games that reached the milestone. Diamond 1 plays 1.5 to 2.3 league steps better than diamond 3 on most keys; gold and plat show no steady tier order.
 - **Decided (maintainer, 2026-12-30):** the final bands come from a monotone curve over MMR (S07), not from league medians.
+
+### S06 Outlier player-games: an alternative corpus (maintainer, 2026-12-30)
+
+**Asked.** "lets make a comparison without outlier players. there are people with provisional mmr that are not diamond 3 plat 1 and have 3000mmr. there are smurfs, there are bronze leaguers. there are the weird games that throw people off. i want to know the standard macro game meta. so see if we can isolate outlier players, make alternative replay corpus, analyze it and see if bands change." Answers: signals **account history, macro far from the own MMR, weird games** (not the highest-league gap, F-10); a flagged game is **down-weighted**, not removed; **adopt if it moves**: if the cleaned curves move a rank beyond the 10-point steps, the cleaned corpus goes into 5.0 without asking again.
+
+**Files.** `benchmark-data/tools/corpus_outliers.py` (new: the three signals, one flag file), `benchmark-data/tools/sc2pulse_history.py` (new: the account lookups, cached in `benchmark-data/tmp/sc2pulse/`), `curve_inputs.py` (the down-weight), `mmr_curve_writer.py` (an output folder for the alternative curves), tests `test_corpus_outliers.py`, the report `benchmark-data/exports/epic27-outliers.md`.
+
+**Do.**
+
+- **Account history** (SC2Pulse, the public API of sc2pulse.nephest.com, credited in the report; corpus ladder accounts only, never the maintainer's own accounts; no ids in committed files; a low request rate read from its rate-limit headers). Per ladder player-game, from the 1v1 team of the game's race and season: **provisional** (fewer than 20 games on that race in the season and none the season before), **climbing** (the season's highest rating 500 or more above the game's MMR: a smurf or a new account on its way up), **main elsewhere** (another race, or another character of the same Battle.net account, 700 or more above in that season).
+- **Macro far from the own MMR.** Per player-game with 8 or more rated values: the median over the values of the level MMR (the median curve read backwards); flagged when it lies 1,000 MMR (about two leagues) or more from the game's own MMR. One value guesses the MMR only to about ±500 (memory: MMR from macro is infeasible); the median of many values is steadier, and down-weighting, not removal, keeps a misjudged game in.
+- **Weird games** (both players): over before 7:00 on the game clock (cheese or all-in); a player who gave no command for the last 60 s of the game (left the keyboard); an opening the other player did not play (44 workers 2:30 or more apart, or reached by one only in a game of 8:00 or more).
+- **Down-weight.** A flagged player-game keeps a quarter of its weight (one factor, however many flags). Pro games: only the weird-game flags.
+- **Compare.** Curves of both corpora; per key and MMR the old median's percentile on the new curve (as S10); the golden ranks of both; per league the share of flagged games and why.
+- **Adopt** when a key's old median sits 10 or more percentile points off on the new curve over a league's MMR range (a rank's color or text can change): the cleaned curves become `larva-mmr-curves.properties`, goldens regenerated.
+
+**Done when.** The flag tool has tests per signal; the report gives the flag counts per league and signal, the curve shifts and the golden rank changes; the decision (adopt or not) follows the rule above and is written here.
+
+**Result (2026-12-30): adopted.** Report `benchmark-data/exports/epic27-outliers.md`; flags `benchmark-data/exports/corpus-outlier-flags.json` (committed, so `ant MMR_CURVES` rebuilds the shipped curves without network); `ant CORPUS_OUTLIERS` refreshes them from SC2Pulse. Two rules were tightened after the first run, which flagged 36 %: **one-sided** is now 4:00 apart, or one player only by 6:00 (the loose rule flagged a third of Silver and Gold, i.e. normal play there); **macro-far** counts only play 1,000 or more *above* the own MMR (16 % of climbing or main-elsewhere games pass it against 4 % of all; the downward side tracked no account evidence). Macro levels are read from curves of the uncleaned corpus, so a rerun does not feed on its own result. 2,012 of 8,773 player-games flagged (Silver to Diamond 33 to 48 %, Master and GM 16 to 20 %, pro 20 %), most for short games (1,270). Shift: 62 key-league cells move 10 points or more, against 19 to 25 when the same counts are down-weighted at random. Silver to Diamond get easier by 2 to 4 points on average; Master holds; GM gets 1.3 points stricter. Macro-far moves the curves the most per game; part of that is the mechanical pull of down-weighting games high on the curve. Three thin Zerg milestones lose their curve (DRONES_55 ZvZ, DRONES_80 ZvP, SUPPLY_200 ZvT; 136 rated keys). Goldens: 14 ranks change both ways (epic23-multi-tp, epic24-multi-nozerg, epic24-resources). `mmr_curve_writer.py curves --no-outliers` builds the uncleaned curves.
 
 ### S07 Final bands from one MMR curve per key
 
@@ -216,7 +235,7 @@ Replaces S09. The help page explains the percentile in plain words, the MMR sour
 - **Published texts** (`release/resources/Scelight-mod-x-manifest-template.xml`, `release/site/index-template.html`): the benchmark and milestone lines say how the ranks read now. They go public with the release only.
 - **Release notes:** `prompts/release-5.0-notes.md` (was the 4.7 draft): steps, contents, before-and-after, the Changes line.
 - **Goldens:** regenerated in S13 and S10; unchanged by S14, S15 and the capacity merge.
-- **Left:** S06's decision, then the release by RELEASING.md (version 5.0.0; the maintainer pushes).
+- **Left:** the release by RELEASING.md (version 5.0.0; the maintainer pushes).
 
 ### S17 One header row (maintainer, 2026-12-30)
 
