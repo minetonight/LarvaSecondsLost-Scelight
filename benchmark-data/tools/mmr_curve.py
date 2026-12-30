@@ -51,10 +51,13 @@ def europe_scale(mmr: float, server: str, leagues: dict) -> float:
 
 
 def zip_limits(leagues: dict, server: str) -> list:
-    """[(limit on ``server``, the same limit on Europe)] for every tier's low and high."""
+    """[(limit on ``server``, the same limit on Europe)] for every tier's low and high.
+
+    GM gives only its top: its lowest MMR lies inside the master range (Korea: inside diamond 1), and joining it would fold the
+    scale back on itself there."""
     pairs = set()
-    for tier in leagues.values():
-        for i in (0, 1):
+    for name, tier in leagues.items():
+        for i in ((1,) if name == GM else (0, 1)):
             pairs.add((tier[server][i], tier[BASE_SERVER][i]))
     return sorted(pairs)
 

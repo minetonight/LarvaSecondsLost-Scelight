@@ -28,6 +28,14 @@ class ScaleTest(unittest.TestCase):
         self.assertEqual(2200.0, mc.europe_scale(2100, "Americas", LEAGUES))
         self.assertEqual(3260.0, mc.europe_scale(3100, "Americas", LEAGUES))
 
+    def test_gm_joins_the_scale_with_its_top_only(self):
+        leagues = dict(LEAGUES)
+        leagues["GrandMaster"] = {"Europe": [2850, 3200], "Americas": [2500, 3100]}  # GM's lowest MMR lies inside master
+        self.assertAlmostEqual(2450.0, mc.europe_scale(2340, "Americas", leagues))
+        self.assertEqual(2700.0, mc.europe_scale(2540, "Americas", leagues))
+        self.assertEqual(3200.0, mc.europe_scale(3100, "Americas", leagues))
+        self.assertAlmostEqual(3100.0, mc.europe_scale(2970, "Americas", leagues))
+
     def test_league_starts(self):
         leagues = dict(LEAGUES)
         for name in ("Silver 3", "Platinum 3", "Diamond 3"):
