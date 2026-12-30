@@ -30,7 +30,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S08 | 8-worker games: no ranks; train times of 98310 and 98745 | done 2026-12-22 |
 | S09 | Goldens, help, docs, release | replaced by S16 (release 5.0) |
 | S10 | Wins and losses weigh half each where the outcome moves a value (statistical review F5) | open |
-| S11 | The player's MMR in the module | open (spike done 2026-12-30) |
+| S11 | The player's MMR in the module | done 2026-12-30 |
 | S12 | Percentile curves over MMR for every rated key | open, after S07 |
 | S13 | Rating at the player's MMR in the module | open, after S11, S12 |
 | S14 | Hub setting: league and tier | open |
@@ -114,6 +114,9 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 
 **Done when.** Unit tests for the scale (equal to the Python function on a table of cases), the league of an MMR, null and 0; the spike's 4 replays give the index's MMR.
 
+**Result (2026-12-30).** `LarvaLeague`, `LarvaLeagueTier`, `LarvaLeagueLimits`, `LarvaPlayerMmr`; `LarvaAnalysisReport.getPlayerMmr(name)`, built in `LarvaReplayAnalyzer.buildMmrs` from `IUser.getUid().get("scaledRating")` and the toon's region (1 Americas, 2 Europe, 3 Korea; China has no limits: no MMR). The limits file is written by `benchmark-data/tools/mmr_curve_writer.py limits` (season 69). Both overview lines (Zerg larva, T/P production) end with ", 3,117 MMR (Platinum 2)"; the goldens do not hold the overview and did not change. `LarvaPlayerMmrTest` (6 tests) checks the scale against `mmr_curve.europe_scale` on 11 cases.
+- **Found on the way:** `mmr_curve.zip_limits` joined GM's lowest MMR to the scale; it lies inside master (Korea: inside diamond 1, 4,043), so the scale folded back (Korea 4,043 → 4,713, 4,300 → 4,116). GM now gives only its top. This moved Korea and Americas games between about 4,000 and 4,950 MMR in S07's curves; S12 refits every curve with the fixed scale.
+
 ### S12 Percentile curves over MMR
 
 **Goal.** For every rated key, the value at the 10th, 20th, ..., 90th percentile at every MMR, from the weighted corpus (S03 weights; failing cells warned, OQ-11 revised).
@@ -126,13 +129,19 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 
 ### S13 Rating at the player's MMR
 
-**Goal.** Every rank in the module from the player's percentile at the player's MMR.
+**Goal.** Every rank in the module from the curves (OQ-17): the stat's level in words, coloured against the player's own level.
 
-**Files.** `LarvaMmrCurves` (new reader), `LarvaMmrRating` (new: value, Europe-scale MMR → percentile, interpolated between the grid and the percentiles), the five `*BenchmarkRatingFormatter` classes, `LarvaRanking`, `LarvaBenchmarkTiers` (retired where nothing reads it), the aggregated cells of the multi page.
+**Files.** `LarvaMmrCurves` (new reader of `larva-mmr-curves.properties`), `LarvaMmrRating` (new: the level of a value, the percentile at an MMR), the five `*BenchmarkRatingFormatter` classes, `LarvaRanking` (a direction ▲/▼/none next to the text), the table and rail painters that colour it, `LarvaBenchmarkTiers` (retired where nothing reads it), the aggregated cells of the multi page.
 
-**Do.** Text `top 30% plat 2` (OQ-16, OQ-17): the percent counts from the best, in steps of 10, the label the league and tier of the MMR used. Tooltip: "Faster than 70 % of players at 3,450 MMR (plat 2, Europe); median there 5:57". A tournament game is rated among the pros (`top 30% pro`). n/a: no MMR and no setting; an MMR outside the curve; a key not rated; 8 starting workers (S08). Multi page: the median of the games' percentiles; a game without MMR uses the hub setting (OQ-14).
+**Do.**
 
-**Done when.** Unit tests per formatter; goldens regenerated and every rank change explained in the before-and-after report.
+- **Level.** The MMR where the value is the median (the median curve read backwards; on a flat stretch its middle), shown as its league: `like Diamond`. Better than the GM curve's best: `like GM`; at or better than the pro tier start (halfway between the GM curve and the pro median, S07): `like pro`. Worse than the curve's weakest: `below Silver`. Needs no MMR of the player.
+- **Colour.** The player's MMR (the replay; else the page's league and tier, S15; else the hub setting, S14): the share of players at that MMR the value beats. 70 % or more: green ▲; 30 % or less: red ▼; else plain. No level: no colour. Tournament games: the pros' percentiles, when the page's league is pro.
+- **Tooltip.** "44 workers at 5:14: typical of Diamond (about 3,900 MMR; could be Platinum to Master). Faster than 70 % of players at this player's 3,450 MMR (Platinum 2, Europe)." The "could be" range is the leagues of the curve's 95 % range at that value (S12's bootstrap). Percent in steps of 10 (OQ-16). Impersonal texts.
+- **n/a:** a key not rated; 8 starting workers (S08); a value outside the curve's values with no pro tier.
+- **Multi page:** the level and the percentile of the median of the games (the milestones already use medians); a game without MMR uses the hub setting (OQ-14).
+
+**Done when.** Unit tests per formatter and for the level and percentile; goldens regenerated and every rank change explained in the before-and-after report.
 
 ### S14 Hub setting: league and tier
 

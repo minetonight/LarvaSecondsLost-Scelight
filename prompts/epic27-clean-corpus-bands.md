@@ -174,7 +174,10 @@ The first three shape the epic. The rest can take the default.
 | OQ-14 | Multi page: a game in the pool without MMR? | The hub setting; the page's combos as on the replay page; leave the game unrated. | The hub setting: the pool mixes games, one pair of combos would rate all of them. |
 | OQ-15 | The Zerg capacity ranking (branch `epic30-capacity-ranking`, waiting for this epic): in 5.0? | In 5.0, rated the same way; later. | In 5.0: it waits for these bands anyway, and one release changes all ranks once. |
 | OQ-16 | How exact is the percent? | Steps of 5; steps of 10; words (low, middle, high). | Steps of 10 ("top 30 %"): the estimate is about ±10 to 15 points. |
-| OQ-17 | The rank text. | Keep `top 30% plat 2` (percent real, label = the player's own league and tier); `30% at 3,450`; words. | Keep the shape the players know: `top 30% plat 2`; the tooltip names the MMR, the server and the median there. |
+| OQ-17 | The rank text. | Keep `top 30% plat 2`; `faster than 70% of P2`; the stat's level in words with a colour against the player's level. | The stat's level in words: `like Diamond`, `like GM`, `like pro`, `below Silver` (league only: the level is not sure to a tier), green ▲ when the value beats 70 % or more of the players at the player's own level, red ▼ at 30 % or less, plain between, no colour without a level; the tooltip gives both answers. |
+
+**Answers (maintainer, 2026-12-30): all four recommendations accepted.** OQ-14: the hub setting. OQ-15: the Zerg capacity ranking is in 5.0. OQ-16: steps of 10 (colour and tooltip). OQ-17: `like <league>` plus ▲/▼ colour. The maintainer's reasons for OQ-17: a bold short label (`P2`) is not visible enough, and players think in "opened like a GM, fell to plat in the late game"; red and green alone give too little.
+
 
 ## 5. Plan
 

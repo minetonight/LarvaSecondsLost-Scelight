@@ -475,7 +475,8 @@ public class LarvaReplayAnalyzer {
             !terranProtossAnalysis ? null : buildZergResearch( repProc, raceByPlayerName, trackerEventArray, gameEventArray,
                     replay.getHeader() == null || replay.getHeader().getBaseBuild() == null ? 0 : replay.getHeader().getBaseBuild().intValue(),
                     replayEndLoop ),
-            ZergQueenTrainings.of( trackerEventArray ), buildCommandInfo( repProc ), queenBirthLoopsByPlayerName, zergProductionByPlayerName );
+            ZergQueenTrainings.of( trackerEventArray ), buildCommandInfo( repProc ), queenBirthLoopsByPlayerName, zergProductionByPlayerName,
+            buildMmrs( repProc ) );
     }
 
     /** Records a queen's birth for its player (2026-12-19: the queen milestones); tracker events come in loop order. */
@@ -502,6 +503,22 @@ public class LarvaReplayAnalyzer {
             info.put( user.getName(), new int[] { user.getLastCmdLoop(), user.getSq() } );
         }
         return info;
+    }
+
+    /** @return every named player's ladder MMR, from the init data's {@code scaledRating} (Epic 27, S11); players without one are absent */
+    private static Map< String, LarvaPlayerMmr > buildMmrs( final IRepProcessor repProc ) {
+        final Map< String, LarvaPlayerMmr > mmrs = new LinkedHashMap<>();
+        final IUser[] users = repProc.getUsersByPlayerId();
+        for ( int id = 0; users != null && id < users.length; id++ ) {
+            final IUser user = users[ id ];
+            if ( user == null || user.getName() == null || user.getName().length() == 0 || mmrs.containsKey( user.getName() ) )
+                continue;
+            final LarvaPlayerMmr mmr = LarvaPlayerMmr.of( user.getUid() == null ? null : LarvaPlayerMmr.ratingOf( user.getUid().get( "scaledRating" ) ),
+                    user.getToon() == null ? null : user.getToon().getRegionId(), LarvaLeagueLimits.get() );
+            if ( mmr != null )
+                mmrs.put( user.getName(), mmr );
+        }
+        return mmrs;
     }
 
     /** @return the race of every named player, in player order (E23-S04) */

@@ -129,6 +129,9 @@ public class LarvaAnalysisReport {
     /** Epic 24: each named player's last command loop and Scelight's SQ ({@code IUser}), by player name: {lastCmdLoop, sq} */
     private final Map< String, int[] > commandInfoByPlayerName;
 
+    /** Epic 27 (S11): every ladder player's MMR, by player name; players without one are absent */
+    private final Map< String, LarvaPlayerMmr > mmrByPlayerName;
+
     /**
      * Creates a new larva analysis report.
      *
@@ -156,6 +159,7 @@ public class LarvaAnalysisReport {
      * @param commandInfoByPlayerName each player's last command loop and Scelight's SQ, {@code {lastCmdLoop, sq}} (Epic 24); may be null
      * @param queenBirthLoopsByPlayerName the birth loops of every player's queens (2026-12-19); may be null
      * @param zergProductionByPlayerName every Zerg player's production capacity (Epic 30); may be null
+     * @param mmrByPlayerName every player's ladder MMR (Epic 27, S11); may be null
      */
         public LarvaAnalysisReport( final LarvaHeuristicCalibration calibration, final List< HatcheryLarvaTimeline > timelineList,
             final List< HatcheryInjectTimeline > injectTimelineList, final String injectSignalConclusion,
@@ -176,7 +180,10 @@ public class LarvaAnalysisReport {
              final Map< String, ResearchIntervals.Result > zergResearchByPlayerName,
              final Map< Integer, List< Integer > > queenBirthsByHatcheryTag, final Map< String, int[] > commandInfoByPlayerName,
              final Map< String, List< Integer > > queenBirthLoopsByPlayerName,
-             final Map< String, ZergProductionCapacity > zergProductionByPlayerName ) {
+             final Map< String, ZergProductionCapacity > zergProductionByPlayerName,
+             final Map< String, LarvaPlayerMmr > mmrByPlayerName ) {
+        this.mmrByPlayerName = mmrByPlayerName == null ? Collections.< String, LarvaPlayerMmr >emptyMap()
+                : Collections.unmodifiableMap( new LinkedHashMap<>( mmrByPlayerName ) );
         this.zergProductionByPlayerName = zergProductionByPlayerName == null ? Collections.< String, ZergProductionCapacity >emptyMap()
                 : Collections.unmodifiableMap( new LinkedHashMap<>( zergProductionByPlayerName ) );
         this.queenBirthLoopsByPlayerName = queenBirthLoopsByPlayerName == null ? Collections.< String, List< Integer > >emptyMap()
@@ -493,6 +500,11 @@ public class LarvaAnalysisReport {
     Integer getStartingWorkers( final String playerName ) {
         final List< LarvaPlayerResourceSnapshot > snapshots = playerName == null ? null : resourceSnapshotsByPlayerName.get( playerName );
         return snapshots == null || snapshots.isEmpty() ? null : snapshots.get( 0 ).getWorkersActiveCount();
+    }
+
+    /** @return the player's ladder MMR in this replay (Epic 27, S11); null for custom games and unknown players */
+    LarvaPlayerMmr getPlayerMmr( final String playerName ) {
+        return playerName == null ? null : mmrByPlayerName.get( playerName );
     }
 
     /** @return false if the player started with fewer workers than the bands' games ({@link LarvaStartingWorkers}): no ranks */

@@ -953,6 +953,7 @@ public class LarvaTimelineModelBuilder {
             final Integer generatedTotal = playerLarvaGeneratedTotals.get( playerName );
             groupOverviewLabelMap.put( playerName, overviewLabel( generatedTotal == null ? 0 : generatedTotal.intValue(), entry.getValue().intValue(),
                     injectedTotal == null ? 0 : injectedTotal.intValue() )
+                    + LarvaPlayerMmr.overviewSuffix( larvaAnalysisReport == null ? null : larvaAnalysisReport.getPlayerMmr( playerName ) )
                     + LarvaStartingWorkers.overviewSuffix( larvaAnalysisReport == null ? null : larvaAnalysisReport.getStartingWorkers( playerName ) ) );
         }
         return groupOverviewLabelMap;
@@ -1063,7 +1064,8 @@ public class LarvaTimelineModelBuilder {
             final LarvaPlayerMilestones milestones = milestonesMap == null ? null : milestonesMap.get( entry.getKey() );
             if ( milestones != null )
                 section.milestoneTable = LarvaTerranProtossTableViewModels.milestoneTable( milestones, entry.getValue() );
-            section.overview = LarvaProductionLaneModelBuilder.overviewLine( entry.getValue() );
+            section.overview = LarvaProductionLaneModelBuilder.overviewLine( entry.getValue() )
+                    + LarvaPlayerMmr.overviewSuffix( larvaAnalysisReport.getPlayerMmr( entry.getKey() ) ); // Epic 27, S11
             section.phaseTable = LarvaTerranProtossTableViewModels.phaseTable( entry.getValue() );
             addReadouts( section, larvaAnalysisReport.getResourceSnapshotsByPlayerName().get( entry.getKey() ) );
             laneMap.put( entry.getKey(), section );
