@@ -35,7 +35,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S13 | Rating at the player's MMR in the module | done 2026-12-30 |
 | S14 | Hub setting: league and tier | done |
 | S15 | Replay page: league and tier combos | done |
-| S16 | Help, legends, goldens, release 5.0 | last |
+| S16 | Help, legends, goldens, release 5.0 | texts done 2026-12-30; the release waits for S06 and the maintainer's OK |
 
 ### S01 Corpus index
 
@@ -208,3 +208,11 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 ### S16 Help, legends, goldens, release 5.0
 
 Replaces S09. The help page explains the percentile in plain words, the MMR source (the replay, or the page's league and tier), and that a rank below masters compares with players of the same level, not with the league lines. Release notes for 5.0: every rank changes meaning; the before-and-after table.
+
+**Result (2026-12-30, texts).**
+- **Help page.** *Rankings* explains both answers: the level in words (`like Diamond`, `like GM`, `like pro`, `below Silver`; a league, not a tier) and the color against the players at the player's own MMR (green ▲ at 70 % or more, red ▼ at 30 % or less), with the tooltip's example, the steps of 10, where the comparison games come from, the MMR source (the replay; else the hub's *Player's league* or the page's boxes; else the level only) and the 8-worker rule. New item *Player's league* (hub and replay page). The milestone paragraph lost the tier texts (`top 30%`, `plat/dia`, `pace`, `aim for`: 5.0 shows none of them); the SQ example, the multi page's matchup tables and the caveat follow.
+- **Legends** (Zerg, Terran, Protoss): `like Diamond` and the colors instead of `top 30% dia`.
+- **Published texts** (`release/resources/Scelight-mod-x-manifest-template.xml`, `release/site/index-template.html`): the benchmark and milestone lines say how the ranks read now. They go public with the release only.
+- **Release notes:** `prompts/release-5.0-notes.md` (was the 4.7 draft): steps, contents, before-and-after, the Changes line.
+- **Goldens:** regenerated in S13 and S10; unchanged by S14, S15 and the capacity merge.
+- **Left:** S06's decision, then the release by RELEASING.md (version 5.0.0; the maintainer pushes).
