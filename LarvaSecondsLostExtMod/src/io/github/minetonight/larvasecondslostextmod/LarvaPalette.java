@@ -70,6 +70,18 @@ final class LarvaPalette {
     /** The arrow between the two time lines and its time (maintainer 2026-12-29: apart from the lines, so it reads as a span). */
     final Color timeSpan;
 
+    /** The time axes' phase ticks and labels, MG, LG and EG (Epic 33, D-06). */
+    final Color axisPhase;
+
+    /** The time axes' worker milestone ticks and labels (Epic 33, D-06). */
+    final Color axisWorkers;
+
+    /** The time axes' supply milestone ticks and labels (Epic 33, D-06). */
+    final Color axisSupply;
+
+    /** The time axes' queen milestone ticks and labels (Epic 33, D-06). */
+    final Color axisQueens;
+
     // ---- tables
 
     final Color tableRow;
@@ -218,6 +230,10 @@ final class LarvaPalette {
         timeLine = dark ? new Color( 150, 170, 255 ) : new Color( 40, 70, 200 );
         timeLineBox = dark ? new Color( 48, 52, 58 ) : new Color( 238, 242, 252 );
         timeSpan = dark ? new Color( 255, 196, 64 ) : new Color( 176, 96, 0 );
+        axisPhase = dark ? new Color( 200, 150, 255 ) : new Color( 120, 60, 190 );
+        axisWorkers = dark ? new Color( 110, 215, 130 ) : new Color( 20, 125, 50 );
+        axisSupply = dark ? new Color( 255, 140, 90 ) : new Color( 200, 70, 20 );
+        axisQueens = dark ? new Color( 255, 125, 200 ) : new Color( 185, 30, 120 );
 
         tableRow = dark ? new Color( 30, 32, 36 ) : Color.WHITE;
         tableAltRow = dark ? new Color( 36, 39, 44 ) : new Color( 248, 250, 252 );

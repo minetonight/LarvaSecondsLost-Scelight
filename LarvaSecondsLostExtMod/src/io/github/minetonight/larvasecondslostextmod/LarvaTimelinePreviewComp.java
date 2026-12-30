@@ -96,6 +96,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
      */
     static final int BLOCK_AXIS_HEIGHT = 24;
 
+    /** From an axis line down to the baseline of its 0:00 and length labels. */
+    private static final int AXIS_LABEL_BELOW = 16;
+
     /** From the baseline after the table up to the axis line: the line sits midway in the gap under the table. */
     private static final int BLOCK_AXIS_LINE_ABOVE = 12;
 
@@ -179,6 +182,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
 
     /** The gap histograms beside the metrics tables and their dropdowns (Epic 29). */
     private final LarvaGapHistogramSection gapHistograms = new LarvaGapHistogramSection();
+
+    /** The phase and milestone ticks of the block axes (Epic 33). */
+    private final LarvaAxisMarkPainter axisMarkPainter = new LarvaAxisMarkPainter();
 
     /** The two time lines a left and a right click set (Epic 31). */
     private final LarvaTimeLines timeLines = new LarvaTimeLines();
@@ -407,6 +413,29 @@ public class LarvaTimelinePreviewComp extends JPanel {
         super.removeNotify();
     }
 
+    /** @return per player in page order, each axis mark's label, time, row and tooltip as laid out now (Epic 33), for dev commands */
+    List< String > describeAxisMarks() {
+        final List< String > lines = new ArrayList<>();
+        if ( timelineModel == null )
+            return lines;
+        final java.util.Set< String > players = new java.util.LinkedHashSet<>();
+        for ( final LarvaTimelineRow row : timelineModel.getRowList() )
+            if ( row.getGroupLabel() != null && row.getGroupLabel().length() > 0 )
+                players.add( row.getGroupLabel() );
+        players.addAll( timelineModel.getPlayerProductionLaneMap().keySet() );
+        final FontMetrics fm = getFontMetrics( getFont() );
+        for ( final String player : players ) {
+            final List< LarvaAxisMark > marks = LarvaAxisMarks.of( timelineModel, player );
+            final LarvaAxisMarkLayout layout = axisMarkPainter.layout( fm, marks, railLeft(), railWidth(), timelineModel.getReplayLengthMs(),
+                    timelineModel.getReplayLengthLabel() );
+            lines.add( player + ": " + marks.size() + " marks in " + layout.rowCount + " rows" );
+            for ( int i = 0; i < marks.size(); i++ )
+                lines.add( "  " + marks.get( i ).label + " " + LarvaGameClock.format( marks.get( i ).loop ) + " row " + layout.rows[ i ] + " ("
+                        + marks.get( i ).tooltip + ")" );
+        }
+        return lines;
+    }
+
     /** @return the time lines (Epic 31), for dev commands and tests */
     LarvaTimeLines getTimeLines() {
         return timeLines;
@@ -473,7 +502,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
                     y += phaseTableHeight() + below + px( PHASE_TABLE_GAP );
                 }
                 y += paintResourceLanes( g, fm, groupLabel, railLeft, railWidth, y, playerPhaseTable != null );
-                y = paintBlockAxis( g, fm, railLeft, railWidth, y, playerPhaseTable != null );
+                y = paintBlockAxis( g, fm, groupLabel, railLeft, railWidth, y, playerPhaseTable != null );
                 // Epic 21: the Supply Management rail above all hatchery rails
                 final LarvaSupplyRailModel supplyRail = timelineModel.getPlayerSupplyRail( groupLabel );
                 if ( supplyRail != null )
@@ -538,11 +567,17 @@ public class LarvaTimelinePreviewComp extends JPanel {
      * @param afterTable false when no table stands above: the axis then moves down to clear the text above
      * @return the baseline after the axis
      */
-    private int paintBlockAxis( final Graphics2D g, final FontMetrics fm, final int railLeft, final int railWidth, final int baseline,
-            final boolean afterTable ) {
+    private int paintBlockAxis( final Graphics2D g, final FontMetrics fm, final String player, final int railLeft, final int railWidth,
+            final int baseline, final boolean afterTable ) {
         final int y = afterTable ? baseline : baseline + px( BLOCK_AXIS_NO_TABLE_PAD );
-        drawAxis( g, fm, railLeft, railWidth, y - px( BLOCK_AXIS_LINE_ABOVE ) );
-        return y + px( BLOCK_AXIS_HEIGHT );
+        final int axisY = y - px( BLOCK_AXIS_LINE_ABOVE );
+        drawAxis( g, fm, railLeft, railWidth, axisY );
+        // Epic 33: the player's phase and milestone ticks, their labels staggered below 0:00 and the length
+        final List< LarvaAxisMark > marks = LarvaAxisMarks.of( timelineModel, player );
+        axisMarkPainter.paint( g, fm, marks, railLeft, railWidth, timelineModel.getReplayLengthMs(), timelineModel.getReplayLengthLabel(), axisY,
+                axisY + px( AXIS_LABEL_BELOW ), tooltipSink() );
+        return y + px( BLOCK_AXIS_HEIGHT ) + axisMarkPainter.extraHeight( fm, marks, railLeft, railWidth, timelineModel.getReplayLengthMs(),
+                timelineModel.getReplayLengthLabel() );
     }
 
     /**
@@ -595,7 +630,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
             y += phaseTablePainter.tableHeight( production.phaseTable ) + below + px( PHASE_TABLE_GAP );
         }
         y += paintResourceLanes( g, fm, production.playerName, railLeft, railWidth, y, production.phaseTable != null );
-        y = paintBlockAxis( g, fm, railLeft, railWidth, y, production.phaseTable != null );
+        y = paintBlockAxis( g, fm, production.playerName, railLeft, railWidth, y, production.phaseTable != null );
         final LarvaSupplyRailModel supplyRail = timelineModel.getPlayerSupplyRail( production.playerName );
         if ( supplyRail != null )
             y += supplyRailPainter.paint( g, fm, supplyRail, LEFT_PAD, railLeft, railWidth, y, timelineModel.getReplayLengthMs(),
@@ -955,6 +990,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
     private void applyTextScale() {
         phaseTablePainter.setTextScale( text );
         supplyRailPainter.setTextScale( text );
+        axisMarkPainter.setTextScale( text );
         spendingLanePainter.setTextScale( text );
         productionLanePainter.setTextScale( text );
         resourceLanePainter.setTextScale( text );
@@ -996,6 +1032,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
                 BorderFactory.createEmptyBorder( 8, 8, 8, 8 ) ) );
         phaseTablePainter.setPalette( palette );
         supplyRailPainter.setPalette( palette );
+        axisMarkPainter.setPalette( palette );
         spendingLanePainter.setPalette( palette );
         productionLanePainter.setPalette( palette );
         resourceLanePainter.setPalette( palette );
@@ -1143,8 +1180,8 @@ public class LarvaTimelinePreviewComp extends JPanel {
 
         final String startLabel = "0:00";
         final String endLabel = timelineModel.getReplayLengthLabel();
-        g.drawString( startLabel, railLeft, axisY + px( 16 ) );
-        g.drawString( endLabel, railLeft + railWidth - fm.stringWidth( endLabel ), axisY + px( 16 ) );
+        g.drawString( startLabel, railLeft, axisY + px( AXIS_LABEL_BELOW ) );
+        g.drawString( endLabel, railLeft + railWidth - fm.stringWidth( endLabel ), axisY + px( AXIS_LABEL_BELOW ) );
     }
 
     /**
@@ -1197,7 +1234,9 @@ public class LarvaTimelinePreviewComp extends JPanel {
                 if ( gapHistograms.has( table.getKey() ) )
                     histogramsBelow += gapHistogramHeightBelow( table.getKey(), zergPhaseTableModel( table.getValue() ) );
             }
-        final int axisHeight = phaseTableCount * blockAxisHeight( true ) + ( groupCount - phaseTableCount ) * blockAxisHeight( false );
+        int axisHeight = 0;
+        for ( final String player : paintedGroups )
+            axisHeight += blockAxisHeight( player, timelineModel.getPlayerPhaseTable( player ) != null );
 
         int milestoneTableCount = 0;
         for ( final String playerName : timelineModel.getPlayerMilestonesMap().keySet() )
@@ -1228,9 +1267,11 @@ public class LarvaTimelinePreviewComp extends JPanel {
         setPreferredSize( new Dimension( 220, preferredHeight ) );
     }
 
-    /** @return the height of a player block's time axis, see {@link #paintBlockAxis} */
-    private int blockAxisHeight( final boolean afterTable ) {
-        return px( BLOCK_AXIS_HEIGHT ) + ( afterTable ? 0 : px( BLOCK_AXIS_NO_TABLE_PAD ) );
+    /** @return the height of a player block's time axis with its mark rows, see {@link #paintBlockAxis} */
+    private int blockAxisHeight( final String player, final boolean afterTable ) {
+        return px( BLOCK_AXIS_HEIGHT ) + ( afterTable ? 0 : px( BLOCK_AXIS_NO_TABLE_PAD ) ) + axisMarkPainter.extraHeight( getFontMetrics( getFont() ),
+                LarvaAxisMarks.of( timelineModel, player ), railLeft(), railWidth(), timelineModel.getReplayLengthMs(),
+                timelineModel.getReplayLengthLabel() );
     }
 
     /** @return the height a T/P player's section takes below the Zerg rows, as {@link #paintTerranProtossSection} paints it */
@@ -1245,7 +1286,7 @@ public class LarvaTimelinePreviewComp extends JPanel {
                     + gapHistogramHeightBelow( production.playerName, production.phaseTable );
         if ( timelineModel != null )
             height += LarvaResourceLanePainter.heightOf( timelineModel.getPlayerResourceLanes( production.playerName ), text );
-        height += blockAxisHeight( production.phaseTable != null );
+        height += blockAxisHeight( production.playerName, production.phaseTable != null );
         final LarvaSupplyRailModel supplyRail = timelineModel == null ? null : timelineModel.getPlayerSupplyRail( production.playerName );
         if ( supplyRail != null )
             height += LarvaSupplyRailPainter.heightOf( supplyRail, text );
