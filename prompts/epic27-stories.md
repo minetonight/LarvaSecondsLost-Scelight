@@ -31,7 +31,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 | S09 | Goldens, help, docs, release | replaced by S16 (release 5.0) |
 | S10 | Wins and losses weigh half each where the outcome moves a value (statistical review F5) | open |
 | S11 | The player's MMR in the module | done 2026-12-30 |
-| S12 | Percentile curves over MMR for every rated key | open, after S07 |
+| S12 | Percentile curves over MMR for every rated key | done 2026-12-30: `ant MMR_CURVES` |
 | S13 | Rating at the player's MMR in the module | open, after S11, S12 |
 | S14 | Hub setting: league and tier | open |
 | S15 | Replay page: league and tier combos | open, after S13, S14 |
@@ -82,7 +82,7 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 4. **Range.** The curve is drawn only where the data reaches: a league whose start lies outside the MMR range of the key's games (or with less than an effective size of 10 within a kernel width) is not rated for that key.
 5. **Stability.** Bootstrap by players (resample players inside each cell, refit, 300 rounds): the 95 % range of every tier start in league steps. Compared with the S04 league medians.
 
-**Result (2026-12-30).** `mmr_curve.py` with 12 tests; `s04/curve_report.py` (63 keys, 200 bootstrap rounds, 10 s on 18 processes) and `s04/curve_chart.py` (the chart). The curve gives a gold start on 50 keys (league medians: 26) and a start at every league's own lowest MMR. It is not surer: the median 95 % range of a tier start is 3.0 league steps at gold, 2.6 plat, 2.2 dia, 1.3 masters, 1.0 GM, 0.6 pro (league medians 2.7, 2.9, 2.0, 1.4, 1.1, 0.6). Tried on 15 keys: kernels of 300 and 500 MMR, local linear fits, linear splines with 0 to 5 knots. The 500 MMR kernel narrows the ranges by about a third (dia 1.3) but moves the curve up to 0.7 league steps off the league medians (silver); a straight line narrows them most (dia 1.3, gold 1.9) and fits worst (dia 1.1 steps off). No method reaches half a league step below masters with this corpus. Kept: the 150 MMR kernel (least bias). Next: the maintainer reviews the chart; then the band tools switch to the curve.
+**Result (2026-12-30).** `mmr_curve.py` with 12 tests; `s04/curve_report.py` (report `benchmark-data/exports/epic27-s07-curve.md`; 63 keys, 200 bootstrap rounds, 10 s on 18 processes) and `s04/curve_chart.py` (the chart). The curve gives a gold start on 50 keys (league medians: 26) and a start at every league's own lowest MMR. It is not surer: the median 95 % range of a tier start is 3.0 league steps at gold, 2.6 plat, 2.2 dia, 1.3 masters, 1.0 GM, 0.6 pro (league medians 2.7, 2.9, 2.0, 1.4, 1.1, 0.6). Tried on 15 keys: kernels of 300 and 500 MMR, local linear fits, linear splines with 0 to 5 knots. The 500 MMR kernel narrows the ranges by about a third (dia 1.3) but moves the curve up to 0.7 league steps off the league medians (silver); a straight line narrows them most (dia 1.3, gold 1.9) and fits worst (dia 1.1 steps off). No method reaches half a league step below masters with this corpus. Kept: the 150 MMR kernel (least bias). Next: the maintainer reviews the chart; then the band tools switch to the curve.
 
 **Done when.** Unit tests for the server mapping, the kernel median, the isotonic fit and the tier starts; a chart of the main keys for the maintainer (curve, game values, tier starts, pro); the bootstrap table. The band tools are switched over only after the maintainer has seen the curve.
 
@@ -126,6 +126,13 @@ Written for the agents that implement Epic 27 and for the maintainer who reviews
 **Do.** The keys and their rating rules stay those of today's files (the T/P rule on ρ with MMR, the monotone checks): a key not rated today stays unrated. Range: an MMR without an effective size of 10 near it is outside the curve. The report: per key, the curve, the percentiles' 95 % range at league starts (bootstrap by players), and the old against the new rank of the corpus games.
 
 **Done when.** Tests for the quantiles, their order and monotony; the file round-trips through the Java reader (S13); `benchmark-data/exports/mmr-curves.md` written.
+
+**Result (2026-12-30).**
+- **Inputs** (`curve_inputs.py`): every key of today's five band files, read by the tool's own reader from its own dump with the S03 weights; the larva and milestone readers get weights that remember their player-game (`GameWeight`). Supply: the per-game preventive share, weighted by the corpus weight times the game's block-ending providers (its weighted mean is the tool's pooled share). 146 rated keys.
+- **Curves** (`mmr_curve.fit_percentiles`): p10 to p90 by the S07 kernel, each made monotone, then put in order at every grid point. Curve pNN is the value that beats NN % of the games (lower-is-better keys read the 1 - q quantile), so p90 is always the best. `level_mmr` (the median read backwards, the middle of a flat stretch) and `beaten_share` (linear between percentiles, the middle of a run of equal ones) are the reference for the Java port. 20 tests.
+- **Coverage rule** (new): a curve rates only when it covers at least three league starts, the "three leagues" of the epic 23 rule. Without it, a key with games over 300 MMR only (DRONES_66 ZvZ: 2,600 to 2,900) would call a GM value "like Platinum". 7 milestone keys drop: DRONES_66 ZvZ, DRONES_80 TvZ and PvZ, SUPPLY_200 ZvP, ZvZ, TvZ, PvZ. 139 keys rated.
+- **File** `larva-mmr-curves.properties` (2,090 lines): per key `higher`, `x` (every 100 MMR), `p10`..`p90`, `medianWorse`/`medianBetter` (the median's 95 % range, 200 rounds of the player bootstrap), `pro` (p10..p90 of the pros), `proStart`. 10 s on 18 processes.
+- **Report** `benchmark-data/exports/mmr-curves.md`. The "could be" range at a league start spans a median of 3 leagues (gold and plat: 4), as S07 found. Old rank against new level: a median key gives 64 % of the corpus's ladder games the same league, 97 % within one; lowest within one: the thin keys (SUPPLY_150 ZvZ 42 %, SUPPLY_200 ALL and DRONES_55 PvT about 60 %). S07's report moved to `benchmark-data/exports/epic27-s07-curve.md`.
 
 ### S13 Rating at the player's MMR
 

@@ -11,6 +11,10 @@ The rules (prompts/epic27-stories.md, S07):
   regression (pool adjacent violators) makes the curve improve with MMR.
 - Tier starts: a league starts at the curve's value at the league's lowest MMR (GM: the top of master 1). Pro is a separate
   reference: halfway between the curve at the GM games' median MMR and the pro median, only when pro is better.
+- Percentile curves (S12): the same kernel gives the weighted quantiles of the games at every grid point. Curve q holds the value that
+  beats a share q of the games there (higher is better: the q quantile; lower is better: the 1 - q quantile). Each curve is made
+  monotone over MMR as the median; at every grid point the curves are then put in order, so they never cross (sorting monotone
+  curves point by point keeps them monotone).
 
 Pure functions, no file access: the band tools and the S07 report feed them.
 """
@@ -89,11 +93,9 @@ def effective_size(weights: list) -> float:
     return sum(weights) ** 2 / square if square > 0 else 0.0
 
 
-def kernel_median(points: list, at: float, xs: list = None) -> tuple:
-    """(weighted median, local effective size, width) of points [(x, value, weight)] around ``at``. The local size counts the
-    games within one width of ``at`` (a far cluster does not make a kernel local); the width grows from WIDTH until that size is
-    MIN_KERNEL_EFFECTIVE or the width is MAX_WIDTH. The median weighs the games within two widths by a Gaussian kernel.
-    (None, size, width) when the local size stays below MIN_RATED_EFFECTIVE. ``xs``: the points' x, when points are sorted by x."""
+def kernel_window(points: list, at: float, xs: list = None) -> tuple:
+    """([(value, kernel weight)] or None, local effective size, width) of points [(x, value, weight)] around ``at``: the rules of
+    ``kernel_median``."""
     if xs is None:
         points = sorted(points)
         xs = [x for x, _, _ in points]
@@ -109,8 +111,16 @@ def kernel_median(points: list, at: float, xs: list = None) -> tuple:
         width = min(MAX_WIDTH, width * 1.25)
     if size < MIN_RATED_EFFECTIVE:
         return None, size, width
-    weighted = [(value, weight * math.exp(-0.5 * ((x - at) / width) ** 2)) for x, value, weight in window(2 * width)]
-    return weighted_median(weighted), size, width
+    return [(value, weight * math.exp(-0.5 * ((x - at) / width) ** 2)) for x, value, weight in window(2 * width)], size, width
+
+
+def kernel_median(points: list, at: float, xs: list = None) -> tuple:
+    """(weighted median, local effective size, width) of points [(x, value, weight)] around ``at``. The local size counts the
+    games within one width of ``at`` (a far cluster does not make a kernel local); the width grows from WIDTH until that size is
+    MIN_KERNEL_EFFECTIVE or the width is MAX_WIDTH. The median weighs the games within two widths by a Gaussian kernel.
+    (None, size, width) when the local size stays below MIN_RATED_EFFECTIVE. ``xs``: the points' x, when points are sorted by x."""
+    weighted, size, width = kernel_window(points, at, xs)
+    return (None if weighted is None else weighted_median(weighted)), size, width
 
 
 def isotonic(values: list, weights: list, increasing: bool) -> list:
@@ -167,6 +177,62 @@ def fit(points: list, higher_is_better: bool, low: float = None, high: float = N
     return Curve(grid, raw, values, sizes)
 
 
+def weighted_quantile(pairs: list, q: float) -> float:
+    """The weighted q-quantile of [(value, weight)]: the first value where the cumulative weight reaches q of the total
+    (``weighted_median`` at q = 0.5)."""
+    pairs = sorted(pair for pair in pairs if pair[1] > 0)
+    total = sum(weight for _, weight in pairs)
+    cumulative = 0.0
+    for value, weight in pairs:
+        cumulative += weight
+        if cumulative >= q * total - 1e-12 * total:
+            return value
+    return pairs[-1][0]
+
+
+PERCENTILES = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
+
+
+class PercentileCurves:
+    """Grid x (Europe-scale MMR) and, per share q of PERCENTILES, the value that beats q of the games at each x (monotone over x,
+    in order over q)."""
+
+    def __init__(self, xs: list, by_share: dict, sizes: list, higher_is_better: bool):
+        self.xs, self.by_share, self.sizes, self.higher_is_better = xs, by_share, sizes, higher_is_better
+
+    def median(self) -> Curve:
+        return Curve(self.xs, self.by_share[0.5], self.by_share[0.5], self.sizes)
+
+
+def fit_percentiles(points: list, higher_is_better: bool, step: float, low: float = None, high: float = None,
+                    shares: tuple = PERCENTILES) -> PercentileCurves:
+    """PercentileCurves over points [(x, value, weight)], on the grid of ``fit``."""
+    points = sorted(point for point in points if point[2] > 0)
+    if not points:
+        return PercentileCurves([], {q: [] for q in shares}, [], higher_is_better)
+    xs_data = [x for x, _, _ in points]
+    low = math.floor((xs_data[0] - WIDTH) / step) * step if low is None else low
+    high = math.ceil(xs_data[-1] / step) * step if high is None else high
+    grid, raw, sizes = [], {q: [] for q in shares}, []
+    x = low
+    while x <= high + 1e-9:
+        weighted, size, _ = kernel_window(points, x, xs_data)
+        if weighted is not None:
+            grid.append(x)
+            sizes.append(size)
+            for q in shares:
+                raw[q].append(weighted_quantile(weighted, q if higher_is_better else 1.0 - q))
+        x += step
+    fitted = {q: isotonic(raw[q], sizes, increasing=higher_is_better) for q in shares}
+    for i in range(len(grid)):  # in order over q: a better share never has a worse value
+        ordered = sorted(fitted[q][i] for q in shares)
+        if not higher_is_better:
+            ordered.reverse()
+        for q, value in zip(shares, ordered):
+            fitted[q][i] = value
+    return PercentileCurves(grid, fitted, sizes, higher_is_better)
+
+
 def tier_starts(curve: Curve, starts: dict, leagues: list, higher_is_better: bool, pro_median: float = None,
                 gm_mmr: float = None) -> list:
     """[(league, tier start)] weakest first for ``leagues`` (in skill order) whose start MMR the curve covers, then pro when
@@ -181,3 +247,57 @@ def tier_starts(curve: Curve, starts: dict, leagues: list, higher_is_better: boo
         if top is not None and (pro_median > top if higher_is_better else pro_median < top):
             out.append(("pro", (top + pro_median) / 2.0))
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------------- reading a value
+
+
+def _better(a: float, b: float, higher_is_better: bool) -> bool:
+    return a > b if higher_is_better else a < b
+
+
+def level_mmr(median: Curve, value: float, higher_is_better: bool) -> tuple:
+    """(Europe-scale MMR where the median curve reaches ``value``, side): the curve read backwards, the middle of a flat stretch.
+    side is 0 inside the curve, -1 when the value is worse than the curve's weakest point (MMR None), +1 when better than its best."""
+    xs, ys = median.xs, median.values
+    if not xs:
+        return None, 0
+    if _better(ys[0], value, higher_is_better):
+        return None, -1
+    if _better(value, ys[-1], higher_is_better):
+        return None, 1
+    equal = [x for x, y in zip(xs, ys) if y == value]
+    if equal:
+        return (equal[0] + equal[-1]) / 2.0, 0
+    for i in range(1, len(xs)):
+        if not _better(value, ys[i], higher_is_better):  # ys[i - 1] worse than value, ys[i] at least as good
+            return xs[i - 1] + (xs[i] - xs[i - 1]) * (value - ys[i - 1]) / (ys[i] - ys[i - 1]), 0
+    return xs[-1], 0
+
+
+def values_at(curves: PercentileCurves, x: float) -> list:
+    """The percentile values at ``x`` (linear between grid points), or None outside the grid."""
+    xs = curves.xs
+    if not xs or x < xs[0] or x > xs[-1]:
+        return None
+    i = bisect.bisect_left(xs, x)
+    if xs[i] == x:
+        return [curves.by_share[q][i] for q in sorted(curves.by_share)]
+    t = (x - xs[i - 1]) / (xs[i] - xs[i - 1])
+    return [curves.by_share[q][i - 1] + t * (curves.by_share[q][i] - curves.by_share[q][i - 1]) for q in sorted(curves.by_share)]
+
+
+def beaten_share(shares: list, values: list, value: float, higher_is_better: bool) -> float:
+    """The share of games a value beats, from the percentile values (in order of ``shares``): linear between two percentiles, the
+    middle of a run of equal ones; worse than the first: 0; better than the last: 1."""
+    if _better(values[0], value, higher_is_better):
+        return 0.0
+    if _better(value, values[-1], higher_is_better):
+        return 1.0
+    equal = [q for q, v in zip(shares, values) if v == value]
+    if equal:
+        return (equal[0] + equal[-1]) / 2.0
+    for i in range(1, len(values)):
+        if _better(values[i], value, higher_is_better):
+            return shares[i - 1] + (shares[i] - shares[i - 1]) * (value - values[i - 1]) / (values[i] - values[i - 1])
+    return shares[-1]

@@ -94,5 +94,70 @@ class CurveTest(unittest.TestCase):
         self.assertEqual([("Gold", 9.0)], worse_pro)
 
 
+
+class PercentileTest(unittest.TestCase):
+
+    def points(self, higher=True):
+        rng = random.Random(3)
+        out = []
+        for _ in range(3000):
+            x = rng.uniform(2000, 4000)
+            value = (x / 100.0 if higher else -x / 100.0) + rng.gauss(0, 3)
+            out.append((x, value, 1.0))
+        return out
+
+    def test_quantiles_of_a_window(self):
+        pairs = [(v, 1.0) for v in range(1, 11)]
+        self.assertEqual(1, mc.weighted_quantile(pairs, 0.1))
+        self.assertEqual(5, mc.weighted_quantile(pairs, 0.5))
+        self.assertEqual(9, mc.weighted_quantile(pairs, 0.9))
+
+    def test_curves_are_monotone_and_ordered(self):
+        for higher in (True, False):
+            curves = mc.fit_percentiles(self.points(higher), higher, step=100.0)
+            shares = sorted(curves.by_share)
+            for q in shares:
+                values = curves.by_share[q]
+                for a, b in zip(values, values[1:]):
+                    self.assertTrue(b >= a if higher else b <= a)
+            for i in range(len(curves.xs)):
+                column = [curves.by_share[q][i] for q in shares]
+                self.assertEqual(sorted(column, reverse=not higher), column)
+
+    def test_percentiles_spread_like_the_noise(self):
+        curves = mc.fit_percentiles(self.points(), True, step=100.0)
+        at = curves.xs.index(3000.0)
+        self.assertAlmostEqual(30.0, curves.by_share[0.5][at], delta=0.8)
+        self.assertAlmostEqual(30.0 + 1.2816 * 3, curves.by_share[0.9][at], delta=1.0)  # the 90th percentile of the noise
+
+    def test_lower_is_better_reads_the_low_values_as_good(self):
+        curves = mc.fit_percentiles(self.points(False), False, step=100.0)
+        at = curves.xs.index(3000.0)
+        self.assertLess(curves.by_share[0.9][at], curves.by_share[0.1][at])
+
+    def test_level_reads_the_median_backwards(self):
+        median = mc.Curve([1000.0, 1100.0, 1200.0, 1300.0], [], [10.0, 12.0, 12.0, 16.0], [])
+        self.assertEqual((1050.0, 0), mc.level_mmr(median, 11.0, True))
+        self.assertEqual((1150.0, 0), mc.level_mmr(median, 12.0, True))  # the middle of a flat stretch
+        self.assertEqual((None, -1), mc.level_mmr(median, 9.0, True))
+        self.assertEqual((None, 1), mc.level_mmr(median, 17.0, True))
+        lower = mc.Curve([1000.0, 1100.0], [], [20.0, 10.0], [])
+        self.assertEqual((1050.0, 0), mc.level_mmr(lower, 15.0, False))
+        self.assertEqual((None, -1), mc.level_mmr(lower, 21.0, False))
+
+    def test_beaten_share(self):
+        shares = [0.1, 0.2, 0.3]
+        self.assertEqual(0.0, mc.beaten_share(shares, [5.0, 6.0, 8.0], 4.0, True))
+        self.assertEqual(1.0, mc.beaten_share(shares, [5.0, 6.0, 8.0], 9.0, True))
+        self.assertAlmostEqual(0.25, mc.beaten_share(shares, [5.0, 6.0, 8.0], 7.0, True))
+        self.assertAlmostEqual(0.15, mc.beaten_share(shares, [5.0, 5.0, 8.0], 5.0, True))  # a run of equal percentiles
+        self.assertAlmostEqual(0.25, mc.beaten_share(shares, [8.0, 6.0, 5.0], 5.5, False))
+
+    def test_values_at(self):
+        curves = mc.PercentileCurves([1000.0, 1100.0], {0.1: [1.0, 3.0], 0.5: [2.0, 4.0]}, [], True)
+        self.assertEqual([2.0, 3.0], mc.values_at(curves, 1050.0))
+        self.assertIsNone(mc.values_at(curves, 900.0))
+
+
 if __name__ == "__main__":
     unittest.main()

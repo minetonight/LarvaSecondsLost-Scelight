@@ -41,10 +41,10 @@ Written by `benchmark-data/tools/corpus_drift.py` from the dumps in `benchmark-d
 | production worker uptime MID | - | - | - | - | - |  29 | -0.00116 | -0.00 | 15 of 29 | no |
 | production worker uptime TO6MIN | - | - | - | - | - |  33 | -0.00446 | -0.04 | 17 of 33 | no |
 | production worker uptime TO7MIN | - | - | - | - | - |  33 | +0.0074 | +0.05 | 19 of 33 | no |
-| sq sqGas | 19 | +2 | +0.08 | 12 of 19 | no |  13 | +2.25 | +0.09 | 7 of 13 | no |
-| sq sqMinerals | 19 | -2 | -0.12 | 10 of 19 | no |  14 | -1.5 | -0.07 | 9 of 14 | no |
-| sq sqTotal | 19 | -1.5 | -0.06 | 10 of 19 | no |  14 | -0.25 | -0.02 | 7 of 14 | no |
+| sq sqGas | - | - | - | - | - |  50 | +2 | +0.06 | 28 of 50 | no |
+| sq sqMinerals | - | - | - | - | - |  50 | +1.5 | +0.08 | 32 of 50 | no |
+| sq sqTotal | - | - | - | - | - |  50 | +2.75 | +0.14 | 31 of 50 | no |
 | supply blockedLoops | - | - | - | - | - |  50 | -57.5 | -0.05 | 26 of 50 | no |
 | supply blocks | - | - | - | - | - |  50 | +0 | +0.00 | 18 of 50 | no |
 
-130275 value samples joined to the index. The inbox replays are not in the dumps yet (S03 builds the lists from the index); a 5.0.17 comparison follows then.
+144375 value samples joined to the index. The inbox replays are not in the dumps yet (S03 builds the lists from the index); a 5.0.17 comparison follows then.
