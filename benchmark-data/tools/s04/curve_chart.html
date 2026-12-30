@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMR curve review</title>
+<meta name="claude:search" content="An interactive chart of benchmark curves over MMR for StarCraft II macro metrics. Pick a metric to see each game's value, the fitted monotone curve, the league tier starts with their uncertainty and the older league medians. A statistics review page, like a scatter plot with a fitted trend line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#eef3ef);--soft:light-dark(#5b5f66,#9fb0a6);
+--band:light-dark(#00a862,#0b3a24);--bandink:light-dark(#ffffff,#eafaf2);--mist:light-dark(#eafaf2,#0d2018);--rule:light-dark(#d9e3dd,#21362b);
+--curve:light-dark(#257de0,#338ced);--med:light-dark(#f47230,#e76624);--pro:light-dark(#00866c,#00a888);--dot:light-dark(#9aa3ab,#5f7268)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:22ch}
+h2{font-size:24px;margin-bottom:12px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.top{background:var(--band);color:var(--bandink)}
+.top p{max-width:70ch;margin:14px 0 0}
+.figs{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:24px}
+.figs div{font-size:14px}.figs b{display:block;font:700 34px/1.1 "Space Grotesk",Inter,sans-serif}
+.wrap{max-width:1240px;margin:0 auto}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:12px}
+select{font:16px Inter,system-ui,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--curve)}
+:focus-visible{outline:2px solid var(--curve);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:4px 0 8px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid}
+#chart{width:100%;height:clamp(340px,52vw,520px);display:block;touch-action:pan-y}
+#chart text{font:13px Inter,system-ui,sans-serif;fill:var(--soft)}
+#chart .lg{fill:var(--ink);font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;display:none;white-space:nowrap}
+.note{font-size:14px;color:var(--soft);max-width:80ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--soft)}
+.ok{color:var(--pro);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px}
+.mist{background:var(--mist)}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>One curve over MMR gives every league a start, not a surer one</h1>
+<p>Each key's value against the player's MMR, fitted as one monotone curve. A league's tier starts where the curve crosses the league's lowest MMR. Below masters the starts still move by about two league steps between resamples of the players, as the league medians did.</p>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="controls">
+<select id="key" aria-label="Key"></select>
+<label><input type="checkbox" id="raw"> Show the curve before the monotone fit</label>
+</div>
+<div class="legend">
+<span><i style="border:0;width:8px;height:8px;border-radius:50%;background:var(--dot)"></i>One game</span>
+<span><i style="border-color:var(--curve)"></i>Curve</span>
+<span><i style="border-color:var(--ink)"></i>Tier start, 95% range</span>
+<span><i style="border-color:var(--med);border-top-style:dashed"></i>League median (S04)</span>
+<span><i style="border:0;width:8px;height:8px;border-radius:50%;background:var(--pro)"></i>Pro games</span>
+</div>
+<svg id="chart" role="img" aria-label="Values of the selected key against MMR with the fitted curve"></svg>
+<p class="note" id="axisnote"></p>
+</div></main>
+
+<section class="band mist"><div class="wrap cols">
+<div>
+<h2 id="th">Tier starts</h2>
+<div class="scroll"><table id="tiers"></table></div>
+<p class="note">95% range: how far the value moves when the players of each cell are drawn again (200 rounds), in league steps. A league step is the key's distance from the weakest league to pro, divided by the steps between them. Under 0.5 is stable.</p>
+</div>
+<div>
+<h2>All keys</h2>
+<div class="scroll"><table id="over"></table></div>
+<p class="note">Median 95% range over the keys a league is rated in. The curve rates more keys per league: a league median needs an effective size of 20 games that reached the value, the curve only 10 near the league's start.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>How the curve is made</h2>
+<p class="note">Americas MMR is mapped onto the Europe scale between the two servers' tier limits. Every 25 MMR, the weighted median of the games within a 150 MMR kernel (wider where games are few), with the corpus weights: tiers equal, one player at most 10%, one server at most 65%. Then a monotone fit makes the curve improve with MMR. Pro has no MMR: its tier starts halfway between the curve at the GM games' median MMR and the pro median. Milestones count only games that reached them. Wider kernels and splines were tried: the widest cut the range by about a third but moved the curve up to 0.7 league steps off the league medians.</p>
+</div></section>
+<div id="tip"></div>
+
+<script>
+{
+const D=/*DATA*/null;
+const LEAGUES=["silver","gold","plat","dia","masters","GM"];
+const NAMES={silver:"Silver",gold:"Gold",plat:"Platinum",dia:"Diamond",masters:"Master",GM:"GrandMaster",pro:"pro"};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const fmt=(v,f)=>{if(v==null)return"–";if(f==="time"){const s=Math.round(v/22.4);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+ if(f==="loops")return(v/22.4).toFixed(1)+" s";return v.toFixed(2)};
+const UNITS={time:"game time when reached",loops:"spending gap, seconds",rate:"larva per hatchery per game minute"};
+const label=k=>{const [a,b]=k.split(".");const n={missed:"Larva missed",spawned:"Larva spawned",gap:"Spending gap"}[a];
+ if(n)return n+", "+b.toLowerCase()+" game";const m=a.split("_");return (m[0]==="DRONES"?m[1]+" workers":m[0]==="QUEENS"?m[1]+" queens":m[1]+" supply")+", "+(b==="ALL"?"Zerg, all matchups":b.slice(0,1)+"v"+b.slice(2))};
+const keys=D.keys;
+const groups=[["Larva and spending gap",k=>/^(missed|spawned|gap)/.test(k.k)],["Milestones",k=>!/^(missed|spawned|gap)/.test(k.k)]];
+$("key").innerHTML=groups.map(([g,f])=>`<optgroup label="${g}">`+keys.map((k,i)=>f(k)?`<option value="${i}">${esc(label(k.k))}</option>`:"").join("")+"</optgroup>").join("");
+const start=keys.findIndex(k=>k.k==="DRONES_44.ALL");$("key").value=String(start<0?0:start);
+
+const ov=Object.fromEntries(D.overview.map(r=>[r[0],r]));
+const pick=(l,i)=>ov[l]?parseFloat(ov[l][i]):NaN;
+$("figs").innerHTML=[["keys with a gold start, curve",ov.gold?ov.gold[1].match(/\((\d+)/)[1]:"–"],["the same with league medians",ov.gold?ov.gold[2].match(/\((\d+)/)[1]:"–"],
+ ["diamond 95% range, curve",pick("dia",1).toFixed(1)+" steps"],["diamond, league medians",pick("dia",2).toFixed(1)+" steps"]]
+ .map(([t,v])=>`<div><b>${esc(v)}</b>${esc(t)}</div>`).join("");
+$("over").innerHTML="<tr><th>League</th><th>Curve</th><th>League medians</th><th>Stable keys</th></tr>"+
+ D.overview.map(r=>`<tr><td>${esc(NAMES[r[0]])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");
+
+const svg=$("chart"),tip=$("tip");const NS="http://www.w3.org/2000/svg";
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.max(0,Math.floor(p*(s.length-1))))]};
+let state=null;
+function draw(){
+ const k=keys[+$("key").value],f=k.f,W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const proW=Math.max(56,W*0.08),L=52,R=12+proW,T=26,B=34,pw=W-L-R,ph=H-T-B;
+ const xs=k.p.map(p=>p[0]),S=D.starts;
+ const x0=Math.min(1700,q(xs,0)),x1=Math.min(7200,Math.max(S.GM+400,q(xs,0.995)));
+ const vals=k.p.map(p=>p[1]).concat(k.pro,k.cv);
+ let lo=q(vals,0.03),hi=q(vals,0.97);for(const v of k.cv){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+ const pad=(hi-lo)*0.06||1;lo-=pad;hi+=pad;
+ const better=k.h; // higher is better: up; lower is better: invert so better is up
+ const X=x=>L+(x-x0)/(x1-x0)*pw, Y=v=>better?T+(hi-v)/(hi-lo)*ph:T+(v-lo)/(hi-lo)*ph;
+ const inY=v=>v>=lo&&v<=hi;
+ let o="";
+ // league bands
+ const bounds=LEAGUES.map((l,i)=>[l,S[l],i<LEAGUES.length-1?S[LEAGUES[i+1]]:x1]);
+ bounds.forEach(([l,a,b],i)=>{const xa=X(Math.max(a,x0)),xb=X(Math.min(b,x1));if(xb<=xa)return;
+  if(i%2===0)o+=`<rect x="${xa}" y="${T}" width="${xb-xa}" height="${ph}" fill="var(--mist)"/>`;
+  o+=`<text class="lg" x="${(xa+xb)/2}" y="${T-8}" text-anchor="middle">${NAMES[l]==="GrandMaster"?"GM":NAMES[l]}</text>`});
+ o+=`<rect x="${W-R+8}" y="${T}" width="${proW-8}" height="${ph}" fill="var(--mist)"/><text class="lg" x="${W-R+8+(proW-8)/2}" y="${T-8}" text-anchor="middle">pro</text>`;
+ // y ticks
+ for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4,y=Y(v);o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--rule)"/><text x="${L-6}" y="${y+4}" text-anchor="end">${fmt(v,f)}</text>`}
+ // x ticks
+ for(let m=Math.ceil(x0/500)*500;m<=x1;m+=500)o+=`<text x="${X(m)}" y="${H-12}" text-anchor="middle">${m}</text>`;
+ // dots
+ o+=`<g fill="var(--dot)" fill-opacity=".45">`+k.p.filter(p=>inY(p[1])&&p[0]>=x0&&p[0]<=x1).map(p=>`<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.2"/>`).join("")+"</g>";
+ const px=W-R+8+(proW-8)/2;let seed=1;const jit=()=>{seed=(seed*16807)%2147483647;return (seed/2147483647-0.5)*(proW-24)};
+ o+=`<g fill="var(--pro)" fill-opacity=".45">`+k.pro.filter(inY).map(v=>`<circle cx="${(px+jit()).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.2"/>`).join("")+"</g>";
+ // league medians (S04) across each league
+ for(const [l,a,b] of bounds){const m=k.m[l];if(!m||!inY(m[0]))continue;const xa=X(Math.max(a,x0)),xb=X(Math.min(b,x1));
+  o+=`<line x1="${xa+3}" x2="${xb-3}" y1="${Y(m[0])}" y2="${Y(m[0])}" stroke="var(--med)" stroke-width="2" stroke-dasharray="6 4"/>`}
+ if(k.m.pro&&inY(k.m.pro[0]))o+=`<line x1="${W-R+12}" x2="${W-4}" y1="${Y(k.m.pro[0])}" y2="${Y(k.m.pro[0])}" stroke="var(--med)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ // curve
+ const path=a=>k.cx.map((x,i)=>(i?"L":"M")+X(x).toFixed(1)+","+Y(Math.max(lo,Math.min(hi,a[i]))).toFixed(1)).join("");
+ if($("raw").checked)o+=`<path d="${path(k.cr)}" fill="none" stroke="var(--curve)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".8"/>`;
+ o+=`<path d="${path(k.cv)}" fill="none" stroke="var(--curve)" stroke-width="2.5"/>`;
+ // tier starts with whiskers
+ for(const [l,v,r] of k.t){const x=l==="pro"?px:X(S[l]);if(x<L||!inY(v))continue;
+  if(r!=null&&k.s){const h=r*k.s/2;const ya=Y(Math.max(lo,Math.min(hi,v-h))),yb=Y(Math.max(lo,Math.min(hi,v+h)));
+   o+=`<line x1="${x}" x2="${x}" y1="${ya}" y2="${yb}" stroke="var(--ink)" stroke-width="1.5"/><line x1="${x-4}" x2="${x+4}" y1="${ya}" y2="${ya}" stroke="var(--ink)"/><line x1="${x-4}" x2="${x+4}" y1="${yb}" y2="${yb}" stroke="var(--ink)"/>`}
+  o+=`<circle cx="${x}" cy="${Y(v)}" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`}
+ o+=`<line id="cross" x1="0" x2="0" y1="${T}" y2="${T+ph}" stroke="var(--soft)" stroke-dasharray="2 3" visibility="hidden"/>`;
+ svg.innerHTML=o;
+ state={k,X,Y,x0,x1,L,pw,T,ph,f};
+ $("axisnote").textContent=`MMR on the Europe scale. Up is better: ${UNITS[f]}, ${better?"higher":"lower"} is better. ${k.n} player-games that reached it; dots are a sample.`;
+ $("th").textContent="Tier starts: "+label(k.k);
+ $("tiers").innerHTML="<tr><th>League</th><th>Start (curve)</th><th>95% range</th><th>League median</th><th>95% range</th></tr>"+
+  LEAGUES.concat("pro").map(l=>{const t=k.t.find(r=>r[0]===l),m=k.m[l];if(!t&&!m)return"";
+   const rr=v=>v==null?"–":`<span class="${v<0.5?"ok":""}">${v.toFixed(1)}</span>`;
+   return `<tr><td>${NAMES[l]}</td><td>${t?fmt(t[1],f):"–"}</td><td>${t?rr(t[2]):"–"}</td><td>${m?fmt(m[0],f):"–"}</td><td>${m?rr(m[1]):"–"}</td></tr>`}).join("");
+}
+function move(e){if(!state)return;const r=svg.getBoundingClientRect(),{k,X,x0,x1,L,pw,f}=state;const mx=e.clientX-r.left;
+ const cross=$("cross");if(mx<L||mx>L+pw){tip.style.display="none";cross.setAttribute("visibility","hidden");return}
+ const x=x0+(mx-L)/pw*(x1-x0);let i=0;while(i<k.cx.length-1&&k.cx[i+1]<=x)i++;
+ const lg=[...LEAGUES].reverse().find(l=>x>=D.starts[l]);
+ cross.setAttribute("x1",mx);cross.setAttribute("x2",mx);cross.setAttribute("visibility","visible");
+ tip.textContent=`${Math.round(x)} MMR${lg?" · "+NAMES[lg]:""} · curve ${k.cx.length&&x>=k.cx[0]&&x<=k.cx[k.cx.length-1]?fmt(k.cv[i],f):"–"}`;
+ tip.style.display="block";tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY-36)+"px"}
+svg.addEventListener("pointermove",move);svg.addEventListener("pointerleave",()=>{tip.style.display="none";const c=$("cross");if(c)c.setAttribute("visibility","hidden")});
+$("key").addEventListener("change",draw);$("raw").addEventListener("change",draw);
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+</script>
+</body>
+</html>
