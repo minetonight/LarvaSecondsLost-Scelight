@@ -65,6 +65,7 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
 
         statusLabel = new LarvaToolTipLabel( LarvaReplayHeaderText.READY, module.getLarvaIcon().get(), SwingConstants.LEADING );
         timelinePreviewComp = new LarvaTimelinePreviewComp();
+        timelinePreviewComp.setRaceIcons( new LarvaScelightRaceIcons() ); // Epic 35
         leagueBar = new LarvaPageLeagueBar( new LarvaScelightLeagueIcons(), new LarvaPageLeagueBar.Listener() {
             @Override
             public void pageLeagueChosen( final LarvaLeagueTier tier ) {

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 import javax.swing.BorderFactory;
+import javax.swing.Icon;
 import javax.swing.JPanel;
 import javax.swing.JToolTip;
 import javax.swing.JViewport;
@@ -206,6 +207,12 @@ public class LarvaTimelinePreviewComp extends JPanel {
      * (Scelight's size) paints exactly as 4.6.
      */
     private LarvaTextScale text = LarvaTextScale.ONE;
+
+    /** The race icon before each player's name (Epic 35); none in tests, Scelight's on the replay page. */
+    private LarvaRaceIcons raceIcons = LarvaRaceIcons.NONE;
+
+    /** Between the race icon and the player's name. */
+    private static final int RACE_ICON_GAP = 4;
 
     /** The space after a Zerg player's Research group. */
     private static final int ZERG_RESEARCH_GAP = 8;
@@ -585,7 +592,8 @@ public class LarvaTimelinePreviewComp extends JPanel {
     }
 
     /**
-     * Paints a player's name as a heading: bold, larger, in the player's color.
+     * Paints a player's name as a heading: bold, larger, in the player's color; before it the player's race icon (Epic 35), as tall as
+     * the name font's ascent, its bottom on the baseline.
      *
      * @param y the baseline a plain line would have
      * @return the baseline of the next line
@@ -594,7 +602,14 @@ public class LarvaTimelinePreviewComp extends JPanel {
         final Font font = g.getFont();
         g.setColor( color );
         g.setFont( LarvaFonts.scaled( font, Font.BOLD, PLAYER_NAME_SCALE ) );
-        g.drawString( name, LEFT_PAD, y + px( PLAYER_NAME_EXTRA ) );
+        final int baseline = y + px( PLAYER_NAME_EXTRA );
+        final Icon icon = raceIcons.of( raceOf( name ), g.getFontMetrics().getAscent() );
+        int x = LEFT_PAD;
+        if ( icon != null ) {
+            icon.paintIcon( this, g, x, baseline - icon.getIconHeight() );
+            x += icon.getIconWidth() + px( RACE_ICON_GAP );
+        }
+        g.drawString( name, x, baseline );
         g.setFont( font );
         return y + px( PLAYER_NAME_EXTRA ) + px( 14 );
     }
@@ -977,6 +992,16 @@ public class LarvaTimelinePreviewComp extends JPanel {
         repaint();
     }
 
+    /**
+     * Paints a race icon before each player's name from now on (Epic 35); {@link LarvaRaceIcons#NONE}, the default, paints none.
+     *
+     * @param raceIcons the icons, never null
+     */
+    void setRaceIcons( final LarvaRaceIcons raceIcons ) {
+        this.raceIcons = raceIcons;
+        repaint();
+    }
+
     /** @return the palette the component paints with */
     LarvaPalette getPalette() {
         return palette;
@@ -1152,6 +1177,12 @@ public class LarvaTimelinePreviewComp extends JPanel {
      * @param groupColorMap available player colors
      * @return header color
      */
+    /** @return the player's race from the analysis report; null without a model, a report or that player */
+    private LarvaRace raceOf( final String playerName ) {
+        final LarvaAnalysisReport report = timelineModel == null ? null : timelineModel.getLarvaAnalysisReport();
+        return report == null ? null : report.getRaceByPlayerName().get( playerName );
+    }
+
     private Color resolveGroupColor( final String groupLabel, final Map< String, Color > groupColorMap ) {
         if ( groupColorMap == null || groupLabel == null )
             return palette.groupText;

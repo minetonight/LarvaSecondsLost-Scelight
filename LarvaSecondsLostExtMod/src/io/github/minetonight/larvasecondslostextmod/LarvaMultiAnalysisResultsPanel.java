@@ -49,6 +49,8 @@ final class LarvaMultiAnalysisResultsPanel extends JPanel {
     private static final String COLLAPSED_MARK = "[+] ";
 
     private final LarvaMultiAnalysisViewModel model;
+    private final LarvaRaceIcons raceIcons;
+    private final List< JLabel > headingLabels = new ArrayList< JLabel >();
     private final JLabel headerLabel = new JLabel();
     private final JLabel summaryLabel = new JLabel();
     private final JLabel helpLabel = new JLabel();
@@ -58,10 +60,19 @@ final class LarvaMultiAnalysisResultsPanel extends JPanel {
     private final JButton skippedToggle = new JButton();
     private final JTextArea skippedList = new JTextArea();
 
-    /** @param model what to show */
+    /** @param model what to show; the headings without race icons */
     LarvaMultiAnalysisResultsPanel( final LarvaMultiAnalysisViewModel model ) {
+        this( model, LarvaRaceIcons.NONE );
+    }
+
+    /**
+     * @param model what to show
+     * @param raceIcons the race icon before each player's heading (Epic 35)
+     */
+    LarvaMultiAnalysisResultsPanel( final LarvaMultiAnalysisViewModel model, final LarvaRaceIcons raceIcons ) {
         super( new GridBagLayout() );
         this.model = model;
+        this.raceIcons = raceIcons;
         setBorder( BorderFactory.createEmptyBorder( PAGE_GAP, PAGE_GAP, PAGE_GAP, PAGE_GAP ) );
         buildTop();
         buildGrid();
@@ -98,7 +109,7 @@ final class LarvaMultiAnalysisResultsPanel extends JPanel {
         final JPanel[] headingRow = newGridRow();
         for ( int column = 0; column < PLAYER_COLUMNS; column++ ) {
             final boolean present = column < model.getPlayers().size();
-            headingRow[ column ].add( present ? headingLabel( model.getPlayers().get( column ).getHeading() ) : new JPanel(), BorderLayout.WEST );
+            headingRow[ column ].add( present ? headingLabel( model.getPlayers().get( column ) ) : new JPanel(), BorderLayout.WEST );
             columnCells.add( headingRow[ column ] );
         }
         for ( int row = 0; row < tableRows; row++ ) {
@@ -127,10 +138,44 @@ final class LarvaMultiAnalysisResultsPanel extends JPanel {
         return cells;
     }
 
-    private static JLabel headingLabel( final String text ) {
-        final JLabel heading = new JLabel( text, SwingConstants.LEFT );
+    private JLabel headingLabel( final LarvaMultiAnalysisViewModel.PlayerSection player ) {
+        final JLabel heading = new RaceHeadingLabel( player.getHeading(), player.getRace(), raceIcons );
         heading.setFont( heading.getFont().deriveFont( Font.BOLD, heading.getFont().getSize2D() * HEADING_FONT_SCALE ) );
+        headingLabels.add( heading );
         return heading;
+    }
+
+    /**
+     * A player's heading with the race icon before the name (Epic 35, D-03): as tall as the font's ascent, so it follows every font
+     * change (the font size choice of Epic 31 sets the font again).
+     */
+    @SuppressWarnings("serial")
+    private static final class RaceHeadingLabel extends JLabel {
+
+        private static final int ICON_GAP = 4;
+
+        private final LarvaRace race;
+        private final LarvaRaceIcons raceIcons;
+
+        RaceHeadingLabel( final String text, final LarvaRace race, final LarvaRaceIcons raceIcons ) {
+            super( text, SwingConstants.LEFT );
+            this.race = race;
+            this.raceIcons = raceIcons;
+            updateIcon();
+        }
+
+        @Override
+        public void setFont( final Font font ) {
+            super.setFont( font );
+            updateIcon();
+        }
+
+        private void updateIcon() {
+            if ( raceIcons == null || getFont() == null )
+                return; // during JLabel's own construction
+            setIcon( raceIcons.of( race, getFontMetrics( getFont() ).getAscent() ) );
+            setIconTextGap( Math.round( ICON_GAP * getFont().getSize2D() / 12f ) );
+        }
     }
 
     private void buildSkipped() {
@@ -231,6 +276,11 @@ final class LarvaMultiAnalysisResultsPanel extends JPanel {
     /** @return bounds of the heading cell of a column, relative to this panel; its x and width are those of the whole column */
     Rectangle getColumnBounds( final int column ) {
         return boundsInPanel( columnCells.get( column ) );
+    }
+
+    /** @return the heading label of a column (Epic 35: its icon is the player's race) */
+    JLabel getHeadingLabel( final int column ) {
+        return headingLabels.get( column );
     }
 
     /** @return the tables of one column, top to bottom */

@@ -74,7 +74,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
         final List< LarvaMatchupBucket > rows = phaseRows( result.getPlayers() );
         final List< LarvaMultiAnalysisViewModel.PlayerSection > sections = new ArrayList<>();
         for ( final LarvaAggregationResult.PlayerResult player : result.getPlayers() )
-            sections.add( new LarvaMultiAnalysisViewModel.PlayerSection( heading( player, options ),
+            sections.add( new LarvaMultiAnalysisViewModel.PlayerSection( heading( player, options ), player.getPlayer().getRace(),
                     player.getPlayer().isZerg() ? playerTables( player, rows ) : terranProtossTables( player, rows ) ) );
         return new LarvaMultiAnalysisViewModel( header( result, locale, timeZone ), summary, zergOnly( options ) ? HELP_LINE : HELP_LINE_RACES, null,
                 sections, skipped );

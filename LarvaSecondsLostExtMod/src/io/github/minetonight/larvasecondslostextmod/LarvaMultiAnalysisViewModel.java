@@ -115,15 +115,27 @@ final class LarvaMultiAnalysisViewModel {
     static final class PlayerSection {
 
         private final String heading;
+        private final LarvaRace race;
         private final List< LarvaTableViewModel > tables;
 
         PlayerSection( final String heading, final List< LarvaTableViewModel > tables ) {
+            this( heading, null, tables );
+        }
+
+        /** @param race the player's race, for the icon before the heading (Epic 35); may be null */
+        PlayerSection( final String heading, final LarvaRace race, final List< LarvaTableViewModel > tables ) {
             this.heading = heading;
+            this.race = race;
             this.tables = Collections.unmodifiableList( new ArrayList< LarvaTableViewModel >( tables ) );
         }
 
         String getHeading() {
             return heading;
+        }
+
+        /** @return the player's race (Epic 35); null when unknown */
+        LarvaRace getRace() {
+            return race;
         }
 
         /**

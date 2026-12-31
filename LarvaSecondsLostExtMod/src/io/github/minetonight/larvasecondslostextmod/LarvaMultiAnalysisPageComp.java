@@ -34,6 +34,8 @@ final class LarvaMultiAnalysisPageComp extends JPanel implements LarvaMultiAnaly
     private LarvaMultiAnalysisResultsPanel resultsPanel;
     private final CardLayout cards = new CardLayout();
     private final JPanel cardPanel = new JPanel( cards );
+    /** Scelight's race icons before the players' headings (Epic 35). */
+    private final LarvaRaceIcons raceIcons = new LarvaScelightRaceIcons();
 
     /**
      * @param controller state holder of this page; the current state is rendered at once
@@ -84,7 +86,7 @@ final class LarvaMultiAnalysisPageComp extends JPanel implements LarvaMultiAnaly
     @Override
     public void showResult( final LarvaMultiAnalysisViewModel viewModel ) {
         resultHeaderLabel.setText( "" );
-        resultsPanel = new LarvaMultiAnalysisResultsPanel( viewModel );
+        resultsPanel = new LarvaMultiAnalysisResultsPanel( viewModel, raceIcons );
         resultHolder.removeAll();
         resultHolder.add( resultsPanel, BorderLayout.NORTH );
         LarvaThemeBinding.refresh( resultHolder ); // Epic 25: the result tables in the page's theme
