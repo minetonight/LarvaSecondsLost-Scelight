@@ -619,4 +619,10 @@ public class LarvaAggregatorTest {
         final LarvaAggregationResult.PlayerResult r = run( workedExampleGames(), "A" );
         assertNull( r.getProductionCell( LarvaMatchupBucket.ALL, PlayerSkillMetrics.GAME ) );
     }
+
+    @Test
+    public void oneGameReadsInTheSingular() {
+        assertEquals( "this player's level in this game (3,780 MMR, Europe scale)", LarvaAggregator.levelText( 1, 3780d, false ) );
+        assertEquals( "this player's level in these 4 games (median 3,780 MMR, Europe scale)", LarvaAggregator.levelText( 4, 3780d, false ) );
+    }
 }

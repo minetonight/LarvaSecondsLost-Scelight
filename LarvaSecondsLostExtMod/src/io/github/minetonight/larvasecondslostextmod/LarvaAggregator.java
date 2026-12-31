@@ -226,6 +226,15 @@ public final class LarvaAggregator {
         return (int) value;
     }
 
+    /** @return where the ranks compare, with the right plural (Epic 34: "in these 1 games" before) */
+    static String levelText( final int games, final double median, final boolean withHub ) {
+        if ( games == 1 )
+            return String.format( Locale.ROOT, "this player's level in this game (%,d MMR, Europe scale%s)", Long.valueOf( Math.round( median ) ),
+                    withHub ? "; without an MMR, at " + LarvaHubLeague.get() + ", the hub's league" : "" );
+        return String.format( Locale.ROOT, "this player's level in these %d games (median %,d MMR, Europe scale%s)", Integer.valueOf( games ),
+                Long.valueOf( Math.round( median ) ), withHub ? "; games without an MMR at " + LarvaHubLeague.get() + ", the hub's league" : "" );
+    }
+
     /** Running sums of one bucket of one player. */
     private static final class BucketAccumulator {
 
@@ -296,9 +305,7 @@ public final class LarvaAggregator {
             Collections.sort( all );
             final double median = all.size() % 2 == 1 ? all.get( all.size() / 2 ).doubleValue()
                     : ( all.get( all.size() / 2 - 1 ).doubleValue() + all.get( all.size() / 2 ).doubleValue() ) / 2.0d;
-            return LarvaRater.ofEuropeMmr( median, String.format( Locale.ROOT, "this player's level in these %d games (median %,d MMR, Europe scale%s)",
-                    Integer.valueOf( all.size() ), Long.valueOf( Math.round( median ) ),
-                    all.size() > europeMmrs.size() ? "; games without an MMR at " + LarvaHubLeague.get() + ", the hub's league" : "" ) );
+            return LarvaRater.ofEuropeMmr( median, levelText( all.size(), median, all.size() > europeMmrs.size() ) );
         }
 
         void add( final LarvaAggregationPlayerRecord record ) {
