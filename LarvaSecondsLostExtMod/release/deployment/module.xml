@@ -3,12 +3,12 @@
     <name>Larva Seconds Lost</name>
     <version major="5" minor="0" revision="2" v="1"/>
     <folder>larva-seconds-lost</folder>
-    <archiveFile path="LarvaSecondsLost-5.0.2.zip" sha256="e708a414d06b0aa0473052291edc5ea34f45797af05337431ed6d4253c3de04e" v="1"/>
+    <archiveFile path="LarvaSecondsLost-5.0.2.zip" sha256="48bece5bca3161e07139907b41a06670d9860721e47ff4a6fada929033af191b" v="1"/>
     <urlList>https://minetonight.github.io/scelight/larva-seconds-lost/LarvaSecondsLost-5.0.2.zip</urlList>
-    <archiveSize>2675905</archiveSize>
-    <fileList path="Scelight/mod-x/larva-seconds-lost/5.0.2/Scelight-mod-x-manifest.xml" sha256="603c5152d46601a56148da643fadce125ef3ce6895303f8a94af7be57e925718" v="1"/>
+    <archiveSize>2676184</archiveSize>
+    <fileList path="Scelight/mod-x/larva-seconds-lost/5.0.2/Scelight-mod-x-manifest.xml" sha256="6f94207e266eff7b41970c205e2efb096aba3dba914342a9be93d4bc8ebdf61b" v="1"/>
     <fileList path="Scelight/mod-x/larva-seconds-lost/5.0.2/jakarta.xml.bind-api-2.3.3.jar" sha256="c04539f472e9a6dd0c7685ea82d677282269ab8e7baca2e14500e381e0c6cec5" v="1"/>
     <fileList path="Scelight/mod-x/larva-seconds-lost/5.0.2/javax.activation-api-1.2.0.jar" sha256="43fdef0b5b6ceb31b0424b208b930c74ab58fac2ceeb7b3f6fd3aeb8b5ca4393" v="1"/>
     <fileList path="Scelight/mod-x/larva-seconds-lost/5.0.2/jaxb-impl-2.3.3.jar" sha256="e5178d0c7948247f75a13c689bf36f4d5d4910a121f712aa3b20ae94377069d8" v="1"/>
-    <fileList path="Scelight/mod-x/larva-seconds-lost/5.0.2/larva-seconds-lost.jar" sha256="e6c3993da0a0b45f7a9941964bcb962b017fd9675e420e6e52f26004bbc07fdb" v="1"/>
+    <fileList path="Scelight/mod-x/larva-seconds-lost/5.0.2/larva-seconds-lost.jar" sha256="6c020e285bfcb53217ad2592775a0cc604a785d0b7abaace43c155b6bc5fbf42" v="1"/>
 </moduleBean>
