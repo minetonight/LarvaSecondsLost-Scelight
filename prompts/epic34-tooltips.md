@@ -6,7 +6,7 @@
 | **Asked** | 2026-12-31, the maintainer: "tooltips in mutli-page must also be show above the cursor and be in the dark theme. tooltips are inconsistent in replay and multi pages. improve. make a story file about that." and "landing page: that replay between raynor and mana is not great, and must not be compared with diamond. use serral vs clem game for that screenshot with mostly green for pro. on white theme. make 5.0.1 when ready" |
 | **Release** | **5.0.1** (maintainer), published only after the maintainer pushes |
 | **Stories** | [epic34-stories.md](epic34-stories.md) |
-| **Status** | Done 2026-12-31: 5.0.1 committed in the Pages clone; results in the stories §3 |
+| **Status** | Done 2026-12-31: 5.0.1 released (pushed, smoke check OK); results in the stories §3 |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
 

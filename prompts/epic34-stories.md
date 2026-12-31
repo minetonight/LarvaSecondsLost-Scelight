@@ -4,7 +4,7 @@
 |---|---|
 | **Epic** | [epic34-tooltips.md](epic34-tooltips.md) (D-01 to D-06) |
 | **Created** | 2026-12-31 |
-| **Status** | Done 2026-12-31: 5.0.1 committed in the Pages clone; the maintainer pushes |
+| **Status** | Done 2026-12-31: 5.0.1 released (pushed, smoke check OK) |
 | **Precedence** | 1. the maintainer's decisions (epic §2) → 2. this file → 3. the rest of the epic |
 
 Written for the agents that implement Epic 34 and for the maintainer who reviews them afterwards.
