@@ -7,7 +7,7 @@
 | **Added** | 2026-12-31, the maintainer: "rename larva gap to larva spending gap everywhere. in the same feature version." (D-08) |
 | **Release** | **5.0.2** (maintainer), published only after the maintainer pushes |
 | **Stories** | [epic35-stories.md](epic35-stories.md) |
-| **Status** | Done 2026-12-31: 5.0.2 (with D-08) committed in the Pages clone; results in the stories §3 |
+| **Status** | Done 2026-12-31: 5.0.2 released (pushed, smoke check OK); results in the stories §3 |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
 

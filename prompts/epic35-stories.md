@@ -4,7 +4,7 @@
 |---|---|
 | **Epic** | [epic35-race-icons.md](epic35-race-icons.md) (D-01 to D-07) |
 | **Created** | 2026-12-31 |
-| **Status** | Done 2026-12-31: 5.0.2 committed in the Pages clone; the maintainer pushes |
+| **Status** | Done 2026-12-31: 5.0.2 released (pushed, smoke check OK) |
 | **Precedence** | 1. the maintainer's decisions (epic §2) → 2. this file → 3. the rest of the epic |
 
 Written for the agents that implement Epic 35 and for the maintainer who reviews them afterwards.
