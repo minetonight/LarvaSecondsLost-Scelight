@@ -2,8 +2,11 @@ package io.github.minetonight.larvasecondslostextmod;
 
 import java.awt.Component;
 import java.awt.FlowLayout;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.awt.event.MouseEvent;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -14,6 +17,7 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
+import javax.swing.JToolTip;
 
 /**
  * The choice of a league and tier (Epic 27, S14 and S15): {@code League: [icon Platinum ▾] tier [2 ▾]}. Bronze to master take a tier
@@ -46,9 +50,15 @@ final class LarvaLeaguePicker extends JPanel {
 
     private boolean locked;
 
-    private final JComboBox< LarvaLeague > leagueBox = new JComboBox<>( LarvaLeague.values() );
+    private final JComboBox< LarvaLeague > leagueBox = new LarvaToolTipComboBox<>( LarvaLeague.values() );
 
-    private final JComboBox< Integer > tierBox = new JComboBox<>( new Integer[] { Integer.valueOf( 1 ), Integer.valueOf( 2 ), Integer.valueOf( 3 ) } );
+    private final JComboBox< Integer > tierBox = new LarvaToolTipComboBox<>( new Integer[] { Integer.valueOf( 1 ), Integer.valueOf( 2 ), Integer.valueOf( 3 ) } );
+
+    private final JLabel leagueLabel = new LarvaToolTipLabel( LEAGUE_LABEL );
+
+    private final JLabel tierLabel = new LarvaToolTipLabel( TIER_LABEL );
+
+    private final LarvaToolTips.Anchor tipAnchor = new LarvaToolTips.Anchor();
 
     private final List< Listener > listeners = new CopyOnWriteArrayList<>();
 
@@ -65,11 +75,11 @@ final class LarvaLeaguePicker extends JPanel {
         tierBox.setSelectedIndex( -1 );
         tierBox.setEnabled( false );
         tierBox.setPrototypeDisplayValue( Integer.valueOf( 3 ) ); // the same width with and without a tier
-        add( new JLabel( LEAGUE_LABEL ) );
+        add( leagueLabel );
         add( Box.createHorizontalStrut( GAP ) );
         add( leagueBox );
         add( Box.createHorizontalStrut( GAP ) );
-        add( new JLabel( TIER_LABEL ) );
+        add( tierLabel );
         add( Box.createHorizontalStrut( GAP ) );
         add( tierBox );
         final ItemListener changed = new ItemListener() {
@@ -152,6 +162,26 @@ final class LarvaLeaguePicker extends JPanel {
     }
 
     /** A league as its icon and name; {@link #NONE_TEXT} before one is picked. */
+    /** The tooltip on the whole picker, its labels and both boxes, in the page's look (Epic 34; before, only the gaps showed it). */
+    @Override
+    public void setToolTipText( final String text ) {
+        super.setToolTipText( text );
+        leagueLabel.setToolTipText( text );
+        tierLabel.setToolTipText( text );
+        leagueBox.setToolTipText( text );
+        tierBox.setToolTipText( text );
+    }
+
+    @Override
+    public JToolTip createToolTip() {
+        return LarvaToolTips.createInPage( this, super.createToolTip() );
+    }
+
+    @Override
+    public Point getToolTipLocation( final MouseEvent event ) {
+        return tipAnchor.above( this, event, getToolTipText( event ), new Rectangle( 0, 0, getWidth(), getHeight() ) );
+    }
+
     private static final class LeagueRenderer extends DefaultListCellRenderer {
 
         private final Icons icons;

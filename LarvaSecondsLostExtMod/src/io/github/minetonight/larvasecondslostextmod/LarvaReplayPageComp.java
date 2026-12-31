@@ -63,7 +63,7 @@ public class LarvaReplayPageComp extends JPanel implements LarvaReplayPageView, 
         this.controller = controller;
         this.actions = actions;
 
-        statusLabel = new JLabel( LarvaReplayHeaderText.READY, module.getLarvaIcon().get(), SwingConstants.LEADING );
+        statusLabel = new LarvaToolTipLabel( LarvaReplayHeaderText.READY, module.getLarvaIcon().get(), SwingConstants.LEADING );
         timelinePreviewComp = new LarvaTimelinePreviewComp();
         leagueBar = new LarvaPageLeagueBar( new LarvaScelightLeagueIcons(), new LarvaPageLeagueBar.Listener() {
             @Override

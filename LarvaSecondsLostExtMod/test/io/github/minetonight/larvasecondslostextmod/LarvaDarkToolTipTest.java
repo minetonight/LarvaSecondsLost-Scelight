@@ -15,7 +15,7 @@ import org.junit.Test;
 
 /**
  * Maintainer 2026-12-17: the dark timeline tooltips were yellow with light text. Nimbus (Scelight's look and feel) paints a tooltip's
- * background with its painter and ignores {@code setBackground}; {@link LarvaTimelinePreviewComp.OwnBackgroundToolTip} paints its own.
+ * background with its painter and ignores {@code setBackground}; {@link LarvaToolTips.OwnBackgroundToolTip} paints its own.
  */
 public class LarvaDarkToolTipTest {
 
@@ -28,7 +28,7 @@ public class LarvaDarkToolTipTest {
         try {
             final Color plain = middleRightPixel( new JToolTip() );
             assertTrue( "Nimbus ignores the background (else this test proves nothing): " + plain, !plain.equals( BACKGROUND ) );
-            assertEquals( BACKGROUND, middleRightPixel( new LarvaTimelinePreviewComp.OwnBackgroundToolTip() ) );
+            assertEquals( BACKGROUND, middleRightPixel( new LarvaToolTips.OwnBackgroundToolTip() ) );
         } finally {
             UIManager.setLookAndFeel( old );
         }

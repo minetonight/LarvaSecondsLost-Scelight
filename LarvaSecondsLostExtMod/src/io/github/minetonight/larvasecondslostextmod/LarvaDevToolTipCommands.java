@@ -1,11 +1,17 @@
 package io.github.minetonight.larvasecondslostextmod;
 
+import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JComponent;
+import javax.swing.JToolTip;
+import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 
 /**
@@ -15,6 +21,10 @@ import javax.swing.ToolTipManager;
  * <li>{@code tooltip-delay-probe <label>}: sends a mouse enter and exit to the timeline of that single-replay page ({@code Larva}: the
  * hub), then to Scelight's own page area, and reports Swing's dismiss delay after each event, the way a real mouse would change
  * it</li>
+ * <li>{@code tooltip-list <label|multi:index>}: the components of that replay or multi page that have a tooltip, with their class and bounds in
+ * page coordinates (Epic 34)</li>
+ * <li>{@code tooltip-at <label|multi:index> <x> <y>}: the tooltip at that point of the page, as Swing would show it: its text, class, background,
+ * font size and where it opens relative to the point (Epic 34), without moving the mouse</li>
  * </ul>
  */
 final class LarvaDevToolTipCommands {
@@ -26,7 +36,10 @@ final class LarvaDevToolTipCommands {
     }
 
     static void registerAll( final LarvaDevCommandRegistry registry, final LarvaSecondsLostModule module ) {
-        registry.register( new LarvaDevToolTipCommands( module ).probe() );
+        final LarvaDevToolTipCommands c = new LarvaDevToolTipCommands( module );
+        registry.register( c.probe() );
+        registry.register( c.list() );
+        registry.register( c.at() );
     }
 
     private LarvaDevCommand probe() {
@@ -64,6 +77,102 @@ final class LarvaDevToolTipCommands {
         };
     }
 
+    private LarvaDevCommand list() {
+        return new EdtCommand( "tooltip-list" ) {
+            @Override
+            public LarvaDevCommandResult execute( final List< String > args ) {
+                final JComponent page = args.size() == 1 ? pageComponent( args.get( 0 ) ) : null;
+                if ( page == null )
+                    return LarvaDevCommandResult.fail( "usage: tooltip-list <label> (an open replay or multi page)" );
+                final List< String > lines = new ArrayList< String >();
+                collect( page, page, lines );
+                return LarvaDevCommandResult.ok( lines.size() + " components with a tooltip", lines );
+            }
+        };
+    }
+
+    private static void collect( final JComponent page, final Component c, final List< String > lines ) {
+        if ( c instanceof JComponent && ( (JComponent) c ).getClientProperty( "ToolTipText" ) != null && c.isShowing() ) {
+            final Rectangle r = SwingUtilities.convertRectangle( c.getParent(), c.getBounds(), page );
+            lines.add( c.getClass().getSimpleName() + " at " + r.x + "," + r.y + " " + r.width + "x" + r.height );
+        }
+        if ( c instanceof Container )
+            for ( final Component child : ( (Container) c ).getComponents() )
+                collect( page, child, lines );
+    }
+
+    private LarvaDevCommand at() {
+        return new EdtCommand( "tooltip-at" ) {
+            @Override
+            public LarvaDevCommandResult execute( final List< String > args ) {
+                final JComponent page = args.size() == 3 ? pageComponent( args.get( 0 ) ) : null;
+                if ( page == null )
+                    return LarvaDevCommandResult.fail( "usage: tooltip-at <label> <x> <y> (an open replay or multi page)" );
+                final int x;
+                final int y;
+                try {
+                    x = Integer.parseInt( args.get( 1 ) );
+                    y = Integer.parseInt( args.get( 2 ) );
+                } catch ( final NumberFormatException e ) {
+                    return LarvaDevCommandResult.fail( "usage: tooltip-at <label> <x> <y>" );
+                }
+                final Component deepest = SwingUtilities.getDeepestComponentAt( page, x, y );
+                JComponent owner = null;
+                for ( Component c = deepest; c != null && owner == null; c = c == page ? null : c.getParent() )
+                    if ( c instanceof JComponent && ( (JComponent) c ).getClientProperty( "ToolTipText" ) != null )
+                        owner = (JComponent) c;
+                if ( owner == null )
+                    return LarvaDevCommandResult.ok( "no tooltip at " + x + "," + y + " (" + ( deepest == null ? "nothing" : deepest.getClass().getSimpleName() ) + ")",
+                            new ArrayList< String >() );
+                final Point local = SwingUtilities.convertPoint( page, x, y, owner );
+                final MouseEvent event = new MouseEvent( owner, MouseEvent.MOUSE_MOVED, System.currentTimeMillis(), 0, local.x, local.y, 0, false );
+                final String text = owner.getToolTipText( event );
+                final List< String > lines = new ArrayList< String >();
+                lines.add( "text: " + text );
+                if ( text != null ) {
+                    final JToolTip tip = owner.createToolTip();
+                    tip.setTipText( text );
+                    final Color bg = tip.getBackground();
+                    lines.add( "tooltip: " + tip.getClass().getSimpleName() + ", background " + ( bg == null ? "none" : String.format( "#%06x", bg.getRGB() & 0xffffff ) )
+                            + ", font " + tip.getFont().getSize2D() + " pt, " + tip.getPreferredSize().width + "x" + tip.getPreferredSize().height );
+                    final Point at = owner.getToolTipLocation( event );
+                    lines.add( at == null ? "opens where Swing puts it (below the cursor)"
+                            : "opens at dx=" + ( at.x - local.x ) + " dy=" + ( at.y - local.y ) + " from the point; its bottom "
+                                    + ( local.y - ( at.y + tip.getPreferredSize().height ) ) + " px above the point" );
+                }
+                return LarvaDevCommandResult.ok( owner.getClass().getSimpleName() + " at " + x + "," + y, lines );
+            }
+        };
+    }
+
+    /** A multi page by its index, as the {@code multi-page-*} commands count them: its label has spaces. */
+    private static final String MULTI_PREFIX = "multi:";
+
+    private LarvaSubPage multiPage( final String index ) {
+        final List< LarvaSubPage > pages = module.getPageNavigator().getSubPages( LarvaSubPageKind.MULTI_ANALYSIS );
+        try {
+            final int i = Integer.parseInt( index );
+            return i >= 0 && i < pages.size() ? pages.get( i ) : null;
+        } catch ( final NumberFormatException e ) {
+            return null;
+        }
+    }
+
+    /** @return the component of the replay page with that label, or of the multi page {@code multi:<index>}; null if there is none */
+    private JComponent pageComponent( final String label ) {
+        final LarvaSubPage page = label.startsWith( MULTI_PREFIX ) ? multiPage( label.substring( MULTI_PREFIX.length() ) )
+                : module.getPageNavigator().findSubPage( label );
+        if ( page == null )
+            return null;
+        final LarvaReplayPageController controller = page.getReplayController();
+        if ( controller != null && controller.getView() instanceof JComponent )
+            return (JComponent) controller.getView();
+        final LarvaMultiAnalysisPageController multi = page.getMultiController();
+        if ( multi != null && multi.getView() instanceof JComponent )
+            return (JComponent) multi.getView();
+        return null;
+    }
+
     private JComponent larvaComponent( final String label ) {
         if ( LarvaHubPage.DISPLAY_NAME.equals( label ) )
             return module.getHubComp();
@@ -82,5 +191,24 @@ final class LarvaDevToolTipCommands {
 
     private static String delay() {
         return ToolTipManager.sharedInstance().getDismissDelay() + " ms";
+    }
+
+    private abstract static class EdtCommand implements LarvaDevCommand {
+
+        private final String name;
+
+        EdtCommand( final String name ) {
+            this.name = name;
+        }
+
+        @Override
+        public String getName() {
+            return name;
+        }
+
+        @Override
+        public boolean runsOnEdt() {
+            return true;
+        }
     }
 }

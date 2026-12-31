@@ -77,6 +77,18 @@ final class LarvaThemeBinding implements LarvaThemeManager.Listener, LarvaThemeM
         return null;
     }
 
+    /** @return the page's palette now (Epic 34: the tooltips of its labels and boxes) */
+    LarvaPalette palette() {
+        return manager.getPalette();
+    }
+
+    /** @return the page's text scale now: the chosen font size on the replay and multi pages, {@link LarvaTextScale#ONE} on the hub */
+    LarvaTextScale textScale() {
+        if ( !followsFontSize )
+            return LarvaTextScale.ONE;
+        return LarvaTextScale.of( LarvaFontSizes.factor( manager.getFontSize(), LarvaTextApplier.scelightSize() ) );
+    }
+
     boolean isListening() {
         return listening;
     }

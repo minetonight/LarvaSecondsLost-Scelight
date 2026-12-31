@@ -32,7 +32,7 @@ final class LarvaPageLeagueBar extends JPanel {
 
     private final LarvaLeaguePicker picker;
 
-    private final JLabel label = new JLabel( LABEL );
+    private final JLabel label = new LarvaToolTipLabel( LABEL );
 
     /**
      * @param icons the league icons; {@code null}: names only

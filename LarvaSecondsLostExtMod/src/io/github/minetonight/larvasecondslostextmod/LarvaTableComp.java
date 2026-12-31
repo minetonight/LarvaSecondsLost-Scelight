@@ -5,10 +5,12 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Insets;
+import java.awt.Point;
 import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
 
 import javax.swing.JComponent;
+import javax.swing.JToolTip;
 
 /** Swing wrapper around {@link LarvaTablePainter} for use in layouts (multi-analysis page). */
 @SuppressWarnings("serial")
@@ -17,6 +19,12 @@ final class LarvaTableComp extends JComponent {
     private final LarvaTablePainter painter = new LarvaTablePainter();
 
     private LarvaTableViewModel model;
+
+    /** The palette of the last {@link #setPalette}, for the tooltip (Epic 34). */
+    private LarvaPalette palette = LarvaPalette.LIGHT;
+
+    /** Places the rank tooltips above their cell (Epic 34). */
+    private final LarvaToolTips.Anchor tipAnchor = new LarvaToolTips.Anchor();
 
     /** Creates a table in the single-replay look (CR-1.2: the only look). */
     LarvaTableComp( final LarvaTableViewModel model ) {
@@ -33,17 +41,37 @@ final class LarvaTableComp extends JComponent {
     /** The rank sentence of the cell under the mouse, if it has one (Epic 27). */
     @Override
     public String getToolTipText( final MouseEvent event ) {
+        final LarvaTablePainter.CellTooltip tip = cellTooltipAt( event.getPoint() );
+        return tip == null ? null : LarvaRanking.tooltipHtml( tip.text );
+    }
+
+    /** The tooltip in the page's colors and font size, as on the replay page (Epic 34). */
+    @Override
+    public JToolTip createToolTip() {
+        return LarvaToolTips.create( this, super.createToolTip(), palette, painter.getTextScale() );
+    }
+
+    /** The tooltip opens above its cell, as on the replay page (Epic 34). */
+    @Override
+    public Point getToolTipLocation( final MouseEvent event ) {
+        final LarvaTablePainter.CellTooltip tip = cellTooltipAt( event.getPoint() );
+        return tipAnchor.above( this, event, tip == null ? null : LarvaRanking.tooltipHtml( tip.text ), tip == null ? null : tip.bounds );
+    }
+
+    /** @return the cell with a tooltip at the point; null for none */
+    private LarvaTablePainter.CellTooltip cellTooltipAt( final Point point ) {
         if ( model == null || !model.hasCellTooltips() )
             return null;
         final Insets insets = getInsets();
         for ( final LarvaTablePainter.CellTooltip tip : painter.cellTooltips( getFontMetrics( getFont() ), model, insets.left, insets.top ) )
-            if ( tip.bounds.contains( event.getPoint() ) )
-                return LarvaRanking.tooltipHtml( tip.text );
+            if ( tip.bounds.contains( point ) )
+                return tip;
         return null;
     }
 
     /** Paints with the palette from now on (EDT only, Epic 25). */
     void setPalette( final LarvaPalette palette ) {
+        this.palette = palette;
         painter.setPalette( palette );
         repaint();
     }

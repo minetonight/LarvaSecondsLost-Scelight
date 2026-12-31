@@ -8,7 +8,6 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GraphicsConfiguration;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
@@ -151,16 +150,8 @@ public class LarvaTimelinePreviewComp extends JPanel {
     /** The readout areas of the T/P production rails, rebuilt on every paint pass: their text joins the tooltip under the cursor. */
     private final List< ReadoutArea > readoutAreaList = new ArrayList<>();
 
-    /** Space between a tooltip's bottom and the top of the area it describes. */
-    private static final int TOOLTIP_GAP = 4;
-
-    /** The tooltip shown last and its anchor x: it stays put while the text stays the same. */
-    private String tipAnchorText;
-
-    private int tipAnchorX;
-
-    /** The height of {@link #tipAnchorText}'s tooltip. */
-    private int tipAnchorHeight;
+    /** Places the tooltips above what they describe (Epic 34). */
+    private final LarvaToolTips.Anchor tipAnchor = new LarvaToolTips.Anchor();
 
     /** Paints the per-player phase tables. */
     private final LarvaTablePainter phaseTablePainter = new LarvaTablePainter();
@@ -1062,42 +1053,10 @@ public class LarvaTimelinePreviewComp extends JPanel {
         gapHistograms.setPalette( palette );
     }
 
-    /** The tooltip in the palette's colors; the look and feel's in the light theme. */
+    /** The tooltip in the palette's colors; the look and feel's in the light theme (Epic 34: {@link LarvaToolTips}). */
     @Override
     public JToolTip createToolTip() {
-        if ( palette.tooltipBackground == null )
-            return text.scaleFont( super.createToolTip() );
-        final JToolTip tip = text.scaleFont( new OwnBackgroundToolTip() );
-        tip.setComponent( this );
-        tip.setOpaque( true );
-        tip.setBackground( palette.tooltipBackground );
-        tip.setForeground( palette.tooltipText );
-        tip.setBorder( BorderFactory.createCompoundBorder( BorderFactory.createLineBorder( palette.contentBorder ),
-                BorderFactory.createEmptyBorder( 2, 4, 2, 4 ) ) );
-        return tip;
-    }
-
-    /**
-     * A tooltip that paints its own background (maintainer 2026-12-17: the dark tooltips were yellow with light text): Nimbus paints a
-     * tooltip's background with its painter and ignores {@code setBackground}, so this one fills its background and lets the look and
-     * feel draw the text only.
-     */
-    @SuppressWarnings( "serial" )
-    static final class OwnBackgroundToolTip extends JToolTip {
-
-        @Override
-        protected void paintComponent( final Graphics g ) {
-            g.setColor( getBackground() );
-            g.fillRect( 0, 0, getWidth(), getHeight() );
-            if ( ui != null ) {
-                final Graphics text = g.create();
-                try {
-                    ui.paint( text, this );
-                } finally {
-                    text.dispose();
-                }
-            }
-        }
+        return LarvaToolTips.create( this, super.createToolTip(), palette, text );
     }
 
     /** @return the tooltip HTML with the warning red of the palette */
@@ -1116,32 +1075,11 @@ public class LarvaTimelinePreviewComp extends JPanel {
         return themed( withReadout( hotspot == null ? null : hotspot.tooltipText, area == null ? null : area.readout.at( event.getX() ) ) );
     }
 
-    /**
-     * Tooltips open above the area under the cursor (maintainer 2026-12-16): below it, the cursor hid their first lines. The tooltip keeps
-     * its x while its text stays the same, so it does not follow every pixel of the mouse; near the screen's top it opens below as before.
-     */
+    /** Tooltips open above the area under the cursor (maintainer 2026-12-16; Epic 34: {@link LarvaToolTips.Anchor}). */
     @Override
     public Point getToolTipLocation( final MouseEvent event ) {
-        final String text = getToolTipText( event );
-        final Rectangle area = text == null ? null : hoverBoundsAt( event.getPoint() );
-        if ( area == null ) {
-            tipAnchorText = null;
-            return null;
-        }
-        if ( !text.equals( tipAnchorText ) ) {
-            final JToolTip tip = createToolTip();
-            tip.setTipText( text );
-            tipAnchorText = text;
-            tipAnchorX = event.getX();
-            tipAnchorHeight = tip.getPreferredSize().height;
-        }
-        final Point location = new Point( tipAnchorX, Math.min( area.y, event.getY() ) - tipAnchorHeight - TOOLTIP_GAP );
-        final Point onScreen = new Point( location );
-        SwingUtilities.convertPointToScreen( onScreen, this );
-        final GraphicsConfiguration screen = getGraphicsConfiguration();
-        if ( screen != null && onScreen.y < screen.getBounds().y )
-            return null;
-        return location;
+        final String tipText = getToolTipText( event );
+        return tipAnchor.above( this, event, tipText, tipText == null ? null : hoverBoundsAt( event.getPoint() ) );
     }
 
     /** @return the tooltip with the readout as its last line; the readout alone without a tooltip */
