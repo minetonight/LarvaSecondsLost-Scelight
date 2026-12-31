@@ -98,8 +98,8 @@ public class LarvaMultiAnalysisViewModelBuilderTest {
         // CR-1.1: row 1 is the phase end, not the phase length
         assertEquals( "Avg phase end [m:ss]", a.get( 2 ).getRowLabel( 0 ) );
         assertEquals( "Inject-missed larva [lrv / htch / min]", a.get( 2 ).getRowLabel( 2 ) ); // right after the inject uptime
-        assertEquals( "Larva gap [s]", a.get( 2 ).getRowLabel( 7 ) );
-        assertEquals( "larva gap ranking", a.get( 2 ).getRowLabel( 8 ) );
+        assertEquals( "Larva spending gap [s]", a.get( 2 ).getRowLabel( 7 ) );
+        assertEquals( "larva spending gap ranking", a.get( 2 ).getRowLabel( 8 ) );
         assertEquals( "Larva wait [s]", a.get( 2 ).getRowLabel( 9 ) );
     }
 

@@ -25,6 +25,7 @@ Written for the agents that implement Epic 35 and for the maintainer who reviews
 | S02 | Replay page: the icon before each player's name | S01 | done |
 | S03 | Multi page: the icon before each column's name | S01 | done |
 | S04 | Landing screenshot, help, release 5.0.2 | S01–S03 | done: 5.0.2 in the Pages clone |
+| S05 | Rename *larva gap* to *larva spending gap* (D-08) | — | done: in 5.0.2 |
 
 ## 2. Stories
 
@@ -58,6 +59,12 @@ Written for the agents that implement Epic 35 and for the maintainer who reviews
 
 **Done when.** `ant TEST`, the goldens and the release check pass; Scelight shows the icons on both pages in both themes; 5.0.2 is committed in the Pages clone.
 
+### S05 Rename *larva gap* to *larva spending gap*
+
+**Files.** `LarvaPhaseTableViewModels`, `gaps/GapKind`, `LarvaGapHistogramPainter`, `LarvaMultiAnalysisViewModelBuilder` (help line), the help, `Scelight-mod-x-manifest-template.xml`, the landing template; tests and the two phase-table pixel references.
+
+**Done when.** No user-visible *larva gap* is left except the help's note on the old name; the pixel references are regenerated on Java 17 (only the two row labels change); both landing screenshots are retaken.
+
 ## 3. Results
 
 - `ant TEST`: 1038 OK (4 new tests in `LarvaRaceIconsTest`); the pixel references are unchanged (the tests paint without icons).
@@ -67,3 +74,7 @@ Written for the agents that implement Epic 35 and for the maintainer who reviews
   right). The multi page of the three Serral vs Clem games: the icons before *LiquidClem (EU) — Terran* and *Serral (EU) — Zerg*.
 - Landing: `zerg-replay.png` and its thumbnail retaken from that light page.
 - Pages clone: commit `Larva Seconds Lost 5.0.2`; no private strings (the manifest's author name as in every version).
+- S05: `ant TEST` 1038 OK after regenerating `phase-table-wide.png` and `phase-table-narrow.png` (Java 17, `-Dlarva.parity.writeDir`;
+  the column widths are unchanged); the 8 goldens pass. Landing: `zerg-replay.png` retaken (the dropdown reads *Larva spending gap*),
+  `multi-analysis.png` retaken from the 225 Serral games of the pro corpus (Serral 83 games, Classic 10; zerg,protoss, mixed). The
+  unpushed first 5.0.2 commit in the Pages clone was dropped and 5.0.2 published again (`8e97cb3`).

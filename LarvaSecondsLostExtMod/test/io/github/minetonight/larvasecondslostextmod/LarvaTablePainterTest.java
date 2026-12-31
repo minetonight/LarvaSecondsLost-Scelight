@@ -30,8 +30,8 @@ public class LarvaTablePainterTest {
         assertEquals( "Early game [<37]", model.getColumnHeader( 0 ) );
         assertEquals( "End game [90+]", model.getColumnHeader( 3 ) );
         assertArrayEquals( new String[] { "Phase span", "Inject uptime [%]", "Inject-missed larva [lrv / htch / min]",
-            "Larva gen [lrv / htch / min]", "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Larva gap [s]",
-            "larva gap ranking", "Larva wait [s]", "Production capacity [%]" }, rowLabels( model ) );
+            "Larva gen [lrv / htch / min]", "larva gen ranking", "Larva missed [lrv / htch / min]", "larva missed ranking", "Larva spending gap [s]",
+            "larva spending gap ranking", "Larva wait [s]", "Production capacity [%]" }, rowLabels( model ) );
         // Game clock: 4000 loops = 178.6 s; rates per game clock minute (1344 loops), 1.4 times the pre-2026-11-26 values.
         assertEquals( "0:00-2:58", model.getCell( 0, 0 ) );
         assertEquals( "66.65%", model.getCell( 1, 0 ) );
@@ -46,7 +46,7 @@ public class LarvaTablePainterTest {
         assertEquals( "0.00", model.getCell( 5, 3 ) );
     }
 
-    /** Epic 22: the larva gap with its rounds, its ranking (fixture gap.MID) and the larva wait. */
+    /** Epic 22: the larva spending gap with its rounds, its ranking (fixture gap.MID) and the larva wait. */
     @Test
     public void rhythmRowsShowGapRoundsRankingAndWait() {
         final java.util.List< io.github.minetonight.larvasecondslostextmod.rhythm.SpendingGap > gaps = java.util.Arrays.asList(

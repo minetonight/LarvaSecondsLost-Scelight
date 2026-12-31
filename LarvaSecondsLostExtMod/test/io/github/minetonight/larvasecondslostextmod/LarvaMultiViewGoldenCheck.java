@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  * {@code LarvaMultiViewGoldenCheckTest} covers the comparison logic on synthetic data.
  *
  * <p>Mapping, per player and bucket: the golden phase line gives seven rows (phase end with {@code (k/n)}, uptime, spawned,
- * spawned ranking, missed, missed ranking; missed inject after the uptime), the golden rhythm line the three Epic 22 rows (larva gap with rounds,
+ * spawned ranking, missed, missed ranking; missed inject after the uptime), the golden rhythm line the three Epic 22 rows (larva spending gap with rounds,
  * its ranking, larva wait), the golden milestone lines give the milestone table cells: per
  * milestone the time row ({@code m:ss (k/n)}) and the ranking row (E20-S06).</p>
  *

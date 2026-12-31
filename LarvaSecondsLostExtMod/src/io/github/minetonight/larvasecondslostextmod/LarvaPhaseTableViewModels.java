@@ -28,8 +28,8 @@ final class LarvaPhaseTableViewModels {
             "larva gen ranking",
             "Larva missed [lrv / htch / min]",
             "larva missed ranking",
-            "Larva gap [s]",
-            "larva gap ranking",
+            "Larva spending gap [s]",
+            "larva spending gap ranking",
             "Larva wait [s]",
             PRODUCTION_CAPACITY
         };
@@ -95,7 +95,7 @@ final class LarvaPhaseTableViewModels {
             setRanking( cells, bold, tooltips, 4, column, spawnedRanking ); // S13: the level, colored against the player's level
             cells[ 5 ][ column ] = LarvaStatFormat.formatRate( missed );
             setRanking( cells, bold, tooltips, 6, column, missedRanking );
-            // Epic 22: the larva gap (named spending gap until 2026-12-16) with its rounds, its ranking, and the larva wait (not rated: OQ-10)
+            // Epic 22: the larva spending gap (named spending gap until 2026-12-16, larva gap until 5.0.1) with its rounds, its ranking, and the larva wait (not rated: OQ-10)
             final RhythmPhaseStats rhythmStats = rhythm == null ? null : rhythm.getPhaseStats( phase );
             final Double gapLoops = rhythmStats == null ? null : rhythmStats.getSpendingGapLoops();
             cells[ 7 ][ column ] = formatSpendingGap( rhythmStats );

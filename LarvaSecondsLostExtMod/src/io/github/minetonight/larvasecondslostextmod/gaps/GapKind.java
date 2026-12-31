@@ -14,7 +14,7 @@ import java.util.List;
 public enum GapKind {
 
     /** Zerg: the time between two spending rounds of larva, whatever ended it (kept, no larva, supply blocked). */
-    LARVA( "Larva gap", "larva gaps" ),
+    LARVA( "Larva spending gap", "larva spending gaps" ),
 
     /**
      * Terran and Protoss: each idle stretch of a production slot that is not a townhall's (barracks, factory, starport with their reactor
@@ -40,12 +40,12 @@ public enum GapKind {
         this.plural = plural;
     }
 
-    /** @return the name in the dropdown: {@code Larva gap} */
+    /** @return the name in the dropdown: {@code Larva spending gap} */
     public String getTitle() {
         return title;
     }
 
-    /** @return the plural in a sentence: {@code larva gaps} */
+    /** @return the plural in a sentence: {@code larva spending gaps} */
     public String getPlural() {
         return plural;
     }

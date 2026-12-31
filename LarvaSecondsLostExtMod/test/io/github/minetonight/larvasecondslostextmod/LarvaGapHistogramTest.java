@@ -124,7 +124,7 @@ public class LarvaGapHistogramTest {
         assertTrue( hotspots.tooltips.isEmpty() );
         assertEquals( 2, hotspots.combos.size() );
         assertEquals( "No MULE gaps end in the Late phase.", LarvaGapHistogramPainter.emptyText( GapKind.MULE, LarvaGamePhase.LATE ) );
-        assertEquals( "No larva gaps.", LarvaGapHistogramPainter.emptyText( GapKind.LARVA, null ) );
+        assertEquals( "No larva spending gaps.", LarvaGapHistogramPainter.emptyText( GapKind.LARVA, null ) );
     }
 
     @Test

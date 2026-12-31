@@ -28,7 +28,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
         return labels;
     }
 
-    static final String HELP_LINE = "Ranking rows compare the player's averages (milestones: medians; preventive overlords and larva gap: pooled over the games) with per-game benchmark bands; they sit closer to the middle than single games.";
+    static final String HELP_LINE = "Ranking rows compare the player's averages (milestones: medians; preventive overlords and larva spending gap: pooled over the games) with per-game benchmark bands; they sit closer to the middle than single games.";
 
     /** The help line of a run with Terran or Protoss as a target race (E23-S23). */
     static final String HELP_LINE_RACES = "Ranking rows compare each player's averages with the per-game benchmark bands of the player's race and"
@@ -218,7 +218,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
             cells[ 6 ][ column ] = textOrNotAvailable( cell.getMissedRanking() );
             bold[ 6 ][ column ] = LarvaTableViewModel.boldLabel( cell.getMissedRankingValue() );
             tooltips[ 6 ][ column ] = LarvaTableViewModel.tooltipOf( cell.getMissedRankingValue() );
-            // Epic 22: pooled larva gap with mean rounds per game, its ranking, pooled larva wait (not rated: OQ-10)
+            // Epic 22: pooled larva spending gap with mean rounds per game, its ranking, pooled larva wait (not rated: OQ-10)
             cells[ 7 ][ column ] = larvaGapText( cell );
             cells[ 8 ][ column ] = textOrNotAvailable( cell.getSpendingGapRanking() );
             bold[ 8 ][ column ] = LarvaTableViewModel.boldLabel( cell.getSpendingGapRankingValue() );
@@ -226,7 +226,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
             cells[ 9 ][ column ] = LarvaStatFormat.formatSeconds( cell.getLarvaWaitLoops() );
             cells[ 10 ][ column ] = LarvaTerranProtossTableViewModels.capacity( cell.getProductionCapacity() );
             if ( rowLabels.length > 11 ) {
-                // Epic 30: the pooled capacity against the per-game curve at the pool's level, as the pooled larva gap
+                // Epic 30: the pooled capacity against the per-game curve at the pool's level, as the pooled larva spending gap
                 final LarvaRanking capacityRanking = cell.getProductionCapacityRankingValue();
                 cells[ 11 ][ column ] = capacityRanking == null ? LarvaStatFormat.NOT_AVAILABLE : capacityRanking.getText();
                 bold[ 11 ][ column ] = LarvaTableViewModel.boldLabel( capacityRanking );
@@ -238,7 +238,7 @@ final class LarvaMultiAnalysisViewModelBuilder {
                 bold ).withCellTooltips( tooltips );
     }
 
-    /** @return {@code 15.7s (42 rounds)}: the pooled larva gap and the mean rounds per game, rounded; {@code n/a} without a kept gap */
+    /** @return {@code 15.7s (42 rounds)}: the pooled larva spending gap and the mean rounds per game, rounded; {@code n/a} without a kept gap */
     static String larvaGapText( final LarvaAggregatedPhaseCell cell ) {
         final Double rounds = cell.getMeanRounds();
         return LarvaStatFormat.formatGap( cell.getSpendingGapLoops(), rounds == null ? 0L : Math.round( rounds.doubleValue() ) );

@@ -133,12 +133,12 @@ final class LarvaGapHistogramPainter {
                 + LarvaGameClock.formatSecondsTenths( histogram.getMedianLoops() ) + " s";
     }
 
-    /** @return {@code No larva gaps.} or {@code No MULE gaps end in the Mid phase.} */
+    /** @return {@code No larva spending gaps.} or {@code No MULE gaps end in the Mid phase.} */
     static String emptyText( final GapKind kind, final LarvaGamePhase phase ) {
         return "No " + kind.getPlural() + ( phase == null ? "." : " end in the " + phase.getDisplayLabel() + " phase." );
     }
 
-    /** @return the tooltip of a second's line: {@code 12 s: 7 of 41 larva gaps} */
+    /** @return the tooltip of a second's line: {@code 12 s: 7 of 41 larva spending gaps} */
     static String lineTooltip( final int second, final int count, final GapHistogram histogram, final GapKind kind, final LarvaGamePhase phase ) {
         final String length = second == 0 ? "0 s (under half a second)" : second + " s";
         return "<html><b>" + length + "</b>: " + count + " of " + histogram.getTotal() + " " + kind.getPlural()
