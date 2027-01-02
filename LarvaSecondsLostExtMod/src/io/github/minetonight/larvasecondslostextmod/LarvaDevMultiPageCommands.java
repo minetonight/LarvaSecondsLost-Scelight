@@ -15,7 +15,7 @@ import javax.swing.filechooser.FileFilter;
  * by their 0-based index among the multi pages in tree order (labels are not unique while several runs are going).
  *
  * <ul>
- * <li>{@code multi-open <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed] [confirm=yes|no]}: the Multi
+ * <li>{@code multi-open <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed|archon] [confirm=yes|no]}: the Multi
  * Analyze Replays button after the chooser (a bare {@code false} still means {@code filter=mixed});
  * the confirm dialog (above 500 files) is answered with {@code confirm} (default yes) and its text is reported</li>
  * <li>{@code multi-page-state <index> [full]}: label, state, k/N, failed, and what the component shows</li>
@@ -62,7 +62,7 @@ final class LarvaDevMultiPageCommands {
                         : LarvaDevMultiCommands.parseOptions( plain.subList( 1, plain.size() ) );
                 if ( options == null )
                     return LarvaDevCommandResult.fail(
-                            "usage: multi-open <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed] [confirm=yes|no]" );
+                            "usage: multi-open <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed|archon] [confirm=yes|no]" );
                 final List< Path > files = LarvaDevMultiCommands.resolveFiles( Paths.get( plain.get( 0 ) ) );
                 if ( files.isEmpty() )
                     return LarvaDevCommandResult.fail( "no replay files found for " + plain.get( 0 ) );

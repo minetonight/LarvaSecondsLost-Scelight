@@ -102,3 +102,15 @@ Checked on 1,079 T/P player-games of TvZ and PvZ (builds 60321 to 95841) in [pro
 - **Workers:** MULEs are not in `workersActiveCount`.
 
 - **Nexus spell ids move with patches (2026-12-17).** The module reads Protoss townhall spells by raw `abilLink` per base-build range (`energy/NexusAbilityIds`). 5.0.16 (97364) moved them up by one: chrono 724, recall 725, Energy Recharge 733 (5.0.14–5.0.15: 723, 724, 732). Without a range for a new build, chrono boosts read as recalls. Measure every new patch with `LarvaProductionDumpCli --replays` (`#cast` rows, `unknownSpellIds`). Terran spells are read by name and were unchanged on 97364.
+
+## Archon mode (Epic 37)
+
+Measured on 558 different archon games (builds 51702 to 98745) in [prompts/epic37-archon-mode.md](../prompts/epic37-archon-mode.md) F-1 to F-5.
+
+- **One tracker player, several users.** The tracker's `PlayerSetup` events (loop 0) name the users: one event per user with `playerId`, `userId` and `slotId`, the index into the lobby slots. Partners have the same `playerId`. Tracker events never say which partner; game events (commands, selections, control groups, leaves) are per user.
+- **Player ids do not follow the lobby order** in 63 of the 558 games. Scelight's `getUsersByPlayerId()` assumes that they do and that every person is a player, so in archon games it names the wrong player or none.
+- **Lobby:** a partner's `tandemLeaderId` is the leader's **user id**; the leader has none. `replay.details` has one entry per person, matched by `workingSetSlotId`.
+- **The A.I. can be an archon team too** (5 of the 558): two computer slots, the second with a leader id that is no user. `replay.details` has only the first. Without tracker events (Scelight's cached replays) that is the only way to see that they are one player.
+- **MMR:** `scaledRating` is the team's and equal for all partners in ladder games, absent in custom games.
+- **Scelight fails on 97 of the 558:** its `RepProcessor` throws (`trackPlayerLeave`, `completeWinnerDetection`), and `getRepProc` returns null. `IRepParserEngine.parseReplay` reads all of them.
+- **In the module** only `archon/ArchonAwareParserEngine` knows about this: it hands the analysis one `IUser` and one `IPlayer` per tracker player. Code that matches commands to a player must take **all** its user ids (`ReplayCommandStream.ofPlayers`), and keep one selection per user. The command-line dump tools behind the bands read Scelight's engine directly, so archon games do not enter the corpus through them.

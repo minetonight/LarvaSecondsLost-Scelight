@@ -7,6 +7,7 @@ import hu.scelightapibase.bean.IVersionBean;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
 
@@ -56,11 +57,16 @@ public class ReflectiveScelightRepParserEngine implements IRepParserEngine {
 
     /**
      * Instantiates a full replay processor directly, bypassing the Scelight replay cache path.
+     *
+     * @return the processor, or null if Scelight fails on the replay, like its own engine ({@link IRepParserEngine#parseAndWrapReplay(Path)})
      */
     private IRepProcessor newStandaloneRepProcessor( final Path file ) {
         try {
             final Constructor< ? > constructor = Class.forName( REP_PROCESSOR_CLASS ).getConstructor( Path.class );
             return (IRepProcessor) constructor.newInstance( file );
+        } catch ( final InvocationTargetException e ) {
+            System.err.println( "Scelight failed to process " + file.getFileName() + ": " + e.getCause() );
+            return null;
         } catch ( final Exception e ) {
             throw new IllegalStateException( "Failed to instantiate standalone replay processor.", e );
         }

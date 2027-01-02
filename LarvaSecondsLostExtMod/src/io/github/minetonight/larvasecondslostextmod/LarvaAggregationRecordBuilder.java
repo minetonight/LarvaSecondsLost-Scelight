@@ -12,6 +12,8 @@ import hu.scelightapi.sc2.rep.model.details.IRace;
 import hu.scelightapi.sc2.rep.model.details.IToon;
 import hu.scelightapi.sc2.rep.repproc.IRepProcessor;
 
+import io.github.minetonight.larvasecondslostextmod.archon.ArchonTeamPlayer;
+
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,6 +36,8 @@ final class LarvaAggregationRecordBuilder {
 
     private static final String NAME_KEY_PREFIX = "name:";
 
+    private static final String TEAM_KEY_SEPARATOR = "+";
+
     private LarvaAggregationRecordBuilder() {
     }
 
@@ -50,6 +54,9 @@ final class LarvaAggregationRecordBuilder {
         String toonString;
 
         String name;
+
+        /** Epic 37: an archon team. */
+        boolean team;
 
         IRace race;
 
@@ -95,6 +102,34 @@ final class LarvaAggregationRecordBuilder {
         return regionId + "-" + programId + "-" + realmId + "-" + id;
     }
 
+    /**
+     * @param partnerKeys the identity keys of an archon team's partners (Epic 37, D-08)
+     * @return the team's identity: the same for the same people in any lobby order; the first key's region is the team's
+     */
+    static String buildTeamIdentityKey( final List< String > partnerKeys ) {
+        final List< String > sorted = new ArrayList<>( partnerKeys );
+        Collections.sort( sorted );
+        final StringBuilder key = new StringBuilder();
+        for ( final String partnerKey : sorted )
+            key.append( key.length() == 0 ? "" : TEAM_KEY_SEPARATOR ).append( partnerKey );
+        return key.toString();
+    }
+
+    private static String identityKeyOf( final IPlayer player ) {
+        if ( !( player instanceof ArchonTeamPlayer ) )
+            return buildIdentityKey( player.getToon(), player.getName() );
+        final List< String > partnerKeys = new ArrayList<>();
+        for ( final IPlayer partner : ( (ArchonTeamPlayer) player ).getPartners() )
+            partnerKeys.add( buildIdentityKey( partner.getToon(), partner.getName() ) );
+        return buildTeamIdentityKey( partnerKeys );
+    }
+
+    /** @return true for a game between two players of which at least one is an archon team */
+    private static boolean isArchonGame( final IDetails details ) {
+        final IPlayer[] players = details == null ? null : details.getPlayerList();
+        return players != null && players.length == 2 && ( players[ 0 ] instanceof ArchonTeamPlayer || players[ 1 ] instanceof ArchonTeamPlayer );
+    }
+
     /** @return the player's MMR on the Europe scale (Epic 27, S13), or null without one */
     static Double europeMmr( final LarvaAnalysisReport report, final String name ) {
         final LarvaPlayerMmr mmr = report == null ? null : report.getPlayerMmr( name );
@@ -107,7 +142,7 @@ final class LarvaAggregationRecordBuilder {
      */
     static LarvaAggregationPlayerRecord buildPlayerRecord( final PlayerInput input, final LoopTimeConverter converter ) {
         final LarvaAggregationPlayerRecord.Builder builder = new LarvaAggregationPlayerRecord.Builder().identityKey( input.identityKey )
-                .toonString( input.toonString ).name( input.name ).race( input.race ).opponentRace( input.opponentRace )
+                .toonString( input.toonString ).name( input.name ).team( input.team ).race( input.race ).opponentRace( input.opponentRace )
                 .matchup( LarvaGameKinds.matchupOf( input.opponentRace ) );
         if ( input.phaseTable == null )
             builder.missingPhaseTable( true );
@@ -162,7 +197,7 @@ final class LarvaAggregationRecordBuilder {
         };
         final LarvaAggregationGameRecord.Builder game = new LarvaAggregationGameRecord.Builder().replayFile( replayFile )
                 .replayDate( details == null ? null : details.getTime() ).gameMode( gameMode ).format( format )
-                .oneVsOne( LarvaGameKinds.isOneVsOne( format ) ).ladder( LarvaGameKinds.isLadder( gameMode ) )
+                .oneVsOne( LarvaGameKinds.isOneVsOne( format ) ).archon( isArchonGame( details ) ).ladder( LarvaGameKinds.isLadder( gameMode ) )
                 .lengthLoops( report.getReplayLengthLoops() ).fullParse( report.isFullReplayParseUsed() )
                 .diagnosticFlags( ReplaySummaryService.buildReplayDiagnosticFlagList( report, details ) );
         for ( final IPlayer player : zergPlayersOf( details ) ) {
@@ -199,7 +234,7 @@ final class LarvaAggregationRecordBuilder {
             if ( matchup == null )
                 continue;
             final LarvaAggregationPlayerRecord.Builder builder = new LarvaAggregationPlayerRecord.Builder().identityKey( input.identityKey )
-                    .toonString( input.toonString ).name( input.name ).race( input.race ).opponentRace( input.opponentRace ).matchup( matchup )
+                    .toonString( input.toonString ).name( input.name ).team( input.team ).race( input.race ).opponentRace( input.opponentRace ).matchup( matchup )
                     .europeMmr( europeMmr( report, input.name ) );
             final TerranProtossPlayerAnalysis analysis = report == null ? null : report.getTerranProtossByPlayerName().get( input.name );
             final ProductionGameSums production = ProductionGameSums.of( analysis );
@@ -245,14 +280,14 @@ final class LarvaAggregationRecordBuilder {
                 .replayDate( details == null ? null : details.getTime() )
                 .gameMode( replay == null || replay.getAttributesEvents() == null ? null : replay.getAttributesEvents().getGameMode() )
                 .format( repProc.getFormat() )
-                .oneVsOne( LarvaGameKinds.isOneVsOne( repProc.getFormat() ) )
+                .oneVsOne( LarvaGameKinds.isOneVsOne( repProc.getFormat() ) ).archon( isArchonGame( details ) )
                 .ladder( LarvaGameKinds.isLadder( replay == null || replay.getAttributesEvents() == null ? null : replay.getAttributesEvents().getGameMode() ) )
                 .lengthLoops( loops == null ? 0 : loops.intValue() ).fullParse( false )
                 .diagnosticFlags( Collections.singletonList( FLAG_METADATA_ONLY ) );
         for ( final IPlayer player : zergPlayersOf( details ) ) {
             final PlayerInput input = newPlayerInput( details, player );
             game.addZergPlayer( new LarvaAggregationPlayerRecord.Builder().identityKey( input.identityKey ).toonString( input.toonString )
-                    .name( input.name ).race( input.race ).opponentRace( input.opponentRace )
+                    .name( input.name ).team( input.team ).race( input.race ).opponentRace( input.opponentRace )
                 .matchup( LarvaGameKinds.matchupOf( input.opponentRace ) ).build() );
         }
         addTerranProtossPlayers( game, details, null, null );
@@ -273,7 +308,8 @@ final class LarvaAggregationRecordBuilder {
         final PlayerInput input = new PlayerInput();
         input.name = player.getName();
         input.race = player.getRace();
-        input.identityKey = buildIdentityKey( player.getToon(), player.getName() );
+        input.identityKey = identityKeyOf( player );
+        input.team = player instanceof ArchonTeamPlayer;
         input.toonString = player.getToon() == null ? null : player.getToon().toString();
         input.opponentRace = findOneVsOneOpponentRace( details, player );
         return input;

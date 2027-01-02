@@ -23,6 +23,9 @@ public final class LarvaAggregationPlayerRecord {
 
     private final String name;
 
+    /** Epic 37: the player is an archon team. */
+    private final boolean team;
+
     private final IRace race;
 
     private final IRace opponentRace;
@@ -70,6 +73,7 @@ public final class LarvaAggregationPlayerRecord {
         identityKey = b.identityKey;
         toonString = b.toonString;
         name = b.name;
+        team = b.team;
         race = b.race;
         opponentRace = b.opponentRace;
         matchup = b.matchup;
@@ -105,6 +109,11 @@ public final class LarvaAggregationPlayerRecord {
     /** @return player name in this replay */
     public String getName() {
         return name;
+    }
+
+    /** @return true if more than one person plays the player (Epic 37); the identity key is then that of all partners */
+    public boolean isTeam() {
+        return team;
     }
 
     /** @return player race (Zerg for every record built from a replay) */
@@ -284,6 +293,8 @@ public final class LarvaAggregationPlayerRecord {
 
         private boolean missingPhaseTable;
 
+        private boolean team;
+
         public Builder identityKey( final String identityKey ) {
             this.identityKey = identityKey;
             return this;
@@ -291,6 +302,12 @@ public final class LarvaAggregationPlayerRecord {
 
         public Builder toonString( final String toonString ) {
             this.toonString = toonString;
+            return this;
+        }
+
+        /** Epic 37: the player is an archon team. */
+        public Builder team( final boolean team ) {
+            this.team = team;
             return this;
         }
 

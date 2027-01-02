@@ -56,13 +56,16 @@ public final class LarvaFilterSummary {
     /**
      * @return text like {@code selected 6 · eligible 3 · excluded: not 1v1 0, non-ladder 2, < 4 min 1, no Zerg 0, failed to parse 0}; the
      *         filter's reason follows the filter ({@code ladder 2} for Customs) and the race reason names the races
-     *         ({@code no Zerg or Terran 0})
+     *         ({@code no Zerg or Terran 0}). Archon games are named only if there are some; an Archon run (Epic 37) starts with
+     *         {@code not archon 2} and looks for teams ({@code no Zerg team 0})
      */
     public String toText() {
         final LarvaEligibility filtered = options.getFilter().exclusion();
-        return "selected " + getSelected() + " · eligible " + getEligible() + " · excluded: not 1v1 " + getCount( LarvaEligibility.NOT_1V1 )
-                + ", " + filtered.getLabel() + " " + getCount( filtered ) + ", < 4 min " + getCount( LarvaEligibility.TOO_SHORT ) + ", no "
-                + options.racesText() + " " + getCount( LarvaEligibility.NO_TARGET_RACE ) + ", failed to parse "
+        final int archon = getCount( LarvaEligibility.ARCHON );
+        return "selected " + getSelected() + " · eligible " + getEligible() + " · excluded: " + ( archon == 0 ? "" : "archon " + archon + ", " )
+                + ( options.isArchon() ? "" : "not 1v1 " + getCount( LarvaEligibility.NOT_1V1 ) + ", " ) + filtered.getLabel() + " "
+                + getCount( filtered ) + ", < 4 min " + getCount( LarvaEligibility.TOO_SHORT ) + ", no " + options.racesText()
+                + ( options.isArchon() ? " team " : " " ) + getCount( LarvaEligibility.NO_TARGET_RACE ) + ", failed to parse "
                 + getCount( LarvaEligibility.FAILED_TO_PARSE );
     }
 

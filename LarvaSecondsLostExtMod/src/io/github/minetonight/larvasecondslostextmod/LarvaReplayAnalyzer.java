@@ -34,6 +34,7 @@ import hu.scelightapi.sc2.rep.model.trackerevents.ITrackerEvents;
 import hu.scelightapi.util.type.IXString;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -557,18 +558,18 @@ public class LarvaReplayAnalyzer {
             final LarvaRace race = user == null ? null : raceByPlayerName.get( user.getName() );
             if ( race == null || !race.isTerranOrProtoss() )
                 continue;
-            for ( int userId = 0; userId < usersByUserId.length; userId++ )
-                if ( usersByUserId[ userId ] == user ) {
-                    final List< LarvaPlayerResourceSnapshot > snapshots = snapshotsByName.get( user.getName() );
-                    // the analysis stops at the game's end for the player, not on the victory screen (F-22)
-                    final List< int[] > supplySamples = supplySamplesOf( snapshots );
-                    final int playerEndLoop = TerranProtossReplayAnalyzer.endLoopOf(
-                            TerranProtossReplayAnalyzer.leaveLoopOf( gameEventArray, userId, replayEndLoop ), supplySamples );
-                    players.add( new TerranProtossReplayAnalyzer.Player( playerId, userId, race,
-                            LarvaPhaseIntervalResolver.resolve( snapshots, playerEndLoop ), supplySamples, playerEndLoop,
-                            opponentRaceOf( raceByPlayerName, user.getName() ) ) );
-                    nameByPlayerId.put( Integer.valueOf( playerId ), user.getName() );
-                }
+            final int[] userIds = userIdsOf( usersByUserId, user );
+            if ( userIds.length == 0 )
+                continue;
+            final List< LarvaPlayerResourceSnapshot > snapshots = snapshotsByName.get( user.getName() );
+            // the analysis stops at the game's end for the player, not on the victory screen (F-22)
+            final List< int[] > supplySamples = supplySamplesOf( snapshots );
+            final int playerEndLoop = TerranProtossReplayAnalyzer.endLoopOf(
+                    TerranProtossReplayAnalyzer.leaveLoopOf( gameEventArray, userIds, replayEndLoop ), supplySamples );
+            players.add( new TerranProtossReplayAnalyzer.Player( playerId, userIds, race,
+                    LarvaPhaseIntervalResolver.resolve( snapshots, playerEndLoop ), supplySamples, playerEndLoop,
+                    opponentRaceOf( raceByPlayerName, user.getName() ) ) );
+            nameByPlayerId.put( Integer.valueOf( playerId ), user.getName() );
         }
         if ( players.isEmpty() )
             return byName;
@@ -600,24 +601,26 @@ public class LarvaReplayAnalyzer {
         final ResearchCommandCollector commands = new ResearchCommandCollector( table );
         final Map< Integer, Integer > userIdByPlayerId = new LinkedHashMap<>();
         final List< ReplayCommandStream.Listener > listeners = new ArrayList<>();
+        final List< int[] > userIdsByPlayer = new ArrayList<>();
         for ( int playerId = 0; usersByPlayerId != null && playerId < usersByPlayerId.length; playerId++ ) {
             final IUser user = usersByPlayerId[ playerId ];
             if ( user == null || raceByPlayerName.get( user.getName() ) != LarvaRace.ZERG )
                 continue;
-            for ( int userId = 0; usersByUserId != null && userId < usersByUserId.length; userId++ )
-                if ( usersByUserId[ userId ] == user ) {
-                    userIdByPlayerId.put( Integer.valueOf( playerId ), Integer.valueOf( userId ) );
-                    listeners.add( commands.commandListener( userId ) );
-                }
+            final int[] userIds = userIdsOf( usersByUserId, user );
+            if ( userIds.length == 0 )
+                continue;
+            userIdsByPlayer.add( userIds );
+            userIdByPlayerId.put( Integer.valueOf( playerId ), Integer.valueOf( userIds[ 0 ] ) );
+            listeners.add( commands.commandListener( userIds[ 0 ] ) );
         }
         if ( !listeners.isEmpty() )
-            ReplayCommandStream.read( gameEventArray, deaths, new ReplayCommandStream.Listener() {
+            ReplayCommandStream.read( gameEventArray, deaths, ReplayCommandStream.ofPlayers( userIdsByPlayer, new ReplayCommandStream.Listener() {
                 @Override
                 public void onCommand( final ReplayCommandStream.Command command ) {
                     for ( final ReplayCommandStream.Listener listener : listeners )
                         listener.onCommand( command );
                 }
-            } );
+            } ) );
         for ( int playerId = 0; usersByPlayerId != null && playerId < usersByPlayerId.length; playerId++ ) {
             final IUser user = usersByPlayerId[ playerId ];
             if ( user == null || raceByPlayerName.get( user.getName() ) != LarvaRace.ZERG || byName.containsKey( user.getName() ) )
@@ -628,6 +631,16 @@ public class LarvaReplayAnalyzer {
                     replayEndLoop, table, baseBuild, ChronoWindows.none() ) );
         }
         return byName;
+    }
+
+    /** @return the ids of everyone who plays the player: one, several in archon mode (Epic 37), none for a computer player */
+    private static int[] userIdsOf( final IUser[] usersByUserId, final IUser player ) {
+        int count = 0;
+        final int[] userIds = new int[ usersByUserId == null ? 0 : usersByUserId.length ];
+        for ( int userId = 0; userId < userIds.length; userId++ )
+            if ( usersByUserId[ userId ] == player )
+                userIds[ count++ ] = userId;
+        return Arrays.copyOf( userIds, count );
     }
 
     /** @return the race of the other player of a 1v1 */
@@ -1123,7 +1136,8 @@ public class LarvaReplayAnalyzer {
     private HatcheryState getOrCreateHatcheryState( final IRepProcessor repProc, final Map< Integer, HatcheryState > hatcheryByTag, final int hatcheryTag ) {
         HatcheryState hatcheryState = hatcheryByTag.get( Integer.valueOf( hatcheryTag ) );
         if ( hatcheryState == null ) {
-            hatcheryState = new HatcheryState( hatcheryTag, repProc.getTagTransformation().tagToString( hatcheryTag ) );
+            hatcheryState = new HatcheryState( hatcheryTag, repProc.getTagTransformation() == null ? String.valueOf( hatcheryTag )
+                    : repProc.getTagTransformation().tagToString( hatcheryTag ) );
             hatcheryByTag.put( Integer.valueOf( hatcheryTag ), hatcheryState );
         }
 

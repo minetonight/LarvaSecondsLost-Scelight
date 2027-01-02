@@ -5,6 +5,7 @@ import static org.junit.Assert.assertTrue;
 
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.EnumSet;
@@ -267,5 +268,26 @@ public class LarvaTrackedPlayerSelectorTest {
         assertEquals( 3, selector.select( games, races( LarvaRace.TERRAN ) ).get( 0 ).getGameCount() );
         assertEquals( Collections.singletonList( "x400.SC2Replay (Clem)" ), selector.listMissingPhaseTable( games, races( LarvaRace.TERRAN ) ) );
         assertTrue( selector.listMissingPhaseTable( games, races( LarvaRace.ZERG ) ).isEmpty() );
+    }
+
+    private static LarvaAggregationPlayerRecord team( final String name, final String... accounts ) {
+        return new LarvaAggregationPlayerRecord.Builder().identityKey( LarvaAggregationRecordBuilder.buildTeamIdentityKey( Arrays.asList( accounts ) ) )
+                .name( name ).team( true ).build();
+    }
+
+    @Test
+    public void anArchonRunTracksTeamsByTheirPeople() {
+        final LarvaAggregationPlayerRecord solo = new LarvaAggregationPlayerRecord.Builder().identityKey( "2-S2-1-9" ).name( "Solo" ).build();
+        final List< LarvaAggregationGameRecord > games = new ArrayList<>();
+        for ( int i = 0; i < 3; i++ )
+            games.add( gameWith( 100 + i, team( "Ann + Bo", "2-S2-1-1", "2-S2-1-2" ), solo ) );
+        games.add( gameWith( 200, team( "Bo2 + Ann", "2-S2-1-2", "2-S2-1-1" ), solo ) ); // renamed, other lobby order
+        games.add( gameWith( 300, team( "Ann + Cy", "2-S2-1-1", "2-S2-1-3" ), solo ) ); // another partner
+        final List< LarvaTrackedPlayer > tracked = selector.select( games, new LarvaMultiAnalysisOptions( EnumSet.of( LarvaRace.ZERG ),
+                LarvaGameKindFilter.ARCHON ) );
+        assertEquals( 1, tracked.size() );
+        assertEquals( "the newest name", "Bo2 + Ann", tracked.get( 0 ).getDisplayName() );
+        assertEquals( 4, tracked.get( 0 ).getGameCount() );
+        assertEquals( "Bo2 + Ann (EU)", LarvaRegionNames.withRegionSuffix( "Bo2 + Ann", tracked.get( 0 ).getIdentityKey() ) );
     }
 }

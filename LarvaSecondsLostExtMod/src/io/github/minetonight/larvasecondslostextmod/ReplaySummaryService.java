@@ -14,6 +14,7 @@ import hu.scelightapi.sc2.rep.repproc.IRepProcessor;
 import hu.scelightapi.sc2.rep.repproc.IUser;
 import hu.scelightapi.service.IFactory;
 import hu.scelightapibase.service.log.ILogger;
+import io.github.minetonight.larvasecondslostextmod.archon.ArchonAwareParserEngine;
 
 import java.awt.Color;
 import java.io.IOException;
@@ -37,7 +38,7 @@ public class ReplaySummaryService {
     /** Fallback mode description for Epic 2. */
     private static final String FALLBACK_INTEGRATION_MODE = "Module-owned replay diagnostics page (fallback replay-view surface)";
 
-    /** Message of the exception for a replay that Scelight cannot parse (null processor, e.g. Archon or 3+ player games). */
+    /** Message of the exception for a replay that Scelight cannot parse (null processor, e.g. some games of 3 or more players; archon games are repaired by {@link ArchonAwareParserEngine}). */
     static final String MESSAGE_COULD_NOT_PARSE = "Scelight could not parse the replay file.";
 
     /** Date formatter for replay end time. */
@@ -82,7 +83,7 @@ public class ReplaySummaryService {
         if ( logger == null )
             throw new IllegalArgumentException( "Logger is required." );
         this.factory = factory;
-        this.repParserEngine = repParserEngine;
+        this.repParserEngine = new ArchonAwareParserEngine( repParserEngine );
         this.logger = logger;
         larvaReplayAnalyzer = new LarvaReplayAnalyzer( factory );
         timelineModelBuilder = new LarvaTimelineModelBuilder();

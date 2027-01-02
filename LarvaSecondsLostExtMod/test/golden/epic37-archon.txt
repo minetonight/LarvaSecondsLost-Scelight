@@ -1,0 +1,15 @@
+#player,file,playerId,race,people,opponentRace,end,mmr,hatcheries,injects,casts,trained,warpIns,research,supplyBlocks
+player,archon-dc1-00797.SC2Replay,1,TERRAN,2,PROTOSS,10601,,,,MULE=8;SCAN=1,91,0,4,2
+player,archon-dc1-00797.SC2Replay,2,PROTOSS,2,TERRAN,10601,,,,CHRONO_BOOST=14,58,15,4,1
+player,archon-dc1-01891.SC2Replay,1,ZERG,1,TERRAN,14675,,5,27,,,,5,3
+player,archon-dc1-01891.SC2Replay,2,TERRAN,3,ZERG,14640,,,,MULE=12;SCAN=6,199,0,9,3
+player,archon-dc1-02249.SC2Replay,1,TERRAN,1,TERRAN,12488,,,,MULE=13;SCAN=3,152,0,7,6
+player,archon-dc1-02249.SC2Replay,2,TERRAN,2,TERRAN,12488,,,,MULE=12;SUPPLY_DROP=1,131,0,4,4
+player,archon-dc1-03544.SC2Replay,1,ZERG,2,TERRAN,17740,,8,55,,,,16,6
+player,archon-dc1-03544.SC2Replay,2,TERRAN,1,ZERG,17740,,,,MULE=19;SCAN=7;SUPPLY_DROP=1,248,0,11,5
+player,archon-dc1-04754.SC2Replay,1,ZERG,2,PROTOSS,15057,,4,30,,,,8,3
+player,archon-dc1-04754.SC2Replay,2,PROTOSS,1,ZERG,15057,,,,,,,,
+player,archon-dc1-05054.SC2Replay,1,PROTOSS,2,TERRAN,15328,,,,CHRONO_BOOST=13;STRATEGIC_RECALL=1;ENERGY_RECHARGE=1,95,42,6,4
+player,archon-dc1-05054.SC2Replay,2,TERRAN,2,PROTOSS,15328,,,,MULE=13;SCAN=7,168,0,5,6
+player,archon-dc1-06948.SC2Replay,1,TERRAN,2,ZERG,14523,,,,MULE=17;SCAN=3;SUPPLY_DROP=2,220,0,9,0
+player,archon-dc1-06948.SC2Replay,2,ZERG,2,TERRAN,14523,,8,28,,,,6,3

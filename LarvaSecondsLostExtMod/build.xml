@@ -884,6 +884,42 @@
         <copy file="${goldenDifferenceActual}" tofile="${goldenDifferenceFile}" overwrite="true" />
     </target>
 
+    <!-- Epic 37 (S06): what every player of an archon game did, over benchmark-data/archon-fixtures; Scelight's own processor fails on two
+         of the replays (needs Scelight and Java 8). Run: ant TEST_GOLDEN_ARCHON.
+         Regenerate: ant GOLDEN_ARCHON_REGENERATE, review the diff, commit manually.
+    -->
+    <property name="goldenArchonFile" value="${testFolder}/golden/epic37-archon.txt" />
+    <property name="goldenArchonActual" value="${testBinFolder}/epic37-archon.actual.txt" />
+
+    <target name="GOLDEN_ARCHON_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the players of the archon fixture replays into bin-test.">
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaArchonDumpCli" fork="true" failonerror="true"
+              output="${goldenArchonActual}" error="${testBinFolder}/epic37-archon.stderr.txt">
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--replays" />
+            <arg value="${repoFolder}/benchmark-data/archon-fixtures" />
+        </java>
+    </target>
+
+    <target name="TEST_GOLDEN_ARCHON" depends="GOLDEN_ARCHON_RUN" description="Diffs the players of the archon fixtures against test/golden/epic37-archon.txt (needs Scelight and Java 8).">
+        <condition property="goldenArchonMatches">
+            <filesmatch file1="${goldenArchonFile}" file2="${goldenArchonActual}" />
+        </condition>
+        <fail message="Archon games differ from the golden: diff ${goldenArchonFile} ${goldenArchonActual}" unless="goldenArchonMatches" />
+        <echo>Archon games match the golden.</echo>
+    </target>
+
+    <target name="GOLDEN_ARCHON_REGENERATE" depends="GOLDEN_ARCHON_RUN" description="Overwrites the archon golden with the current dump (review and commit manually).">
+        <copy file="${goldenArchonActual}" tofile="${goldenArchonFile}" overwrite="true" />
+    </target>
+
     <target name="BUILD_RELEASE" depends="PACKAGE_RELEASE,CHECK_RELEASE" description="Creates a release and deployment of the external module, then checks it." />
 
     <target name="PACKAGE_RELEASE" depends="COMPILE" description="Creates a release and deployment of the external module (no checks; use BUILD_RELEASE).">

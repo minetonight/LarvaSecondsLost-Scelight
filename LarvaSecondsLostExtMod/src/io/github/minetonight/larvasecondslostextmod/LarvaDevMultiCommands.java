@@ -14,7 +14,7 @@ import java.util.Locale;
  * E17-S12 dev commands for the batch runner; they replace the S02 spike commands and are also used by S14.
  *
  * <ul>
- * <li>{@code multi-run <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed] [noprefilter]}: starts a background
+ * <li>{@code multi-run <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed|archon] [noprefilter]}: starts a background
  * run (a folder is scanned non-recursively for {@code *.SC2Replay}, sorted by name; a list file has one path per line). Returns at once.
  * The former {@code ladderOnly=false} still means {@code filter=mixed}.</li>
  * <li>{@code multi-cancel}: cancels the current run (latency is reported by {@code multi-state}).</li>
@@ -55,7 +55,7 @@ final class LarvaDevMultiCommands {
             LarvaDevCommandResult run( final List< String > args ) throws IOException {
                 final LarvaMultiAnalysisOptions options = args.isEmpty() ? null : parseOptions( args.subList( 1, args.size() ) );
                 if ( options == null )
-                    return LarvaDevCommandResult.fail( "usage: multi-run <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed] [noprefilter]" );
+                    return LarvaDevCommandResult.fail( "usage: multi-run <dir|listFile|replay> [races=zerg[,terran]] [filter=ladder|customs|mixed|archon] [noprefilter]" );
                 final List< Path > files = resolveFiles( Paths.get( args.get( 0 ) ) );
                 if ( files.isEmpty() )
                     return LarvaDevCommandResult.fail( "no replay files found for " + args.get( 0 ) );
@@ -66,7 +66,7 @@ final class LarvaDevMultiCommands {
     }
 
     /**
-     * Reads the run options of the dev commands: {@code races=zerg,terran}, {@code filter=ladder|customs|mixed}, and the former
+     * Reads the run options of the dev commands: {@code races=zerg,terran}, {@code filter=ladder|customs|mixed|archon}, and the former
      * {@code ladderOnly=true|false} or a bare {@code true|false} (false: Mixed). Other words (such as {@code noprefilter}) are skipped.
      *
      * @return the options, {@link LarvaMultiAnalysisOptions#DEFAULT} for none; null for a bad value

@@ -28,6 +28,8 @@ public final class LarvaAggregationGameRecord {
 
     private final boolean oneVsOne;
 
+    private final boolean archon;
+
     private final boolean ladder;
 
     private final int lengthLoops;
@@ -47,6 +49,7 @@ public final class LarvaAggregationGameRecord {
         gameMode = b.gameMode;
         format = b.format;
         oneVsOne = b.oneVsOne;
+        archon = b.archon;
         ladder = b.ladder;
         lengthLoops = b.lengthLoops;
         fullParse = b.fullParse;
@@ -81,6 +84,11 @@ public final class LarvaAggregationGameRecord {
      */
     public boolean isOneVsOne() {
         return oneVsOne;
+    }
+
+    /** @return true for a game between two players of which at least one is an archon team (Epic 37); such a game is not a 1v1 here */
+    public boolean isArchon() {
+        return archon;
     }
 
     /** @return <code>true</code> if the game mode is a ladder (AMM) game; <code>false</code> for null or unknown modes */
@@ -126,6 +134,8 @@ public final class LarvaAggregationGameRecord {
 
         private boolean oneVsOne;
 
+        private boolean archon;
+
         private boolean ladder;
 
         private int lengthLoops;
@@ -160,6 +170,12 @@ public final class LarvaAggregationGameRecord {
 
         public Builder oneVsOne( final boolean oneVsOne ) {
             this.oneVsOne = oneVsOne;
+            return this;
+        }
+
+        /** Epic 37: a game between two players of which at least one is an archon team. */
+        public Builder archon( final boolean archon ) {
+            this.archon = archon;
             return this;
         }
 

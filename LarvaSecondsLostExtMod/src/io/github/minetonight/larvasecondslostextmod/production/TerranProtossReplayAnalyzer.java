@@ -38,7 +38,11 @@ public final class TerranProtossReplayAnalyzer {
 
         final int playerId;
 
+        /** The player's user id; the first partner's in archon mode. */
         final int userId;
+
+        /** All user ids of the player: more than one in archon mode (Epic 37). */
+        final int[] userIds;
 
         final LarvaRace race;
 
@@ -83,10 +87,17 @@ public final class TerranProtossReplayAnalyzer {
         /** @param opponentRace the other player's race: the matchup's bucket (Epic 24: every T/P matchup is ranked) */
         public Player( final int playerId, final int userId, final LarvaRace race, final Map< LarvaGamePhase, LarvaPhaseInterval > phases,
                 final List< int[] > supplySamples, final int endLoop, final LarvaRace opponentRace ) {
+            this( playerId, new int[] { userId }, race, phases, supplySamples, endLoop, opponentRace );
+        }
+
+        /** @param userIds the user ids of everyone who plays the player (archon mode: several) */
+        public Player( final int playerId, final int[] userIds, final LarvaRace race, final Map< LarvaGamePhase, LarvaPhaseInterval > phases,
+                final List< int[] > supplySamples, final int endLoop, final LarvaRace opponentRace ) {
             this.opponentRace = opponentRace;
             this.endLoop = endLoop;
             this.playerId = playerId;
-            this.userId = userId;
+            this.userIds = userIds.clone();
+            this.userId = userIds[ 0 ];
             this.race = race;
             this.phases = phases;
             this.supplySamples = supplySamples;
@@ -142,7 +153,9 @@ public final class TerranProtossReplayAnalyzer {
         final List< ReplayCommandStream.Listener > listeners = new ArrayList<>();
         listeners.add( structures.landCommandListener() );
         final ResearchCommandCollector researchCommands = new ResearchCommandCollector( TrainTimeTable.packaged() );
+        final List< int[] > userIdsByPlayer = new ArrayList<>();
         for ( final Player player : players ) {
+            userIdsByPlayer.add( player.userIds );
             final TownhallCastCollector casts = new TownhallCastCollector();
             casts.collectMules( trackerEvents, player.playerId );
             castsByPlayerId.put( Integer.valueOf( player.playerId ), casts );
@@ -150,13 +163,13 @@ public final class TerranProtossReplayAnalyzer {
             listeners.add( warpIns.commandListener( player.userId ) );
             listeners.add( researchCommands.commandListener( player.userId ) );
         }
-        ReplayCommandStream.read( gameEvents, deaths, new ReplayCommandStream.Listener() {
+        ReplayCommandStream.read( gameEvents, deaths, ReplayCommandStream.ofPlayers( userIdsByPlayer, new ReplayCommandStream.Listener() {
             @Override
             public void onCommand( final ReplayCommandStream.Command command ) {
                 for ( final ReplayCommandStream.Listener listener : listeners )
                     listener.onCommand( command );
             }
-        } );
+        } ) );
         final SupplyEventCollector.Result supplyEvents = SupplyEventCollector.collect( trackerEvents );
         final int lastGameEventLoop = lastGameEventLoop( gameEvents );
         final TrainTimeTable table = TrainTimeTable.packaged();
@@ -286,6 +299,18 @@ public final class TerranProtossReplayAnalyzer {
                         && ( GAME_USER_LEAVE.equals( event.getName() ) || USER_LEAVE.equals( event.getName() ) ) )
                     return Math.min( event.getLoop(), replayEndLoop );
         return replayEndLoop;
+    }
+
+    /**
+     * @param userIds the user ids of everyone who plays the player
+     * @return the loop at which the last of them left ({@link #leaveLoopOf(IEvent[], int, int)}): an archon team plays on while one partner
+     *         is in the game (Epic 37, D-07)
+     */
+    public static int leaveLoopOf( final IEvent[] gameEvents, final int[] userIds, final int replayEndLoop ) {
+        int last = 0;
+        for ( final int userId : userIds )
+            last = Math.max( last, leaveLoopOf( gameEvents, userId, replayEndLoop ) );
+        return last;
     }
 
     /**

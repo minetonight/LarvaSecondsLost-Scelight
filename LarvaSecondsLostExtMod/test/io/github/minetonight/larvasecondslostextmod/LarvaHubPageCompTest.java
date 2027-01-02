@@ -170,6 +170,9 @@ public class LarvaHubPageCompTest {
         comp.setFilter( LarvaGameKindFilter.MIXED );
         assertEquals( LarvaGameKindFilter.MIXED, comp.getOptions().getFilter() );
         assertFalse( comp.getFilterRadio( LarvaGameKindFilter.CUSTOMS ).isSelected() );
+        comp.getFilterRadio( LarvaGameKindFilter.ARCHON ).doClick( 0 );
+        assertTrue( comp.getOptions().isArchon() );
+        assertEquals( "Archon", comp.getFilterRadio( LarvaGameKindFilter.ARCHON ).getText() );
     }
 
     @Test

@@ -12,6 +12,12 @@ public enum LarvaEligibility {
     /** The record is missing or the replay could not be parsed (set by the batch runner). */
     FAILED_TO_PARSE( "failed to parse" ),
 
+    /** Only with the "Archon" filter: no archon team plays, or more than two players do (Epic 37). */
+    NOT_ARCHON( "not archon" ),
+
+    /** An archon game, with every other filter: a team's numbers are not a person's (Epic 37, D-08). */
+    ARCHON( "archon" ),
+
     /** The replay is not a 1v1 game. */
     NOT_1V1( "not 1v1" ),
 

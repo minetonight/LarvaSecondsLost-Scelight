@@ -60,6 +60,11 @@ public final class LarvaMultiAnalysisOptions {
         return filter;
     }
 
+    /** @return true if the run looks at archon teams instead of people (Epic 37, D-08) */
+    public boolean isArchon() {
+        return filter == LarvaGameKindFilter.ARCHON;
+    }
+
     /** @return {@code Zerg}, {@code Zerg or Terran}: the races in a sentence */
     public String racesText() {
         final List< String > names = new ArrayList<>();

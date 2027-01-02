@@ -22,7 +22,7 @@ import java.util.TimeZone;
  *
  * <pre>
  * java ... io.github.minetonight.larvasecondslostextmod.LarvaMultiAnalysisCli --multi &lt;dir|listFile&gt; [--races zerg[,terran]]
- *          [--filter ladder|customs|mixed] [--all-modes] [--no-prefilter] [--view-model] [--scelight-app-dir &lt;path&gt;] [--debug] [--trace]
+ *          [--filter ladder|customs|mixed|archon] [--all-modes] [--no-prefilter] [--view-model] [--scelight-app-dir &lt;path&gt;] [--debug] [--trace]
  * </pre>
  *
  * <p>Default is the hub's start state: Zerg, ladder games (E23-S22). {@code --races} takes one or two target races; {@code --filter}
@@ -150,7 +150,7 @@ public final class LarvaMultiAnalysisCli {
             } else if ( FILTER.equals( arg ) ) {
                 cliArgs.filter = LarvaGameKindFilter.parse( requireValue( args, ++i, FILTER ) );
                 if ( cliArgs.filter == null )
-                    throw new IllegalArgumentException( FILTER + " takes ladder, customs or mixed." );
+                    throw new IllegalArgumentException( FILTER + " takes ladder, customs, mixed or archon." );
             }
             else if ( VIEW_MODEL.equals( arg ) )
                 cliArgs.viewModel = true;
@@ -179,7 +179,7 @@ public final class LarvaMultiAnalysisCli {
 
     private static void printUsage() {
         System.err.println( "Usage: java ... " + LarvaMultiAnalysisCli.class.getName()
-                + " --multi <dir|listFile> [--races zerg[,terran]] [--filter ladder|customs|mixed] [--all-modes] [--no-prefilter] [--view-model]"
+                + " --multi <dir|listFile> [--races zerg[,terran]] [--filter ladder|customs|mixed|archon] [--all-modes] [--no-prefilter] [--view-model]"
                 + " [--scelight-app-dir <path>] [--debug] [--trace]" );
     }
 

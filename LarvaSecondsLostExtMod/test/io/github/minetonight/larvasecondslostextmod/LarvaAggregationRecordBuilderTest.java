@@ -80,6 +80,13 @@ public class LarvaAggregationRecordBuilderTest {
     }
 
     @Test
+    public void aTeamsKeyIsItsPeopleInAnyOrder() {
+        final String key = LarvaAggregationRecordBuilder.buildTeamIdentityKey( Arrays.asList( "2-S2-1-9", "2-S2-1-10", "name:Bot" ) );
+        assertEquals( "2-S2-1-10+2-S2-1-9+name:Bot", key );
+        assertEquals( key, LarvaAggregationRecordBuilder.buildTeamIdentityKey( Arrays.asList( "name:Bot", "2-S2-1-9", "2-S2-1-10" ) ) );
+    }
+
+    @Test
     public void phaseDataIsCarriedThroughWithDisplayMs() {
         final LarvaPlayerPhaseTable t = table( 1000, 3000 );
         final LarvaAggregationRecordBuilder.PlayerInput in = input();

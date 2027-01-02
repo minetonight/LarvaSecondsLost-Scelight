@@ -1,7 +1,8 @@
 package io.github.minetonight.larvasecondslostextmod;
 
 /**
- * Which games a multi analysis takes (epic 23, 3.9; OQ-22; E23-S21): ladder games, every other game, or all. Not persisted.
+ * Which games a multi analysis takes (epic 23, 3.9; OQ-22; E23-S21): ladder games, every other game, all, or archon games (Epic 37).
+ * The first three take games between two people only. Not persisted.
  */
 public enum LarvaGameKindFilter {
 
@@ -12,7 +13,10 @@ public enum LarvaGameKindFilter {
     CUSTOMS( "Customs" ),
 
     /** All games. */
-    MIXED( "Mixed" );
+    MIXED( "Mixed" ),
+
+    /** Archon games between two players, ladder and custom alike; the players looked at are the teams (Epic 37, D-08). */
+    ARCHON( "Archon" );
 
     private final String label;
 
@@ -33,17 +37,25 @@ public enum LarvaGameKindFilter {
             case CUSTOMS :
                 return !ladderGame;
             case MIXED :
+            case ARCHON :
             default :
                 return true;
         }
     }
 
-    /** @return the exclusion reason of a game the filter rejects: non-ladder for Ladder, ladder for Customs */
+    /** @return the exclusion reason of a game the filter rejects: non-ladder for Ladder, ladder for Customs, not archon for Archon */
     public LarvaEligibility exclusion() {
-        return this == CUSTOMS ? LarvaEligibility.LADDER_GAME : LarvaEligibility.NON_LADDER;
+        switch ( this ) {
+            case CUSTOMS :
+                return LarvaEligibility.LADDER_GAME;
+            case ARCHON :
+                return LarvaEligibility.NOT_ARCHON;
+            default :
+                return LarvaEligibility.NON_LADDER;
+        }
     }
 
-    /** @return the filter of the label or the name, case ignored ({@code ladder}, {@code customs}, {@code mixed}); null for none */
+    /** @return the filter of the label or the name, case ignored ({@code ladder}, {@code customs}, {@code mixed}, {@code archon}); null for none */
     public static LarvaGameKindFilter parse( final String text ) {
         for ( final LarvaGameKindFilter filter : values() )
             if ( filter.name().equalsIgnoreCase( text ) )

@@ -85,15 +85,25 @@ public final class LarvaTrackedPlayerSelector {
         return result;
     }
 
-    /** @return the game's players of the target races: its Zerg players if Zerg is a target, then its Terran or Protoss player if a target */
+    /**
+     * @return the game's players of the target races: its Zerg players if Zerg is a target, then its Terran or Protoss player if a target;
+     *         with the Archon filter the teams among them only (Epic 37, D-08)
+     */
     static List< LarvaAggregationPlayerRecord > targetPlayers( final LarvaAggregationGameRecord game, final LarvaMultiAnalysisOptions options ) {
         final List< LarvaAggregationPlayerRecord > players = new ArrayList<>();
         if ( options.isTarget( LarvaRace.ZERG ) )
-            players.addAll( game.getZergPlayers() );
+            for ( final LarvaAggregationPlayerRecord player : game.getZergPlayers() )
+                if ( isLookedAt( player, options ) )
+                    players.add( player );
         for ( final LarvaAggregationPlayerRecord player : game.getTerranProtossPlayers() )
-            if ( options.isTarget( terranProtossRace( player ) ) )
+            if ( options.isTarget( terranProtossRace( player ) ) && isLookedAt( player, options ) )
                 players.add( player );
         return players;
+    }
+
+    /** @return false for a person who plays alone against an archon team, in a run over teams */
+    private static boolean isLookedAt( final LarvaAggregationPlayerRecord player, final LarvaMultiAnalysisOptions options ) {
+        return player.isTeam() || !options.isArchon();
     }
 
     /** @return the race of a record's Terran or Protoss player, by its matchup (TvZ, PvZ), which every such record has */

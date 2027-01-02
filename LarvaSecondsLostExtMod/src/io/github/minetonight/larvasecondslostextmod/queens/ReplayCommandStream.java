@@ -110,6 +110,12 @@ public final class ReplayCommandStream {
             return rawCmdIndex;
         }
 
+        /** @return this command as one of another user */
+        private Command byUser( final int otherUserId ) {
+            return otherUserId == userId ? this
+                    : new Command( loop, otherUserId, abilityId, commandId, flags, targetTag, x, y, selection, rawAbilLink, rawCmdIndex );
+        }
+
         /** @return unit tags of the active selection when the command was given */
         public int[] getSelection() {
             return selection.clone();
@@ -147,6 +153,29 @@ public final class ReplayCommandStream {
             if ( command != null )
                 listener.onCommand( command );
         }
+    }
+
+    /**
+     * Archon mode (Epic 37, D-07): partners select and bind control groups for themselves, but their commands are one player's.
+     *
+     * @param userIdsByPlayer the user ids of each player
+     * @param listener knows a player by the first of its user ids
+     * @return a listener for {@link #read} that hands the commands of every partner on under the player's first user id
+     */
+    public static Listener ofPlayers( final List< int[] > userIdsByPlayer, final Listener listener ) {
+        final Map< Integer, Integer > firstByUserId = new HashMap<>();
+        for ( final int[] userIds : userIdsByPlayer )
+            for ( int i = 1; i < userIds.length; i++ )
+                firstByUserId.put( Integer.valueOf( userIds[ i ] ), Integer.valueOf( userIds[ 0 ] ) );
+        if ( firstByUserId.isEmpty() )
+            return listener;
+        return new Listener() {
+            @Override
+            public void onCommand( final Command command ) {
+                final Integer first = firstByUserId.get( Integer.valueOf( command.userId ) );
+                listener.onCommand( first == null ? command : command.byUser( first.intValue() ) );
+            }
+        };
     }
 
     private void applyDeathsBefore( final int loop ) {

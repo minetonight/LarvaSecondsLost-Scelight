@@ -45,6 +45,15 @@ public class TerranProtossLeaveLoopTest {
         assertEquals( 25000, TerranProtossReplayAnalyzer.leaveLoopOf( events, 0, 25000 ) );
     }
 
+    /** E37-S03, D-07. */
+    @Test
+    public void anArchonTeamPlaysUntilItsLastPartnerLeaves() {
+        final IEvent[] events = { event( "GameUserLeave", 9000, 1 ), event( "GameUserLeave", 20000, 2 ), event( "GameUserLeave", 25000, 0 ) };
+        assertEquals( 20000, TerranProtossReplayAnalyzer.leaveLoopOf( events, new int[] { 1, 2 }, 25000 ) );
+        assertEquals( 9000, TerranProtossReplayAnalyzer.leaveLoopOf( events, new int[] { 1 }, 25000 ) );
+        assertEquals( "a partner who never left", 25000, TerranProtossReplayAnalyzer.leaveLoopOf( events, new int[] { 1, 3 }, 25000 ) );
+    }
+
     @Test
     public void olderBuildsNameItUserLeave() {
         assertEquals( 900, TerranProtossReplayAnalyzer.leaveLoopOf( new IEvent[] { event( "UserLeave", 900, 2 ) }, 2, 5000 ) );

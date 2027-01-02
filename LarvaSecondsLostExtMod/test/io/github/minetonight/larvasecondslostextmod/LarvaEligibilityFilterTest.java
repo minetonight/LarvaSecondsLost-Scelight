@@ -186,6 +186,58 @@ public class LarvaEligibilityFilterTest {
                 summarize( records, options( LarvaGameKindFilter.MIXED, LarvaRace.ZERG, LarvaRace.TERRAN ) ).toText() );
     }
 
+    /** An archon game between two players; not a 1v1 for the other filters. */
+    private static LarvaAggregationGameRecord archon( final boolean ladder, final int loops, final LarvaAggregationPlayerRecord zerg,
+            final LarvaAggregationPlayerRecord terranProtoss ) {
+        final LarvaAggregationGameRecord.Builder game = game( false, ladder, loops ).archon( true );
+        if ( zerg != null )
+            game.addZergPlayer( zerg );
+        if ( terranProtoss != null )
+            game.addTerranProtossPlayer( terranProtoss );
+        return game.build();
+    }
+
+    private static LarvaAggregationPlayerRecord team( final String key, final String name ) {
+        return new LarvaAggregationPlayerRecord.Builder().identityKey( key ).name( name ).team( true ).build();
+    }
+
+    @Test
+    public void archonGamesHaveTheirOwnFilter() {
+        final LarvaAggregationGameRecord ladder = archon( true, LONG, team( "1+2", "A + B" ), null );
+        final LarvaAggregationGameRecord custom = archon( false, LONG, team( "1+2", "A + B" ), null );
+        for ( final LarvaGameKindFilter kind : LarvaGameKindFilter.values() ) {
+            final LarvaEligibility expected = kind == LarvaGameKindFilter.ARCHON ? LarvaEligibility.ELIGIBLE : LarvaEligibility.ARCHON;
+            assertEquals( kind.name(), expected, filter.evaluate( ladder, options( kind, LarvaRace.ZERG ) ) );
+            assertEquals( kind.name(), expected, filter.evaluate( custom, options( kind, LarvaRace.ZERG ) ) );
+        }
+        final LarvaMultiAnalysisOptions archon = options( LarvaGameKindFilter.ARCHON, LarvaRace.ZERG );
+        assertEquals( LarvaEligibility.NOT_ARCHON, filter.evaluate( zerg( true, LONG ), archon ) );
+        assertEquals( "a team game", LarvaEligibility.NOT_ARCHON, filter.evaluate( game( false, true, LONG ).build(), archon ) );
+        assertEquals( LarvaEligibility.TOO_SHORT, filter.evaluate( archon( true, 100, team( "1+2", "A + B" ), null ), archon ) );
+        assertEquals( LarvaEligibility.FAILED_TO_PARSE, filter.evaluate( null, archon ) );
+    }
+
+    @Test
+    public void onlyTeamsOfATargetRaceMakeAnArchonGameEligible() {
+        final LarvaAggregationPlayerRecord protossTeam = LarvaTestFixtures.terranProtoss( "P + Q", LarvaRace.PROTOSS ).team( true ).build();
+        final LarvaAggregationGameRecord soloZerg = archon( false, LONG, player( "z", "Z" ), protossTeam );
+        assertEquals( LarvaEligibility.NO_TARGET_RACE, filter.evaluate( soloZerg, options( LarvaGameKindFilter.ARCHON, LarvaRace.ZERG ) ) );
+        assertEquals( LarvaEligibility.NO_TARGET_RACE, filter.evaluate( soloZerg, options( LarvaGameKindFilter.ARCHON, LarvaRace.TERRAN ) ) );
+        assertEquals( LarvaEligibility.ELIGIBLE, filter.evaluate( soloZerg, options( LarvaGameKindFilter.ARCHON, LarvaRace.PROTOSS ) ) );
+    }
+
+    @Test
+    public void theSummaryNamesArchonGamesOnlyIfThereAreSome() {
+        final List< LarvaAggregationGameRecord > records = new ArrayList<>();
+        records.add( zerg( true, LONG ) );
+        records.add( archon( true, LONG, team( "1+2", "A + B" ), null ) );
+        records.add( archon( false, LONG, player( "z", "Z" ), null ) );
+        assertEquals( "selected 3 · eligible 1 · excluded: archon 2, not 1v1 0, non-ladder 0, < 4 min 0, no Zerg 0, failed to parse 0",
+                summarize( records, ZERG_LADDER ).toText() );
+        assertEquals( "selected 3 · eligible 1 · excluded: not archon 1, < 4 min 0, no Zerg team 1, failed to parse 0",
+                summarize( records, options( LarvaGameKindFilter.ARCHON, LarvaRace.ZERG ) ).toText() );
+    }
+
     @Test
     public void emptySummaryIsAllZero() {
         final LarvaFilterSummary s = new LarvaFilterSummary.Builder().build();

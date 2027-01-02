@@ -10,7 +10,7 @@ import hu.scelightapibase.gui.comp.IPopupIcon;
 
 /**
  * E17-S05 and E23-S21 dev commands: {@code hub-state} (buttons, races, filter, section state, tooltip), {@code set-races zerg[,terran]},
- * {@code set-filter ladder|customs|mixed}, {@code toggle-multi [expand|collapse]} and {@code hub-league [<league> [<tier>]|clear]} (Epic 27,
+ * {@code set-filter ladder|customs|mixed|archon}, {@code toggle-multi [expand|collapse]} and {@code hub-league [<league> [<tier>]|clear]} (Epic 27,
  * S14: works without the hub content). All need the hub content, which Scelight creates
  * lazily when the hub is first shown ({@code select Larva}).
  */
@@ -122,7 +122,7 @@ final class LarvaDevHubCommands {
             LarvaDevCommandResult run( final List< String > args ) {
                 final LarvaGameKindFilter filter = args.size() == 1 ? LarvaGameKindFilter.parse( args.get( 0 ) ) : null;
                 if ( filter == null )
-                    return LarvaDevCommandResult.fail( "usage: set-filter <ladder|customs|mixed>" );
+                    return LarvaDevCommandResult.fail( "usage: set-filter <ladder|customs|mixed|archon>" );
                 final LarvaHubPageComp comp = module.getHubComp();
                 if ( comp == null )
                     return LarvaDevCommandResult.fail( NOT_CREATED );
