@@ -7,7 +7,7 @@
 | **Answered** | 2027-01-02, the maintainer, on OQ-1 to OQ-3: "5.1, shifting hue, tooltip with minerals and gas lost per player, per 7 seconds. implement the epic stories" |
 | **Release** | **5.1** (maintainer, 2027-01-02) |
 | **Stories** | [epic36-stories.md](epic36-stories.md) |
-| **Status** | Implemented 2027-01-02 (S01 to S06). 5.1 is committed in the Pages clone (15cb88e), waiting for the push (S07). |
+| **Status** | Done 2027-01-02: 5.1 released (pushed, smoke check OK). Open: the comparison with Scelight's chart by eye (§6). |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
 

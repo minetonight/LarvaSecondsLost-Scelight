@@ -4,8 +4,8 @@
 |---|---|
 | **Epic** | [prompts/epic36-army-losses.md](epic36-army-losses.md) (D-01 to D-11, F-1 to F-6) |
 | **Created** | 2027-01-02 |
-| **Status** | S01 to S06 done 2027-01-02. S07: 5.1 is committed in the Pages clone (15cb88e), waiting for the maintainer's push and the smoke check. |
-| **Commits** | 7e4e790 (S01 to S05), then the 5.1 release commit, on `epic36-army-losses` |
+| **Status** | Done 2027-01-02: 5.1 released (pushed, smoke check OK) |
+| **Commits** | 7e4e790 (S01 to S05), dd4ebca (5.1) |
 | **Precedence** | 1. the maintainer's decisions (epic §2) → 2. this file → 3. the rest of the epic |
 
 Written for the agents that implement Epic 36 and for the maintainer who reviews them afterwards.
@@ -44,7 +44,7 @@ Written for the agents that implement Epic 36 and for the maintainer who reviews
 | E36-S04 | Dump and golden of the three difference lanes | S | S02 | done |
 | E36-S05 | Help, legends, knowhow | S | S03 | done |
 | E36-S06 | Checks | S | S03 to S05 | done |
-| E36-S07 | Release | S | S06 | waiting for the push |
+| E36-S07 | Release | S | S06 | done |
 
 ## 2. Stories
 
@@ -137,4 +137,4 @@ On the light track every shade is at least 21 away. On the dark track the four d
 
 **Done when:** the smoke check is OK, and both files' Status say released.
 
-**Done:** prepared 2027-01-02: version, landing page, Changes line, manifest bullet and the landing Zerg screenshot (retaken with the new lane). `BUILD_RELEASE`'s check passed for LarvaSecondsLost-5.1.zip, and 5.1 is installed in the maintainer's Scelight. The maintainer confirmed on the same day; `PUBLISH_RELEASE` ran and the Pages clone has commit 15cb88e. Not done: push, smoke check, "released" commit.
+**Done:** 2027-01-02. Version, landing page, Changes line, manifest bullet and the landing Zerg screenshot (retaken with the new lane). `BUILD_RELEASE`'s check passed for LarvaSecondsLost-5.1.zip, and 5.1 is installed in the maintainer's Scelight. The maintainer confirmed on the same day; `PUBLISH_RELEASE` ran and the Pages clone has commit 15cb88e. Pushed by the maintainer, smoke check OK, all on 2027-01-02.
