@@ -7,7 +7,7 @@
 | **Answered** | 2027-01-02, the maintainer, on OQ-1 to OQ-3 (§4) |
 | **Release** | **5.2** |
 | **Stories** | [epic37-stories.md](epic37-stories.md) |
-| **Status** | Done 2027-01-02: 5.2 committed here and in the Pages clone; waits for the maintainer's push and the smoke check. |
+| **Status** | Done 2027-01-02: 5.2 released (pushed, smoke check OK) |
 
 Written for the agents that implement the epic and for the maintainer who reviews it.
 

@@ -4,8 +4,8 @@
 |---|---|
 | **Epic** | [prompts/epic37-archon-mode.md](epic37-archon-mode.md) (D-01 to D-10, F-1 to F-5) |
 | **Created** | 2027-01-02 |
-| **Status** | S01 to S08 done 2027-01-02; S09 waits for the maintainer's push and the smoke check |
-| **Commits** | d0b4d74 (S01 to S08), the 5.2 commit after it (S09) |
+| **Status** | Done 2027-01-02: 5.2 released (pushed, smoke check OK) |
+| **Commits** | d0b4d74 (S01 to S08), 1172d1a (S09) |
 | **Precedence** | 1. the maintainer's decisions (epic §2, §4) → 2. this file → 3. the rest of the epic |
 
 Written for the agents that implement Epic 37 and for the maintainer who reviews them afterwards.
@@ -31,7 +31,7 @@ Written for the agents that implement Epic 37 and for the maintainer who reviews
 | E37-S06 | Fixtures, dump and golden | S | S03, S04 | done |
 | E37-S07 | Help, knowhow | S | S05 | done |
 | E37-S08 | Checks | S | S03 to S07 | done |
-| E37-S09 | Release 5.2 | S | S08 | committed, not pushed |
+| E37-S09 | Release 5.2 | S | S08 | done |
 
 ## 2. Stories
 
@@ -131,4 +131,4 @@ Written for the agents that implement Epic 37 and for the maintainer who reviews
 
 **Done when:** the smoke check is OK, and both files' Status say released.
 
-**Done:** — (committed here and in the Pages clone 2027-01-02; push and smoke check are open)
+**Done:** 2027-01-02. Pages commit 0519d74, pushed by the maintainer; `SMOKE_CHECK_RELEASE` OK.
