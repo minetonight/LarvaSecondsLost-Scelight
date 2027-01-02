@@ -41,6 +41,12 @@ public class LarvaPlayerResourceSnapshot {
     /** Gas in the standing army at the snapshot, if known (Epic 28). */
     private final Integer armyGas;
 
+    /** Minerals of the army units lost since the start of the game, if known (Epic 36: Scelight's Army Resources Lost). */
+    private final Integer armyMineralsLost;
+
+    /** Gas of the army units lost since the start of the game, if known (Epic 36). */
+    private final Integer armyGasLost;
+
     /**
      * Creates a new player resource snapshot.
      *
@@ -77,8 +83,25 @@ public class LarvaPlayerResourceSnapshot {
     public LarvaPlayerResourceSnapshot( final String playerName, final int loop, final String timeLabel, final Integer mineralsCurrent,
             final Integer gasCurrent, final Integer foodUsed, final Integer foodMade, final Integer workersActiveCount,
             final Integer mineralsCollectionRate, final Integer gasCollectionRate, final Integer armyMinerals, final Integer armyGas ) {
+        this( playerName, loop, timeLabel, mineralsCurrent, gasCurrent, foodUsed, foodMade, workersActiveCount, mineralsCollectionRate,
+                gasCollectionRate, armyMinerals, armyGas, null, null );
+    }
+
+    /**
+     * Creates a snapshot with the army lost so far (Epic 36: the army losses difference lane).
+     *
+     * @param armyMineralsLost minerals of the army units lost since the start of the game ({@code mineralsLostArmy}); the game refunds
+     *            a cancelled warp-in through it, so it can fall and even be negative
+     * @param armyGasLost gas of the army units lost since the start of the game ({@code vespeneLostArmy})
+     */
+    public LarvaPlayerResourceSnapshot( final String playerName, final int loop, final String timeLabel, final Integer mineralsCurrent,
+            final Integer gasCurrent, final Integer foodUsed, final Integer foodMade, final Integer workersActiveCount,
+            final Integer mineralsCollectionRate, final Integer gasCollectionRate, final Integer armyMinerals, final Integer armyGas,
+            final Integer armyMineralsLost, final Integer armyGasLost ) {
         this.armyMinerals = armyMinerals;
         this.armyGas = armyGas;
+        this.armyMineralsLost = armyMineralsLost;
+        this.armyGasLost = armyGasLost;
         this.mineralsCollectionRate = mineralsCollectionRate;
         this.gasCollectionRate = gasCollectionRate;
         this.playerName = playerName;
@@ -141,6 +164,16 @@ public class LarvaPlayerResourceSnapshot {
     /** @return the gas in the standing army, or null */
     public Integer getArmyGas() {
         return armyGas;
+    }
+
+    /** @return the minerals of the army units lost since the start of the game, or null */
+    public Integer getArmyMineralsLost() {
+        return armyMineralsLost;
+    }
+
+    /** @return the gas of the army units lost since the start of the game, or null */
+    public Integer getArmyGasLost() {
+        return armyGasLost;
     }
 
 }

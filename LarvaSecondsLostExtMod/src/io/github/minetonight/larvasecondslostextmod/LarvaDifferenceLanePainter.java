@@ -5,9 +5,9 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 
 /**
- * Paints the supply and army value difference lanes of a player (Epic 28) under the Supply Management rail, in the layout of the income
- * difference lanes: thin lanes on 16 px rows, each a run of bordered rectangles in green (more than the opponent) or orange (less) over
- * the gray track, the label in the label column. Every sample window is a tooltip hotspot.
+ * Paints the supply, army value and army losses difference lanes of a player (Epic 28, Epic 36) under the Supply Management rail, in the layout of the income
+ * difference lanes: thin lanes on 16 px rows, each a run of bordered rectangles over the gray track, green when the player is better off than
+ * the opponent and orange when worse off (the losses lane runs on to indigo and to purple), the label in the label column. Every sample window is a tooltip hotspot.
  */
 final class LarvaDifferenceLanePainter {
 
@@ -73,8 +73,8 @@ final class LarvaDifferenceLanePainter {
         for ( final LarvaDifferenceLanesModel.Segment segment : lane.segments ) {
             final int startX = railLeft + x( segment.startMs, replayLengthMs, railWidth );
             final int width = Math.max( 1, railLeft + x( segment.endMs, replayLengthMs, railWidth ) - startX );
-            if ( segment.level.isFilled() )
-                LarvaRailStyle.paintBar( g, palette, startX, laneY, width, laneHeight, 0, palette.differenceColor( segment.level ) );
+            if ( segment.step != 0 )
+                LarvaRailStyle.paintBar( g, palette, startX, laneY, width, laneHeight, 0, palette.differenceColor( lane.kind, segment.step ) );
             if ( hotspots == null )
                 continue;
             for ( final LarvaDifferenceLanesModel.Hover hover : segment.hovers ) {
@@ -87,7 +87,7 @@ final class LarvaDifferenceLanePainter {
 
     /** @return the longest label that fits: {@code Army value difference}, {@code Army difference}, then {@code Army} */
     static String fit( final FontMetrics fm, final LarvaDifferenceLanesModel.Lane lane, final int width ) {
-        final String shortTitle = lane.kind.getTitle().split( " " )[ 0 ];
+        final String shortTitle = lane.kind.getShortTitle();
         for ( final String text : new String[] { lane.title, shortTitle + " difference" } )
             if ( fm.stringWidth( text ) <= width )
                 return text;

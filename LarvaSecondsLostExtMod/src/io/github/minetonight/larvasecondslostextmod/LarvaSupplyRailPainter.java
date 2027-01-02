@@ -13,8 +13,8 @@ import java.util.List;
  * Paints one player's Supply Management rail on the replay page (Epic 21, S07, sections 3.2, 3.3, 3.5) in the style of the hatchery
  * rails ({@link LarvaRailStyle}), outlined purple: four label lines; on top the thin provider lane (named "Overlords" like the inject
  * lane, "Depots" or "Pylons" for Terran and Protoss) with a bar per block-ending provider (no tooltip) and a tick where one was
- * killed; below it the rail with a bar per zone, colored by cause (hover: tooltip). In a 1v1 the supply and army value difference
- * lanes follow under the label lines ({@link LarvaDifferenceLanePainter}, Epic 28).
+ * killed; below it the rail with a bar per zone, colored by cause (hover: tooltip). In a 1v1 the supply, army value and army
+ * losses difference lanes follow under the label lines ({@link LarvaDifferenceLanePainter}, Epic 28, Epic 36).
  */
 final class LarvaSupplyRailPainter {
 

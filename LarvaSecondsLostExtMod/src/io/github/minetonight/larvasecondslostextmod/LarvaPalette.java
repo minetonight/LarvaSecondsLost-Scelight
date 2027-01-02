@@ -1,6 +1,6 @@
 package io.github.minetonight.larvasecondslostextmod;
 
-import io.github.minetonight.larvasecondslostextmod.difference.DifferenceLevel;
+import io.github.minetonight.larvasecondslostextmod.difference.DifferenceKind;
 import io.github.minetonight.larvasecondslostextmod.zergproduction.ZergCapacityLevel;
 import io.github.minetonight.larvasecondslostextmod.resources.IncomeDeltaLevel;
 import io.github.minetonight.larvasecondslostextmod.resources.ResourceBankLevel;
@@ -210,9 +210,15 @@ final class LarvaPalette {
 
     private final Color[] incomeDeltaLevels;
 
-    // ---- supply and army value difference lanes (Epic 28)
+    // ---- supply and army value difference lanes (Epic 28), army losses lane (Epic 36): per side, from the lightest shade
 
-    private final Color[] differenceLevels;
+    private final Color[] differenceAhead;
+
+    private final Color[] differenceBehind;
+
+    private final Color[] lossesAhead;
+
+    private final Color[] lossesBehind;
 
     // ---- Zerg production capacity lane (Epic 30)
 
@@ -296,9 +302,17 @@ final class LarvaPalette {
         // the same hues on both themes
         incomeDeltaLevels = new Color[] { new Color( 230, 81, 0 ), new Color( 255, 152, 0 ), new Color( 255, 204, 128 ), rail,
                 new Color( 165, 214, 167 ), new Color( 102, 187, 106 ), new Color( 46, 125, 50 ) };
-        // Epic 28 (D-14): four oranges for less supply or army, the track when even, then four greens; areas, the same on both themes
-        differenceLevels = new Color[] { new Color( 191, 54, 12 ), new Color( 245, 124, 0 ), new Color( 255, 167, 38 ), new Color( 255, 214, 153 ),
-                rail, new Color( 190, 225, 192 ), new Color( 129, 199, 132 ), new Color( 56, 142, 60 ), new Color( 27, 94, 32 ) };
+        // Epic 28 (D-14): four greens for more supply or army, four oranges for less; areas, the same on both themes
+        differenceAhead = new Color[] { new Color( 190, 225, 192 ), new Color( 129, 199, 132 ), new Color( 56, 142, 60 ), new Color( 27, 94, 32 ) };
+        differenceBehind = new Color[] { new Color( 255, 214, 153 ), new Color( 255, 167, 38 ), new Color( 245, 124, 0 ), new Color( 191, 54, 12 ) };
+        // Epic 36 (D-06): ten shades per side; the hue shifts (green, teal, blue, indigo; orange, red, purple) so that neighbours stay at
+        // least 7 apart (CIEDE2000; ten shades of one hue are 5 to 9 apart); the same on both themes
+        lossesAhead = new Color[] { new Color( 196, 230, 191 ), new Color( 147, 202, 146 ), new Color( 94, 175, 105 ), new Color( 24, 156, 113 ),
+                new Color( 0, 138, 129 ), new Color( 0, 122, 142 ), new Color( 0, 105, 159 ), new Color( 0, 84, 158 ), new Color( 0, 63, 138 ),
+                new Color( 16, 42, 116 ) };
+        lossesBehind = new Color[] { new Color( 255, 217, 164 ), new Color( 251, 185, 105 ), new Color( 245, 150, 46 ), new Color( 233, 115, 25 ),
+                new Color( 217, 80, 26 ), new Color( 200, 47, 41 ), new Color( 179, 22, 58 ), new Color( 153, 4, 70 ), new Color( 124, 0, 81 ),
+                new Color( 90, 7, 86 ) };
         // Epic 30: no fill without income left for larva, five oranges from deep (under 40%) to light (85% to 95%), the track when even,
         // then five greens from light to deep (over 200%); the difference lanes' hues with one more shade per side, the same on both themes
         zergCapacityLevels = new Color[] { rail, new Color( 191, 54, 12 ), new Color( 230, 81, 0 ), new Color( 245, 124, 0 ),
@@ -326,9 +340,18 @@ final class LarvaPalette {
         return incomeDeltaLevels[ level.ordinal() ];
     }
 
-    /** @return the supply or army value difference lane's color of the shade (the track when even) */
-    Color differenceColor( final DifferenceLevel level ) {
-        return differenceLevels[ level.ordinal() ];
+    /**
+     * @param step the shade, see {@link DifferenceKind#step(long)}
+     * @return the difference lane's color of the shade (the track when even)
+     */
+    Color differenceColor( final DifferenceKind kind, final int step ) {
+        if ( Math.abs( step ) > kind.getSteps() )
+            throw new IllegalArgumentException( kind + " has " + kind.getSteps() + " shades per side, not " + step );
+        if ( step == 0 )
+            return rail;
+        final boolean losses = kind == DifferenceKind.ARMY_LOSSES;
+        final Color[] shades = step > 0 ? ( losses ? lossesAhead : differenceAhead ) : losses ? lossesBehind : differenceBehind;
+        return shades[ Math.abs( step ) - 1 ];
     }
 
     /** @return the Production capacity lane's color of the shade (the track when even or without income left for larva) */

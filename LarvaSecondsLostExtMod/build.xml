@@ -846,6 +846,44 @@
         <copy file="${goldenZergCapacityActual}" tofile="${goldenZergCapacityFile}" overwrite="true" />
     </target>
 
+    <!-- Epic 36 (S04): the supply, army value and army losses difference lanes of the fixture replays, over
+         benchmark-data/queensMoved, injectsQueued and tp-fixtures (needs Scelight and Java 8). Run: ant TEST_GOLDEN_DIFFERENCE.
+         Regenerate: ant GOLDEN_DIFFERENCE_REGENERATE, review the diff, commit manually.
+    -->
+    <property name="goldenDifferenceFile" value="${testFolder}/golden/epic36-difference.txt" />
+    <property name="goldenDifferenceActual" value="${testBinFolder}/epic36-difference.actual.txt" />
+
+    <target name="GOLDEN_DIFFERENCE_RUN" depends="COMPILE,REQUIRE_SCELIGHT_FOLDER" description="Dumps the supply and army difference lanes of the fixture replays into bin-test.">
+        <mkdir dir="${testBinFolder}" />
+        <java jvm="${golden.java}" classname="io.github.minetonight.larvasecondslostextmod.LarvaDifferenceDumpCli" fork="true" failonerror="true"
+              output="${goldenDifferenceActual}" error="${testBinFolder}/epic36-difference.stderr.txt">
+            <classpath>
+                <pathelement location="${binFolder}" />
+                <pathelement location="${extModApiJar}" />
+                <fileset dir="${customLibsFolder}" includes="**/*.jar" />
+                <fileset dir="${scelightFolder}/mod" includes="app/*/*.sldat app-libs/*/*.sldat launcher/*/*.sldat sc2-t/*/*.sldat sc2-bd/*/*.sldat" />
+            </classpath>
+            <arg value="--scelight-app-dir" />
+            <arg value="${scelightFolder}" />
+            <arg value="--replays" />
+            <arg value="${repoFolder}/benchmark-data/queensMoved" />
+            <arg value="${repoFolder}/benchmark-data/injectsQueued" />
+            <arg value="${repoFolder}/benchmark-data/tp-fixtures" />
+        </java>
+    </target>
+
+    <target name="TEST_GOLDEN_DIFFERENCE" depends="GOLDEN_DIFFERENCE_RUN" description="Diffs the supply and army difference lanes against test/golden/epic36-difference.txt (needs Scelight and Java 8).">
+        <condition property="goldenDifferenceMatches">
+            <filesmatch file1="${goldenDifferenceFile}" file2="${goldenDifferenceActual}" />
+        </condition>
+        <fail message="Supply and army difference lanes differ from the golden: diff ${goldenDifferenceFile} ${goldenDifferenceActual}" unless="goldenDifferenceMatches" />
+        <echo>Supply and army difference lanes match the golden.</echo>
+    </target>
+
+    <target name="GOLDEN_DIFFERENCE_REGENERATE" depends="GOLDEN_DIFFERENCE_RUN" description="Overwrites the difference golden with the current dump (review and commit manually).">
+        <copy file="${goldenDifferenceActual}" tofile="${goldenDifferenceFile}" overwrite="true" />
+    </target>
+
     <target name="BUILD_RELEASE" depends="PACKAGE_RELEASE,CHECK_RELEASE" description="Creates a release and deployment of the external module, then checks it." />
 
     <target name="PACKAGE_RELEASE" depends="COMPILE" description="Creates a release and deployment of the external module (no checks; use BUILD_RELEASE).">

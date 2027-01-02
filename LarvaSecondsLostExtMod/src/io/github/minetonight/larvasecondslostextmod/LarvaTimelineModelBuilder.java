@@ -1032,7 +1032,7 @@ public class LarvaTimelineModelBuilder {
             railMap.put( entry.getKey(), railBuilder.build( entry.getKey(), entry.getValue().getSupply(), matchup, larvaAnalysisReport, race,
                     workerWindowsOf( entry.getValue() ) ) );
         }
-        // Epic 28: in a 1v1, the supply and army value difference lanes under each rail
+        // Epic 28, Epic 36: in a 1v1, the supply, army value and army losses difference lanes under each rail
         final Map< String, LarvaDifferenceLanesModel > difference = LarvaDifferenceLanesModelBuilder
                 .build( larvaAnalysisReport.getResourceSnapshotsByPlayerName() );
         for ( final Map.Entry< String, LarvaSupplyRailModel > entry : railMap.entrySet() )

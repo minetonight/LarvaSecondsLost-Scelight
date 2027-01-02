@@ -1,14 +1,13 @@
 package io.github.minetonight.larvasecondslostextmod;
 
 import io.github.minetonight.larvasecondslostextmod.difference.DifferenceKind;
-import io.github.minetonight.larvasecondslostextmod.difference.DifferenceLevel;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * The supply and army value difference lanes of a player in a 1v1 (Epic 28): each the player's value against the opponent's over the
+ * The supply, army value and army losses difference lanes of a player in a 1v1 (Epic 28, Epic 36): each the player's value against the opponent's over the
  * game, painted under the Supply Management rail. Times are display milliseconds, as the other rails. Immutable.
  */
 final class LarvaDifferenceLanesModel {
@@ -36,14 +35,15 @@ final class LarvaDifferenceLanesModel {
 
         final long endMs;
 
-        final DifferenceLevel level;
+        /** The shade, see {@link DifferenceKind#step(long)}: 0 even, positive better off, negative worse off. */
+        final int step;
 
         final List< Hover > hovers;
 
-        Segment( final long startMs, final long endMs, final DifferenceLevel level, final List< Hover > hovers ) {
+        Segment( final long startMs, final long endMs, final int step, final List< Hover > hovers ) {
             this.startMs = startMs;
             this.endMs = endMs;
-            this.level = level;
+            this.step = step;
             this.hovers = Collections.unmodifiableList( new ArrayList<>( hovers ) );
         }
     }

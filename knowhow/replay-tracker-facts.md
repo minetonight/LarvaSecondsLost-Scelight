@@ -74,6 +74,17 @@ Checked on the benchmark corpus (1,625 replays, 2,146 Zerg player-games) in [pro
 - **Losses:** `UnitDied` has the killer's player id and the death point (tracker scale), so the side of the map is decidable; the unit type comes from a tag → type map.
 - **The game's end for a player** (epic 23, F-22): the game writes a last `PlayerStats` sample, off the 160-loop grid, when the game ends for that player: at the player's own leave, at a defeat, or at the **opponent's leave**. After the opponent's leave the winner sits on the victory screen, where units keep training and a player may play on alone for minutes; no more samples come. A player wiped out gets 0/0 samples. On 1,077 T/P player-games: 749 at the own leave, 315 at the opponent's leave, 8 defeats, 5 wiped out. So the end of a player's game is the earlier of the leave and the last sample with supply (`TerranProtossReplayAnalyzer.endLoopOf`); unit events after it are no evidence of a decoding stop.
 
+## Army, economy, technology and friendly fire values (Epic 36)
+
+`PlayerStats` splits its *used*, *lost* and *killed* values into army, economy and technology. Checked on 750 replays (builds 55505 to 98745), window by window; script and method in [epic36-army-losses-spike](epic36-army-losses-spike/README.md).
+
+- **Army:** every fighting unit, queens, overseers (150/50, the overlord included), observers, medivacs, warp prisms, high templar; carriers with their interceptors. The standing army (`...UsedCurrentArmy`) holds the same units.
+- **Economy:** workers, overlords and overlord transports, pylons, depots, gas buildings, town halls.
+- **Technology:** production and tech buildings, add-ons **and static defense** (spines, spores, cannons, turrets, bunkers, shield batteries).
+- **Nothing:** MULEs, hallucinations, changelings, broodlings, locusts, auto-turrets, creep tumors, templar merging into an archon, and the units left when a player leaves.
+- **Friendly fire is separate:** a detonated baneling adds 50/25 to `...FriendlyFireArmy` and nothing to `...LostArmy`; so do marines under the player's own tanks. Scelight's API has no getter for it, only the raw `stats` struct holds it.
+- **The lost values can fall and even be negative** (lowest seen: −350 minerals, −375 gas): a cancelled warp-in is refunded through them and added to friendly fire. Lost plus friendly fire never falls.
+
 ## Terran and Protoss (Epic 23)
 
 Checked on 1,079 T/P player-games of TvZ and PvZ (builds 60321 to 95841) in [prompts/epic23-terran-protoss.md](../prompts/epic23-terran-protoss.md) F-10 to F-16; probe and method in [epic23-tp-spike/](epic23-tp-spike/README.md).

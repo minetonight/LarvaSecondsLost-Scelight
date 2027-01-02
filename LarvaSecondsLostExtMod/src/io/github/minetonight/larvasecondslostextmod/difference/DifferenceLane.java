@@ -5,27 +5,37 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * One supply or army value difference lane of a player (Epic 28): sample windows, each the player's and the opponent's sample at its
- * start, merged into segments of one shade. Immutable.
+ * One difference lane of a player (Epic 28, Epic 36): sample windows, each the player's and the opponent's samples at its start and end,
+ * merged into segments of one shade ({@link DifferenceKind#step(long)}). Immutable.
  */
 public final class DifferenceLane {
 
-    /** One sample window {@code [startLoop, endLoop)} with both players' samples at its start. */
+    /** One sample window {@code [startLoop, endLoop)} with both players' samples at its start and its end. */
     public static final class Window {
 
         private final DifferenceKind kind;
-
-        private final int endLoop;
 
         private final GameStateSample own;
 
         private final GameStateSample opponent;
 
-        public Window( final DifferenceKind kind, final int endLoop, final GameStateSample own, final GameStateSample opponent ) {
+        private final GameStateSample ownEnd;
+
+        private final GameStateSample opponentEnd;
+
+        /**
+         * @param own the player's sample that opens the window
+         * @param opponent the opponent's latest sample at that loop
+         * @param ownEnd the player's next sample, which ends the window
+         * @param opponentEnd the opponent's latest sample at the window's end
+         */
+        public Window( final DifferenceKind kind, final GameStateSample own, final GameStateSample opponent, final GameStateSample ownEnd,
+                final GameStateSample opponentEnd ) {
             this.kind = kind;
-            this.endLoop = endLoop;
             this.own = own;
             this.opponent = opponent;
+            this.ownEnd = ownEnd;
+            this.opponentEnd = opponentEnd;
         }
 
         public int getStartLoop() {
@@ -34,7 +44,7 @@ public final class DifferenceLane {
 
         /** @return the end loop, exclusive */
         public int getEndLoop() {
-            return endLoop;
+            return ownEnd.getLoop();
         }
 
         public GameStateSample getOwn() {
@@ -45,30 +55,42 @@ public final class DifferenceLane {
             return opponent;
         }
 
+        /** @return the player's sample at the window's end */
+        public GameStateSample getOwnEnd() {
+            return ownEnd;
+        }
+
+        /** @return the opponent's latest sample at the window's end */
+        public GameStateSample getOpponentEnd() {
+            return opponentEnd;
+        }
+
         /** @return the player's value minus the opponent's (supply in fixed point) */
         public int getGap() {
             return kind.value( own ) - kind.value( opponent );
         }
 
-        public DifferenceLevel getLevel() {
-            return kind.level( getGap() );
+        /** @return the window's shade, see {@link DifferenceKind#step(long)} */
+        public int getStep() {
+            return kind.step( getGap() );
         }
     }
 
     /** A run of windows of one shade, in loop order, without gaps between them. */
     public static final class Segment {
 
-        private final DifferenceLevel level;
+        private final int step;
 
         private final List< Window > windows;
 
-        public Segment( final DifferenceLevel level, final List< Window > windows ) {
-            this.level = level;
+        public Segment( final int step, final List< Window > windows ) {
+            this.step = step;
             this.windows = Collections.unmodifiableList( new ArrayList<>( windows ) );
         }
 
-        public DifferenceLevel getLevel() {
-            return level;
+        /** @return the shade of the segment's windows, see {@link DifferenceKind#step(long)} */
+        public int getStep() {
+            return step;
         }
 
         public List< Window > getWindows() {
